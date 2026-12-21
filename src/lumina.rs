@@ -1,0 +1,473 @@
+use crate::player_state::{Effect, Event};
+#[cfg(target_os = "linux")]
+use crate::player_state::Quality;
+
+#[cfg(target_os = "linux")]
+mod desktop {
+    use std::sync::mpsc::{Receiver, channel};
+    use std::sync::{Arc, Mutex};
+    use std::time::{Duration, Instant};
+
+    use glass_bench::render::{Gpu, SCENE_FORMAT, VideoLayer};
+    use glass_bench::Rect;
+    use lumina_video_core::audio_output::set_null_output;
+    use lumina_video_core::frame_queue::{AudioThread, VideoTimeline};
+    use lumina_video_core::gpu_video::{ColorParams, VideoRenderer, VideoTexture};
+    use lumina_video_core::hls_open::live_target_duration_secs;
+    use lumina_video_core::media_info::{AspectMode, Variant, fetch_variants, place_video};
+    use lumina_video_core::packet_player::stall_bound;
+    use lumina_video_core::player::CorePlayer;
+    use lumina_video_core::video::{VideoError, VideoState};
+
+    use super::{Effect, Event, Quality};
+    use crate::play::host_of;
+
+    struct Shared {
+        renderer: VideoRenderer,
+        texture: Option<VideoTexture>,
+        area: Rect,
+    }
+
+    pub struct Layer {
+        gpu: Arc<Gpu>,
+        shared: Arc<Mutex<Shared>>,
+    }
+
+    impl VideoLayer for Layer {
+        fn active(&self) -> bool {
+            self.shared.lock().is_ok_and(|s| s.texture.is_some())
+        }
+
+        fn draw(&self, pass: &mut wgpu::RenderPass<'_>, width: f32, height: f32) {
+            let Ok(s) = self.shared.lock() else { return };
+            let Some(tex) = s.texture.as_ref() else { return };
+            if s.area.w < 1.0 || s.area.h < 1.0 {
+                return;
+            }
+            let (w, h) = tex.dimensions();
+            let (rect, crop) = place_video(w, h, 1.0, s.area.w, s.area.h, AspectMode::Fit);
+            s.renderer.set_color_params(
+                &self.gpu.queue,
+                ColorParams {
+                    bt601: h < 720,
+                    crop,
+                    ..ColorParams::default()
+                },
+            );
+            pass.set_viewport(
+                s.area.x + rect.x,
+                s.area.y + rect.y,
+                rect.width,
+                rect.height,
+                0.0,
+                1.0,
+            );
+            s.renderer.draw(pass, tex);
+            pass.set_viewport(0.0, 0.0, width, height, 0.0, 1.0);
+        }
+    }
+
+    struct Probe {
+        variants: Vec<Variant>,
+        target_duration: Option<f64>,
+    }
+
+    pub struct LuminaPlayer {
+        gpu: Arc<Gpu>,
+        shared: Arc<Mutex<Shared>>,
+        core: Option<CorePlayer>,
+        audio: Option<AudioThread>,
+        url: String,
+        host: String,
+        opening: bool,
+        video: bool,
+        paused: bool,
+        ended: bool,
+        started: Instant,
+        last_progress: Instant,
+        bound: Option<Duration>,
+        underruns: u64,
+        reported_path: bool,
+        probe: Option<Receiver<Probe>>,
+        variants: Vec<Variant>,
+        muted: bool,
+        volume: u32,
+        null_audio: bool,
+    }
+
+    fn quality_of(v: &Variant) -> Quality {
+        Quality {
+            index: v.index,
+            height: v.height,
+            bitrate: v.bitrate,
+        }
+    }
+
+    impl LuminaPlayer {
+        pub fn new(gpu: Arc<Gpu>) -> Result<Self, String> {
+            let renderer = VideoRenderer::new(&gpu.device, SCENE_FORMAT).map_err(|e| e.to_string())?;
+            Ok(LuminaPlayer {
+                gpu,
+                shared: Arc::new(Mutex::new(Shared {
+                    renderer,
+                    texture: None,
+                    area: Rect::new(0.0, 0.0, 0.0, 0.0),
+                })),
+                core: None,
+                audio: None,
+                url: String::new(),
+                host: String::new(),
+                opening: false,
+                video: true,
+                paused: false,
+                ended: false,
+                started: Instant::now(),
+                last_progress: Instant::now(),
+                bound: None,
+                underruns: 0,
+                reported_path: false,
+                probe: None,
+                variants: Vec::new(),
+                muted: false,
+                volume: 100,
+                null_audio: std::env::var_os("ZAP_GLASS_NULL_AUDIO").is_some(),
+            })
+        }
+
+        pub fn layer(&self) -> Arc<dyn VideoLayer + Send + Sync> {
+            Arc::new(Layer {
+                gpu: self.gpu.clone(),
+                shared: self.shared.clone(),
+            })
+        }
+
+        pub fn set_area(&self, area: Rect) {
+            if let Ok(mut s) = self.shared.lock() {
+                s.area = area;
+            }
+        }
+
+        pub fn has_picture(&self) -> bool {
+            self.shared.lock().is_ok_and(|s| s.texture.is_some())
+        }
+
+        pub fn close(&mut self) {
+            if let Some(mut c) = self.core.take() {
+                c.stop_and_join_threads();
+            }
+            if let Some(mut a) = self.audio.take() {
+                a.stop_and_join();
+            }
+            if let Ok(mut s) = self.shared.lock() {
+                s.texture = None;
+            }
+            self.opening = false;
+        }
+
+        pub fn open(&mut self, url: &str, variant_height: Option<u32>) {
+            self.close();
+            self.url = url.to_string();
+            self.host = host_of(url);
+            tracing::info!(host = %self.host, variant_height = ?variant_height, "stream open");
+            set_null_output(self.null_audio);
+            let mut core = CorePlayer::new(url.to_string());
+            core.set_variant_height(variant_height);
+            core.init_decoder();
+            self.core = Some(core);
+            self.opening = true;
+            self.video = true;
+            self.paused = false;
+            self.ended = false;
+            self.started = Instant::now();
+            self.last_progress = Instant::now();
+            self.bound = None;
+            self.underruns = 0;
+            self.reported_path = false;
+            let (tx, rx) = channel();
+            let probe_url = url.to_string();
+            std::thread::spawn(move || {
+                let _ = tx.send(Probe {
+                    variants: fetch_variants(&probe_url),
+                    target_duration: live_target_duration_secs(&probe_url),
+                });
+            });
+            self.probe = Some(rx);
+        }
+
+        fn ladder(&self) -> Vec<Quality> {
+            self.variants.iter().map(quality_of).collect()
+        }
+
+        fn height_of(&self, index: u32) -> Option<u32> {
+            self.variants.iter().find(|v| v.index == index).and_then(|v| v.height)
+        }
+
+        pub fn apply(&mut self, fx: Vec<Effect>) {
+            for f in fx {
+                match f {
+                    Effect::OpenSource => {}
+                    Effect::Reopen { reason } => {
+                        tracing::warn!(host = %self.host, %reason, "stream reopen");
+                        let url = self.url.clone();
+                        self.open(&url, None);
+                    }
+                    Effect::SetQuality(q) => {
+                        let height = q.and_then(|i| self.height_of(i));
+                        tracing::info!(host = %self.host, variant_height = ?height, "variant chosen");
+                        let url = self.url.clone();
+                        self.open(&url, height);
+                    }
+                    Effect::ApplyAudio { muted, volume } => {
+                        self.muted = muted;
+                        self.volume = volume;
+                        if let Some(c) = self.core.as_mut() {
+                            c.set_volume(volume);
+                            c.set_muted(muted);
+                        }
+                        if let Some(a) = &self.audio {
+                            a.handle().set_volume(volume);
+                            a.handle().set_muted(muted);
+                        }
+                    }
+                }
+            }
+        }
+
+        pub fn set_paused(&mut self, paused: bool) {
+            self.paused = paused;
+            if let Some(c) = self.core.as_mut() {
+                if paused {
+                    c.pause();
+                } else {
+                    c.play();
+                }
+            }
+            if let Some(a) = &self.audio {
+                if paused {
+                    a.pause();
+                } else {
+                    a.play();
+                }
+            }
+            if !paused {
+                self.last_progress = Instant::now();
+            }
+        }
+
+        fn start_audio_only(&mut self) -> bool {
+            let Some(thread) = AudioThread::on_timeline(
+                &self.url,
+                VideoTimeline {
+                    start_time: None,
+                    origin: None,
+                },
+                None,
+                Default::default(),
+                None,
+                lumina_video_core::audio_buffer::AudioBufferPolicy::from_environment(),
+            ) else {
+                return false;
+            };
+            thread.handle().set_volume(self.volume);
+            thread.handle().set_muted(self.muted);
+            thread.play();
+            self.audio = Some(thread);
+            true
+        }
+
+        pub fn tick(&mut self) -> Vec<Event> {
+            let mut out = Vec::new();
+            if let Some(rx) = &self.probe
+                && let Ok(p) = rx.try_recv()
+            {
+                self.bound = stall_bound(p.target_duration);
+                self.variants = p.variants;
+                self.probe = None;
+                tracing::info!(
+                    host = %self.host,
+                    variants = self.variants.len(),
+                    stall_bound_s = ?self.bound.map(|b| b.as_secs_f64()),
+                    "playlist read"
+                );
+                out.push(Event::Ladder(self.ladder()));
+            }
+            if self.opening {
+                self.finish_open(&mut out);
+                return out;
+            }
+            if self.audio.is_some() {
+                self.tick_audio(&mut out);
+                return out;
+            }
+            self.tick_video(&mut out);
+            out
+        }
+
+        fn finish_open(&mut self, out: &mut Vec<Event>) {
+            let Some(core) = self.core.as_mut() else {
+                self.opening = false;
+                return;
+            };
+            if !core.check_init_complete() {
+                return;
+            }
+            self.opening = false;
+            if let VideoState::Error(e) = core.state().clone() {
+                let no_video = matches!(&e, VideoError::OpenFailed(m) if m.contains("No video stream"));
+                if no_video && self.start_audio_only() {
+                    self.core = None;
+                    self.video = false;
+                    tracing::info!(host = %self.host, "no video stream, audio only");
+                    out.push(Event::Opened {
+                        video: false,
+                        qualities: Vec::new(),
+                    });
+                    return;
+                }
+                tracing::error!(host = %self.host, reason = %e, "stream open failed");
+                out.push(Event::Failed(crate::play::strip_query(&e.to_string())));
+                return;
+            }
+            if !core.attach_audio() {
+                tracing::info!(host = %self.host, "no audio track");
+            }
+            core.set_volume(self.volume);
+            core.set_muted(self.muted);
+            if !self.paused {
+                core.play();
+            }
+            let path = core.decode_path();
+            tracing::info!(
+                host = %self.host,
+                ms = self.started.elapsed().as_millis() as u64,
+                decoder = ?path.as_ref().map(|p| &p.path),
+                reason = ?path.as_ref().map(|p| &p.reason),
+                size = ?core.dimensions(),
+                fps = ?core.frame_rate(),
+                "stream opened"
+            );
+            self.last_progress = Instant::now();
+            out.push(Event::Opened {
+                video: true,
+                qualities: self.ladder(),
+            });
+        }
+
+        fn tick_audio(&mut self, out: &mut Vec<Event>) {
+            let Some(a) = &self.audio else { return };
+            let status = a.handle().status();
+            if let Some(e) = status.error {
+                out.push(Event::Failed(crate::play::strip_query(&e)));
+                return;
+            }
+            if status.codec.is_some() {
+                self.last_progress = Instant::now();
+                out.push(Event::Frame);
+            }
+            if status.ended || a.exited() {
+                out.push(Event::EndOfStream);
+            }
+        }
+
+        fn tick_video(&mut self, out: &mut Vec<Event>) {
+            let Some(core) = self.core.as_mut() else { return };
+            let frame = core.poll_new_frame();
+            core.sync_metadata_from_decode_thread();
+            if let Some(frame) = frame {
+                let reuse = self.shared.lock().ok().and_then(|mut s| s.texture.take());
+                let imported = {
+                    let Ok(s) = self.shared.lock() else { return };
+                    s.renderer
+                        .import_frame(&self.gpu.device, &self.gpu.queue, &frame.frame, reuse)
+                };
+                match imported {
+                    Ok(t) => {
+                        if !self.reported_path {
+                            self.reported_path = true;
+                            tracing::info!(
+                                host = %self.host,
+                                zero_copy = t.is_zero_copy(),
+                                size = ?t.dimensions(),
+                                format = ?t.format(),
+                                "first frame imported"
+                            );
+                        }
+                        if let Ok(mut s) = self.shared.lock() {
+                            s.texture = Some(t);
+                        }
+                        self.last_progress = Instant::now();
+                        out.push(Event::Frame);
+                    }
+                    Err(e) => {
+                        tracing::error!(host = %self.host, reason = %e, "frame import failed");
+                        out.push(Event::Failed(format!("frame import: {e}")));
+                        return;
+                    }
+                }
+            }
+            let underruns = core.sync_metrics_snapshot().underrun_count;
+            if underruns > self.underruns {
+                self.underruns = underruns;
+                tracing::warn!(host = %self.host, underruns, "underrun");
+                out.push(Event::Underrun);
+            }
+            if let VideoState::Error(e) = core.state() {
+                out.push(Event::Failed(crate::play::strip_query(&e.to_string())));
+                return;
+            }
+            if core.is_eos() && !self.ended {
+                self.ended = true;
+                out.push(Event::EndOfStream);
+                return;
+            }
+            if !self.paused
+                && let Some(bound) = self.bound
+            {
+                let waited = self.last_progress.elapsed();
+                if waited > bound {
+                    tracing::warn!(
+                        host = %self.host,
+                        waited_s = waited.as_secs_f64(),
+                        bound_s = bound.as_secs_f64(),
+                        "stall"
+                    );
+                    self.last_progress = Instant::now();
+                    out.push(Event::Stalled { waited, bound });
+                }
+            }
+        }
+    }
+
+    impl Drop for LuminaPlayer {
+        fn drop(&mut self) {
+            self.close();
+        }
+    }
+}
+
+#[cfg(target_os = "linux")]
+pub use desktop::LuminaPlayer;
+
+#[cfg(not(target_os = "linux"))]
+pub struct LuminaPlayer;
+
+#[cfg(not(target_os = "linux"))]
+impl LuminaPlayer {
+    pub fn new(_gpu: std::sync::Arc<glass_bench::render::Gpu>) -> Result<Self, String> {
+        Err("this build has no lumina-video player yet".to_string())
+    }
+    pub fn layer(&self) -> std::sync::Arc<dyn glass_bench::render::VideoLayer + Send + Sync> {
+        unreachable!()
+    }
+    pub fn set_area(&self, _area: glass_bench::Rect) {}
+    pub fn has_picture(&self) -> bool {
+        false
+    }
+    pub fn close(&mut self) {}
+    pub fn open(&mut self, _url: &str, _variant_height: Option<u32>) {}
+    pub fn apply(&mut self, _fx: Vec<Effect>) {}
+    pub fn set_paused(&mut self, _paused: bool) {}
+    pub fn tick(&mut self) -> Vec<Event> {
+        Vec::new()
+    }
+}
