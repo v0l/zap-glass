@@ -65,7 +65,7 @@ impl WindowApp for Shell {
             self.first = false;
             tracing::info!("first frame presented");
         }
-        self.app.paint(width, height)
+        self.app.paint(width, height, Some(r))
     }
 }
 

@@ -17,11 +17,13 @@ pub struct Setting {
     pub help: &'static str,
 }
 
+pub const WEB_APP_DEFAULT_RELAYS: &str = "wss://relay.snort.social,wss://nos.lol,wss://relay.damus.io,wss://nostr.wine,wss://relay.primal.net,wss://relay.fountain.fm,wss://relay.divine.video/";
+
 pub const SETTINGS_LIST: [Setting; 7] = [
     Setting {
         key: "account.relays",
-        default: "wss://relay.damus.io,wss://nos.lol,wss://relay.primal.net",
-        help: "comma separated relay URLs for the profile and follows",
+        default: WEB_APP_DEFAULT_RELAYS,
+        help: "comma separated relay URLs for browsing, the profile and follows; the default is defaultRelays in the web app src/const.ts line 43",
     },
     Setting {
         key: "account.relay_timeout_secs",
@@ -40,8 +42,8 @@ pub const SETTINGS_LIST: [Setting; 7] = [
     },
     Setting {
         key: "ui.theme",
-        default: "cinema",
-        help: "cinema (dark) or daylight",
+        default: "zap_stream",
+        help: "zap_stream (the web app look), cinema or daylight",
     },
     Setting {
         key: "ui.scale",
@@ -64,8 +66,8 @@ pub trait ConfigStore {
 
 pub fn validate(key: &str, value: &str) -> Result<()> {
     match key {
-        "ui.theme" if matches!(value, "cinema" | "daylight") => Ok(()),
-        "ui.theme" => bail!("ui.theme must be cinema or daylight, not {value:?}"),
+        "ui.theme" if matches!(value, "zap_stream" | "cinema" | "daylight") => Ok(()),
+        "ui.theme" => bail!("ui.theme must be zap_stream, cinema or daylight, not {value:?}"),
         "account.relays" => parse_relays(value).map(|_| ()),
         "account.relay_timeout_secs" => match value.parse::<u64>() {
             Ok(v) if v > 0 => Ok(()),

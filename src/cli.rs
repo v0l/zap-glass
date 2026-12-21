@@ -53,8 +53,53 @@ pub enum Command {
         #[arg(long)]
         json: bool,
     },
-    #[command(about = "Render the screen to a PNG without a window")]
+    #[command(about = "Read live events from a relay and print what was read")]
+    Events {
+        #[arg(
+            long,
+            value_name = "URL",
+            required = false,
+            help = "Repeat for several relays, default the relays setting"
+        )]
+        relay: Vec<String>,
+        #[arg(long, default_value_t = 30311)]
+        kind: u16,
+        #[arg(long)]
+        limit: Option<u64>,
+        #[arg(long)]
+        tag: Option<String>,
+        #[arg(long)]
+        search: Option<String>,
+        #[arg(long)]
+        json: bool,
+        #[arg(long, value_name = "FILE", help = "Write the events as a JSON array")]
+        out: Option<PathBuf>,
+    },
+    #[command(about = "Download the images a fixture uses into a folder")]
+    Images {
+        #[arg(long, value_name = "FILE")]
+        fixture: PathBuf,
+        #[arg(long, value_name = "DIR")]
+        dir: PathBuf,
+        #[arg(long, help = "Most images to fetch, default all live ones")]
+        max: Option<usize>,
+    },
+    #[command(about = "Render a page to a PNG without a window")]
     Still {
+        #[arg(
+            long,
+            default_value = "home",
+            help = "home, streams, category, tag or search"
+        )]
+        page: String,
+        #[arg(long, help = "Category id, tag or search term")]
+        arg: Option<String>,
+        #[arg(long, value_name = "FILE", help = "JSON array of recorded events")]
+        fixture: Option<PathBuf>,
+        #[arg(long, value_name = "DIR", help = "Folder of cached images")]
+        images: Option<PathBuf>,
+        #[arg(long, help = "Clock for the feed window, default the newest event")]
+        now: Option<u64>,
         #[arg(long)]
         width: u32,
         #[arg(long)]
@@ -116,7 +161,7 @@ pub enum AuthCommand {
     Sign {
         #[arg(long, default_value_t = 1, help = "Event kind")]
         kind: u16,
-        #[arg(long, help = "Event content")]
+        #[arg(long, default_value = "zap-glass sign check", help = "Event content")]
         content: String,
     },
     Logout {
@@ -221,8 +266,150 @@ pub fn render_check(r: &CheckReport) -> String {
     s
 }
 
+pub fn relay_settings(store: &dyn ConfigStore) -> Result<(Vec<String>, std::time::Duration)> {
+    let relays = crate::config::parse_relays(&get_effective(store, "account.relays")?)?;
+    let secs: u64 = get_effective(store, "account.relay_timeout_secs")?.parse()?;
+    Ok((relays, std::time::Duration::from_secs(secs)))
+}
+
+pub fn run_images(
+    fixture: &std::path::Path,
+    dir: &std::path::Path,
+    max: Option<usize>,
+    timeout: std::time::Duration,
+    max_texture_side: u32,
+) -> Result<()> {
+    let events = read_fixture(fixture)?;
+    let streams = crate::model::streams_from(&events);
+    let sorted = crate::model::sort_streams(
+        &streams,
+        events.iter().map(|e| e.created_at).max().unwrap_or(0),
+        crate::model::FEED_WINDOW_SECS,
+    );
+    std::fs::create_dir_all(dir)?;
+    let urls: Vec<String> = sorted
+        .live
+        .iter()
+        .filter_map(|s| s.image.clone())
+        .take(max.unwrap_or(usize::MAX))
+        .collect();
+    let (mut ok, mut failed) = (0, 0);
+    for u in &urls {
+        let path = dir.join(crate::images::file_name(u));
+        if path.exists() {
+            ok += 1;
+            continue;
+        }
+        match crate::images::download(u, timeout, crate::images::max_image_bytes(max_texture_side))
+        {
+            Ok(b) => {
+                std::fs::write(&path, b)?;
+                ok += 1;
+            }
+            Err(e) => {
+                tracing::warn!(url = %u, error = %format!("{e:#}"), "image fetch failed");
+                failed += 1;
+            }
+        }
+    }
+    println!(
+        "images: {ok} stored, {failed} failed, {} wanted",
+        urls.len()
+    );
+    Ok(())
+}
+
 pub struct Outcome {
     pub code: i32,
+}
+
+pub fn read_fixture(path: &std::path::Path) -> Result<Vec<crate::model::RawEvent>> {
+    let text = std::fs::read_to_string(path).with_context(|| format!("read {}", path.display()))?;
+    serde_json::from_str(&text)
+        .with_context(|| format!("{} is not a JSON array of events", path.display()))
+}
+
+#[derive(Serialize)]
+struct EventsOut<'a> {
+    report: &'a [crate::fetch::FetchReport],
+    events: &'a [crate::model::RawEvent],
+}
+
+pub struct EventsRequest<'a> {
+    pub relays: &'a [String],
+    pub kind: u16,
+    pub limit: Option<u64>,
+    pub tag: Option<String>,
+    pub search: Option<String>,
+    pub json: bool,
+    pub out_file: Option<&'a std::path::Path>,
+    pub timeout: std::time::Duration,
+}
+
+pub fn run_events(req: EventsRequest) -> Result<()> {
+    let EventsRequest {
+        relays,
+        kind,
+        limit,
+        tag,
+        search,
+        json,
+        out_file,
+        timeout,
+    } = req;
+    if kind != crate::model::LIVE_EVENT_KIND {
+        bail!(
+            "only kind {} is read in this slice",
+            crate::model::LIVE_EVENT_KIND
+        );
+    }
+    let urls: Vec<&str> = relays.iter().map(String::as_str).collect();
+    let (mut events, reports) =
+        crate::fetch::fetch_all(&urls, tag.as_deref(), search.as_deref(), limit, timeout)?;
+    events.sort_by(|a, b| a.id.cmp(&b.id));
+    if let Some(path) = out_file {
+        std::fs::write(path, serde_json::to_string_pretty(&events)?)
+            .with_context(|| format!("write {}", path.display()))?;
+        println!("wrote {} events to {}", events.len(), path.display());
+    }
+    if json {
+        let out = EventsOut {
+            report: &reports,
+            events: &events,
+        };
+        println!("{}", serde_json::to_string_pretty(&out)?);
+    } else {
+        for r in &reports {
+            println!("relay: {}", r.relay);
+            println!("filter: {}", r.filter);
+            println!(
+                "nip11 limits: max_limit={:?} default_limit={:?}",
+                r.limits.max_limit, r.limits.default_limit
+            );
+            println!("read: {} events in {} ms", r.count, r.millis);
+            if let Some(e) = &r.error {
+                println!("error: {e}");
+            }
+        }
+        for e in &events {
+            let s = crate::model::Stream::from_event(e);
+            match s {
+                Some(s) => println!(
+                    "{} {:?} {} watching={:?} tags={}",
+                    &e.id[..8.min(e.id.len())],
+                    s.status,
+                    s.display_title(),
+                    s.watching,
+                    s.tags.join(",")
+                ),
+                None => println!("{} kind {}", e.id, e.kind),
+            }
+        }
+    }
+    if reports.iter().all(|r| r.error.is_some()) {
+        bail!("every relay read failed");
+    }
+    Ok(())
 }
 
 pub fn open_store(paths: &Paths) -> Result<RedbStore> {

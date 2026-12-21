@@ -1,0 +1,321 @@
+use std::collections::BTreeMap;
+
+use serde::{Deserialize, Serialize};
+
+pub const LIVE_EVENT_KIND: u16 = 30311;
+pub const WEB_APP_STREAM_FEED_WINDOW_SECS: u64 = 7 * 24 * 60 * 60;
+pub use WEB_APP_STREAM_FEED_WINDOW_SECS as FEED_WINDOW_SECS;
+
+pub const WEB_APP_SEARCH_RELAYS: [&str; 4] = [
+    "wss://search.nos.today",
+    "wss://relay.noswhere.com",
+    "wss://relay.ditto.pub",
+    "wss://nostr.polyserv.xyz",
+];
+
+pub struct Category {
+    pub id: &'static str,
+    pub name: &'static str,
+    pub tags: &'static [&'static str],
+    pub gradient: [u32; 3],
+}
+
+pub const CATEGORIES: [Category; 7] = [
+    Category {
+        id: "irl",
+        name: "IRL",
+        tags: &["irl"],
+        gradient: [0x5433ff, 0x20bdff, 0xa5fecb],
+    },
+    Category {
+        id: "gaming",
+        name: "Gaming",
+        tags: &["gaming"],
+        gradient: [0x9796f0, 0xc6ade3, 0xfbc7d4],
+    },
+    Category {
+        id: "music",
+        name: "Music",
+        tags: &["music", "radio"],
+        gradient: [0xffe259, 0xffc555, 0xffa751],
+    },
+    Category {
+        id: "talk",
+        name: "Talk",
+        tags: &["talk"],
+        gradient: [0x1488cc, 0x1f5ebf, 0x2b32b2],
+    },
+    Category {
+        id: "art",
+        name: "Art",
+        tags: &["art"],
+        gradient: [0xcc2b5e, 0xa33272, 0x753a88],
+    },
+    Category {
+        id: "gambling",
+        name: "Gambling",
+        tags: &["gambling", "casino", "slots"],
+        gradient: [0xed4264, 0xf5928d, 0xffedbc],
+    },
+    Category {
+        id: "science-and-technology",
+        name: "Science & Technology",
+        tags: &["science", "technology"],
+        gradient: [0xa8c0ff, 0x7375ca, 0x3f2b96],
+    },
+];
+
+pub fn category(id: &str) -> Option<&'static Category> {
+    let id = id.strip_prefix("internal:").unwrap_or(id);
+    CATEGORIES.iter().find(|c| c.id == id)
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct RawEvent {
+    pub id: String,
+    pub pubkey: String,
+    pub created_at: u64,
+    pub kind: u16,
+    pub tags: Vec<Vec<String>>,
+    #[serde(default)]
+    pub content: String,
+    #[serde(default)]
+    pub sig: String,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Status {
+    Live,
+    Planned,
+    Ended,
+    Unknown,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct Stream {
+    pub id: String,
+    pub d: String,
+    pub host: String,
+    pub title: String,
+    pub summary: String,
+    pub image: Option<String>,
+    pub status: Status,
+    pub watching: Option<u64>,
+    pub starts: u64,
+    pub created_at: u64,
+    pub tags: Vec<String>,
+    pub playable: bool,
+    pub content_warning: bool,
+}
+
+fn first<'a>(e: &'a RawEvent, name: &str) -> Option<&'a str> {
+    e.tags
+        .iter()
+        .find(|t| t.len() > 1 && t[0] == name)
+        .map(|t| t[1].as_str())
+}
+
+fn safe_https(url: &str) -> Option<String> {
+    url.starts_with("https://").then(|| url.to_string())
+}
+
+impl Stream {
+    pub fn from_event(e: &RawEvent) -> Option<Stream> {
+        if e.kind != LIVE_EVENT_KIND {
+            return None;
+        }
+        let host = e
+            .tags
+            .iter()
+            .find(|t| t.len() > 3 && t[0] == "p" && t[3].eq_ignore_ascii_case("host"))
+            .map(|t| t[1].clone())
+            .unwrap_or_else(|| e.pubkey.clone());
+        let status = match first(e, "status") {
+            Some("live") => Status::Live,
+            Some("planned") => Status::Planned,
+            Some("ended") => Status::Ended,
+            _ => Status::Unknown,
+        };
+        let playable = e.tags.iter().any(|t| {
+            t.len() > 1
+                && (t[0] == "streaming" || t[0] == "recording")
+                && (t[1].starts_with("https://") || t[1].starts_with("http://"))
+        });
+        let tags = e
+            .tags
+            .iter()
+            .filter(|t| t.len() > 1 && t[0] == "t")
+            .map(|t| t[1].clone())
+            .collect();
+        Some(Stream {
+            id: e.id.clone(),
+            d: first(e, "d").unwrap_or_default().to_string(),
+            host,
+            title: first(e, "title").unwrap_or_default().to_string(),
+            summary: first(e, "summary").unwrap_or_default().to_string(),
+            image: first(e, "image")
+                .and_then(safe_https)
+                .or_else(|| first(e, "thumb").and_then(safe_https)),
+            status,
+            watching: first(e, "current_participants").and_then(|v| v.parse().ok()),
+            starts: first(e, "starts").and_then(|v| v.parse().ok()).unwrap_or(0),
+            created_at: e.created_at,
+            tags,
+            playable,
+            content_warning: first(e, "content-warning").is_some(),
+        })
+    }
+
+    pub fn has_any_tag(&self, tags: &[&str]) -> bool {
+        self.tags.iter().any(|t| tags.contains(&t.as_str()))
+    }
+
+    pub fn display_title(&self) -> &str {
+        if self.title.is_empty() {
+            "Untitled stream"
+        } else {
+            &self.title
+        }
+    }
+}
+
+pub fn streams_from(events: &[RawEvent]) -> Vec<Stream> {
+    let mut latest: BTreeMap<(String, String), &RawEvent> = BTreeMap::new();
+    for e in events {
+        if e.kind != LIVE_EVENT_KIND {
+            continue;
+        }
+        let key = (
+            e.pubkey.clone(),
+            first(e, "d").unwrap_or_default().to_string(),
+        );
+        match latest.get(&key) {
+            Some(old) if old.created_at >= e.created_at => {}
+            _ => {
+                latest.insert(key, e);
+            }
+        }
+    }
+    latest
+        .values()
+        .filter_map(|e| Stream::from_event(e))
+        .collect()
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Sorted {
+    pub live: Vec<Stream>,
+    pub planned: Vec<Stream>,
+    pub ended: Vec<Stream>,
+}
+
+pub fn sort_streams(streams: &[Stream], now: u64, window: u64) -> Sorted {
+    let oldest = now.saturating_sub(window);
+    let mut keep: Vec<Stream> = streams
+        .iter()
+        .filter(|s| s.created_at > oldest && s.playable)
+        .cloned()
+        .collect();
+    keep.sort_by(|a, b| {
+        b.starts
+            .cmp(&a.starts)
+            .then(b.created_at.cmp(&a.created_at))
+            .then(a.id.cmp(&b.id))
+    });
+    let pick = |status: Status| {
+        keep.iter()
+            .filter(|s| s.status == status)
+            .cloned()
+            .collect()
+    };
+    Sorted {
+        live: pick(Status::Live),
+        planned: pick(Status::Planned),
+        ended: pick(Status::Ended),
+    }
+}
+
+pub fn pick_featured(live: &[Stream]) -> Option<&Stream> {
+    live.iter()
+        .filter(|s| s.status == Status::Live && !s.content_warning)
+        .max_by_key(|s| s.watching.unwrap_or(0))
+}
+
+pub fn category_live_count(live: &[Stream], c: &Category) -> (usize, u64) {
+    let in_cat: Vec<&Stream> = live.iter().filter(|s| s.has_any_tag(c.tags)).collect();
+    (
+        in_cat.len(),
+        in_cat.iter().map(|s| s.watching.unwrap_or(0)).sum(),
+    )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn ev(id: &str, created: u64, tags: &[&[&str]]) -> RawEvent {
+        RawEvent {
+            id: id.into(),
+            pubkey: "pk".into(),
+            created_at: created,
+            kind: LIVE_EVENT_KIND,
+            tags: tags
+                .iter()
+                .map(|t| t.iter().map(|s| s.to_string()).collect())
+                .collect(),
+            content: String::new(),
+            sig: String::new(),
+        }
+    }
+
+    #[test]
+    fn newest_event_per_address_wins() {
+        let a = ev("a", 10, &[&["d", "x"], &["status", "live"]]);
+        let b = ev("b", 20, &[&["d", "x"], &["status", "ended"]]);
+        let out = streams_from(&[a, b]);
+        assert_eq!(out.len(), 1);
+        assert_eq!(out[0].id, "b");
+    }
+
+    #[test]
+    fn web_filters_apply_to_live_list() {
+        let play: &[&str] = &["streaming", "https://h/x.m3u8"];
+        let ok = ev("ok", 1000, &[&["d", "1"], &["status", "live"], play]);
+        let old = ev("old", 1, &[&["d", "2"], &["status", "live"], play]);
+        let noplay = ev("np", 1000, &[&["d", "3"], &["status", "live"]]);
+        let s = streams_from(&[ok, old, noplay]);
+        let sorted = sort_streams(&s, 1000, 500);
+        assert_eq!(sorted.live.len(), 1);
+        assert_eq!(sorted.live[0].id, "ok");
+    }
+
+    #[test]
+    fn host_comes_from_the_host_p_tag() {
+        let e = ev("a", 1, &[&["d", "1"], &["p", "someone", "", "Host"]]);
+        assert_eq!(Stream::from_event(&e).unwrap().host, "someone");
+    }
+
+    #[test]
+    fn only_https_images_are_kept() {
+        let e = ev(
+            "a",
+            1,
+            &[
+                &["d", "1"],
+                &["image", "http://x/y.png"],
+                &["thumb", "https://x/t.png"],
+            ],
+        );
+        assert_eq!(
+            Stream::from_event(&e).unwrap().image.as_deref(),
+            Some("https://x/t.png")
+        );
+    }
+
+    #[test]
+    fn category_lookup_accepts_the_internal_prefix() {
+        assert_eq!(category("internal:music").unwrap().id, "music");
+        assert!(category("nope").is_none());
+    }
+}

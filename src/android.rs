@@ -180,10 +180,10 @@ impl AndroidBridge {
             "nip55 reply"
         );
         let reply = reply?;
-        if let Ok(mut p) = self.package.lock() {
-            if !reply.package.is_empty() {
-                *p = reply.package.clone();
-            }
+        if let Ok(mut p) = self.package.lock()
+            && !reply.package.is_empty()
+        {
+            *p = reply.package.clone();
         }
         Ok(reply.value)
     }

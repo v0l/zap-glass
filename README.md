@@ -10,6 +10,9 @@ zap-glass                 # opens the window
 zap-glass --version
 zap-glass check --width 390 --height 844 [--json] [--software] [--no-gpu]
 zap-glass still --width 1280 --height 800 --out out/wide.png --software
+zap-glass still --page home|streams|category|tag|search [--arg ID_OR_TERM] --fixture tests/fixtures/live_events.json --images DIR --width 390 --height 844 --out out/home.png --software
+zap-glass events --relay wss://nos.lol [--relay URL] --kind 30311 --limit 100 [--json] [--out FILE]
+zap-glass images --fixture FILE --dir DIR
 zap-glass log -n 40
 zap-glass config get|set|list|export|import
 zap-glass auth status|login --bunker URL|login --nsec-stdin|login --generate|logout [--json]
@@ -57,7 +60,7 @@ Settings live in a redb store (`<data dir>/settings.redb`) behind the `ConfigSto
 
 One `Signer` trait (`src/signer.rs`: public key, sign event, NIP-44 encrypt and decrypt, NIP-98 header) with three implementations: a local key, a NIP-46 remote signer and a NIP-55 Android signer behind an `IntentBridge`, plus a `FakeSigner` for tests. Chat, zaps and go live call only the trait.
 
-Crates, from crates.io: `nostr` 0.45.11 (MIT, keys, NIP-44, NIP-98, NIP-46 types), `nostr-connect` 0.45.4 (MIT, the NIP-46 client), `nostr-sdk` 0.45.7 (MIT, relay pool for profile and follows), `keyring` 4.2.0 (MIT or Apache-2.0, macOS Keychain, Windows Credential Manager, Linux Secret Service). `keyring` has no Android or iOS store. On Android the local key is wrapped with an AES-GCM key in the Android Keystore (Kotlin glue in `packaging/android/kotlin`, `jni` 0.22.5, MIT or Apache-2.0, released 2026-12-15) and stored in app private storage; NIP-55 launches the signer app's `nostrsigner:` intent through the same glue. `scripts/android-proof.sh` runs `zap-glass auth` through an `am instrument` test on a headless emulator against Amber 7.2.0 (GPL-3.0, sha256 de17ea685621f5d946621f51a8aecbb8c396986d1a0feeea8585fe4d8bae9b1e for `amber-offline-x86_64-v7.2.0.apk`) and checks logcat for the secret. On iOS the local key method reports no credential store. NIP-07 does not apply.
+Crates, from crates.io: `nostr` 0.45.11 (MIT, keys, NIP-44, NIP-98, NIP-46 types), `nostr-connect` 0.45.4 (MIT, the NIP-46 client), `nostr-sdk` 0.45.7 (MIT, relay pool for profile and follows), `keyring` 4.2.0 (MIT or Apache-2.0, macOS Keychain, Windows Credential Manager, Linux Secret Service) and, on iOS, `apple-native-keyring-store` 1.0.3 (MIT or Apache-2.0, released 2026-11-22, the protected data store) through `keyring-core` 1. `keyring` 4 itself cannot use it on iOS: its `v1` facade refuses iOS and Android, while its macOS build already uses the same crate. `keyring` has no Android store. On Android the local key is wrapped with an AES-GCM key in the Android Keystore (Kotlin glue in `packaging/android/kotlin`, `jni` 0.22.5, MIT or Apache-2.0, released 2026-12-15) and stored in app private storage, and NIP-55 launches the signer app's `nostrsigner:` intent through the same glue. NIP-07 does not apply.
 
 The session (the nsec, or the NIP-46 app key and bunker URL) is stored only in the platform credential store, never in the config store, a log or a file. `scripts/private-keyring.sh CMD` runs CMD under a private D-Bus session with its own `gnome-keyring-daemon`, so tests never touch the user's keyring.
 
@@ -73,4 +76,6 @@ cargo test --test auth --test relay -- --nocapture
 
 `account.relays` (comma separated, default `relay.damus.io`, `nos.lol`, `relay.primal.net`) is a setting: `zap-glass config set account.relays ws://127.0.0.1:7777`. Tests only ever use loopback relays from `nak serve`.
 
-iOS Keychain: zap-glass 3186, not built.
+iOS simulator proof: `scripts/ios-sim-build.sh` on the Mac builds `aarch64-apple-ios-sim` with `packaging/ios/simulator.entitlements` linked in (the protected store needs a keychain access group, the simulator accepts a test one), then `xcrun simctl spawn <udid> <binary> --home /tmp/zg auth login --generate`, `auth status`, `auth sign`, `auth logout`, each a new process. macOS: the login keychain refuses a headless ssh run ("User interaction is not allowed"), so use a temporary keychain from `security create-keychain`, make it the default for the run and delete it after. A physical iPhone is not tested.
+
+Android proof: `scripts/android-proof.sh` runs `zap-glass auth` through an `am instrument` test on a headless API 34 emulator (google_apis x86_64) against Amber 7.2.0 (GPL-3.0, release page https://github.com/greenart7c3/Amber/releases/tag/v7.2.0, `amber-offline-x86_64-v7.2.0.apk`, sha256 de17ea685621f5d946621f51a8aecbb8c396986d1a0feeea8585fe4d8bae9b1e) and scans logcat for the secret. Amber has no stable resource ids for its onboarding, so the script taps fixed coordinates for a 1080x2400 screen: an unattended run on another image or density fails. A physical phone is not tested.
