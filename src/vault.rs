@@ -57,46 +57,64 @@ impl SecretStore for UnavailableStore {
     }
 }
 
-#[cfg(not(any(target_os = "android", target_os = "ios")))]
+#[cfg(not(target_os = "android"))]
 pub struct KeyringStore;
 
 #[cfg(not(any(target_os = "android", target_os = "ios")))]
+use keyring::{Entry, Error as KeyError};
+#[cfg(target_os = "ios")]
+use keyring_core::{Entry, Error as KeyError};
+
+#[cfg(target_os = "ios")]
+fn credential_entry(account: &str) -> Result<Entry> {
+    static STORE: std::sync::OnceLock<std::result::Result<(), String>> = std::sync::OnceLock::new();
+    STORE
+        .get_or_init(|| {
+            apple_native_keyring_store::protected::Store::new()
+                .map(|store| keyring_core::set_default_store(store))
+                .map_err(|e| e.to_string())
+        })
+        .clone()
+        .map_err(|e| anyhow!("credential store: {e}"))?;
+    Entry::new(SERVICE, account).map_err(|e| anyhow!("credential store: {e}"))
+}
+
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
+fn credential_entry(account: &str) -> Result<Entry> {
+    Entry::new(SERVICE, account).map_err(|e| anyhow!("credential store: {e}"))
+}
+
+#[cfg(not(target_os = "android"))]
 impl SecretStore for KeyringStore {
     fn name(&self) -> &'static str {
         "platform credential store"
     }
     fn get(&self, account: &str) -> Result<Option<String>> {
-        let entry =
-            keyring::Entry::new(SERVICE, account).map_err(|e| anyhow!("credential store: {e}"))?;
-        match entry.get_password() {
+        match credential_entry(account)?.get_password() {
             Ok(v) => Ok(Some(v)),
-            Err(keyring::Error::NoEntry) => Ok(None),
+            Err(KeyError::NoEntry) => Ok(None),
             Err(e) => Err(anyhow!("credential store: {e}")),
         }
     }
     fn set(&self, account: &str, secret: &str) -> Result<()> {
-        let entry =
-            keyring::Entry::new(SERVICE, account).map_err(|e| anyhow!("credential store: {e}"))?;
-        entry
+        credential_entry(account)?
             .set_password(secret)
             .map_err(|e| anyhow!("credential store: {e}"))
     }
     fn delete(&self, account: &str) -> Result<()> {
-        let entry =
-            keyring::Entry::new(SERVICE, account).map_err(|e| anyhow!("credential store: {e}"))?;
-        match entry.delete_credential() {
-            Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
+        match credential_entry(account)?.delete_credential() {
+            Ok(()) | Err(KeyError::NoEntry) => Ok(()),
             Err(e) => Err(anyhow!("credential store: {e}")),
         }
     }
 }
 
 pub fn platform_store() -> Box<dyn SecretStore> {
-    #[cfg(not(any(target_os = "android", target_os = "ios")))]
+    #[cfg(not(target_os = "android"))]
     {
         Box::new(KeyringStore)
     }
-    #[cfg(any(target_os = "android", target_os = "ios"))]
+    #[cfg(target_os = "android")]
     {
         Box::new(UnavailableStore {
             reason: "this platform has no credential store crate wired yet".to_string(),

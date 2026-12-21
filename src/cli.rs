@@ -109,6 +109,10 @@ pub enum AuthCommand {
         #[arg(long)]
         json: bool,
     },
+    Sign {
+        #[arg(long, default_value = "zap-glass sign check")]
+        content: String,
+    },
 }
 
 #[derive(Subcommand, Debug)]
@@ -225,6 +229,7 @@ pub fn run_auth(
     out: &mut dyn Write,
 ) -> Result<()> {
     use crate::auth::{parse_secret_key, render_status};
+    use crate::signer::Signer;
     match action {
         AuthCommand::Status { json } => {
             let s = auth.status()?;
@@ -265,6 +270,24 @@ pub fn run_auth(
             } else {
                 write!(out, "{}", render_status(&s))?;
             }
+        }
+        AuthCommand::Sign { content } => {
+            use nostr::event::{EventBuilder, FinalizeUnsignedEvent, Kind};
+            let Some(signer) = auth.local_signer()? else {
+                bail!("no local key to sign with");
+            };
+            let rt = tokio::runtime::Builder::new_current_thread()
+                .enable_all()
+                .build()?;
+            let event = rt.block_on(async {
+                let public = signer.public_key().await?;
+                let unsigned =
+                    EventBuilder::new(Kind::TextNote, content.as_str()).finalize_unsigned(public);
+                signer.sign_event(unsigned).await
+            })?;
+            event.verify()?;
+            tracing::info!(id = %event.id, "event signed");
+            writeln!(out, "{}", serde_json::to_string(&event)?)?;
         }
         AuthCommand::Logout { json } => {
             let had = auth.logout()?;

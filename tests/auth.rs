@@ -420,6 +420,25 @@ fn read_bunker_uri(stdout: std::process::ChildStdout) -> String {
 }
 
 #[test]
+fn auth_sign_signs_with_the_stored_local_key_and_fails_when_signed_out() {
+    let (_, nsec, _) = canary();
+    let auth = Auth::new(Box::new(MemoryStore::default()));
+    let mut out = Vec::new();
+    let sign = zap_glass::cli::AuthCommand::Sign {
+        content: "hello".to_string(),
+    };
+    let timeout = std::time::Duration::from_secs(1);
+    let err = zap_glass::cli::run_auth(&sign, &auth, timeout, &mut std::io::empty(), &mut out);
+    assert!(err.is_err());
+    auth.login_local(&parse_secret_key(&nsec).unwrap()).unwrap();
+    zap_glass::cli::run_auth(&sign, &auth, timeout, &mut std::io::empty(), &mut out).unwrap();
+    let event: nostr::event::Event = serde_json::from_slice(&out).unwrap();
+    event.verify().unwrap();
+    assert_eq!(event.content, "hello");
+    assert!(!String::from_utf8(out).unwrap().contains(&nsec));
+}
+
+#[test]
 fn the_vault_trait_object_is_usable_from_a_boxed_store() {
     let s: Box<dyn SecretStore> = Box::new(MemoryStore::default());
     s.set("a", "b").unwrap();
