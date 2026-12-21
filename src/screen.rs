@@ -1,5 +1,5 @@
 use glass_bench::core::SizeClass;
-use glass_bench::widgets::{Align, Id, Query, Responses, Space, Surface, Tree};
+use glass_bench::widgets::{Align, Id, Query, Responses, Space, Tree};
 
 pub const TAB_NAMES: [&str; 4] = ["Live", "Video", "Clips", "More"];
 pub const PLACEHOLDER_CARDS: usize = 12;
@@ -28,6 +28,10 @@ pub fn nav() -> Id {
 
 pub fn tab(i: usize) -> Id {
     Id::new("tab").index(i as u32)
+}
+
+pub fn thumb(i: usize) -> Id {
+    card(i).child("thumb")
 }
 
 pub fn card(i: usize) -> Id {
@@ -74,9 +78,7 @@ impl Shell {
         t.grid(class.columns() as u32).gap(Space::Md);
         for i in 0..PLACEHOLDER_CARDS {
             t.card(card(i)).gap(Space::Sm).align(Align::Stretch);
-            t.custom(card(i).child("thumb"), 0.0, THUMB_HEIGHT_DP)
-                .w(-1.0)
-                .surface(Surface::Track);
+            t.custom(thumb(i), 0.0, THUMB_HEIGHT_DP).w(-1.0);
             t.label(&format!("Placeholder stream {}", i + 1));
             t.label("Host name").dim();
             t.end();

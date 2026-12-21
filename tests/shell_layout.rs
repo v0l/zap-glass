@@ -4,7 +4,7 @@ use glass_bench::core::scale::MIN_TOUCH_DP;
 use glass_bench::widgets::{FixedMeasure, Look};
 use glass_bench::{Rect, Scale};
 use zap_glass::app::{App, scale_for};
-use zap_glass::screen::{list, nav, top_bar};
+use zap_glass::screen::{list, menu, nav, top_bar};
 
 const WIDTHS: [(f32, f32, SizeClass); 6] = [
     (390.0, 844.0, SizeClass::Compact),
@@ -26,6 +26,42 @@ fn app_at(w: f32, h: f32) -> App {
 
 fn rect(app: &App, id: glass_bench::widgets::Id) -> Rect {
     app.ui.responses.get(id).rect
+}
+
+#[test]
+fn every_control_is_inside_the_window_and_none_overlap() {
+    for (w, h, class) in WIDTHS {
+        let app = app_at(w, h);
+        let window = Rect::new(0.0, 0.0, w, h);
+        let cards: Vec<_> = (0..zap_glass::screen::PLACEHOLDER_CARDS)
+            .map(zap_glass::screen::card)
+            .collect();
+        let mut controls = Vec::new();
+        for (i, n) in app.ui.tree.nodes.iter().enumerate() {
+            if n.focusable() && n.rect.w > 0.0 && !cards.contains(&n.id) {
+                controls.push(Labelled::new(format!("{:?}#{i}", n.kind), n.rect));
+            }
+        }
+        for c in &controls {
+            assert!(
+                outside(c.value, window, 0.5).is_none(),
+                "{} {:?} outside the window at {w} ({})",
+                c.label,
+                c.value,
+                class.name()
+            );
+        }
+        assert!(
+            overlapping_pairs(&controls, 0.5).is_empty(),
+            "overlap at {w}"
+        );
+        let menu_present = app.ui.responses.get(menu()).rect.w > 0.0;
+        assert_eq!(
+            menu_present,
+            matches!(class, SizeClass::Medium | SizeClass::Expanded),
+            "menu button at {w}"
+        );
+    }
 }
 
 #[test]

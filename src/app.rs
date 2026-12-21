@@ -6,10 +6,10 @@ use glass_bench::core::SizeClass;
 use glass_bench::core::input::Event;
 use glass_bench::core::nav::NavStack;
 use glass_bench::render::image_out::write_png;
-use glass_bench::widgets::{FrameInfo, Look, Measurer, Query, Responses, Tree, Ui};
+use glass_bench::widgets::{FrameInfo, Id, Look, Measurer, Query, Responses, Tree, Ui};
 use glass_bench::{Gpu, Painter, Rect, Renderer, Scale};
 
-use crate::screen::Shell;
+use crate::screen::{PLACEHOLDER_CARDS, Shell, list, thumb};
 
 pub fn scale_for(width_px: f32, height_px: f32, factor: f32) -> Scale {
     let factor = if factor.is_finite() && factor > 0.0 {
@@ -70,7 +70,34 @@ impl App {
         );
         p.snapshot_backdrop();
         self.ui.paint(&mut p);
+        self.paint_thumbs(&mut p);
         p
+    }
+
+    fn node_rect(&self, id: Id) -> Rect {
+        self.ui
+            .tree
+            .find(id)
+            .map(|i| self.ui.tree.nodes[i as usize].rect)
+            .unwrap_or(Rect::new(0.0, 0.0, 0.0, 0.0))
+    }
+
+    fn paint_thumbs(&self, p: &mut Painter) {
+        let k = self.ui.scale.factor;
+        let theme = &self.ui.look.theme;
+        let view = self.node_rect(list());
+        for i in 0..PLACEHOLDER_CARDS {
+            let r = self.node_rect(thumb(i));
+            let top = r.y.max(view.y);
+            let bottom = r.bottom().min(view.bottom());
+            if r.w <= 0.0 || bottom <= top {
+                continue;
+            }
+            let rect = Rect::new(r.x * k, top * k, r.w * k, (bottom - top) * k);
+            let from = theme.paper.mix(theme.accent, 0.25);
+            let to = theme.paper.mix(theme.ink, 0.5);
+            p.gradient(rect, theme.radii.card * k, from, to, 135.0);
+        }
     }
 }
 
