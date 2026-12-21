@@ -108,8 +108,20 @@ pub enum Command {
         scale: f32,
         #[arg(long)]
         out: PathBuf,
-        #[arg(long, default_value = "home", help = "home, login or account")]
+        #[arg(long, default_value = "home", help = "home, login, account or watch")]
         view: String,
+        #[arg(
+            long,
+            value_name = "URL",
+            help = "Play this HLS URL through the stream page first"
+        )]
+        live: Option<String>,
+        #[arg(
+            long,
+            default_value_t = 5.0,
+            help = "Seconds to play before the still, with --live"
+        )]
+        seconds: f64,
         #[arg(long, help = "Use the software (CPU) adapter")]
         software: bool,
     },

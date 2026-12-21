@@ -11,12 +11,12 @@ use glass_bench::{Color, Gpu, Painter, Rect, Renderer, Scale, Theme};
 
 use crate::account_screen::{AccountScreen, qr_node};
 use crate::images::ImageStore;
-use crate::model::Stream;
-use crate::screen::{Page, Pane, Shell, Thumb, ThumbSource, View, list};
 use crate::lumina::LuminaPlayer;
+use crate::model::Stream;
 use crate::player_state::Event as PlayEvent;
-use crate::stream_page::{self, Watch};
+use crate::screen::{Page, Pane, Shell, Thumb, ThumbSource, View, list};
 use crate::session::Controller;
+use crate::stream_page::{self, Watch};
 use glass_bench::ui::qr::{QrModules, paint_qr, qr_size};
 
 pub fn scale_for(width_px: f32, height_px: f32, factor: f32) -> Scale {
@@ -231,13 +231,22 @@ impl App {
         let (playing, muted, volume) = {
             let s = &self.watch.as_ref().unwrap().state;
             (
-                matches!(s.phase, crate::player_state::Phase::Playing | crate::player_state::Phase::Buffering { .. } | crate::player_state::Phase::Opening),
+                matches!(
+                    s.phase,
+                    crate::player_state::Phase::Playing
+                        | crate::player_state::Phase::Buffering { .. }
+                        | crate::player_state::Phase::Opening
+                ),
                 s.muted,
                 s.volume,
             )
         };
         if r.clicked(stream_page::play()) {
-            sends.push(if playing { PlayEvent::Pause } else { PlayEvent::Play });
+            sends.push(if playing {
+                PlayEvent::Pause
+            } else {
+                PlayEvent::Play
+            });
         }
         if r.clicked(stream_page::mute()) {
             sends.push(PlayEvent::SetMuted(!muted));
@@ -296,7 +305,9 @@ impl App {
                     w.opened = true;
                 }
             } else if self.player.is_some() {
-                self.send(PlayEvent::Failed("this stream has no playable address".to_string()));
+                self.send(PlayEvent::Failed(
+                    "this stream has no playable address".to_string(),
+                ));
                 if let Some(w) = self.watch.as_mut() {
                     w.opened = true;
                 }
@@ -330,7 +341,10 @@ impl App {
         }
         let px = Rect::new(area.x * k, area.y * k, area.w * k, area.h * k);
         let radius = self.ui.look.theme.radii.card * k;
-        p.fill(px, radius, Color::new(0.0, 0.0, 0.0, 1.0));
+        let live = self.player.as_ref().is_some_and(|p| p.has_picture());
+        if !live {
+            p.fill(px, radius, Color::new(0.0, 0.0, 0.0, 1.0));
+        }
         let Some(rend) = r else { return };
         if w.canned
             && let Some(c) = &self.canned
@@ -343,29 +357,71 @@ impl App {
                 let aspect = size.0 as f32 / size.1 as f32;
                 let fit_w = px.w.min(px.h * aspect);
                 let fit_h = fit_w / aspect;
-                let at = Rect::new(px.x + (px.w - fit_w) / 2.0, px.y + (px.h - fit_h) / 2.0, fit_w, fit_h);
-                p.image_cover(id, size, at, 0.0, (0.5, 0.5), Color::new(1.0, 1.0, 1.0, 1.0));
+                let at = Rect::new(
+                    px.x + (px.w - fit_w) / 2.0,
+                    px.y + (px.h - fit_h) / 2.0,
+                    fit_w,
+                    fit_h,
+                );
+                p.image_cover(
+                    id,
+                    size,
+                    at,
+                    0.0,
+                    (0.5, 0.5),
+                    Color::new(1.0, 1.0, 1.0, 1.0),
+                );
             }
         }
         if let Some(player) = &self.player {
             player.set_area(px);
             if player.has_picture() {
                 rend.set_video(Some(player.layer()));
-                rend.set_holes(&[(1, px)]);
             } else {
                 rend.set_video(None);
-                rend.set_holes(&[]);
             }
         }
     }
 
-    pub fn paint(&mut self, width_px: f32, height_px: f32, mut r: Option<&mut Renderer>) -> Painter {
+    fn live_hole(&self) -> Option<Rect> {
+        self.watch.as_ref()?;
+        if !self.player.as_ref().is_some_and(|p| p.has_picture()) {
+            return None;
+        }
+        let a = self.node_rect(stream_page::video_area());
+        let k = self.ui.scale.factor;
+        (a.w > 0.0).then(|| Rect::new(a.x * k, a.y * k, a.w * k, a.h * k))
+    }
+
+    pub fn paint(
+        &mut self,
+        width_px: f32,
+        height_px: f32,
+        mut r: Option<&mut Renderer>,
+    ) -> Painter {
         let mut p = Painter::new(width_px, height_px);
-        p.fill(
-            Rect::new(0.0, 0.0, width_px, height_px),
-            0.0,
-            self.ui.look.theme.ink,
-        );
+        let hole = self.live_hole();
+        let full = Rect::new(0.0, 0.0, width_px, height_px);
+        let ink = self.ui.look.theme.ink;
+        match hole {
+            Some(h) => {
+                let (top, bottom) = (h.y.max(0.0), h.bottom().min(height_px));
+                let (left, right) = (h.x.max(0.0), h.right().min(width_px));
+                p.fill(Rect::new(0.0, 0.0, width_px, top), 0.0, ink);
+                p.fill(
+                    Rect::new(0.0, bottom, width_px, height_px - bottom),
+                    0.0,
+                    ink,
+                );
+                p.fill(Rect::new(0.0, top, left, bottom - top), 0.0, ink);
+                p.fill(
+                    Rect::new(right, top, width_px - right, bottom - top),
+                    0.0,
+                    ink,
+                );
+            }
+            None => p.fill(full, 0.0, ink),
+        }
         p.snapshot_backdrop();
         self.ui.paint(&mut p);
         self.paint_thumbs(&mut p, r.as_deref_mut());
@@ -506,6 +562,48 @@ pub struct StillRequest<'a> {
     pub now: u64,
     pub image_dir: Option<&'a Path>,
     pub view: StillView,
+    pub live: Option<Live<'a>>,
+}
+
+pub struct Live<'a> {
+    pub url: &'a str,
+    pub seconds: f64,
+}
+
+pub fn live_stream(url: &str) -> Stream {
+    Stream {
+        id: crate::screen::SAMPLE_STREAM_ID.to_string(),
+        d: "live".to_string(),
+        host: "0".repeat(64),
+        title: "Local live stream".to_string(),
+        summary: "Played through the lumina-video layer".to_string(),
+        image: None,
+        status: crate::model::Status::Live,
+        watching: Some(1),
+        starts: 0,
+        created_at: 0,
+        tags: vec!["test".to_string()],
+        playable: true,
+        content_warning: false,
+        streaming: Some(url.to_string()),
+        recording: None,
+    }
+}
+
+pub fn play_live(r: &mut Renderer, app: &mut App, w: u32, h: u32, secs: f64) -> Result<()> {
+    app.resize(scale_for(w as f32, h as f32, app.ui.scale.factor));
+    app.ensure_player(&r.gpu.clone());
+    let end = std::time::Instant::now() + std::time::Duration::from_secs_f64(secs);
+    let mut last = std::time::Instant::now();
+    while std::time::Instant::now() < end {
+        let dt = last.elapsed().as_secs_f32();
+        last = std::time::Instant::now();
+        app.frame(&[], dt, r);
+        let p = app.paint(w as f32, h as f32, Some(r));
+        r.render(&p)?;
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
+    Ok(())
 }
 
 pub fn write_still(gpu: Arc<Gpu>, req: StillRequest) -> Result<()> {
@@ -515,6 +613,9 @@ pub fn write_still(gpu: Arc<Gpu>, req: StillRequest) -> Result<()> {
     app.show(req.view);
     if let Some(dir) = req.image_dir {
         app.images = Some(ImageStore::new(dir, &r));
+    }
+    if let Some(l) = &req.live {
+        play_live(&mut r, &mut app, req.width, req.height, l.seconds)?;
     }
     let (w, h, rgba) = still(&mut r, &mut app, req.width, req.height)?;
     write_png(req.out, w, h, &rgba)

@@ -16,9 +16,9 @@ pub mod paths;
 pub mod play;
 pub mod player_state;
 pub mod screen;
-pub mod stream_page;
 pub mod session;
 pub mod signer;
+pub mod stream_page;
 pub mod vault;
 pub mod window;
 
@@ -165,6 +165,8 @@ fn dispatch(cli: Cli) -> Result<()> {
             scale,
             out,
             view,
+            live,
+            seconds,
             software,
         } => {
             let view = match view.as_str() {
@@ -183,7 +185,10 @@ fn dispatch(cli: Cli) -> Result<()> {
                 None => Vec::new(),
             };
             let now = now.unwrap_or_else(|| events.iter().map(|e| e.created_at).max().unwrap_or(0));
-            let streams = model::streams_from(&events);
+            let streams = match &live {
+                Some(u) => vec![app::live_stream(u)],
+                None => model::streams_from(&events),
+            };
             tracing::info!(
                 page = page.name(),
                 events = events.len(),
@@ -205,6 +210,7 @@ fn dispatch(cli: Cli) -> Result<()> {
                     now,
                     image_dir: images.as_deref(),
                     view,
+                    live: live.as_deref().map(|url| app::Live { url, seconds }),
                 },
             )?;
             println!(
