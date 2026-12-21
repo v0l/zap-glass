@@ -168,6 +168,36 @@ impl Auth {
         })
     }
 
+    #[cfg(target_os = "android")]
+    pub async fn login_nip55(&self, package: &str, timeout: Duration) -> Result<PublicKey> {
+        let bridge = std::sync::Arc::new(crate::android::AndroidBridge::new(package, timeout));
+        let signer = crate::signer::Nip55Signer::connect(bridge.clone()).await?;
+        let public = signer.public_key().await?;
+        self.login_android(&public, &bridge.package())?;
+        Ok(public)
+    }
+
+    #[cfg(not(target_os = "android"))]
+    pub async fn login_nip55(&self, _package: &str, _timeout: Duration) -> Result<PublicKey> {
+        bail!("NIP-55 signer apps exist only on Android")
+    }
+
+    pub fn signer(&self, timeout: Duration) -> Result<Box<dyn Signer>> {
+        if let Some(s) = self.local_signer()? {
+            return Ok(Box::new(s));
+        }
+        if let Some(s) = self.remote_signer(timeout)? {
+            return Ok(Box::new(s));
+        }
+        #[cfg(target_os = "android")]
+        if let Some(Blob::Nip55 { pubkey, package }) = self.read()? {
+            let user = PublicKey::parse(&pubkey).map_err(|_| anyhow!("bad stored key"))?;
+            let bridge = std::sync::Arc::new(crate::android::AndroidBridge::new(&package, timeout));
+            return Ok(Box::new(crate::signer::Nip55Signer::resume(bridge, user)));
+        }
+        Err(anyhow!("no signer for this session"))
+    }
+
     pub fn login_android(&self, pubkey: &PublicKey, package: &str) -> Result<()> {
         self.write(&Blob::Nip55 {
             pubkey: pubkey.to_hex(),

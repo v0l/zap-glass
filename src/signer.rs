@@ -197,6 +197,8 @@ impl<B: IntentBridge> Signer for Nip55Signer<B> {
         Ok(self.user)
     }
     async fn sign_event(&self, unsigned: UnsignedEvent) -> Result<Event> {
+        let mut unsigned = unsigned;
+        unsigned.ensure_id();
         let json = unsigned.as_json();
         let result = self
             .bridge

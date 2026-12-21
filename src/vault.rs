@@ -116,8 +116,6 @@ pub fn platform_store() -> Box<dyn SecretStore> {
     }
     #[cfg(target_os = "android")]
     {
-        Box::new(UnavailableStore {
-            reason: "this platform has no credential store crate wired yet".to_string(),
-        })
+        Box::new(crate::android::KeystoreStore)
     }
 }

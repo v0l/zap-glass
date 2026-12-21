@@ -425,6 +425,7 @@ fn auth_sign_signs_with_the_stored_local_key_and_fails_when_signed_out() {
     let auth = Auth::new(Box::new(MemoryStore::default()));
     let mut out = Vec::new();
     let sign = zap_glass::cli::AuthCommand::Sign {
+        kind: 1,
         content: "hello".to_string(),
     };
     let timeout = std::time::Duration::from_secs(1);
@@ -443,4 +444,57 @@ fn the_vault_trait_object_is_usable_from_a_boxed_store() {
     let s: Box<dyn SecretStore> = Box::new(MemoryStore::default());
     s.set("a", "b").unwrap();
     assert_eq!(s.get("a").unwrap().as_deref(), Some("b"));
+}
+
+struct RecordingBridge {
+    keys: Keys,
+    seen: Arc<Mutex<Vec<String>>>,
+}
+
+#[async_trait::async_trait]
+impl zap_glass::signer::IntentBridge for RecordingBridge {
+    async fn call(
+        &self,
+        request: zap_glass::signer::Nip55Request,
+        payload: &str,
+        _peer: Option<&nostr::key::PublicKey>,
+        _user: Option<&nostr::key::PublicKey>,
+    ) -> anyhow::Result<String> {
+        use zap_glass::signer::Nip55Request::*;
+        match request {
+            GetPublicKey => Ok(self.keys.public_key().to_hex()),
+            SignEvent => {
+                self.seen.lock().unwrap().push(payload.to_string());
+                let unsigned = nostr::event::UnsignedEvent::from_json(payload)?;
+                Ok(LocalSigner::new(self.keys.clone())
+                    .sign_event(unsigned)
+                    .await?
+                    .as_json())
+            }
+            _ => anyhow::bail!("unused"),
+        }
+    }
+}
+
+#[test]
+fn the_nip55_sign_request_carries_the_event_id() {
+    let rt = tokio::runtime::Builder::new_current_thread()
+        .build()
+        .unwrap();
+    rt.block_on(async {
+        let seen = Arc::new(Mutex::new(Vec::new()));
+        let keys = Keys::generate();
+        let bridge = RecordingBridge {
+            keys: keys.clone(),
+            seen: seen.clone(),
+        };
+        let signer = zap_glass::signer::Nip55Signer::connect(bridge)
+            .await
+            .unwrap();
+        let unsigned = EventBuilder::new(Kind::TextNote, "hi").finalize_unsigned(keys.public_key());
+        let event = signer.sign_event(unsigned).await.unwrap();
+        event.verify().unwrap();
+        let sent: serde_json::Value = serde_json::from_str(&seen.lock().unwrap()[0]).unwrap();
+        assert!(sent["id"].as_str().is_some_and(|i| i.len() == 64));
+    });
 }

@@ -3,9 +3,17 @@
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-feature android:glEsVersion="0x00030000" android:required="false"/>
     <uses-feature android:name="android.hardware.vulkan.version" android:version="0x400003" android:required="false"/>
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <category android:name="android.intent.category.BROWSABLE"/>
+            <data android:scheme="nostrsigner"/>
+        </intent>
+    </queries>
     <application
+        android:name="stream.zap.glass.GlueApp"
         android:label="zap.stream"
-        android:hasCode="false"
+        android:hasCode="true"
         android:debuggable="@DEBUGGABLE@"
         android:extractNativeLibs="false">
         <activity
@@ -19,5 +27,14 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <activity
+            android:name="stream.zap.glass.SignerActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
     </application>
+    <instrumentation
+        android:name="stream.zap.glass.ProofInstrumentation"
+        android:targetPackage="stream.zap.glass"
+        android:label="zap-glass proof"/>
 </manifest>
