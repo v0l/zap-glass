@@ -27,14 +27,60 @@ pub enum Phase {
     Failed { reason: String },
 }
 
+impl Phase {
+    pub fn name(&self) -> &'static str {
+        match self {
+            Phase::Idle => "idle",
+            Phase::Opening => "opening",
+            Phase::Buffering { .. } => "buffering",
+            Phase::Playing => "playing",
+            Phase::Paused => "paused",
+            Phase::Ended => "ended",
+            Phase::Failed { .. } => "failed",
+        }
+    }
+
+    pub fn samples() -> Vec<Phase> {
+        vec![
+            Phase::Idle,
+            Phase::Opening,
+            Phase::Buffering {
+                reason: "the network is not keeping up".to_string(),
+            },
+            Phase::Playing,
+            Phase::Paused,
+            Phase::Ended,
+            Phase::Failed {
+                reason: "open: 404".to_string(),
+            },
+        ]
+    }
+}
+
+pub const PHASE_NAMES: [&str; 7] = [
+    "idle",
+    "opening",
+    "buffering",
+    "playing",
+    "paused",
+    "ended",
+    "failed",
+];
+
 #[derive(Clone, Debug, PartialEq)]
 pub enum Event {
     Open,
-    Opened { video: bool, qualities: Vec<Quality> },
+    Opened {
+        video: bool,
+        qualities: Vec<Quality>,
+    },
     Ladder(Vec<Quality>),
     Frame,
     Underrun,
-    Stalled { waited: Duration, bound: Duration },
+    Stalled {
+        waited: Duration,
+        bound: Duration,
+    },
     Failed(String),
     EndOfStream,
     Play,
@@ -101,7 +147,11 @@ impl PlayerState {
     }
 
     pub fn audio_only(&self) -> bool {
-        !self.video && matches!(self.phase, Phase::Playing | Phase::Paused | Phase::Buffering { .. })
+        !self.video
+            && matches!(
+                self.phase,
+                Phase::Playing | Phase::Paused | Phase::Buffering { .. }
+            )
     }
 
     pub fn busy(&self) -> bool {
@@ -119,7 +169,10 @@ impl PlayerState {
             Event::Opened { video, qualities } => {
                 if matches!(self.phase, Phase::Opening) {
                     self.video = video;
-                    if self.quality.is_some_and(|q| !qualities.iter().any(|x| x.index == q)) {
+                    if self
+                        .quality
+                        .is_some_and(|q| !qualities.iter().any(|x| x.index == q))
+                    {
                         self.quality = None;
                     }
                     self.qualities = qualities;
@@ -141,7 +194,10 @@ impl PlayerState {
                 }
             }
             Event::Ladder(qualities) => {
-                if self.quality.is_some_and(|q| !qualities.iter().any(|x| x.index == q)) {
+                if self
+                    .quality
+                    .is_some_and(|q| !qualities.iter().any(|x| x.index == q))
+                {
                     self.quality = None;
                 }
                 self.qualities = qualities;
@@ -260,11 +316,20 @@ mod tests {
     fn events() -> Vec<Event> {
         vec![
             Event::Open,
-            Event::Opened { video: true, qualities: ladder() },
-            Event::Opened { video: false, qualities: Vec::new() },
+            Event::Opened {
+                video: true,
+                qualities: ladder(),
+            },
+            Event::Opened {
+                video: false,
+                qualities: Vec::new(),
+            },
             Event::Frame,
             Event::Underrun,
-            Event::Stalled { waited: Duration::from_secs(9), bound: Duration::from_secs(5) },
+            Event::Stalled {
+                waited: Duration::from_secs(9),
+                bound: Duration::from_secs(5),
+            },
             Event::Failed("network".to_string()),
             Event::EndOfStream,
             Event::Play,
@@ -285,7 +350,10 @@ mod tests {
 
     impl Lcg {
         fn next(&mut self) -> usize {
-            self.0 = self.0.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            self.0 = self
+                .0
+                .wrapping_mul(6364136223846793005)
+                .wrapping_add(1442695040888963407);
             (self.0 >> 33) as usize
         }
     }
@@ -293,7 +361,10 @@ mod tests {
     fn check(s: &PlayerState) {
         assert!(s.volume <= 100);
         if let Some(q) = s.quality {
-            assert!(s.qualities.iter().any(|x| x.index == q), "quality {q} not in ladder");
+            assert!(
+                s.qualities.iter().any(|x| x.index == q),
+                "quality {q} not in ladder"
+            );
         }
         if s.volume > 0 && s.muted {
             return;
@@ -341,7 +412,10 @@ mod tests {
     fn a_stall_past_the_bound_reopens_and_counts() {
         let mut s = PlayerState::default();
         s.apply(Event::Open);
-        s.apply(Event::Opened { video: true, qualities: ladder() });
+        s.apply(Event::Opened {
+            video: true,
+            qualities: ladder(),
+        });
         s.apply(Event::Frame);
         assert_eq!(s.phase, Phase::Playing);
         let fx = s.apply(Event::Stalled {
@@ -357,7 +431,10 @@ mod tests {
     fn no_video_is_an_honest_audio_only_state() {
         let mut s = PlayerState::default();
         s.apply(Event::Open);
-        s.apply(Event::Opened { video: false, qualities: Vec::new() });
+        s.apply(Event::Opened {
+            video: false,
+            qualities: Vec::new(),
+        });
         assert!(s.audio_only());
         assert!(!s.shows_picture());
         s.apply(Event::Frame);
@@ -379,9 +456,15 @@ mod tests {
     fn unknown_quality_is_refused_and_known_is_applied() {
         let mut s = PlayerState::default();
         s.apply(Event::Open);
-        s.apply(Event::Opened { video: true, qualities: ladder() });
+        s.apply(Event::Opened {
+            video: true,
+            qualities: ladder(),
+        });
         assert!(s.apply(Event::SelectQuality(Some(7))).is_empty());
-        assert_eq!(s.apply(Event::SelectQuality(Some(2))), vec![Effect::SetQuality(Some(2))]);
+        assert_eq!(
+            s.apply(Event::SelectQuality(Some(2))),
+            vec![Effect::SetQuality(Some(2))]
+        );
         assert_eq!(ladder()[2].label(), "480p");
     }
 }

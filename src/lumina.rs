@@ -1,6 +1,6 @@
-use crate::player_state::{Effect, Event};
 #[cfg(target_os = "linux")]
 use crate::player_state::Quality;
+use crate::player_state::{Effect, Event};
 
 #[cfg(target_os = "linux")]
 mod desktop {
@@ -8,8 +8,8 @@ mod desktop {
     use std::sync::{Arc, Mutex};
     use std::time::{Duration, Instant};
 
-    use glass_bench::render::{Gpu, SCENE_FORMAT, VideoLayer};
     use glass_bench::Rect;
+    use glass_bench::render::{Gpu, SCENE_FORMAT, VideoLayer};
     use lumina_video_core::audio_output::set_null_output;
     use lumina_video_core::frame_queue::{AudioThread, VideoTimeline};
     use lumina_video_core::gpu_video::{ColorParams, VideoRenderer, VideoTexture};
@@ -40,7 +40,9 @@ mod desktop {
 
         fn draw(&self, pass: &mut wgpu::RenderPass<'_>, width: f32, height: f32) {
             let Ok(s) = self.shared.lock() else { return };
-            let Some(tex) = s.texture.as_ref() else { return };
+            let Some(tex) = s.texture.as_ref() else {
+                return;
+            };
             if s.area.w < 1.0 || s.area.h < 1.0 {
                 return;
             }
@@ -105,7 +107,8 @@ mod desktop {
 
     impl LuminaPlayer {
         pub fn new(gpu: Arc<Gpu>) -> Result<Self, String> {
-            let renderer = VideoRenderer::new(&gpu.device, SCENE_FORMAT).map_err(|e| e.to_string())?;
+            let renderer =
+                VideoRenderer::new(&gpu.device, SCENE_FORMAT).map_err(|e| e.to_string())?;
             Ok(LuminaPlayer {
                 gpu,
                 shared: Arc::new(Mutex::new(Shared {
@@ -134,6 +137,10 @@ mod desktop {
             })
         }
 
+        pub fn set_null_audio(&mut self, on: bool) {
+            self.null_audio = on;
+        }
+
         pub fn layer(&self) -> Arc<dyn VideoLayer + Send + Sync> {
             Arc::new(Layer {
                 gpu: self.gpu.clone(),
@@ -152,11 +159,17 @@ mod desktop {
         }
 
         pub fn close(&mut self) {
-            if let Some(mut c) = self.core.take() {
-                c.stop_and_join_threads();
-            }
-            if let Some(mut a) = self.audio.take() {
-                a.stop_and_join();
+            let core = self.core.take();
+            let audio = self.audio.take();
+            if core.is_some() || audio.is_some() {
+                std::thread::spawn(move || {
+                    if let Some(mut c) = core {
+                        c.stop_and_join_threads();
+                    }
+                    if let Some(mut a) = audio {
+                        a.stop_and_join();
+                    }
+                });
             }
             if let Ok(mut s) = self.shared.lock() {
                 s.texture = None;
@@ -199,7 +212,10 @@ mod desktop {
         }
 
         fn height_of(&self, index: u32) -> Option<u32> {
-            self.variants.iter().find(|v| v.index == index).and_then(|v| v.height)
+            self.variants
+                .iter()
+                .find(|v| v.index == index)
+                .and_then(|v| v.height)
         }
 
         pub fn apply(&mut self, fx: Vec<Effect>) {
@@ -313,7 +329,8 @@ mod desktop {
             }
             self.opening = false;
             if let VideoState::Error(e) = core.state().clone() {
-                let no_video = matches!(&e, VideoError::OpenFailed(m) if m.contains("No video stream"));
+                let no_video =
+                    matches!(&e, VideoError::OpenFailed(m) if m.contains("No video stream"));
                 if no_video && self.start_audio_only() {
                     self.core = None;
                     self.video = false;
@@ -370,7 +387,9 @@ mod desktop {
         }
 
         fn tick_video(&mut self, out: &mut Vec<Event>) {
-            let Some(core) = self.core.as_mut() else { return };
+            let Some(core) = self.core.as_mut() else {
+                return;
+            };
             let frame = core.poll_new_frame();
             core.sync_metadata_from_decode_thread();
             if let Some(frame) = frame {
