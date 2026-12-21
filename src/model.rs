@@ -79,6 +79,8 @@ pub struct RawEvent {
     pub tags: Vec<Vec<String>>,
     #[serde(default)]
     pub content: String,
+    #[serde(default)]
+    pub sig: String,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -263,6 +265,7 @@ mod tests {
                 .map(|t| t.iter().map(|s| s.to_string()).collect())
                 .collect(),
             content: String::new(),
+            sig: String::new(),
         }
     }
 

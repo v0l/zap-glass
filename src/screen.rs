@@ -3,13 +3,15 @@ use std::collections::BTreeMap;
 use glass_bench::core::SizeClass;
 use glass_bench::widgets::{Align, Id, Query, Responses, Space, Tree};
 
+use crate::account_screen::AccountScreen;
 use crate::model::{
     CATEGORIES, FEED_WINDOW_SECS, Sorted, Status, Stream, category, category_live_count,
     pick_featured, sort_streams,
 };
 
-pub const PAGE_NAMES: [&str; 5] = ["home", "category", "tag", "search", "streams"];
-pub const TAB_NAMES: [&str; 2] = ["Streams", "Categories"];
+pub const PAGE_NAMES: [&str; 6] = ["home", "category", "tag", "search", "streams", "account"];
+pub const ACCOUNT_TAB: usize = 2;
+pub const TAB_NAMES: [&str; 3] = ["Streams", "Categories", "You"];
 pub const RAIL_WIDTH_DP: f32 = 208.0;
 pub const CONTENT_MAX_DP: f32 = 1560.0;
 pub const TILE_ASPECT: f32 = 16.0 / 9.0;
@@ -25,6 +27,7 @@ pub enum Page {
     Category(String),
     Tag(String),
     Search(String),
+    Account,
 }
 
 impl Page {
@@ -35,6 +38,7 @@ impl Page {
             Page::CategoryIndex | Page::Category(_) => "category",
             Page::Tag(_) => "tag",
             Page::Search(_) => "search",
+            Page::Account => "account",
         }
     }
 
@@ -49,6 +53,7 @@ impl Page {
             },
             "tag" => Page::Tag(arg?),
             "search" => Page::Search(arg.unwrap_or_default()),
+            "account" => Page::Account,
             _ => return None,
         })
     }
@@ -56,6 +61,7 @@ impl Page {
     pub fn tab(&self) -> usize {
         match self {
             Page::CategoryIndex | Page::Category(_) => 1,
+            Page::Account => ACCOUNT_TAB,
             _ => 0,
         }
     }
@@ -141,6 +147,29 @@ pub fn featured_thumb() -> Id {
     Id::new("featured-thumb")
 }
 
+pub struct Pane<'a> {
+    pub thumbs: &'a mut Vec<Thumb>,
+    pub account: &'a mut AccountScreen,
+}
+
+pub struct Section<'a> {
+    heading: &'a str,
+    items: &'a [Stream],
+    start: usize,
+    loading: bool,
+}
+
+impl<'a> Section<'a> {
+    pub fn new(heading: &'a str, items: &'a [Stream], start: usize, loading: bool) -> Self {
+        Section {
+            heading,
+            items,
+            start,
+            loading,
+        }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Shell {
     pub page: Page,
@@ -165,6 +194,10 @@ impl Shell {
         if r.clicked(tab(1)) || (r.changed(nav()) && r.index(nav()) == 1) {
             self.page = Page::CategoryIndex;
         }
+        if r.clicked(tab(ACCOUNT_TAB)) || (r.changed(nav()) && r.index(nav()) == ACCOUNT_TAB as u32)
+        {
+            self.page = Page::Account;
+        }
         for (i, c) in CATEGORIES.iter().enumerate() {
             if r.clicked(chip(i + 1)) || r.clicked(tile(i)) {
                 self.page = Page::Category(c.id.to_string());
@@ -184,32 +217,46 @@ impl Shell {
     pub fn build(
         &mut self,
         t: &mut Tree,
-        r: &Responses,
-        q: &Query,
+        input: (&Responses, &Query),
         class: SizeClass,
         view: &View,
-        thumbs: &mut Vec<Thumb>,
+        pane: &mut Pane,
     ) {
+        let (r, q) = input;
         self.apply(r, q);
-        thumbs.clear();
+        pane.thumbs.clear();
         let mut view = view.clone();
         view.page = self.page.clone();
         if class.side_nav() {
             t.row().align_self(Align::Stretch, Align::Stretch);
             self.rail(t);
-            self.main(t, class, &view, thumbs);
+            self.main(t, input, class, &view, pane);
             t.end();
         } else {
             t.col().align_self(Align::Stretch, Align::Stretch);
-            self.main(t, class, &view, thumbs);
+            self.main(t, input, class, &view, pane);
             self.bottom_nav(t, view.page.tab());
             t.end();
         }
     }
 
-    fn main(&self, t: &mut Tree, class: SizeClass, view: &View, thumbs: &mut Vec<Thumb>) {
+    fn main(
+        &self,
+        t: &mut Tree,
+        input: (&Responses, &Query),
+        class: SizeClass,
+        view: &View,
+        pane: &mut Pane,
+    ) {
+        let (r, q) = input;
+        let Pane { thumbs, account } = pane;
         t.col().expand().align(Align::Stretch);
         self.top_bar(t, class);
+        if view.page == Page::Account {
+            account.build(t, r, q, class);
+            t.end();
+            return;
+        }
         t.scroll(list()).expand();
         t.col()
             .pad(Space::Md)
@@ -222,6 +269,7 @@ impl Shell {
             Page::Category(id) => self.category_detail(t, class, view, id, thumbs),
             Page::Tag(tag) => self.tag_page(t, class, view, tag, thumbs),
             Page::Search(term) => self.search_page(t, class, view, term, thumbs),
+            Page::Account => {}
         }
         t.end();
         t.end();
@@ -238,11 +286,8 @@ impl Shell {
             t,
             class,
             view,
-            "Live",
-            &sorted.live,
-            0,
+            Section::new("Live", &sorted.live, 0, view.loading),
             thumbs,
-            view.loading,
         );
     }
 
@@ -294,7 +339,13 @@ impl Shell {
             .filter(|s| s.has_any_tag(c.tags))
             .cloned()
             .collect();
-        self.section(t, class, view, "Live now", &items, 0, thumbs, view.loading);
+        self.section(
+            t,
+            class,
+            view,
+            Section::new("Live now", &items, 0, view.loading),
+            thumbs,
+        );
     }
 
     fn tag_page(
@@ -312,7 +363,13 @@ impl Shell {
             .into_iter()
             .filter(|s| s.tags.iter().any(|x| x.eq_ignore_ascii_case(tag)))
             .collect();
-        self.section(t, class, view, "Live", &items, 0, thumbs, view.loading);
+        self.section(
+            t,
+            class,
+            view,
+            Section::new("Live", &items, 0, view.loading),
+            thumbs,
+        );
     }
 
     fn search_page(
@@ -342,7 +399,13 @@ impl Shell {
             if items.is_empty() {
                 continue;
             }
-            at = self.section(t, class, view, name, &items, at, thumbs, false);
+            at = self.section(
+                t,
+                class,
+                view,
+                Section::new(name, &items, at, false),
+                thumbs,
+            );
         }
         if at == 0 {
             t.label("Nothing found").dim();
@@ -393,18 +456,20 @@ impl Shell {
         t.end();
     }
 
-    #[allow(clippy::too_many_arguments)]
     fn section(
         &self,
         t: &mut Tree,
         class: SizeClass,
         view: &View,
-        heading: &str,
-        items: &[Stream],
-        start: usize,
+        sec: Section,
         thumbs: &mut Vec<Thumb>,
-        loading: bool,
     ) -> usize {
+        let Section {
+            heading,
+            items,
+            start,
+            loading,
+        } = sec;
         t.label(heading).text_size(22.0);
         if items.is_empty() {
             t.label(if loading {

@@ -13,6 +13,7 @@ pub struct Options {
     pub software: bool,
     pub size: Option<(u32, u32)>,
     pub frames: Option<u32>,
+    pub controller: Option<crate::session::Controller>,
 }
 
 struct Shell {
@@ -74,8 +75,12 @@ pub fn run(opts: Options, event_loop: Option<EventLoop<()>>) -> Result<()> {
         opts.size.map_or(600.0, |s| s.1 as f32),
         opts.scale_override.unwrap_or(1.0),
     );
+    let mut app = App::new(look_named(&opts.theme), scale);
+    if let Some(c) = opts.controller {
+        app.attach(c);
+    }
     let shell = Shell {
-        app: App::new(look_named(&opts.theme), scale),
+        app,
         scale_override: opts.scale_override,
         queue: Vec::new(),
         first: true,

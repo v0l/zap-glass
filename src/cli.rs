@@ -58,8 +58,8 @@ pub enum Command {
         #[arg(
             long,
             value_name = "URL",
-            required = true,
-            help = "Repeat for several relays"
+            required = false,
+            help = "Repeat for several relays, default the relays setting"
         )]
         relay: Vec<String>,
         #[arg(long, default_value_t = 30311)]
@@ -108,6 +108,8 @@ pub enum Command {
         scale: f32,
         #[arg(long)]
         out: PathBuf,
+        #[arg(long, default_value = "home", help = "home, login or account")]
+        view: String,
         #[arg(long, help = "Use the software (CPU) adapter")]
         software: bool,
     },
@@ -116,10 +118,41 @@ pub enum Command {
         #[arg(short = 'n', long, default_value_t = 40)]
         lines: usize,
     },
+    #[command(about = "Sign in and out, and show the signed in account")]
+    Auth {
+        #[command(subcommand)]
+        action: AuthCommand,
+    },
     #[command(about = "Read and change settings in the config store")]
     Config {
         #[command(subcommand)]
         action: ConfigCommand,
+    },
+}
+
+#[derive(Subcommand, Debug)]
+pub enum AuthCommand {
+    Status {
+        #[arg(long)]
+        json: bool,
+    },
+    Login {
+        #[arg(
+            long,
+            value_name = "URL",
+            help = "A bunker:// URL from a remote signer"
+        )]
+        bunker: Option<String>,
+        #[arg(long, help = "Read an nsec or hex key from standard input")]
+        nsec_stdin: bool,
+        #[arg(long, help = "Make a new local key")]
+        generate: bool,
+        #[arg(long)]
+        json: bool,
+    },
+    Logout {
+        #[arg(long)]
+        json: bool,
     },
 }
 
@@ -219,10 +252,18 @@ pub fn render_check(r: &CheckReport) -> String {
     s
 }
 
+pub fn relay_settings(store: &dyn ConfigStore) -> Result<(Vec<String>, std::time::Duration)> {
+    let relays = crate::config::parse_relays(&get_effective(store, "account.relays")?)?;
+    let secs: u64 = get_effective(store, "account.relay_timeout_secs")?.parse()?;
+    Ok((relays, std::time::Duration::from_secs(secs)))
+}
+
 pub fn run_images(
     fixture: &std::path::Path,
     dir: &std::path::Path,
     max: Option<usize>,
+    timeout: std::time::Duration,
+    max_texture_side: u32,
 ) -> Result<()> {
     let events = read_fixture(fixture)?;
     let streams = crate::model::streams_from(&events);
@@ -245,7 +286,8 @@ pub fn run_images(
             ok += 1;
             continue;
         }
-        match crate::images::download(u, crate::fetch::WEB_APP_FETCH_TIMEOUT) {
+        match crate::images::download(u, timeout, crate::images::max_image_bytes(max_texture_side))
+        {
             Ok(b) => {
                 std::fs::write(&path, b)?;
                 ok += 1;
@@ -279,15 +321,28 @@ struct EventsOut<'a> {
     events: &'a [crate::model::RawEvent],
 }
 
-pub fn run_events(
-    relays: &[String],
-    kind: u16,
-    limit: Option<u64>,
-    tag: Option<String>,
-    search: Option<String>,
-    json: bool,
-    out_file: Option<&std::path::Path>,
-) -> Result<()> {
+pub struct EventsRequest<'a> {
+    pub relays: &'a [String],
+    pub kind: u16,
+    pub limit: Option<u64>,
+    pub tag: Option<String>,
+    pub search: Option<String>,
+    pub json: bool,
+    pub out_file: Option<&'a std::path::Path>,
+    pub timeout: std::time::Duration,
+}
+
+pub fn run_events(req: EventsRequest) -> Result<()> {
+    let EventsRequest {
+        relays,
+        kind,
+        limit,
+        tag,
+        search,
+        json,
+        out_file,
+        timeout,
+    } = req;
     if kind != crate::model::LIVE_EVENT_KIND {
         bail!(
             "only kind {} is read in this slice",
@@ -296,7 +351,7 @@ pub fn run_events(
     }
     let urls: Vec<&str> = relays.iter().map(String::as_str).collect();
     let (mut events, reports) =
-        crate::fetch::fetch_all(&urls, tag.as_deref(), search.as_deref(), limit)?;
+        crate::fetch::fetch_all(&urls, tag.as_deref(), search.as_deref(), limit, timeout)?;
     events.sort_by(|a, b| a.id.cmp(&b.id));
     if let Some(path) = out_file {
         std::fs::write(path, serde_json::to_string_pretty(&events)?)
@@ -347,6 +402,73 @@ pub fn open_store(paths: &Paths) -> Result<RedbStore> {
     let store = RedbStore::open(&paths.store())?;
     store.seed_once(&paths.seed_file())?;
     Ok(store)
+}
+
+pub fn run_auth(
+    action: &AuthCommand,
+    auth: &crate::auth::Auth,
+    timeout: std::time::Duration,
+    input: &mut dyn std::io::Read,
+    out: &mut dyn Write,
+) -> Result<()> {
+    use crate::auth::{parse_secret_key, render_status};
+    match action {
+        AuthCommand::Status { json } => {
+            let s = auth.status()?;
+            if *json {
+                writeln!(out, "{}", serde_json::to_string_pretty(&s)?)?;
+            } else {
+                write!(out, "{}", render_status(&s))?;
+            }
+        }
+        AuthCommand::Login {
+            bunker,
+            nsec_stdin,
+            generate,
+            json,
+        } => {
+            let chosen = [bunker.is_some(), *nsec_stdin, *generate]
+                .iter()
+                .filter(|b| **b)
+                .count();
+            if chosen != 1 {
+                bail!("choose exactly one of --bunker, --nsec-stdin or --generate");
+            }
+            if let Some(uri) = bunker {
+                let rt = tokio::runtime::Builder::new_multi_thread()
+                    .enable_all()
+                    .build()?;
+                rt.block_on(auth.login_bunker(uri, timeout))?;
+            } else if *nsec_stdin {
+                let mut text = String::new();
+                input.read_to_string(&mut text)?;
+                auth.login_local(&parse_secret_key(&text)?)?;
+            } else {
+                auth.generate()?;
+            }
+            let s = auth.status()?;
+            if *json {
+                writeln!(out, "{}", serde_json::to_string_pretty(&s)?)?;
+            } else {
+                write!(out, "{}", render_status(&s))?;
+            }
+        }
+        AuthCommand::Logout { json } => {
+            let had = auth.logout()?;
+            if *json {
+                writeln!(
+                    out,
+                    "{}",
+                    serde_json::json!({ "signed_in": false, "was_signed_in": had })
+                )?;
+            } else if had {
+                writeln!(out, "signed out")?;
+            } else {
+                writeln!(out, "was not signed in")?;
+            }
+        }
+    }
+    Ok(())
 }
 
 pub fn run_config(

@@ -75,6 +75,7 @@ pub fn raw(e: &Event) -> RawEvent {
         kind: e.kind.as_u16(),
         tags: e.tags.iter().map(|t| t.clone().to_vec()).collect(),
         content: e.content.clone(),
+        sig: e.sig.to_string(),
     }
 }
 
@@ -189,14 +190,29 @@ pub fn fetch_all(
     let now = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)?
         .as_secs();
+    fetch_all_at(relays, tag, search, limit, timeout, now)
+}
+
+pub fn fetch_all_at(
+    relays: &[&str],
+    tag: Option<&str>,
+    search: Option<&str>,
+    limit: Option<u64>,
+    timeout: Duration,
+    now: u64,
+) -> Result<(Vec<RawEvent>, Vec<FetchReport>)> {
     let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
     let rt = tokio::runtime::Builder::new_multi_thread()
         .worker_threads(2)
         .enable_all()
         .build()?;
     let results = rt.block_on(async {
-        futures::future::join_all(relays.iter().map(|r| fetch_one(r, tag, search, now, limit, timeout)))
-            .await
+        futures::future::join_all(
+            relays
+                .iter()
+                .map(|r| fetch_one(r, tag, search, now, limit, timeout)),
+        )
+        .await
     });
     let mut seen = std::collections::BTreeSet::new();
     let mut all = Vec::new();

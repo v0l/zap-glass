@@ -17,7 +17,29 @@ pub struct Setting {
     pub help: &'static str,
 }
 
-pub const SETTINGS_LIST: [Setting; 3] = [
+pub const WEB_APP_DEFAULT_RELAYS: &str = "wss://relay.snort.social,wss://nos.lol,wss://relay.damus.io,wss://nostr.wine,wss://relay.primal.net,wss://relay.fountain.fm,wss://relay.divine.video/";
+
+pub const SETTINGS_LIST: [Setting; 7] = [
+    Setting {
+        key: "account.relays",
+        default: WEB_APP_DEFAULT_RELAYS,
+        help: "comma separated relay URLs for browsing, the profile and follows; the default is defaultRelays in the web app src/const.ts line 43",
+    },
+    Setting {
+        key: "account.relay_timeout_secs",
+        default: "10",
+        help: "seconds to wait for relays when loading or publishing, a number above zero",
+    },
+    Setting {
+        key: "auth.signer_timeout_secs",
+        default: "120",
+        help: "seconds to wait for a remote signer to answer, a number above zero",
+    },
+    Setting {
+        key: "ui.language",
+        default: "en",
+        help: "interface language code",
+    },
     Setting {
         key: "ui.theme",
         default: "zap_stream",
@@ -46,6 +68,19 @@ pub fn validate(key: &str, value: &str) -> Result<()> {
     match key {
         "ui.theme" if matches!(value, "zap_stream" | "cinema" | "daylight") => Ok(()),
         "ui.theme" => bail!("ui.theme must be zap_stream, cinema or daylight, not {value:?}"),
+        "account.relays" => parse_relays(value).map(|_| ()),
+        "account.relay_timeout_secs" => match value.parse::<u64>() {
+            Ok(v) if v > 0 => Ok(()),
+            _ => {
+                bail!("account.relay_timeout_secs must be a whole number above zero, not {value:?}")
+            }
+        },
+        "auth.signer_timeout_secs" => match value.parse::<u64>() {
+            Ok(v) if v > 0 => Ok(()),
+            _ => bail!("auth.signer_timeout_secs must be a whole number above zero, not {value:?}"),
+        },
+        "ui.language" if !value.is_empty() => Ok(()),
+        "ui.language" => bail!("ui.language must not be empty"),
         "ui.scale" if value == "auto" => Ok(()),
         "ui.scale" => match value.parse::<f32>() {
             Ok(v) if v.is_finite() && v > 0.0 => Ok(()),
@@ -55,6 +90,22 @@ pub fn validate(key: &str, value: &str) -> Result<()> {
         "log.level" => bail!("log.level must be error, warn, info, debug or trace, not {value:?}"),
         other => bail!("unknown setting {other:?}"),
     }
+}
+
+pub fn parse_relays(value: &str) -> Result<Vec<String>> {
+    let list: Vec<String> = value
+        .split(',')
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty())
+        .collect();
+    if list.is_empty() {
+        bail!("account.relays needs at least one relay URL");
+    }
+    for url in &list {
+        nostr::types::url::RelayUrl::parse(url)
+            .map_err(|e| anyhow::anyhow!("account.relays has a bad URL {url:?}: {e}"))?;
+    }
+    Ok(list)
 }
 
 pub fn effective(store: &dyn ConfigStore) -> Result<BTreeMap<String, String>> {

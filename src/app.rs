@@ -9,9 +9,12 @@ use glass_bench::render::image_out::write_png;
 use glass_bench::widgets::{FrameInfo, Id, Look, Measurer, Query, Responses, Tree, Ui};
 use glass_bench::{Color, Gpu, Painter, Rect, Renderer, Scale, Theme};
 
+use crate::account_screen::{AccountScreen, qr_node};
 use crate::images::ImageStore;
 use crate::model::Stream;
-use crate::screen::{Page, Shell, Thumb, ThumbSource, View, list};
+use crate::screen::{Page, Pane, Shell, Thumb, ThumbSource, View, list};
+use crate::session::Controller;
+use glass_bench::ui::qr::{QrModules, paint_qr, qr_size};
 
 pub fn scale_for(width_px: f32, height_px: f32, factor: f32) -> Scale {
     let factor = if factor.is_finite() && factor > 0.0 {
@@ -41,6 +44,8 @@ pub struct App {
     pub view: View,
     pub thumbs: Vec<Thumb>,
     pub images: Option<ImageStore>,
+    pub account: AccountScreen,
+    pub controller: Option<Controller>,
 }
 
 impl App {
@@ -56,6 +61,36 @@ impl App {
             view: View::new(page, streams, now),
             thumbs: Vec::new(),
             images: None,
+            account: AccountScreen::default(),
+            controller: None,
+        }
+    }
+
+    pub fn attach(&mut self, controller: Controller) {
+        self.account.session = controller.session_view();
+        self.account.store_name = controller.auth().store_name().to_string();
+        self.controller = Some(controller);
+    }
+
+    pub fn show_qr(&mut self, text: &str) {
+        self.account.qr = QrModules::new(text);
+    }
+
+    fn on_account(&self) -> bool {
+        self.shell.page == Page::Account
+    }
+
+    fn follow_qr(&mut self) {
+        let wanted = self.on_account() && self.account.session.is_none();
+        let Some(c) = &self.controller else { return };
+        if wanted && self.account.qr.is_none() && !self.account.qr_dismissed {
+            self.account.qr = c.start_qr().and_then(|t| QrModules::new(&t));
+            self.account.qr_dismissed = self.account.qr.is_none();
+        } else if !wanted && self.account.qr.is_some() {
+            c.cancel_qr();
+            self.account.qr = None;
+        } else if !wanted {
+            self.account.qr_dismissed = false;
         }
     }
 
@@ -90,12 +125,22 @@ impl App {
     pub fn frame(&mut self, events: &[Event], dt: f32, meas: &mut dyn Measurer) -> FrameInfo {
         let class = self.class();
         self.view.tile_w = self.tile_width_dp();
+        if let Some(c) = &self.controller {
+            c.pump(&mut self.account);
+        }
+        self.follow_qr();
         let shell = &mut self.shell;
         let view = &self.view;
         let thumbs = &mut self.thumbs;
-        let mut build =
-            |t: &mut Tree, r: &Responses, q: &Query| shell.build(t, r, q, class, view, thumbs);
+        let account = &mut self.account;
+        let mut build = |t: &mut Tree, r: &Responses, q: &Query| {
+            let mut pane = Pane { thumbs, account };
+            shell.build(t, (r, q), class, view, &mut pane)
+        };
         let info = self.ui.frame(&mut self.nav, events, dt, meas, &mut build);
+        if let Some(c) = &self.controller {
+            c.pump(&mut self.account);
+        }
         self.view.page = self.shell.page.clone();
         info
     }
@@ -110,7 +155,24 @@ impl App {
         p.snapshot_backdrop();
         self.ui.paint(&mut p);
         self.paint_thumbs(&mut p, r);
+        self.paint_qr(&mut p);
         p
+    }
+
+    fn paint_qr(&self, p: &mut Painter) {
+        let Some(qr) = &self.account.qr else { return };
+        if !self.on_account() || self.account.session.is_some() {
+            return;
+        }
+        let r = self.node_rect(qr_node());
+        if r.w <= 0.0 {
+            return;
+        }
+        let k = self.ui.scale.factor;
+        let side = (r.w * k).min(r.h * k);
+        let shown = qr_size(qr, side, 1.0);
+        let at = (r.x * k + (r.w * k - shown) / 2.0, r.y * k);
+        paint_qr(p, qr, at, side, 1.0);
     }
 
     fn node_rect(&self, id: Id) -> Rect {
@@ -163,6 +225,36 @@ impl App {
     }
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum StillView {
+    Home,
+    Login,
+    Account,
+}
+
+impl App {
+    pub fn show(&mut self, view: StillView) {
+        if view == StillView::Home {
+            return;
+        }
+        self.shell.page = Page::Account;
+        self.view.page = Page::Account;
+        if view == StillView::Login {
+            let sample = vec!["ws://127.0.0.1:7777".to_string()];
+            if let Ok((uri, _)) = crate::auth::Auth::client_flow(&sample) {
+                self.show_qr(&uri.to_string());
+            }
+        }
+        if view == StillView::Account {
+            self.account.session = Some(crate::account_screen::SessionView {
+                method: "local".to_string(),
+                npub: "npub1demo".to_string(),
+            });
+        }
+        self.account.set_profile(crate::account::Profile::default());
+    }
+}
+
 pub fn still(
     r: &mut Renderer,
     app: &mut App,
@@ -188,12 +280,14 @@ pub struct StillRequest<'a> {
     pub streams: Vec<Stream>,
     pub now: u64,
     pub image_dir: Option<&'a Path>,
+    pub view: StillView,
 }
 
 pub fn write_still(gpu: Arc<Gpu>, req: StillRequest) -> Result<()> {
     let mut r = Renderer::new(gpu)?;
     let scale = scale_for(req.width as f32, req.height as f32, req.factor);
     let mut app = App::with_view(look_named(req.theme), scale, req.page, req.streams, req.now);
+    app.show(req.view);
     if let Some(dir) = req.image_dir {
         app.images = Some(ImageStore::new(dir, &r));
     }

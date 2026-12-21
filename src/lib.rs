@@ -1,4 +1,7 @@
+pub mod account;
+pub mod account_screen;
 pub mod app;
+pub mod auth;
 pub mod cli;
 pub mod config;
 pub mod fetch;
@@ -8,6 +11,9 @@ pub mod logging;
 pub mod model;
 pub mod paths;
 pub mod screen;
+pub mod session;
+pub mod signer;
+pub mod vault;
 pub mod window;
 
 use anyhow::{Context, Result};
@@ -65,7 +71,16 @@ fn dispatch(cli: Cli) -> Result<()> {
         }
         Command::Images { fixture, dir, max } => {
             let _guard = logging::init(&paths.logs(), "info", false)?;
-            cli::run_images(&fixture, &dir, max)
+            let store = cli::open_store(&paths)?;
+            let (_, timeout) = cli::relay_settings(&store)?;
+            let (gpu, _) = gpu::open(false).or_else(|_| gpu::open(true))?;
+            let side = gpu.device.limits().max_texture_dimension_2d;
+            tracing::info!(
+                max_texture_side = side,
+                source = "adapter limits",
+                "image byte bound"
+            );
+            cli::run_images(&fixture, &dir, max, timeout, side)
         }
         Command::Events {
             relay,
@@ -77,7 +92,19 @@ fn dispatch(cli: Cli) -> Result<()> {
             out,
         } => {
             let _guard = logging::init(&paths.logs(), "info", false)?;
-            cli::run_events(&relay, kind, limit, tag, search, json, out.as_deref())
+            let store = cli::open_store(&paths)?;
+            let (configured, timeout) = cli::relay_settings(&store)?;
+            let relay = if relay.is_empty() { configured } else { relay };
+            cli::run_events(cli::EventsRequest {
+                relays: &relay,
+                kind,
+                limit,
+                tag,
+                search,
+                json,
+                out_file: out.as_deref(),
+                timeout,
+            })
         }
         Command::Still {
             page,
@@ -89,8 +116,15 @@ fn dispatch(cli: Cli) -> Result<()> {
             height,
             scale,
             out,
+            view,
             software,
         } => {
+            let view = match view.as_str() {
+                "home" => app::StillView::Home,
+                "login" => app::StillView::Login,
+                "account" => app::StillView::Account,
+                other => anyhow::bail!("unknown view {other:?}, use home, login or account"),
+            };
             let store = cli::open_store(&paths)?;
             let theme = get_effective(&store, "ui.theme")?;
             let page = screen::Page::parse(&page, arg.as_deref())
@@ -121,6 +155,7 @@ fn dispatch(cli: Cli) -> Result<()> {
                     streams,
                     now,
                     image_dir: images.as_deref(),
+                    view,
                 },
             )?;
             println!(
@@ -134,6 +169,19 @@ fn dispatch(cli: Cli) -> Result<()> {
                 println!("{l}");
             }
             Ok(())
+        }
+        Command::Auth { action } => {
+            let store = cli::open_store(&paths)?;
+            let secs: u64 = get_effective(&store, "auth.signer_timeout_secs")?.parse()?;
+            let vault = vault::platform_store();
+            let auth = auth::Auth::new(vault);
+            cli::run_auth(
+                &action,
+                &auth,
+                std::time::Duration::from_secs(secs),
+                &mut std::io::stdin(),
+                &mut std::io::stdout(),
+            )
         }
         Command::Config { action } => {
             let store = cli::open_store(&paths)?;
@@ -188,6 +236,15 @@ pub fn run_gui(
         "auto" => None,
         v => v.parse::<f32>().ok(),
     };
+    let secs: u64 = values["auth.signer_timeout_secs"].parse()?;
+    let relay_secs: u64 = values["account.relay_timeout_secs"].parse()?;
+    let relays = config::parse_relays(&values["account.relays"])?;
+    let controller = session::Controller::new(
+        auth::Auth::new(vault::platform_store()),
+        std::time::Duration::from_secs(secs),
+        std::time::Duration::from_secs(relay_secs),
+        relays,
+    )?;
     window::run(
         window::Options {
             theme: values["ui.theme"].clone(),
@@ -195,6 +252,7 @@ pub fn run_gui(
             software: args.software,
             size: args.size,
             frames: args.frames,
+            controller: Some(controller),
         },
         event_loop,
     )
