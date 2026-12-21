@@ -31,16 +31,8 @@ fn have(tool: &str) -> bool {
         .unwrap_or(false)
 }
 
-fn loopback_only(urls: &[String]) {
-    for u in urls {
-        let parsed = url::Url::parse(u).unwrap();
-        let host = parsed.host_str().unwrap();
-        assert!(
-            host == "127.0.0.1" || host == "localhost" || host == "[::1]" || host == "::1",
-            "a test config holds a non loopback relay {u}"
-        );
-    }
-}
+mod common;
+use common::loopback_only;
 
 struct LocalRelay {
     child: Child,
@@ -99,7 +91,7 @@ fn the_default_relays_are_public_so_every_test_must_override_them() {
         .unwrap()
         .default;
     let list = parse_relays(default).unwrap();
-    assert_eq!(list.len(), 3);
+    assert_eq!(list.len(), 7);
     let result = std::panic::catch_unwind(|| loopback_only(&list));
     assert!(result.is_err(), "the guard must reject the public defaults");
     loopback_only(&["ws://127.0.0.1:7777".to_string()]);
