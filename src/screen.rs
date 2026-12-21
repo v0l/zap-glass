@@ -12,7 +12,8 @@ use crate::model::{
 pub const PAGE_NAMES: [&str; 7] = [
     "home", "category", "tag", "search", "streams", "account", "stream",
 ];
-pub const SAMPLE_STREAM_ID: &str = "12903c1c23ffd5bff499cf4287d034e2b7539dd27ea428d189be7b7c354dc451";
+pub const SAMPLE_STREAM_ID: &str =
+    "12903c1c23ffd5bff499cf4287d034e2b7539dd27ea428d189be7b7c354dc451";
 pub const ACCOUNT_TAB: usize = 2;
 pub const TAB_NAMES: [&str; 3] = ["Streams", "Categories", "You"];
 pub const RAIL_WIDTH_DP: f32 = 208.0;
@@ -270,7 +271,11 @@ impl Shell {
         pane: &mut Pane,
     ) {
         let (r, q) = input;
-        let Pane { thumbs, account, watch } = pane;
+        let Pane {
+            thumbs,
+            account,
+            watch,
+        } = pane;
         t.col().expand().align(Align::Stretch);
         self.top_bar(t, class);
         if let Page::Stream(id) = &view.page {

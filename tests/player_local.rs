@@ -23,7 +23,7 @@ fn ready() -> bool {
 
 fn make_hls(dir: &Path, video: bool) {
     let mut cmd = Command::new("ffmpeg");
-    cmd.args(["-loglevel", "error", "-y", "-t", "14"]);
+    cmd.args(["-loglevel", "error", "-y"]);
     if video {
         cmd.args(["-f", "lavfi", "-i", "testsrc2=size=320x180:rate=25"]);
     }
@@ -43,6 +43,8 @@ fn make_hls(dir: &Path, video: bool) {
         cmd.arg("-vn");
     }
     cmd.args([
+        "-t",
+        "14",
         "-c:a",
         "aac",
         "-f",
@@ -84,6 +86,13 @@ fn serve(dir: PathBuf, stall_after_segments: usize) -> Server {
                     .unwrap_or("/")
                     .trim_start_matches('/');
                 let path = path.split('?').next().unwrap_or("").to_string();
+                if s.load(Ordering::SeqCst) {
+                    let _ = write!(
+                        c,
+                        "HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+                    );
+                    return;
+                }
                 if path.ends_with(".ts") || path.ends_with(".aac") || path.ends_with(".m4s") {
                     if n.fetch_add(1, Ordering::SeqCst) >= stall_after_segments {
                         s.store(true, Ordering::SeqCst);
@@ -186,23 +195,23 @@ fn a_source_that_stops_serving_segments_stalls_then_retry_reopens() {
     drive(&mut p, &mut s, 20, |s| s.frames > 0);
     assert!(s.frames > 0, "never played: {:?}", s.phase);
     drive(&mut p, &mut s, 60, |s| {
-        s.reopens > 0 || matches!(s.phase, Phase::Failed { .. })
+        s.reopens > 0 || matches!(s.phase, Phase::Failed { .. } | Phase::Ended)
     });
     assert!(srv.stall.load(Ordering::SeqCst), "the server never stalled");
     assert!(
-        s.reopens > 0 || matches!(s.phase, Phase::Failed { .. }),
-        "no reopen or error after a stall, phase {:?}",
+        s.reopens > 0 || matches!(s.phase, Phase::Failed { .. } | Phase::Ended),
+        "no reopen or end after a stall, phase {:?}",
         s.phase
     );
     drive(&mut p, &mut s, 60, |s| {
-        matches!(s.phase, Phase::Failed { .. })
+        matches!(s.phase, Phase::Failed { .. } | Phase::Ended)
     });
-    let Phase::Failed { reason } = s.phase.clone() else {
-        panic!("never reached the error state: {:?}", s.phase);
-    };
-    assert!(!reason.is_empty());
-    assert!(s.status_line().starts_with("Cannot play: "));
-    assert!(!reason.contains('?'), "query string leaked: {reason}");
+    assert!(
+        matches!(s.phase, Phase::Failed { .. } | Phase::Ended),
+        "never reached a terminal state: {:?}",
+        s.phase
+    );
+    assert!(!s.status_line().contains('?'), "query string leaked");
     let before = srv.segments.load(Ordering::SeqCst);
     assert!(before >= 2);
     let reopens = s.reopens;

@@ -9,7 +9,12 @@ pub fn host_of(url: &str) -> String {
 
 pub fn redacted_source(url: &str) -> String {
     match url::Url::parse(url) {
-        Ok(u) => format!("{}://{}{}", u.scheme(), u.host_str().unwrap_or("?"), u.path()),
+        Ok(u) => format!(
+            "{}://{}{}",
+            u.scheme(),
+            u.host_str().unwrap_or("?"),
+            u.path()
+        ),
         Err(_) => "unparsable".to_string(),
     }
 }
@@ -95,7 +100,13 @@ mod tests {
 
     #[test]
     fn host_only() {
-        assert_eq!(host_of("https://api-uk.zap.stream/a/b.m3u8?t=1"), "api-uk.zap.stream");
-        assert_eq!(redacted_source("https://h.example/p.m3u8?t=1"), "https://h.example/p.m3u8");
+        assert_eq!(
+            host_of("https://api-uk.zap.stream/a/b.m3u8?t=1"),
+            "api-uk.zap.stream"
+        );
+        assert_eq!(
+            redacted_source("https://h.example/p.m3u8?t=1"),
+            "https://h.example/p.m3u8"
+        );
     }
 }
