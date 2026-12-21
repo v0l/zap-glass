@@ -1,0 +1,219 @@
+#![cfg(target_os = "linux")]
+
+use std::io::{Read, Write};
+use std::net::TcpListener;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::time::{Duration, Instant};
+
+use zap_glass::lumina::LuminaPlayer;
+use zap_glass::player_state::{Phase, PlayerState};
+
+const SOFTWARE_ICD: &str = "/usr/share/vulkan/icd.d/lvp_icd.json";
+
+fn ready() -> bool {
+    Path::new(SOFTWARE_ICD).exists()
+        && Command::new("ffmpeg")
+            .arg("-version")
+            .output()
+            .is_ok_and(|o| o.status.success())
+}
+
+fn make_hls(dir: &Path, video: bool) {
+    let mut cmd = Command::new("ffmpeg");
+    cmd.args(["-loglevel", "error", "-y", "-t", "14"]);
+    if video {
+        cmd.args(["-f", "lavfi", "-i", "testsrc2=size=320x180:rate=25"]);
+    }
+    cmd.args(["-f", "lavfi", "-i", "sine"]);
+    if video {
+        cmd.args([
+            "-c:v",
+            "libx264",
+            "-preset",
+            "ultrafast",
+            "-g",
+            "50",
+            "-sc_threshold",
+            "0",
+        ]);
+    } else {
+        cmd.arg("-vn");
+    }
+    cmd.args([
+        "-c:a",
+        "aac",
+        "-f",
+        "hls",
+        "-hls_time",
+        "2",
+        "-hls_list_size",
+        "0",
+        "-hls_flags",
+        "omit_endlist",
+    ]);
+    cmd.arg(dir.join("live.m3u8"));
+    assert!(cmd.status().unwrap().success());
+}
+
+struct Server {
+    port: u16,
+    stall: Arc<AtomicBool>,
+    segments: Arc<AtomicUsize>,
+}
+
+fn serve(dir: PathBuf, stall_after_segments: usize) -> Server {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = listener.local_addr().unwrap().port();
+    let stall = Arc::new(AtomicBool::new(false));
+    let segments = Arc::new(AtomicUsize::new(0));
+    let (s, n) = (stall.clone(), segments.clone());
+    std::thread::spawn(move || {
+        for conn in listener.incoming() {
+            let Ok(mut c) = conn else { continue };
+            let (dir, s, n) = (dir.clone(), s.clone(), n.clone());
+            std::thread::spawn(move || {
+                let mut buf = [0u8; 2048];
+                let got = c.read(&mut buf).unwrap_or(0);
+                let head = String::from_utf8_lossy(&buf[..got]).to_string();
+                let path = head
+                    .split_whitespace()
+                    .nth(1)
+                    .unwrap_or("/")
+                    .trim_start_matches('/');
+                let path = path.split('?').next().unwrap_or("").to_string();
+                if path.ends_with(".ts") || path.ends_with(".aac") || path.ends_with(".m4s") {
+                    if n.fetch_add(1, Ordering::SeqCst) >= stall_after_segments {
+                        s.store(true, Ordering::SeqCst);
+                        let _ = write!(
+                            c,
+                            "HTTP/1.1 503 Service Unavailable\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+                        );
+                        return;
+                    }
+                }
+                match std::fs::read(dir.join(&path)) {
+                    Ok(body) => {
+                        let ct = if path.ends_with(".m3u8") {
+                            "application/vnd.apple.mpegurl"
+                        } else {
+                            "video/mp2t"
+                        };
+                        let _ = write!(
+                            c,
+                            "HTTP/1.1 200 OK\r\nContent-Type: {ct}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                            body.len()
+                        );
+                        let _ = c.write_all(&body);
+                    }
+                    Err(_) => {
+                        let _ = write!(
+                            c,
+                            "HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+                        );
+                    }
+                }
+            });
+        }
+    });
+    Server {
+        port,
+        stall,
+        segments,
+    }
+}
+
+fn player() -> LuminaPlayer {
+    let gpu = Arc::new(glass_bench::Gpu::software().unwrap());
+    let mut p = LuminaPlayer::new(gpu).unwrap();
+    p.set_null_audio(true);
+    p
+}
+
+fn drive(
+    p: &mut LuminaPlayer,
+    s: &mut PlayerState,
+    secs: u64,
+    until: impl Fn(&PlayerState) -> bool,
+) {
+    let end = Instant::now() + Duration::from_secs(secs);
+    while Instant::now() < end && !until(s) {
+        for e in p.tick() {
+            eprintln!("event {e:?} phase {:?}", s.phase);
+            let fx = s.apply(e);
+            p.apply(fx);
+        }
+        std::thread::sleep(Duration::from_millis(10));
+    }
+}
+
+#[test]
+fn a_source_with_no_video_track_is_the_audio_only_state() {
+    if !ready() {
+        return;
+    }
+    let dir = tempfile::tempdir().unwrap();
+    make_hls(dir.path(), false);
+    let srv = serve(dir.path().to_path_buf(), usize::MAX);
+    let mut p = player();
+    let mut s = PlayerState::default();
+    p.open(&format!("http://127.0.0.1:{}/live.m3u8", srv.port), None);
+    let fx = s.apply(zap_glass::player_state::Event::Open);
+    p.apply(fx);
+    drive(&mut p, &mut s, 30, |s| {
+        s.audio_only() && s.phase == Phase::Playing
+    });
+    assert!(!s.video, "{:?}", s.phase);
+    assert!(s.audio_only(), "{:?}", s.phase);
+    assert_eq!(s.status_line(), "Playing audio only");
+}
+
+#[test]
+fn a_source_that_stops_serving_segments_stalls_then_retry_reopens() {
+    if !ready() {
+        return;
+    }
+    let dir = tempfile::tempdir().unwrap();
+    make_hls(dir.path(), true);
+    let srv = serve(dir.path().to_path_buf(), 2);
+    let mut p = player();
+    let mut s = PlayerState::default();
+    p.open(&format!("http://127.0.0.1:{}/live.m3u8", srv.port), None);
+    let fx = s.apply(zap_glass::player_state::Event::Open);
+    p.apply(fx);
+    drive(&mut p, &mut s, 20, |s| s.frames > 0);
+    assert!(s.frames > 0, "never played: {:?}", s.phase);
+    drive(&mut p, &mut s, 60, |s| {
+        s.reopens > 0 || matches!(s.phase, Phase::Failed { .. })
+    });
+    assert!(srv.stall.load(Ordering::SeqCst), "the server never stalled");
+    assert!(
+        s.reopens > 0 || matches!(s.phase, Phase::Failed { .. }),
+        "no reopen or error after a stall, phase {:?}",
+        s.phase
+    );
+    drive(&mut p, &mut s, 60, |s| {
+        matches!(s.phase, Phase::Failed { .. })
+    });
+    let Phase::Failed { reason } = s.phase.clone() else {
+        panic!("never reached the error state: {:?}", s.phase);
+    };
+    assert!(!reason.is_empty());
+    assert!(s.status_line().starts_with("Cannot play: "));
+    assert!(!reason.contains('?'), "query string leaked: {reason}");
+    let before = srv.segments.load(Ordering::SeqCst);
+    assert!(before >= 2);
+    let reopens = s.reopens;
+    let fx = s.apply(zap_glass::player_state::Event::Retry);
+    assert_eq!(s.phase, Phase::Opening);
+    assert_eq!(s.reopens, reopens + 1);
+    assert_eq!(fx.len(), 1);
+    p.apply(fx);
+    drive(&mut p, &mut s, 30, |s| s.phase != Phase::Opening);
+    assert!(
+        srv.segments.load(Ordering::SeqCst) > before || matches!(s.phase, Phase::Failed { .. }),
+        "retry did not reach the source"
+    );
+}
