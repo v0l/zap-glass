@@ -99,6 +99,25 @@ fn nothing_sticks_out_sideways_and_controls_do_not_overlap() {
 }
 
 #[test]
+fn the_full_window_video_takes_what_the_controls_leave() {
+    use zap_glass::stream_page::controls_id;
+    for (w, h, _) in SIZES {
+        let mut app = app_at(w, h);
+        app.watch.as_mut().unwrap().theatre = true;
+        let mut m = FixedMeasure::default();
+        for _ in 0..4 {
+            app.frame(&[], 1.0 / 60.0, &mut m);
+        }
+        let v = rect(&app, video_area());
+        let c = rect(&app, controls_id());
+        assert!(v.h > 0.0 && c.h > 0.0, "{w}: video {v:?} controls {c:?}");
+        assert!(c.y >= v.bottom() - 0.5, "controls under the video at {w}");
+        assert!(c.bottom() <= h + 0.5, "controls inside the window at {w}");
+        assert!(v.bottom() + c.h <= h + 0.5, "{w}");
+    }
+}
+
+#[test]
 fn a_canned_frame_paints_at_every_size() {
     for (w, h, _) in SIZES {
         let mut app = app_at(w, h);

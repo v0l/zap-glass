@@ -12,7 +12,6 @@ pub const VIDEO_ASPECT: f32 = 16.0 / 9.0;
 pub const MAX_XL_VIDEO_MAX_H_30_DVH: f32 = 0.30;
 pub const XL_VIDEO_MAX_H_72_DVH: f32 = 0.72;
 pub const XL_P_6_GAP_6_DP: f32 = 24.0;
-pub const CONTROLS_RESERVE_DP: f32 = 140.0;
 
 pub fn video_area() -> Id {
     Id::new("stream-video")
@@ -40,6 +39,9 @@ pub fn retry() -> Id {
 }
 pub fn follow() -> Id {
     Id::new("stream-follow")
+}
+pub fn controls_id() -> Id {
+    Id::new("stream-controls")
 }
 pub fn chat() -> Id {
     Id::new("stream-chat")
@@ -99,7 +101,7 @@ pub fn build(t: &mut Tree, l: &Layout, stream: Option<&Stream>, watch: Option<&W
     let side = l.class.side_nav() && !w.theatre;
     if w.theatre {
         t.col().expand().gap(Space::Sm).align(Align::Stretch);
-        video(t, (l.size_dp.1 - CONTROLS_RESERVE_DP).max(120.0), w);
+        video(t, None, w);
         controls(t, w);
         t.end();
         return;
@@ -112,7 +114,7 @@ pub fn build(t: &mut Tree, l: &Layout, stream: Option<&Stream>, watch: Option<&W
             .gap(Space::Md)
             .align(Align::Stretch);
         t.col().expand().gap(Space::Sm).align(Align::Stretch);
-        video(t, h, w);
+        video(t, Some(h), w);
         controls(t, w);
         t.scroll(list()).expand();
         t.col().gap(Space::Md).pad(Space::Sm).align(Align::Stretch);
@@ -124,7 +126,7 @@ pub fn build(t: &mut Tree, l: &Layout, stream: Option<&Stream>, watch: Option<&W
         t.end();
     } else {
         t.col().expand().align(Align::Stretch);
-        video(t, h, w);
+        video(t, Some(h), w);
         t.col().pad(Space::Sm).align(Align::Stretch);
         controls(t, w);
         t.end();
@@ -138,9 +140,17 @@ pub fn build(t: &mut Tree, l: &Layout, stream: Option<&Stream>, watch: Option<&W
     }
 }
 
-fn video(t: &mut Tree, h: f32, w: &Watch) {
-    t.stack().align(Align::Stretch);
-    t.custom(video_area(), 0.0, h).w(-1.0);
+fn video(t: &mut Tree, h: Option<f32>, w: &Watch) {
+    match h {
+        Some(h) => {
+            t.stack().align(Align::Stretch);
+            t.custom(video_area(), 0.0, h).w(-1.0);
+        }
+        None => {
+            t.stack().expand().align(Align::Stretch);
+            t.custom(video_area(), 0.0, 0.0).size(-1.0, -1.0);
+        }
+    }
     if !w.state.shows_picture() || w.state.busy() || matches!(w.state.phase, Phase::Failed { .. }) {
         t.col()
             .pad(Space::Md)
@@ -163,7 +173,10 @@ fn video(t: &mut Tree, h: f32, w: &Watch) {
 
 fn controls(t: &mut Tree, w: &Watch) {
     let st = &w.state;
-    t.wrap().gap(Space::Sm).align(Align::Center);
+    t.wrap()
+        .id(controls_id())
+        .gap(Space::Sm)
+        .align(Align::Center);
     let playing = matches!(
         st.phase,
         Phase::Playing | Phase::Buffering { .. } | Phase::Opening
