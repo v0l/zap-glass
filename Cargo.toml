@@ -39,6 +39,12 @@ directories = "6"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 tracing-appender = "0.2"
+ureq = "3"
+nostr-sdk = "0.45"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time"] }
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
+futures = { version = "0.3", default-features = false, features = ["std", "executor", "async-await"] }
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std"] }
 
 [target.'cfg(target_os = "android")'.dependencies]
 winit = { version = "0.30", default-features = false, features = ["rwh_06", "android-native-activity"] }

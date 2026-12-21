@@ -1,13 +1,16 @@
 pub mod app;
 pub mod cli;
 pub mod config;
+pub mod fetch;
 pub mod gpu;
+pub mod images;
 pub mod logging;
+pub mod model;
 pub mod paths;
 pub mod screen;
 pub mod window;
 
-use anyhow::Result;
+use anyhow::{Context, Result};
 use clap::Parser;
 
 use cli::{Cli, Command};
@@ -60,7 +63,28 @@ fn dispatch(cli: Cli) -> Result<()> {
             }
             Ok(())
         }
+        Command::Images { fixture, dir, max } => {
+            let _guard = logging::init(&paths.logs(), "info", false)?;
+            cli::run_images(&fixture, &dir, max)
+        }
+        Command::Events {
+            relay,
+            kind,
+            limit,
+            tag,
+            search,
+            json,
+            out,
+        } => {
+            let _guard = logging::init(&paths.logs(), "info", false)?;
+            cli::run_events(&relay, kind, limit, tag, search, json, out.as_deref())
+        }
         Command::Still {
+            page,
+            arg,
+            fixture,
+            images,
+            now,
             width,
             height,
             scale,
@@ -69,8 +93,36 @@ fn dispatch(cli: Cli) -> Result<()> {
         } => {
             let store = cli::open_store(&paths)?;
             let theme = get_effective(&store, "ui.theme")?;
+            let page = screen::Page::parse(&page, arg.as_deref())
+                .with_context(|| format!("unknown page {page:?} or a missing argument"))?;
+            let events = match &fixture {
+                Some(f) => cli::read_fixture(f)?,
+                None => Vec::new(),
+            };
+            let now = now.unwrap_or_else(|| events.iter().map(|e| e.created_at).max().unwrap_or(0));
+            let streams = model::streams_from(&events);
+            tracing::info!(
+                page = page.name(),
+                events = events.len(),
+                streams = streams.len(),
+                now,
+                "still"
+            );
             let (gpu, _) = gpu::open(software)?;
-            app::write_still(gpu, &out, width, height, scale, &theme)?;
+            app::write_still(
+                gpu,
+                app::StillRequest {
+                    out: &out,
+                    width,
+                    height,
+                    factor: scale,
+                    theme: &theme,
+                    page,
+                    streams,
+                    now,
+                    image_dir: images.as_deref(),
+                },
+            )?;
             println!(
                 "wrote {} ({width}x{height} px, scale {scale})",
                 out.display()

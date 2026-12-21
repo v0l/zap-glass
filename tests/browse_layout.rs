@@ -1,0 +1,170 @@
+use glass_bench::check::{Labelled, outside, overlapping_pairs, tap_target_ok};
+use glass_bench::core::SizeClass;
+use glass_bench::core::scale::MIN_TOUCH_DP;
+use glass_bench::widgets::{FixedMeasure, Look};
+use glass_bench::{Rect, Theme};
+use zap_glass::app::{App, scale_for};
+use zap_glass::model::{RawEvent, streams_from};
+use zap_glass::screen::{PAGE_NAMES, Page, card, nav, sample_arg, top_bar};
+
+const SIZES: [(f32, f32, SizeClass); 4] = [
+    (390.0, 844.0, SizeClass::Compact),
+    (412.0, 900.0, SizeClass::Compact),
+    (1280.0, 800.0, SizeClass::Wide),
+    (1920.0, 1080.0, SizeClass::Large),
+];
+
+fn events() -> Vec<RawEvent> {
+    let text = include_str!("fixtures/live_events.json");
+    serde_json::from_str(text).unwrap()
+}
+
+fn app_at(name: &str, w: f32, h: f32) -> App {
+    let events = events();
+    let now = events.iter().map(|e| e.created_at).max().unwrap();
+    let page = Page::parse(name, sample_arg(name)).unwrap();
+    let mut app = App::with_view(
+        Look::from_theme(Theme::zap_stream()),
+        scale_for(w, h, 1.0),
+        page,
+        streams_from(&events),
+        now,
+    );
+    let mut m = FixedMeasure::default();
+    for _ in 0..4 {
+        app.frame(&[], 1.0 / 60.0, &mut m);
+    }
+    app
+}
+
+#[test]
+fn every_page_has_a_sample_and_a_narrow_layout() {
+    for name in PAGE_NAMES {
+        let page = Page::parse(name, sample_arg(name)).unwrap_or_else(|| panic!("{name}"));
+        assert_eq!(page.name(), name);
+        let app = app_at(name, 390.0, 844.0);
+        assert!(app.ui.tree.nodes.len() > 10, "{name} built nothing");
+        let mut p = app_at(name, 390.0, 844.0);
+        let painter = p.paint(390.0, 844.0, None);
+        assert!(!painter.items.is_empty(), "{name} painted nothing");
+    }
+}
+
+#[test]
+fn nothing_sticks_out_sideways_on_any_page_at_any_size() {
+    for name in PAGE_NAMES {
+        for (w, h, class) in SIZES {
+            let app = app_at(name, w, h);
+            for (i, n) in app.ui.tree.nodes.iter().enumerate() {
+                if n.rect.w <= 0.0 {
+                    continue;
+                }
+                assert!(
+                    n.rect.x >= -0.5 && n.rect.right() <= w + 0.5,
+                    "{name} {:?}#{i} {:?} sideways at {w} ({})",
+                    n.kind,
+                    n.rect,
+                    class.name()
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn chrome_controls_stay_inside_the_window_and_do_not_overlap() {
+    for name in PAGE_NAMES {
+        for (w, h, class) in SIZES {
+            let app = app_at(name, w, h);
+            let window = Rect::new(0.0, 0.0, w, h);
+            let cards: Vec<_> = (0..64).map(card).collect();
+            let mut controls = Vec::new();
+            for (i, n) in app.ui.tree.nodes.iter().enumerate() {
+                let in_view = n.rect.y < h && n.rect.bottom() > 0.0;
+                if n.focusable() && n.rect.w > 0.0 && in_view && !cards.contains(&n.id) {
+                    controls.push(Labelled::new(format!("{:?}#{i}", n.kind), n.rect));
+                }
+            }
+            for c in &controls {
+                let clipped = Rect::new(c.value.x, c.value.y.max(0.0), c.value.w, c.value.h);
+                assert!(
+                    c.value.x >= -0.5 && c.value.right() <= window.right() + 0.5,
+                    "{name} {} {:?} outside at {w} ({})",
+                    c.label,
+                    clipped,
+                    class.name()
+                );
+            }
+            let visible: Vec<_> = controls
+                .into_iter()
+                .filter(|c| c.value.y >= 0.0 && c.value.bottom() <= h)
+                .collect();
+            assert!(
+                overlapping_pairs(&visible, 0.5).is_empty(),
+                "{name} overlap at {w}"
+            );
+            assert!(
+                outside(app_rect(&app, top_bar()), window, 0.5).is_none(),
+                "{name} top bar at {w}"
+            );
+            assert!(app_rect(&app, nav()).w > 0.0, "{name} nav at {w}");
+        }
+    }
+}
+
+fn app_rect(app: &App, id: glass_bench::widgets::Id) -> Rect {
+    app.ui.responses.get(id).rect
+}
+
+#[test]
+fn every_tap_target_is_at_least_the_minimum_touch_size_on_every_page() {
+    for name in PAGE_NAMES {
+        for (w, h, _) in SIZES {
+            let app = app_at(name, w, h);
+            let factor = app.ui.scale.factor;
+            let mut seen = 0;
+            for n in &app.ui.tree.nodes {
+                if n.focusable() && n.rect.w > 0.0 {
+                    seen += 1;
+                    assert!(
+                        tap_target_ok(n.rect, factor, MIN_TOUCH_DP),
+                        "{name} {:?} {:?} at {w}",
+                        n.kind,
+                        n.rect
+                    );
+                }
+            }
+            assert!(seen > 0, "{name}");
+        }
+    }
+}
+
+#[test]
+fn the_stream_grid_uses_the_web_column_count_on_home() {
+    for (w, h, class) in SIZES {
+        let app = app_at("home", w, h);
+        let first = app_rect(&app, card(0));
+        let second = app_rect(&app, card(1));
+        let same_row = (second.y - first.y).abs() < 0.5;
+        assert_eq!(same_row, class.columns() > 1, "{w}");
+        if class.columns() > 1 {
+            let mut row = 1;
+            while (app_rect(&app, card(row)).y - first.y).abs() < 0.5 {
+                row += 1;
+            }
+            assert_eq!(row, class.columns(), "{w}");
+        }
+    }
+}
+
+#[test]
+fn the_fixture_shows_live_streams_and_the_pages_filter_them() {
+    let all = app_at("home", 1280.0, 800.0);
+    let tagged = app_at("tag", 1280.0, 800.0);
+    let none = app_at("search", 1280.0, 800.0);
+    let count = |a: &App| (0..400).filter(|i| app_rect(a, card(*i)).w > 0.0).count();
+    assert!(count(&all) >= count(&tagged));
+    assert!(count(&all) > 4);
+    assert!(count(&tagged) > 0);
+    assert!(count(&none) <= count(&all));
+}

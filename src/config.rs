@@ -20,8 +20,8 @@ pub struct Setting {
 pub const SETTINGS_LIST: [Setting; 3] = [
     Setting {
         key: "ui.theme",
-        default: "cinema",
-        help: "cinema (dark) or daylight",
+        default: "zap_stream",
+        help: "zap_stream (the web app look), cinema or daylight",
     },
     Setting {
         key: "ui.scale",
@@ -44,8 +44,8 @@ pub trait ConfigStore {
 
 pub fn validate(key: &str, value: &str) -> Result<()> {
     match key {
-        "ui.theme" if matches!(value, "cinema" | "daylight") => Ok(()),
-        "ui.theme" => bail!("ui.theme must be cinema or daylight, not {value:?}"),
+        "ui.theme" if matches!(value, "zap_stream" | "cinema" | "daylight") => Ok(()),
+        "ui.theme" => bail!("ui.theme must be zap_stream, cinema or daylight, not {value:?}"),
         "ui.scale" if value == "auto" => Ok(()),
         "ui.scale" => match value.parse::<f32>() {
             Ok(v) if v.is_finite() && v > 0.0 => Ok(()),
