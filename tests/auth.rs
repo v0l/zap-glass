@@ -426,6 +426,31 @@ fn the_vault_trait_object_is_usable_from_a_boxed_store() {
     assert_eq!(s.get("a").unwrap().as_deref(), Some("b"));
 }
 
+#[test]
+fn auth_sign_prints_a_verifying_event_and_never_the_key() {
+    use zap_glass::cli::{AuthCommand, run_auth};
+    let (keys, nsec, hex) = canary();
+    let auth = Auth::new(Box::new(MemoryStore::default()));
+    auth.login_local(&keys).unwrap();
+    let mut out = Vec::new();
+    run_auth(
+        &AuthCommand::Sign {
+            kind: 1,
+            content: "hello".to_string(),
+        },
+        &auth,
+        Duration::from_secs(5),
+        &mut std::io::empty(),
+        &mut out,
+    )
+    .unwrap();
+    let text = String::from_utf8(out).unwrap();
+    let event = nostr::event::Event::from_json(text.trim()).unwrap();
+    event.verify().unwrap();
+    assert_eq!(event.pubkey, keys.public_key());
+    assert!(!text.contains(&nsec) && !text.contains(&hex));
+}
+
 struct RecordingBridge {
     keys: Keys,
     seen: Arc<Mutex<Vec<String>>>,
