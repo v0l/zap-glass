@@ -16,6 +16,7 @@ pub mod paths;
 pub mod play;
 pub mod player_state;
 pub mod screen;
+pub mod stream_page;
 pub mod session;
 pub mod signer;
 pub mod vault;
@@ -170,7 +171,8 @@ fn dispatch(cli: Cli) -> Result<()> {
                 "home" => app::StillView::Home,
                 "login" => app::StillView::Login,
                 "account" => app::StillView::Account,
-                other => anyhow::bail!("unknown view {other:?}, use home, login or account"),
+                "watch" => app::StillView::Watch,
+                other => anyhow::bail!("unknown view {other:?}, use home, login, account or watch"),
             };
             let store = cli::open_store(&paths)?;
             let theme = get_effective(&store, "ui.theme")?;

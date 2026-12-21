@@ -147,6 +147,9 @@ impl PlayerState {
                 self.qualities = qualities;
             }
             Event::Frame => {
+                if matches!(self.phase, Phase::Idle) {
+                    return fx;
+                }
                 self.frames += 1;
                 if matches!(self.phase, Phase::Buffering { .. }) {
                     self.phase = Phase::Playing;

@@ -9,7 +9,10 @@ use crate::model::{
     pick_featured, sort_streams,
 };
 
-pub const PAGE_NAMES: [&str; 6] = ["home", "category", "tag", "search", "streams", "account"];
+pub const PAGE_NAMES: [&str; 7] = [
+    "home", "category", "tag", "search", "streams", "account", "stream",
+];
+pub const SAMPLE_STREAM_ID: &str = "12903c1c23ffd5bff499cf4287d034e2b7539dd27ea428d189be7b7c354dc451";
 pub const ACCOUNT_TAB: usize = 2;
 pub const TAB_NAMES: [&str; 3] = ["Streams", "Categories", "You"];
 pub const RAIL_WIDTH_DP: f32 = 208.0;
@@ -28,11 +31,13 @@ pub enum Page {
     Tag(String),
     Search(String),
     Account,
+    Stream(String),
 }
 
 impl Page {
     pub fn name(&self) -> &'static str {
         match self {
+            Page::Stream(_) => "stream",
             Page::Home => "home",
             Page::Streams => "streams",
             Page::CategoryIndex | Page::Category(_) => "category",
@@ -54,6 +59,7 @@ impl Page {
             "tag" => Page::Tag(arg?),
             "search" => Page::Search(arg.unwrap_or_default()),
             "account" => Page::Account,
+            "stream" => Page::Stream(arg?),
             _ => return None,
         })
     }
@@ -74,6 +80,7 @@ pub struct View {
     pub now: u64,
     pub tile_w: f32,
     pub loading: bool,
+    pub size_dp: (f32, f32),
 }
 
 impl View {
@@ -84,6 +91,7 @@ impl View {
             now,
             tile_w: 0.0,
             loading: false,
+            size_dp: (0.0, 0.0),
         }
     }
 
@@ -102,6 +110,7 @@ pub enum ThumbSource {
 pub struct Thumb {
     pub id: Id,
     pub source: ThumbSource,
+    pub opens: Option<(Id, String)>,
 }
 
 pub fn top_bar() -> Id {
@@ -150,6 +159,7 @@ pub fn featured_thumb() -> Id {
 pub struct Pane<'a> {
     pub thumbs: &'a mut Vec<Thumb>,
     pub account: &'a mut AccountScreen,
+    pub watch: Option<&'a crate::stream_page::Watch>,
 }
 
 pub struct Section<'a> {
@@ -184,6 +194,16 @@ impl Shell {
                 _ => String::new(),
             },
             page,
+        }
+    }
+
+    pub fn open_from(&mut self, r: &Responses, thumbs: &[Thumb]) {
+        for th in thumbs {
+            if let Some((c, s)) = &th.opens
+                && r.clicked(*c)
+            {
+                self.page = Page::Stream(s.clone());
+            }
         }
     }
 
@@ -224,6 +244,7 @@ impl Shell {
     ) {
         let (r, q) = input;
         self.apply(r, q);
+        self.open_from(r, &pane.thumbs);
         pane.thumbs.clear();
         let mut view = view.clone();
         view.page = self.page.clone();
@@ -249,9 +270,20 @@ impl Shell {
         pane: &mut Pane,
     ) {
         let (r, q) = input;
-        let Pane { thumbs, account } = pane;
+        let Pane { thumbs, account, watch } = pane;
         t.col().expand().align(Align::Stretch);
         self.top_bar(t, class);
+        if let Page::Stream(id) = &view.page {
+            let layout = crate::stream_page::Layout {
+                class,
+                size_dp: view.size_dp,
+                rail_dp: if class.side_nav() { RAIL_WIDTH_DP } else { 0.0 },
+            };
+            let stream = view.streams.iter().find(|s| &s.id == id);
+            crate::stream_page::build(t, &layout, stream, *watch);
+            t.end();
+            return;
+        }
         if view.page == Page::Account {
             account.build(t, r, q, class);
             t.end();
@@ -269,7 +301,7 @@ impl Shell {
             Page::Category(id) => self.category_detail(t, class, view, id, thumbs),
             Page::Tag(tag) => self.tag_page(t, class, view, tag, thumbs),
             Page::Search(term) => self.search_page(t, class, view, term, thumbs),
-            Page::Account => {}
+            Page::Account | Page::Stream(_) => {}
         }
         t.end();
         t.end();
@@ -303,6 +335,7 @@ impl Shell {
             thumbs.push(Thumb {
                 id: cat_thumb(i),
                 source: ThumbSource::Category(c.gradient),
+                opens: None,
             });
             t.label(c.name);
             let status = if live == 0 {
@@ -445,6 +478,7 @@ impl Shell {
         thumbs.push(Thumb {
             id: featured_thumb(),
             source: ThumbSource::Stream(s.image.clone()),
+            opens: Some((featured(), s.id.clone())),
         });
         t.label("Live now").dim();
         t.label(s.display_title()).text_size(28.0).wrap_lines(2);
@@ -490,6 +524,7 @@ impl Shell {
             thumbs.push(Thumb {
                 id: thumb(i),
                 source: ThumbSource::Stream(s.image.clone()),
+                opens: Some((card(i), s.id.clone())),
             });
             t.row()
                 .align_self(Align::Start, Align::Start)
@@ -543,6 +578,7 @@ pub fn sample_arg(name: &str) -> Option<&'static str> {
         "category" => Some("music"),
         "tag" => Some("music"),
         "search" => Some("radio"),
+        "stream" => Some(SAMPLE_STREAM_ID),
         _ => None,
     }
 }

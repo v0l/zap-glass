@@ -13,6 +13,9 @@ use crate::account_screen::{AccountScreen, qr_node};
 use crate::images::ImageStore;
 use crate::model::Stream;
 use crate::screen::{Page, Pane, Shell, Thumb, ThumbSource, View, list};
+use crate::lumina::LuminaPlayer;
+use crate::player_state::Event as PlayEvent;
+use crate::stream_page::{self, Watch};
 use crate::session::Controller;
 use glass_bench::ui::qr::{QrModules, paint_qr, qr_size};
 
@@ -46,6 +49,33 @@ pub struct App {
     pub images: Option<ImageStore>,
     pub account: AccountScreen,
     pub controller: Option<Controller>,
+    pub watch: Option<Watch>,
+    pub player: Option<LuminaPlayer>,
+    pub canned: Option<Canned>,
+    canned_tex: Option<(glass_bench::render::TextureId, (u32, u32))>,
+}
+
+pub struct Canned {
+    pub w: u32,
+    pub h: u32,
+    pub rgba: Vec<u8>,
+}
+
+impl Canned {
+    pub fn gradient(w: u32, h: u32) -> Canned {
+        let mut rgba = Vec::with_capacity((w * h * 4) as usize);
+        for y in 0..h {
+            for x in 0..w {
+                rgba.extend([
+                    (x * 255 / w.max(1)) as u8,
+                    (y * 255 / h.max(1)) as u8,
+                    160,
+                    255,
+                ]);
+            }
+        }
+        Canned { w, h, rgba }
+    }
 }
 
 impl App {
@@ -63,6 +93,10 @@ impl App {
             images: None,
             account: AccountScreen::default(),
             controller: None,
+            watch: None,
+            player: None,
+            canned: None,
+            canned_tex: None,
         }
     }
 
@@ -125,6 +159,8 @@ impl App {
     pub fn frame(&mut self, events: &[Event], dt: f32, meas: &mut dyn Measurer) -> FrameInfo {
         let class = self.class();
         self.view.tile_w = self.tile_width_dp();
+        self.view.size_dp = (self.ui.scale.width_dp, self.ui.scale.height_dp);
+        self.follow_stream();
         if let Some(c) = &self.controller {
             c.pump(&mut self.account);
         }
@@ -133,8 +169,13 @@ impl App {
         let view = &self.view;
         let thumbs = &mut self.thumbs;
         let account = &mut self.account;
+        let watch = self.watch.as_ref();
         let mut build = |t: &mut Tree, r: &Responses, q: &Query| {
-            let mut pane = Pane { thumbs, account };
+            let mut pane = Pane {
+                thumbs,
+                account,
+                watch,
+            };
             shell.build(t, (r, q), class, view, &mut pane)
         };
         let info = self.ui.frame(&mut self.nav, events, dt, meas, &mut build);
@@ -142,10 +183,183 @@ impl App {
             c.pump(&mut self.account);
         }
         self.view.page = self.shell.page.clone();
+        self.drive_player();
         info
     }
 
-    pub fn paint(&mut self, width_px: f32, height_px: f32, r: Option<&mut Renderer>) -> Painter {
+    pub fn ensure_player(&mut self, gpu: &Arc<Gpu>) {
+        if self.player.is_none() && matches!(self.shell.page, Page::Stream(_)) {
+            match LuminaPlayer::new(gpu.clone()) {
+                Ok(p) => self.player = Some(p),
+                Err(e) => tracing::error!(reason = %e, "player unavailable"),
+            }
+        }
+    }
+
+    fn follow_stream(&mut self) {
+        match &self.shell.page {
+            Page::Stream(id) => {
+                if self.watch.as_ref().is_none_or(|w| &w.id != id) {
+                    self.watch = Some(Watch::new(id));
+                }
+            }
+            _ => {
+                if self.watch.take().is_some() {
+                    if let Some(p) = self.player.as_mut() {
+                        p.close();
+                    }
+                    tracing::info!("stream page closed");
+                }
+            }
+        }
+    }
+
+    pub fn send(&mut self, e: PlayEvent) {
+        let Some(w) = self.watch.as_mut() else { return };
+        let fx = w.state.apply(e);
+        if let Some(p) = self.player.as_mut() {
+            p.apply(fx);
+        }
+    }
+
+    fn drive_player(&mut self) {
+        let Some(id) = self.watch.as_ref().map(|w| w.id.clone()) else {
+            return;
+        };
+        let r = &self.ui.responses;
+        let mut sends = Vec::new();
+        let (playing, muted, volume) = {
+            let s = &self.watch.as_ref().unwrap().state;
+            (
+                matches!(s.phase, crate::player_state::Phase::Playing | crate::player_state::Phase::Buffering { .. } | crate::player_state::Phase::Opening),
+                s.muted,
+                s.volume,
+            )
+        };
+        if r.clicked(stream_page::play()) {
+            sends.push(if playing { PlayEvent::Pause } else { PlayEvent::Play });
+        }
+        if r.clicked(stream_page::mute()) {
+            sends.push(PlayEvent::SetMuted(!muted));
+        }
+        if r.changed(stream_page::volume()) {
+            let v = r.value(stream_page::volume()).round().clamp(0.0, 100.0) as u32;
+            if v != volume {
+                sends.push(PlayEvent::SetVolume(v));
+            }
+        }
+        if r.changed(stream_page::quality()) {
+            let i = r.index(stream_page::quality()) as usize;
+            let q = i
+                .checked_sub(1)
+                .and_then(|p| self.watch.as_ref().unwrap().state.qualities.get(p))
+                .map(|q| q.index);
+            sends.push(PlayEvent::SelectQuality(q));
+        }
+        if r.clicked(stream_page::retry()) {
+            sends.push(PlayEvent::Retry);
+        }
+        let theatre = r.clicked(stream_page::theatre());
+        let back = r.clicked(stream_page::back());
+        for e in sends {
+            let pause = matches!(e, PlayEvent::Pause);
+            let play = matches!(e, PlayEvent::Play);
+            self.send(e);
+            if let Some(p) = self.player.as_mut()
+                && (pause || play)
+            {
+                p.set_paused(pause);
+            }
+        }
+        if let Some(w) = self.watch.as_mut() {
+            if theatre {
+                w.theatre = !w.theatre;
+            }
+        }
+        if back {
+            self.shell.page = Page::Streams;
+            self.view.page = Page::Streams;
+            return;
+        }
+        let source = self
+            .view
+            .streams
+            .iter()
+            .find(|s| s.id == id)
+            .and_then(|s| s.source().map(str::to_string));
+        let opened = self.watch.as_ref().is_some_and(|w| w.opened);
+        if !opened && !self.watch.as_ref().is_some_and(|w| w.canned) {
+            if let (Some(p), Some(url)) = (self.player.as_mut(), source) {
+                p.open(&url, None);
+                self.send(PlayEvent::Open);
+                if let Some(w) = self.watch.as_mut() {
+                    w.opened = true;
+                }
+            } else if self.player.is_some() {
+                self.send(PlayEvent::Failed("this stream has no playable address".to_string()));
+                if let Some(w) = self.watch.as_mut() {
+                    w.opened = true;
+                }
+            }
+        }
+        let events = self.player.as_mut().map(|p| p.tick()).unwrap_or_default();
+        for e in events {
+            self.send(e);
+        }
+    }
+
+    pub fn show_canned(&mut self, c: Canned) {
+        if let Some(w) = self.watch.as_mut() {
+            w.canned = true;
+            w.state.apply(PlayEvent::Open);
+            w.state.apply(PlayEvent::Opened {
+                video: true,
+                qualities: Vec::new(),
+            });
+            w.state.apply(PlayEvent::Frame);
+        }
+        self.canned = Some(c);
+    }
+
+    fn paint_video(&mut self, p: &mut Painter, r: Option<&mut Renderer>) {
+        let Some(w) = &self.watch else { return };
+        let area = self.node_rect(stream_page::video_area());
+        let k = self.ui.scale.factor;
+        if area.w <= 0.0 {
+            return;
+        }
+        let px = Rect::new(area.x * k, area.y * k, area.w * k, area.h * k);
+        let radius = self.ui.look.theme.radii.card * k;
+        p.fill(px, radius, Color::new(0.0, 0.0, 0.0, 1.0));
+        let Some(rend) = r else { return };
+        if w.canned
+            && let Some(c) = &self.canned
+        {
+            if self.canned_tex.is_none() {
+                let id = rend.create_texture(c.w, c.h, &c.rgba);
+                self.canned_tex = Some((id, (c.w, c.h)));
+            }
+            if let Some((id, size)) = self.canned_tex {
+                let aspect = size.0 as f32 / size.1 as f32;
+                let fit_w = px.w.min(px.h * aspect);
+                let fit_h = fit_w / aspect;
+                let at = Rect::new(px.x + (px.w - fit_w) / 2.0, px.y + (px.h - fit_h) / 2.0, fit_w, fit_h);
+                p.image_cover(id, size, at, 0.0, (0.5, 0.5), Color::new(1.0, 1.0, 1.0, 1.0));
+            }
+        }
+        if let Some(player) = &self.player {
+            player.set_area(px);
+            if player.has_picture() {
+                rend.set_video(Some(player.layer()));
+                rend.set_holes(&[(1, px)]);
+            } else {
+                rend.set_video(None);
+                rend.set_holes(&[]);
+            }
+        }
+    }
+
+    pub fn paint(&mut self, width_px: f32, height_px: f32, mut r: Option<&mut Renderer>) -> Painter {
         let mut p = Painter::new(width_px, height_px);
         p.fill(
             Rect::new(0.0, 0.0, width_px, height_px),
@@ -154,7 +368,8 @@ impl App {
         );
         p.snapshot_backdrop();
         self.ui.paint(&mut p);
-        self.paint_thumbs(&mut p, r);
+        self.paint_thumbs(&mut p, r.as_deref_mut());
+        self.paint_video(&mut p, r);
         self.paint_qr(&mut p);
         p
     }
@@ -230,11 +445,21 @@ pub enum StillView {
     Home,
     Login,
     Account,
+    Watch,
 }
 
 impl App {
     pub fn show(&mut self, view: StillView) {
         if view == StillView::Home {
+            return;
+        }
+        if view == StillView::Watch {
+            if !matches!(self.shell.page, Page::Stream(_)) {
+                self.shell.page = Page::Stream(crate::screen::SAMPLE_STREAM_ID.to_string());
+                self.view.page = self.shell.page.clone();
+            }
+            self.follow_stream();
+            self.show_canned(Canned::gradient(640, 360));
             return;
         }
         self.shell.page = Page::Account;

@@ -1,0 +1,102 @@
+use glass_bench::check::{Labelled, outside, overlapping_pairs};
+use glass_bench::core::SizeClass;
+use glass_bench::widgets::{FixedMeasure, Look};
+use glass_bench::{Rect, Theme};
+use zap_glass::app::{App, Canned, StillView, scale_for};
+use zap_glass::model::{RawEvent, streams_from};
+use zap_glass::screen::{Page, SAMPLE_STREAM_ID};
+use zap_glass::stream_page::{chat, video_area};
+
+const SIZES: [(f32, f32, SizeClass); 4] = [
+    (390.0, 844.0, SizeClass::Compact),
+    (412.0, 900.0, SizeClass::Compact),
+    (1280.0, 800.0, SizeClass::Wide),
+    (1920.0, 1080.0, SizeClass::Large),
+];
+
+fn app_at(w: f32, h: f32) -> App {
+    let events: Vec<RawEvent> =
+        serde_json::from_str(include_str!("fixtures/live_events.json")).unwrap();
+    let now = events.iter().map(|e| e.created_at).max().unwrap();
+    let mut app = App::with_view(
+        Look::from_theme(Theme::zap_stream()),
+        scale_for(w, h, 1.0),
+        Page::Stream(SAMPLE_STREAM_ID.to_string()),
+        streams_from(&events),
+        now,
+    );
+    app.show(StillView::Watch);
+    let mut m = FixedMeasure::default();
+    for _ in 0..4 {
+        app.frame(&[], 1.0 / 60.0, &mut m);
+    }
+    app
+}
+
+fn rect(app: &App, id: glass_bench::widgets::Id) -> Rect {
+    app.ui.responses.get(id).rect
+}
+
+#[test]
+fn the_size_class_decides_where_the_chat_goes() {
+    for (w, h, class) in SIZES {
+        let app = app_at(w, h);
+        let v = rect(&app, video_area());
+        let c = rect(&app, chat());
+        assert!(v.w > 0.0 && c.w > 0.0, "{w}");
+        if class.side_nav() {
+            assert!(c.x >= v.right() - 0.5, "chat beside the video at {w}");
+        } else {
+            assert!(c.y >= v.bottom() - 0.5, "chat below the video at {w}");
+            assert!((v.w - w).abs() < 1.0, "video spans the phone at {w}");
+        }
+    }
+}
+
+#[test]
+fn the_video_keeps_sixteen_by_nine_within_its_height_bound() {
+    for (w, h, _) in SIZES {
+        let app = app_at(w, h);
+        let v = rect(&app, video_area());
+        assert!(v.h <= v.w * 9.0 / 16.0 + 1.0, "{w}: {v:?}");
+        assert!(v.h <= h * 0.72 + 1.0, "{w}");
+    }
+}
+
+#[test]
+fn nothing_sticks_out_sideways_and_controls_do_not_overlap() {
+    for (w, h, class) in SIZES {
+        let app = app_at(w, h);
+        let window = Rect::new(0.0, 0.0, w, h);
+        let mut controls = Vec::new();
+        for (i, n) in app.ui.tree.nodes.iter().enumerate() {
+            if n.rect.w <= 0.0 {
+                continue;
+            }
+            assert!(
+                n.rect.x >= -0.5 && n.rect.right() <= w + 0.5,
+                "{:?}#{i} {:?} sideways at {w} ({})",
+                n.kind,
+                n.rect,
+                class.name()
+            );
+            if n.focusable() && n.rect.y >= 0.0 && n.rect.bottom() <= h {
+                controls.push(Labelled::new(format!("{:?}#{i}", n.kind), n.rect));
+            }
+        }
+        for c in &controls {
+            assert!(outside(c.value, window, 0.5).is_none(), "{} at {w}", c.label);
+        }
+        assert!(overlapping_pairs(&controls, 0.5).is_empty(), "overlap at {w}");
+    }
+}
+
+#[test]
+fn a_canned_frame_paints_at_every_size() {
+    for (w, h, _) in SIZES {
+        let mut app = app_at(w, h);
+        app.show_canned(Canned::gradient(64, 36));
+        let p = app.paint(w, h, None);
+        assert!(!p.items.is_empty());
+    }
+}

@@ -6283,7 +6283,7 @@ dependencies = [
  "futures",
  "glass_bench",
  "image",
- "jni",
+ "jni 0.22.5",
  "keyring",
  "keyring-core",
  "lumina-video-core",

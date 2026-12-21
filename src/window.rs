@@ -60,6 +60,7 @@ impl WindowApp for Shell {
 
     fn frame(&mut self, r: &mut Renderer, dt: f32, width: f32, height: f32) -> Painter {
         let events = std::mem::take(&mut self.queue);
+        self.app.ensure_player(&r.gpu);
         self.app.frame(&events, dt, r);
         if self.first {
             self.first = false;
