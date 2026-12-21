@@ -7,11 +7,11 @@ use crate::screen::{list, short};
 
 pub const CHAT_WIDTH_DP: f32 = 400.0;
 pub const CHAT_WIDTH_WIDE_DP: f32 = 440.0;
-pub const CHAT_WIDE_FROM_DP: f32 = 1536.0;
+pub const TAILWIND_2XL_MIN_DP: f32 = 1536.0;
 pub const VIDEO_ASPECT: f32 = 16.0 / 9.0;
-pub const VIDEO_MAX_FRACTION_NARROW: f32 = 0.30;
-pub const VIDEO_MAX_FRACTION_WIDE: f32 = 0.72;
-pub const PAD_DP: f32 = 16.0;
+pub const MAX_XL_VIDEO_MAX_H_30_DVH: f32 = 0.30;
+pub const XL_VIDEO_MAX_H_72_DVH: f32 = 0.72;
+pub const XL_P_6_GAP_6_DP: f32 = 24.0;
 pub const CONTROLS_RESERVE_DP: f32 = 140.0;
 
 pub fn video_area() -> Id {
@@ -67,7 +67,7 @@ impl Watch {
 }
 
 pub fn chat_width(width_dp: f32) -> f32 {
-    if width_dp >= CHAT_WIDE_FROM_DP {
+    if width_dp >= TAILWIND_2XL_MIN_DP {
         CHAT_WIDTH_WIDE_DP
     } else {
         CHAT_WIDTH_DP
@@ -76,10 +76,10 @@ pub fn chat_width(width_dp: f32) -> f32 {
 
 pub fn video_height(class: SizeClass, size_dp: (f32, f32), rail_dp: f32) -> f32 {
     if class.side_nav() {
-        let w = size_dp.0 - rail_dp - chat_width(size_dp.0) - PAD_DP * 3.0;
-        (w / VIDEO_ASPECT).min(size_dp.1 * VIDEO_MAX_FRACTION_WIDE)
+        let w = size_dp.0 - rail_dp - chat_width(size_dp.0) - XL_P_6_GAP_6_DP * 3.0;
+        (w / VIDEO_ASPECT).min(size_dp.1 * XL_VIDEO_MAX_H_72_DVH)
     } else {
-        (size_dp.0 / VIDEO_ASPECT).min(size_dp.1 * VIDEO_MAX_FRACTION_NARROW)
+        (size_dp.0 / VIDEO_ASPECT).min(size_dp.1 * MAX_XL_VIDEO_MAX_H_30_DVH)
     }
 }
 
@@ -106,7 +106,11 @@ pub fn build(t: &mut Tree, l: &Layout, stream: Option<&Stream>, watch: Option<&W
     }
     let h = video_height(l.class, l.size_dp, l.rail_dp);
     if side {
-        t.row().expand().pad(Space::Md).gap(Space::Md).align(Align::Stretch);
+        t.row()
+            .expand()
+            .pad(Space::Md)
+            .gap(Space::Md)
+            .align(Align::Stretch);
         t.col().expand().gap(Space::Sm).align(Align::Stretch);
         video(t, h, w);
         controls(t, w);
@@ -138,7 +142,10 @@ fn video(t: &mut Tree, h: f32, w: &Watch) {
     t.stack().align(Align::Stretch);
     t.custom(video_area(), 0.0, h).w(-1.0);
     if !w.state.shows_picture() || w.state.busy() || matches!(w.state.phase, Phase::Failed { .. }) {
-        t.col().pad(Space::Md).gap(Space::Sm).align_self(Align::Center, Align::Center);
+        t.col()
+            .pad(Space::Md)
+            .gap(Space::Sm)
+            .align_self(Align::Center, Align::Center);
         if w.state.busy() || w.state.phase == Phase::Opening {
             t.busy();
         }
@@ -157,11 +164,20 @@ fn video(t: &mut Tree, h: f32, w: &Watch) {
 fn controls(t: &mut Tree, w: &Watch) {
     let st = &w.state;
     t.wrap().gap(Space::Sm).align(Align::Center);
-    let playing = matches!(st.phase, Phase::Playing | Phase::Buffering { .. } | Phase::Opening);
+    let playing = matches!(
+        st.phase,
+        Phase::Playing | Phase::Buffering { .. } | Phase::Opening
+    );
     t.button(play(), if playing { "Pause" } else { "Play" });
     t.button(mute(), if st.muted { "Unmute" } else { "Mute" });
-    t.slider(volume(), if st.muted { 0.0 } else { st.volume as f32 }, 0.0, 100.0, 1.0)
-        .w(140.0);
+    t.slider(
+        volume(),
+        if st.muted { 0.0 } else { st.volume as f32 },
+        0.0,
+        100.0,
+        1.0,
+    )
+    .w(140.0);
     if !st.qualities.is_empty() {
         let mut options = vec!["Auto".to_string()];
         options.extend(st.qualities.iter().map(|q| q.label()));
@@ -171,7 +187,14 @@ fn controls(t: &mut Tree, w: &Watch) {
             .map_or(0, |p| p + 1);
         t.segmented_options(quality(), &options, selected);
     }
-    t.button(theatre(), if w.theatre { "Exit full window" } else { "Full window" });
+    t.button(
+        theatre(),
+        if w.theatre {
+            "Exit full window"
+        } else {
+            "Full window"
+        },
+    );
     t.button(back(), "Back");
     t.end();
 }
@@ -225,6 +248,8 @@ fn chat_panel(t: &mut Tree, width: Option<f32>) {
         None => b.min_h(160.0),
     };
     t.label("Chat").text_size(20.0);
-    t.label("Live chat arrives with the chat slice").dim().wrap_lines(2);
+    t.label("Live chat arrives with the chat slice")
+        .dim()
+        .wrap_lines(2);
     t.end();
 }
