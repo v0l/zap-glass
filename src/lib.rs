@@ -1,4 +1,6 @@
 pub mod account;
+#[cfg(target_os = "android")]
+pub mod android;
 pub mod account_screen;
 pub mod app;
 pub mod auth;
@@ -36,6 +38,42 @@ pub fn main_with(args: impl IntoIterator<Item = String>) -> i32 {
             1
         }
     }
+}
+
+fn run_auth_command(
+    paths: &Paths,
+    action: &cli::AuthCommand,
+    input: &mut dyn std::io::Read,
+    out: &mut dyn std::io::Write,
+) -> Result<()> {
+    let store = cli::open_store(paths)?;
+    let secs: u64 = get_effective(&store, "auth.signer_timeout_secs")?.parse()?;
+    let level = get_effective(&store, "log.level")?;
+    let _guard = logging::init(&paths.logs(), &level, false).ok();
+    let auth = auth::Auth::new(vault::platform_store());
+    cli::run_auth(action, &auth, std::time::Duration::from_secs(secs), input, out)
+}
+
+#[cfg(target_os = "android")]
+pub fn run_captured(args: Vec<String>, stdin: &str) -> String {
+    let mut out: Vec<u8> = Vec::new();
+    let result = (|| -> Result<()> {
+        let cli = Cli::try_parse_from(args).map_err(|e| anyhow::anyhow!("{e}"))?;
+        let paths = Paths::under(&android::files_dir()?);
+        match cli.command {
+            Some(Command::Auth { action }) => {
+                let mut input = stdin.as_bytes();
+                run_auth_command(&paths, &action, &mut input, &mut out)
+            }
+            _ => anyhow::bail!("only the auth command runs through the instrumentation"),
+        }
+    })();
+    let mut text = String::from_utf8_lossy(&out).into_owned();
+    if let Err(e) = result {
+        tracing::error!("{e:#}");
+        text.push_str(&format!("error: {e:#}\n"));
+    }
+    text
 }
 
 fn dispatch(cli: Cli) -> Result<()> {
@@ -97,17 +135,9 @@ fn dispatch(cli: Cli) -> Result<()> {
             Ok(())
         }
         Command::Auth { action } => {
-            let store = cli::open_store(&paths)?;
-            let secs: u64 = get_effective(&store, "auth.signer_timeout_secs")?.parse()?;
-            let vault = vault::platform_store();
-            let auth = auth::Auth::new(vault);
-            cli::run_auth(
-                &action,
-                &auth,
-                std::time::Duration::from_secs(secs),
-                &mut std::io::stdin(),
-                &mut std::io::stdout(),
-            )
+            let mut stdin = std::io::stdin();
+            let mut stdout = std::io::stdout();
+            run_auth_command(&paths, &action, &mut stdin, &mut stdout)
         }
         Command::Config { action } => {
             let store = cli::open_store(&paths)?;

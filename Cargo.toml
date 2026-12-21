@@ -54,6 +54,7 @@ keyring = "4"
 winit = { version = "0.30", default-features = false, features = ["rwh_06", "android-native-activity"] }
 android-activity = { version = "0.6", features = ["native-activity"] }
 tracing-android = "0.2"
+jni = "0.22"
 
 [dev-dependencies]
 tempfile = "3"

@@ -102,8 +102,22 @@ pub enum AuthCommand {
         nsec_stdin: bool,
         #[arg(long, help = "Make a new local key")]
         generate: bool,
+        #[arg(long, help = "Use a NIP-55 signer app on this Android phone")]
+        android: bool,
+        #[arg(
+            long,
+            default_value = "",
+            help = "Package of the signer app, empty for the only one installed"
+        )]
+        package: String,
         #[arg(long)]
         json: bool,
+    },
+    Sign {
+        #[arg(long, default_value_t = 1, help = "Event kind")]
+        kind: u16,
+        #[arg(long, help = "Event content")]
+        content: String,
     },
     Logout {
         #[arg(long)]
@@ -238,20 +252,27 @@ pub fn run_auth(
             bunker,
             nsec_stdin,
             generate,
+            android,
+            package,
             json,
         } => {
-            let chosen = [bunker.is_some(), *nsec_stdin, *generate]
+            let chosen = [bunker.is_some(), *nsec_stdin, *generate, *android]
                 .iter()
                 .filter(|b| **b)
                 .count();
             if chosen != 1 {
-                bail!("choose exactly one of --bunker, --nsec-stdin or --generate");
+                bail!("choose exactly one of --bunker, --nsec-stdin, --generate or --android");
             }
             if let Some(uri) = bunker {
                 let rt = tokio::runtime::Builder::new_multi_thread()
                     .enable_all()
                     .build()?;
                 rt.block_on(auth.login_bunker(uri, timeout))?;
+            } else if *android {
+                let rt = tokio::runtime::Builder::new_multi_thread()
+                    .enable_all()
+                    .build()?;
+                rt.block_on(auth.login_nip55(package, timeout))?;
             } else if *nsec_stdin {
                 let mut text = String::new();
                 input.read_to_string(&mut text)?;
@@ -265,6 +286,28 @@ pub fn run_auth(
             } else {
                 write!(out, "{}", render_status(&s))?;
             }
+        }
+        AuthCommand::Sign { kind, content } => {
+            use nostr::event::{EventBuilder, FinalizeUnsignedEvent, Kind};
+            let rt = tokio::runtime::Builder::new_multi_thread()
+                .enable_all()
+                .build()?;
+            let signer = auth.signer(timeout)?;
+            let event = rt.block_on(async {
+                let me = signer.public_key().await?;
+                let unsigned = EventBuilder::new(Kind::from(*kind), content).finalize_unsigned(me);
+                let started = std::time::Instant::now();
+                let event = signer.sign_event(unsigned).await?;
+                event.verify()?;
+                tracing::info!(
+                    method = signer.method().name(),
+                    kind = *kind,
+                    elapsed_ms = started.elapsed().as_millis() as u64,
+                    "event signed"
+                );
+                anyhow::Ok(event)
+            })?;
+            writeln!(out, "{}", event.as_json())?;
         }
         AuthCommand::Logout { json } => {
             let had = auth.logout()?;

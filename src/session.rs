@@ -3,7 +3,7 @@ use std::sync::Mutex;
 use std::sync::mpsc::{Receiver, Sender, channel};
 use std::time::Duration;
 
-use anyhow::{Result, anyhow};
+use anyhow::Result;
 use nostr::key::PublicKey;
 use nostr::nips::nip01::Metadata;
 use tokio::task::JoinHandle;
@@ -111,13 +111,7 @@ impl Controller {
     }
 
     fn signer(&self) -> Result<Box<dyn Signer>> {
-        if let Some(s) = self.auth.local_signer()? {
-            return Ok(Box::new(s));
-        }
-        if let Some(s) = self.auth.remote_signer(self.timeout)? {
-            return Ok(Box::new(s));
-        }
-        Err(anyhow!("no signer for this session"))
+        self.auth.signer(self.timeout)
     }
 
     pub fn handle(&self, intent: Intent) {
@@ -139,9 +133,10 @@ impl Controller {
                 });
             }
             Intent::Android => {
-                let _ = tx.send(Outcome::Notice(
-                    "No Android signer bridge in this build".to_string(),
-                ));
+                self.rt.spawn(async move {
+                    let out = auth.login_nip55("", timeout).await;
+                    let _ = tx.send(notice_or(out.map(|_| Outcome::SignedIn)));
+                });
             }
             Intent::SignOut => {
                 let _ = tx.send(notice_or(auth.logout().map(|_| Outcome::SignedOut)));

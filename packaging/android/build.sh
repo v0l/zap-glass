@@ -29,6 +29,14 @@ sed "s/@DEBUGGABLE@/$DEBUGGABLE/" packaging/android/AndroidManifest.xml > "$OUT/
 "$BT/aapt2" link -o "$OUT/base.apk" -I "$JAR" --manifest "$OUT/AndroidManifest.xml" \
     --min-sdk-version 26 --target-sdk-version "$TARGET_SDK" --version-code "$CODE" --version-name "$VERSION"
 cp "$LIB" "$OUT/stage/lib/$ABI/"
+KOTLINC=${KOTLINC:-$(command -v kotlinc || true)}
+[ -x "$KOTLINC" ] || { echo "kotlinc is needed for the Android glue; set KOTLINC" >&2; exit 1; }
+KOTLIN_HOME=$(dirname "$(dirname "$(readlink -f "$KOTLINC")")")
+mkdir -p "$OUT/classes"
+"$KOTLINC" -nowarn -jvm-target 17 -no-stdlib -cp "$JAR:$KOTLIN_HOME/lib/kotlin-stdlib.jar" -d "$OUT/classes" $(find packaging/android/kotlin -name '*.kt')
+mkdir -p "$OUT/dex"
+"$BT/d8" --min-api 26 --lib "$JAR" --output "$OUT/dex" $(find "$OUT/classes" -name '*.class') "$KOTLIN_HOME/lib/kotlin-stdlib.jar"
+(cd "$OUT/dex" && zip -q -0 "$OUT/base.apk" classes.dex)
 (cd "$OUT/stage" && zip -q -0 "$OUT/base.apk" "lib/$ABI/$LIBNAME")
 "$BT/zipalign" -f -p 4 "$OUT/base.apk" "$OUT/aligned.apk"
 
