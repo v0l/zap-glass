@@ -1,10 +1,16 @@
+pub mod account;
+pub mod account_screen;
 pub mod app;
+pub mod auth;
 pub mod cli;
 pub mod config;
 pub mod gpu;
 pub mod logging;
 pub mod paths;
 pub mod screen;
+pub mod session;
+pub mod signer;
+pub mod vault;
 pub mod window;
 
 use anyhow::Result;
@@ -65,12 +71,19 @@ fn dispatch(cli: Cli) -> Result<()> {
             height,
             scale,
             out,
+            view,
             software,
         } => {
+            let view = match view.as_str() {
+                "home" => app::StillView::Home,
+                "login" => app::StillView::Login,
+                "account" => app::StillView::Account,
+                other => anyhow::bail!("unknown view {other:?}, use home, login or account"),
+            };
             let store = cli::open_store(&paths)?;
             let theme = get_effective(&store, "ui.theme")?;
             let (gpu, _) = gpu::open(software)?;
-            app::write_still(gpu, &out, width, height, scale, &theme)?;
+            app::write_still(gpu, &out, width, height, scale, &theme, view)?;
             println!(
                 "wrote {} ({width}x{height} px, scale {scale})",
                 out.display()
@@ -82,6 +95,19 @@ fn dispatch(cli: Cli) -> Result<()> {
                 println!("{l}");
             }
             Ok(())
+        }
+        Command::Auth { action } => {
+            let store = cli::open_store(&paths)?;
+            let secs: u64 = get_effective(&store, "auth.signer_timeout_secs")?.parse()?;
+            let vault = vault::platform_store();
+            let auth = auth::Auth::new(vault);
+            cli::run_auth(
+                &action,
+                &auth,
+                std::time::Duration::from_secs(secs),
+                &mut std::io::stdin(),
+                &mut std::io::stdout(),
+            )
         }
         Command::Config { action } => {
             let store = cli::open_store(&paths)?;
@@ -136,6 +162,16 @@ pub fn run_gui(
         "auto" => None,
         v => v.parse::<f32>().ok(),
     };
+    let secs: u64 = values["auth.signer_timeout_secs"].parse()?;
+    let relays = session::DEFAULT_RELAYS
+        .iter()
+        .map(|s| s.to_string())
+        .collect();
+    let controller = session::Controller::new(
+        auth::Auth::new(vault::platform_store()),
+        std::time::Duration::from_secs(secs),
+        relays,
+    )?;
     window::run(
         window::Options {
             theme: values["ui.theme"].clone(),
@@ -143,6 +179,7 @@ pub fn run_gui(
             software: args.software,
             size: args.size,
             frames: args.frames,
+            controller: Some(controller),
         },
         event_loop,
     )

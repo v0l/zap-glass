@@ -12,6 +12,8 @@ zap-glass check --width 390 --height 844 [--json] [--software] [--no-gpu]
 zap-glass still --width 1280 --height 800 --out out/wide.png --software
 zap-glass log -n 40
 zap-glass config get|set|list|export|import
+zap-glass auth status|login --bunker URL|login --nsec-stdin|login --generate|logout [--json]
+zap-glass still --view login|account --width 390 --height 844 --out out/login.png --software
 ```
 
 `--home DIR` (or `ZAP_GLASS_HOME`) puts data and config under DIR instead of the platform folders. An unknown argument or `--help` never opens a window.
@@ -49,4 +51,12 @@ Today the app logs the startup block and `window ready` (class compact, 411 dp),
 
 ## Config
 
-Settings live in a redb store (`<data dir>/settings.redb`) behind the `ConfigStore` trait (get, set, list, migrate), versioned schema. `<config dir>/zap-glass.toml` is only a one time seed, read when the store is empty and never written. redb is a pure Rust embedded store that works on every target here, so no second engine is needed. Keys: `ui.theme`, `ui.scale`, `log.level`.
+Settings live in a redb store (`<data dir>/settings.redb`) behind the `ConfigStore` trait (get, set, list, migrate), versioned schema. `<config dir>/zap-glass.toml` is only a one time seed, read when the store is empty and never written. redb is a pure Rust embedded store that works on every target here, so no second engine is needed. Keys: `ui.theme`, `ui.scale`, `ui.language`, `log.level`, `auth.signer_timeout_secs` (how long a remote signer may take to answer, 120 by default).
+
+## Sign in
+
+One `Signer` trait (`src/signer.rs`: public key, sign event, NIP-44 encrypt and decrypt, NIP-98 header) with three implementations: a local key, a NIP-46 remote signer and a NIP-55 Android signer behind an `IntentBridge`, plus a `FakeSigner` for tests. Chat, zaps and go live call only the trait.
+
+Crates, from crates.io: `nostr` 0.45.11 (MIT, keys, NIP-44, NIP-98, NIP-46 types), `nostr-connect` 0.45.4 (MIT, the NIP-46 client), `nostr-sdk` 0.45.7 (MIT, relay pool for profile and follows), `keyring` 4.2.0 (MIT or Apache-2.0, macOS Keychain, Windows Credential Manager, Linux Secret Service). `keyring` has no Android or iOS store: there the local key method reports no credential store and the app offers NIP-46 (and NIP-55 on Android), which never hold a key. The NIP-55 JNI bridge for the installed signer app is not written yet; the trait and its tests are. NIP-07 does not apply.
+
+The session (the nsec, or the NIP-46 app key and bunker URL) is stored only in the platform credential store, never in the config store, a log or a file. `scripts/private-keyring.sh CMD` runs CMD under a private D-Bus session with its own `gnome-keyring-daemon`, so tests never touch the user's keyring.

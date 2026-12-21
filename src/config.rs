@@ -17,7 +17,17 @@ pub struct Setting {
     pub help: &'static str,
 }
 
-pub const SETTINGS_LIST: [Setting; 3] = [
+pub const SETTINGS_LIST: [Setting; 5] = [
+    Setting {
+        key: "auth.signer_timeout_secs",
+        default: "120",
+        help: "seconds to wait for a remote signer to answer, a number above zero",
+    },
+    Setting {
+        key: "ui.language",
+        default: "en",
+        help: "interface language code",
+    },
     Setting {
         key: "ui.theme",
         default: "cinema",
@@ -46,6 +56,12 @@ pub fn validate(key: &str, value: &str) -> Result<()> {
     match key {
         "ui.theme" if matches!(value, "cinema" | "daylight") => Ok(()),
         "ui.theme" => bail!("ui.theme must be cinema or daylight, not {value:?}"),
+        "auth.signer_timeout_secs" => match value.parse::<u64>() {
+            Ok(v) if v > 0 => Ok(()),
+            _ => bail!("auth.signer_timeout_secs must be a whole number above zero, not {value:?}"),
+        },
+        "ui.language" if !value.is_empty() => Ok(()),
+        "ui.language" => bail!("ui.language must not be empty"),
         "ui.scale" if value == "auto" => Ok(()),
         "ui.scale" => match value.parse::<f32>() {
             Ok(v) if v.is_finite() && v > 0.0 => Ok(()),

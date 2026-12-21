@@ -1,7 +1,11 @@
 use glass_bench::core::SizeClass;
 use glass_bench::widgets::{Align, Id, Query, Responses, Space, Tree};
 
-pub const TAB_NAMES: [&str; 4] = ["Live", "Video", "Clips", "More"];
+use crate::account_screen::AccountScreen;
+
+pub const ACCOUNT_TAB: usize = 3;
+
+pub const TAB_NAMES: [&str; 4] = ["Live", "Video", "Clips", "You"];
 pub const PLACEHOLDER_CARDS: usize = 12;
 pub const THUMB_HEIGHT_DP: f32 = 150.0;
 pub const RAIL_WIDTH_DP: f32 = 208.0;
@@ -55,24 +59,43 @@ impl Shell {
         }
     }
 
-    pub fn build(&mut self, t: &mut Tree, r: &Responses, _q: &Query, class: SizeClass) {
+    pub fn build(
+        &mut self,
+        t: &mut Tree,
+        r: &Responses,
+        q: &Query,
+        class: SizeClass,
+        account: &mut AccountScreen,
+    ) {
         self.apply(r);
         if class.side_nav() {
             t.row().align_self(Align::Stretch, Align::Stretch);
             self.rail(t);
-            self.main(t, class);
+            self.main(t, r, q, class, account);
             t.end();
         } else {
             t.col().align_self(Align::Stretch, Align::Stretch);
-            self.main(t, class);
+            self.main(t, r, q, class, account);
             self.bottom_nav(t);
             t.end();
         }
     }
 
-    fn main(&self, t: &mut Tree, class: SizeClass) {
+    fn main(
+        &self,
+        t: &mut Tree,
+        r: &Responses,
+        q: &Query,
+        class: SizeClass,
+        account: &mut AccountScreen,
+    ) {
         t.col().expand().align(Align::Stretch);
         self.top_bar(t, class);
+        if self.tab == ACCOUNT_TAB {
+            account.build(t, r, q, class);
+            t.end();
+            return;
+        }
         t.scroll(list()).expand();
         t.col().pad(Space::Md).align(Align::Stretch);
         t.grid(class.columns() as u32).gap(Space::Md);

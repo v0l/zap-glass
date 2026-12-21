@@ -63,6 +63,8 @@ pub enum Command {
         scale: f32,
         #[arg(long)]
         out: PathBuf,
+        #[arg(long, default_value = "home", help = "home, login or account")]
+        view: String,
         #[arg(long, help = "Use the software (CPU) adapter")]
         software: bool,
     },
@@ -71,10 +73,41 @@ pub enum Command {
         #[arg(short = 'n', long, default_value_t = 40)]
         lines: usize,
     },
+    #[command(about = "Sign in and out, and show the signed in account")]
+    Auth {
+        #[command(subcommand)]
+        action: AuthCommand,
+    },
     #[command(about = "Read and change settings in the config store")]
     Config {
         #[command(subcommand)]
         action: ConfigCommand,
+    },
+}
+
+#[derive(Subcommand, Debug)]
+pub enum AuthCommand {
+    Status {
+        #[arg(long)]
+        json: bool,
+    },
+    Login {
+        #[arg(
+            long,
+            value_name = "URL",
+            help = "A bunker:// URL from a remote signer"
+        )]
+        bunker: Option<String>,
+        #[arg(long, help = "Read an nsec or hex key from standard input")]
+        nsec_stdin: bool,
+        #[arg(long, help = "Make a new local key")]
+        generate: bool,
+        #[arg(long)]
+        json: bool,
+    },
+    Logout {
+        #[arg(long)]
+        json: bool,
     },
 }
 
@@ -182,6 +215,73 @@ pub fn open_store(paths: &Paths) -> Result<RedbStore> {
     let store = RedbStore::open(&paths.store())?;
     store.seed_once(&paths.seed_file())?;
     Ok(store)
+}
+
+pub fn run_auth(
+    action: &AuthCommand,
+    auth: &crate::auth::Auth,
+    timeout: std::time::Duration,
+    input: &mut dyn std::io::Read,
+    out: &mut dyn Write,
+) -> Result<()> {
+    use crate::auth::{parse_secret_key, render_status};
+    match action {
+        AuthCommand::Status { json } => {
+            let s = auth.status()?;
+            if *json {
+                writeln!(out, "{}", serde_json::to_string_pretty(&s)?)?;
+            } else {
+                write!(out, "{}", render_status(&s))?;
+            }
+        }
+        AuthCommand::Login {
+            bunker,
+            nsec_stdin,
+            generate,
+            json,
+        } => {
+            let chosen = [bunker.is_some(), *nsec_stdin, *generate]
+                .iter()
+                .filter(|b| **b)
+                .count();
+            if chosen != 1 {
+                bail!("choose exactly one of --bunker, --nsec-stdin or --generate");
+            }
+            if let Some(uri) = bunker {
+                let rt = tokio::runtime::Builder::new_multi_thread()
+                    .enable_all()
+                    .build()?;
+                rt.block_on(auth.login_bunker(uri, timeout))?;
+            } else if *nsec_stdin {
+                let mut text = String::new();
+                input.read_to_string(&mut text)?;
+                auth.login_local(&parse_secret_key(&text)?)?;
+            } else {
+                auth.generate()?;
+            }
+            let s = auth.status()?;
+            if *json {
+                writeln!(out, "{}", serde_json::to_string_pretty(&s)?)?;
+            } else {
+                write!(out, "{}", render_status(&s))?;
+            }
+        }
+        AuthCommand::Logout { json } => {
+            let had = auth.logout()?;
+            if *json {
+                writeln!(
+                    out,
+                    "{}",
+                    serde_json::json!({ "signed_in": false, "was_signed_in": had })
+                )?;
+            } else if had {
+                writeln!(out, "signed out")?;
+            } else {
+                writeln!(out, "was not signed in")?;
+            }
+        }
+    }
+    Ok(())
 }
 
 pub fn run_config(
