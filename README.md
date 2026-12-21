@@ -18,13 +18,26 @@ zap-glass config get|set|list|export|import
 
 Software rendering on a machine without a GPU needs `VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json`. `scripts/headless-window.sh` runs the window in a private headless sway and takes a screenshot.
 
-The app pins glass_bench by git rev. The size class (`Scale::size_class`) is not in that rev yet, so `.cargo/config.toml` (not committed) patches `glass_bench_core` to a local branch until glass_bench merges it.
-
-The window loop is `glass_bench::winit_run` (glass_bench branch `winit-runner`), the size class is `Scale::size_class` (branch `zap-glass-size-class`); `zap-glass-integ` merges both.
+The app pins glass_bench by git rev (`Cargo.toml`) and builds from it alone. The window loop is `glass_bench::winit_run` and the size class is `Scale::size_class`.
 
 ## Android
 
-`ABI=x86_64 packaging/android/build.sh` (or the default `arm64-v8a`) builds `out/android/zap-glass.apk` with cargo-ndk, aapt2 and the debug key; `RELEASE=1 KEYSTORE=... KEYSTORE_PASS=...` signs a release. The entry point is `android_main` in `src/lib.rs` on winit's native-activity backend. Logs also go to logcat under the tag `zap-glass`.
+Build the APK for the emulator (use the default `arm64-v8a` for a phone):
+
+```sh
+ABI=x86_64 packaging/android/build.sh
+```
+
+It runs cargo-ndk, aapt2 and the debug key and writes `out/android/zap-glass.apk`; `RELEASE=1 KEYSTORE=... KEYSTORE_PASS=...` signs a release. Run it on an API 34 emulator without a window:
+
+```sh
+emulator -avd <name> -no-window -no-audio -gpu swiftshader_indirect -no-snapshot -read-only -port 5570 &
+adb -s emulator-5570 install -r out/android/zap-glass.apk
+adb -s emulator-5570 shell am start -n stream.zap.glass/android.app.NativeActivity
+adb -s emulator-5570 logcat -s zap-glass
+```
+
+Today the app logs the startup block and `window ready` (class compact, 411 dp), then the emulator's software GPU crashes before the first frame (glass_bench issue 3181). The entry point is `android_main` in `src/lib.rs`.
 
 ## iOS
 

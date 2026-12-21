@@ -25,7 +25,7 @@ all = { level = "deny", priority = -1 }
 default = []
 
 [dependencies]
-glass_bench = { git = "https://github.com/v0l/glass_bench", rev = "655f2933eaca39c6cf6e6815b1704e1065cd77dd", features = ["bundled-fonts", "kit", "winit", "check"] }
+glass_bench = { git = "https://github.com/v0l/glass_bench", rev = "704050aea825ba35b3fb3bc4166bce73ac450bee", features = ["bundled-fonts", "kit", "winit", "check"] }
 wgpu = { version = "30", default-features = false, features = ["std", "parking_lot", "wgsl", "vulkan", "metal", "dx12"] }
 winit = { version = "0.30", default-features = false, features = ["rwh_06", "x11", "wayland", "wayland-dlopen"] }
 pollster = "0.4"
