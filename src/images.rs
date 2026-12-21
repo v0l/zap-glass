@@ -42,7 +42,11 @@ pub fn decode(bytes: &[u8], max_side: u32) -> Result<Decoded> {
     })
 }
 
-pub fn download(url: &str, timeout: Duration) -> Result<Vec<u8>> {
+pub fn max_image_bytes(max_texture_side: u32) -> u64 {
+    max_texture_side as u64 * max_texture_side as u64 * 4
+}
+
+pub fn download(url: &str, timeout: Duration, max_bytes: u64) -> Result<Vec<u8>> {
     let started = std::time::Instant::now();
     let agent: ureq::Agent = ureq::Agent::config_builder()
         .timeout_global(Some(timeout))
@@ -55,7 +59,7 @@ pub fn download(url: &str, timeout: Duration) -> Result<Vec<u8>> {
     let bytes = resp
         .body_mut()
         .with_config()
-        .limit(32 * 1024 * 1024)
+        .limit(max_bytes)
         .read_to_vec()
         .with_context(|| format!("read {url}"))?;
     tracing::info!(
@@ -65,10 +69,6 @@ pub fn download(url: &str, timeout: Duration) -> Result<Vec<u8>> {
         "image fetch"
     );
     Ok(bytes)
-}
-
-pub fn max_side_for_content() -> u32 {
-    CONTENT_MAX_DP as u32
 }
 
 pub struct ImageStore {

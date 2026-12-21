@@ -3,19 +3,10 @@ use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
 
 pub const LIVE_EVENT_KIND: u16 = 30311;
-pub const FEED_WINDOW_SECS: u64 = 7 * 24 * 60 * 60;
+pub const WEB_APP_STREAM_FEED_WINDOW_SECS: u64 = 7 * 24 * 60 * 60;
+pub use WEB_APP_STREAM_FEED_WINDOW_SECS as FEED_WINDOW_SECS;
 
-pub const DEFAULT_RELAYS: [&str; 7] = [
-    "wss://relay.snort.social",
-    "wss://nos.lol",
-    "wss://relay.damus.io",
-    "wss://nostr.wine",
-    "wss://relay.primal.net",
-    "wss://relay.fountain.fm",
-    "wss://relay.divine.video/",
-];
-
-pub const SEARCH_RELAYS: [&str; 4] = [
+pub const WEB_APP_SEARCH_RELAYS: [&str; 4] = [
     "wss://search.nos.today",
     "wss://relay.noswhere.com",
     "wss://relay.ditto.pub",

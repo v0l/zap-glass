@@ -6,8 +6,6 @@ use serde::Serialize;
 
 use crate::model::{FEED_WINDOW_SECS, LIVE_EVENT_KIND, RawEvent};
 
-pub const WEB_APP_FETCH_TIMEOUT: Duration = Duration::from_millis(30_000);
-
 #[derive(Clone, Debug, Default, Serialize)]
 pub struct Nip11Limits {
     pub max_limit: Option<u64>,
@@ -40,10 +38,10 @@ pub fn parse_limits(body: &str) -> Nip11Limits {
     }
 }
 
-pub fn fetch_limits(relay: &str) -> Nip11Limits {
+pub fn fetch_limits(relay: &str, timeout: Duration) -> Nip11Limits {
     let started = Instant::now();
     let agent: ureq::Agent = ureq::Agent::config_builder()
-        .timeout_global(Some(WEB_APP_FETCH_TIMEOUT))
+        .timeout_global(Some(timeout))
         .build()
         .into();
     let got = agent
@@ -121,9 +119,10 @@ pub async fn fetch_one(
     search: Option<&str>,
     now: u64,
     limit: Option<u64>,
+    timeout: Duration,
 ) -> (Vec<RawEvent>, FetchReport) {
     let started = Instant::now();
-    let limits = tokio::task::block_in_place(|| fetch_limits(relay));
+    let limits = tokio::task::block_in_place(|| fetch_limits(relay, timeout));
     let requested = match (limit, limits.max_limit) {
         (Some(l), Some(m)) => Some(l.min(m)),
         (Some(l), None) => Some(l),
@@ -131,7 +130,7 @@ pub async fn fetch_one(
     };
     let since = now.saturating_sub(FEED_WINDOW_SECS);
     let filter_text = describe_filter(tag, search, since, requested);
-    let result = run_fetch(relay, live_filter(tag, search, since, requested)).await;
+    let result = run_fetch(relay, live_filter(tag, search, since, requested), timeout).await;
     let (events, error) = match result {
         Ok(v) => (v, None),
         Err(e) => (Vec::new(), Some(format!("{e:#}"))),
@@ -164,16 +163,16 @@ pub async fn fetch_one(
     (events, report)
 }
 
-async fn run_fetch(relay: &str, filter: Filter) -> Result<Vec<RawEvent>> {
+async fn run_fetch(relay: &str, filter: Filter, timeout: Duration) -> Result<Vec<RawEvent>> {
     let client = Client::default();
     client
         .add_relay(relay)
         .await
         .with_context(|| format!("add relay {relay}"))?;
-    client.connect().and_wait(WEB_APP_FETCH_TIMEOUT).await;
+    client.connect().and_wait(timeout).await;
     let events = client
         .fetch_events(ReqTarget::single(relay, [filter]))
-        .timeout(WEB_APP_FETCH_TIMEOUT)
+        .timeout(timeout)
         .await
         .with_context(|| format!("fetch from {relay}"))?;
     client.shutdown().await;
@@ -185,6 +184,7 @@ pub fn fetch_all(
     tag: Option<&str>,
     search: Option<&str>,
     limit: Option<u64>,
+    timeout: Duration,
 ) -> Result<(Vec<RawEvent>, Vec<FetchReport>)> {
     let now = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)?
@@ -195,7 +195,7 @@ pub fn fetch_all(
         .enable_all()
         .build()?;
     let results = rt.block_on(async {
-        futures::future::join_all(relays.iter().map(|r| fetch_one(r, tag, search, now, limit)))
+        futures::future::join_all(relays.iter().map(|r| fetch_one(r, tag, search, now, limit, timeout)))
             .await
     });
     let mut seen = std::collections::BTreeSet::new();
