@@ -42,21 +42,9 @@ pub struct App {
     pub controller: Option<Controller>,
 }
 
-pub fn demo_qr() -> Option<QrModules> {
-    let relays: Vec<String> = crate::session::DEFAULT_RELAYS
-        .iter()
-        .map(|s| s.to_string())
-        .collect();
-    let (uri, _) = crate::auth::Auth::client_flow(&relays).ok()?;
-    QrModules::new(&uri.to_string())
-}
-
 impl App {
     pub fn new(look: Look, scale: Scale) -> App {
-        let account = AccountScreen {
-            qr: demo_qr(),
-            ..AccountScreen::default()
-        };
+        let account = AccountScreen::default();
         App {
             ui: Ui::new(look, scale),
             nav: NavStack::new(0),
@@ -69,10 +57,25 @@ impl App {
     pub fn attach(&mut self, controller: Controller) {
         self.account.session = controller.session_view();
         self.account.store_name = controller.auth().store_name().to_string();
-        if let Some((text, _, _)) = controller.qr_text() {
-            self.account.qr = QrModules::new(&text);
-        }
         self.controller = Some(controller);
+    }
+
+    pub fn show_qr(&mut self, text: &str) {
+        self.account.qr = QrModules::new(text);
+    }
+
+    fn follow_qr(&mut self) {
+        let Some(c) = &self.controller else { return };
+        let wanted = self.shell.tab == crate::screen::ACCOUNT_TAB && self.account.session.is_none();
+        if wanted && self.account.qr.is_none() && !self.account.qr_dismissed {
+            self.account.qr = c.start_qr().and_then(|t| QrModules::new(&t));
+            self.account.qr_dismissed = self.account.qr.is_none();
+        } else if !wanted && self.account.qr.is_some() {
+            c.cancel_qr();
+            self.account.qr = None;
+        } else if !wanted {
+            self.account.qr_dismissed = false;
+        }
     }
 }
 
@@ -90,6 +93,7 @@ impl App {
         if let Some(c) = &self.controller {
             c.pump(&mut self.account);
         }
+        self.follow_qr();
         let shell = &mut self.shell;
         let account = &mut self.account;
         let mut build =
@@ -171,6 +175,12 @@ impl App {
             return;
         }
         self.shell.tab = crate::screen::ACCOUNT_TAB;
+        if view == StillView::Login {
+            let sample = vec!["ws://127.0.0.1:7777".to_string()];
+            if let Ok((uri, _)) = crate::auth::Auth::client_flow(&sample) {
+                self.show_qr(&uri.to_string());
+            }
+        }
         if view == StillView::Account {
             self.account.session = Some(crate::account_screen::SessionView {
                 method: "local".to_string(),

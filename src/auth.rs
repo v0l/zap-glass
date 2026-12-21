@@ -2,6 +2,7 @@ use std::fmt;
 use std::time::Duration;
 
 use anyhow::{Context, Result, anyhow, bail};
+use nostr::key::AsyncGetPublicKey;
 use nostr::key::{Keys, PublicKey, SecretKey};
 use nostr::nips::nip19::ToBech32;
 use nostr::nips::nip46::NostrConnectUri;
@@ -143,7 +144,10 @@ impl Auth {
     ) -> Result<PublicKey> {
         let client = NostrConnect::new(uri, app.clone(), timeout, None)
             .map_err(|e| anyhow!("signer: {e}"))?;
-        let public = RemoteSigner::new(client.clone()).public_key().await?;
+        let public = client
+            .get_public_key_async()
+            .await
+            .map_err(|e| anyhow!("signer: {e}"))?;
         let bunker = client
             .bunker_uri()
             .await

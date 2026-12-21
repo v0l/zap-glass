@@ -163,13 +163,12 @@ pub fn run_gui(
         v => v.parse::<f32>().ok(),
     };
     let secs: u64 = values["auth.signer_timeout_secs"].parse()?;
-    let relays = session::DEFAULT_RELAYS
-        .iter()
-        .map(|s| s.to_string())
-        .collect();
+    let relay_secs: u64 = values["account.relay_timeout_secs"].parse()?;
+    let relays = config::parse_relays(&values["account.relays"])?;
     let controller = session::Controller::new(
         auth::Auth::new(vault::platform_store()),
         std::time::Duration::from_secs(secs),
+        std::time::Duration::from_secs(relay_secs),
         relays,
     )?;
     window::run(

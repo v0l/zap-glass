@@ -93,6 +93,7 @@ pub struct AccountScreen {
     pub android_available: bool,
     pub store_name: String,
     pub fill: Option<Profile>,
+    pub qr_dismissed: bool,
 }
 
 fn settings_model() -> SettingsModel {
@@ -123,6 +124,7 @@ impl Default for AccountScreen {
             android_available: cfg!(target_os = "android"),
             store_name: String::new(),
             fill: None,
+            qr_dismissed: false,
         }
     }
 }

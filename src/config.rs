@@ -17,7 +17,17 @@ pub struct Setting {
     pub help: &'static str,
 }
 
-pub const SETTINGS_LIST: [Setting; 5] = [
+pub const SETTINGS_LIST: [Setting; 7] = [
+    Setting {
+        key: "account.relays",
+        default: "wss://relay.damus.io,wss://nos.lol,wss://relay.primal.net",
+        help: "comma separated relay URLs for the profile and follows",
+    },
+    Setting {
+        key: "account.relay_timeout_secs",
+        default: "10",
+        help: "seconds to wait for relays when loading or publishing, a number above zero",
+    },
     Setting {
         key: "auth.signer_timeout_secs",
         default: "120",
@@ -56,6 +66,13 @@ pub fn validate(key: &str, value: &str) -> Result<()> {
     match key {
         "ui.theme" if matches!(value, "cinema" | "daylight") => Ok(()),
         "ui.theme" => bail!("ui.theme must be cinema or daylight, not {value:?}"),
+        "account.relays" => parse_relays(value).map(|_| ()),
+        "account.relay_timeout_secs" => match value.parse::<u64>() {
+            Ok(v) if v > 0 => Ok(()),
+            _ => {
+                bail!("account.relay_timeout_secs must be a whole number above zero, not {value:?}")
+            }
+        },
         "auth.signer_timeout_secs" => match value.parse::<u64>() {
             Ok(v) if v > 0 => Ok(()),
             _ => bail!("auth.signer_timeout_secs must be a whole number above zero, not {value:?}"),
@@ -71,6 +88,22 @@ pub fn validate(key: &str, value: &str) -> Result<()> {
         "log.level" => bail!("log.level must be error, warn, info, debug or trace, not {value:?}"),
         other => bail!("unknown setting {other:?}"),
     }
+}
+
+pub fn parse_relays(value: &str) -> Result<Vec<String>> {
+    let list: Vec<String> = value
+        .split(',')
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty())
+        .collect();
+    if list.is_empty() {
+        bail!("account.relays needs at least one relay URL");
+    }
+    for url in &list {
+        nostr::types::url::RelayUrl::parse(url)
+            .map_err(|e| anyhow::anyhow!("account.relays has a bad URL {url:?}: {e}"))?;
+    }
+    Ok(list)
 }
 
 pub fn effective(store: &dyn ConfigStore) -> Result<BTreeMap<String, String>> {

@@ -51,7 +51,7 @@ Today the app logs the startup block and `window ready` (class compact, 411 dp),
 
 ## Config
 
-Settings live in a redb store (`<data dir>/settings.redb`) behind the `ConfigStore` trait (get, set, list, migrate), versioned schema. `<config dir>/zap-glass.toml` is only a one time seed, read when the store is empty and never written. redb is a pure Rust embedded store that works on every target here, so no second engine is needed. Keys: `ui.theme`, `ui.scale`, `ui.language`, `log.level`, `auth.signer_timeout_secs` (how long a remote signer may take to answer, 120 by default).
+Settings live in a redb store (`<data dir>/settings.redb`) behind the `ConfigStore` trait (get, set, list, migrate), versioned schema. `<config dir>/zap-glass.toml` is only a one time seed, read when the store is empty and never written. redb is a pure Rust embedded store that works on every target here, so no second engine is needed. Keys: `ui.theme`, `ui.scale`, `ui.language`, `log.level`, `auth.signer_timeout_secs`, `account.relays`, `account.relay_timeout_secs`. Signer timeout is how long a remote signer may take to answer, 120 by default.
 
 ## Sign in
 
@@ -60,3 +60,17 @@ One `Signer` trait (`src/signer.rs`: public key, sign event, NIP-44 encrypt and 
 Crates, from crates.io: `nostr` 0.45.11 (MIT, keys, NIP-44, NIP-98, NIP-46 types), `nostr-connect` 0.45.4 (MIT, the NIP-46 client), `nostr-sdk` 0.45.7 (MIT, relay pool for profile and follows), `keyring` 4.2.0 (MIT or Apache-2.0, macOS Keychain, Windows Credential Manager, Linux Secret Service). `keyring` has no Android or iOS store: there the local key method reports no credential store and the app offers NIP-46 (and NIP-55 on Android), which never hold a key. The NIP-55 JNI bridge for the installed signer app is not written yet; the trait and its tests are. NIP-07 does not apply.
 
 The session (the nsec, or the NIP-46 app key and bunker URL) is stored only in the platform credential store, never in the config store, a log or a file. `scripts/private-keyring.sh CMD` runs CMD under a private D-Bus session with its own `gnome-keyring-daemon`, so tests never touch the user's keyring.
+
+Proofs, run from the repo root (both need `nak` and the first needs `dbus-run-session` and `gnome-keyring-daemon`):
+
+```sh
+scripts/private-keyring.sh bash -c 'printf %s "$NSEC" | target/debug/zap-glass --home /tmp/zg auth login --nsec-stdin --json && target/debug/zap-glass --home /tmp/zg auth status && target/debug/zap-glass --home /tmp/zg auth logout'
+nak serve --hostname 127.0.0.1 --port 19997 &
+nak bunker --sec <hex> -s test ws://127.0.0.1:19997 &
+target/debug/zap-glass --home /tmp/zg auth login --bunker 'bunker://...&secret=test'
+cargo test --test auth --test relay -- --nocapture
+```
+
+`account.relays` (comma separated, default `relay.damus.io`, `nos.lol`, `relay.primal.net`) is a setting: `zap-glass config set account.relays ws://127.0.0.1:7777`. Tests only ever use loopback relays from `nak serve`.
+
+Android NIP-55 bridge and Keystore: zap-glass 3185, not built. iOS Keychain: zap-glass 3186, not built.

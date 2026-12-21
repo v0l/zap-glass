@@ -1,41 +1,44 @@
 use std::sync::Arc;
+use std::sync::Mutex;
 use std::sync::mpsc::{Receiver, Sender, channel};
 use std::time::Duration;
 
 use anyhow::{Result, anyhow};
 use nostr::key::PublicKey;
 use nostr::nips::nip01::Metadata;
-use nostr::nips::nip46::NostrConnectUri;
+use tokio::task::JoinHandle;
 
 use crate::account::{self, Profile, Relays};
 use crate::account_screen::{AccountScreen, Intent, SessionView};
 use crate::auth::{Auth, npub, parse_secret_key};
 use crate::signer::Signer;
 
-pub const DEFAULT_RELAYS: [&str; 3] = [
-    "wss://relay.damus.io",
-    "wss://nos.lol",
-    "wss://relay.primal.net",
-];
-
 pub enum Outcome {
     SignedIn,
     SignedOut,
     Notice(String),
     Profile(Profile, Vec<String>),
+    QrEnded(String),
 }
 
 pub struct Controller {
     auth: Arc<Auth>,
     rt: tokio::runtime::Runtime,
     timeout: Duration,
+    relay_wait: Duration,
     relays: Vec<String>,
+    qr: Mutex<Option<JoinHandle<()>>>,
     tx: Sender<Outcome>,
     rx: Receiver<Outcome>,
 }
 
 impl Controller {
-    pub fn new(auth: Auth, timeout: Duration, relays: Vec<String>) -> Result<Controller> {
+    pub fn new(
+        auth: Auth,
+        timeout: Duration,
+        relay_wait: Duration,
+        relays: Vec<String>,
+    ) -> Result<Controller> {
         let rt = tokio::runtime::Builder::new_multi_thread()
             .worker_threads(2)
             .enable_all()
@@ -45,7 +48,9 @@ impl Controller {
             auth: Arc::new(auth),
             rt,
             timeout,
+            relay_wait,
             relays,
+            qr: Mutex::new(None),
             tx,
             rx,
         })
@@ -55,9 +60,41 @@ impl Controller {
         &self.auth
     }
 
-    pub fn qr_text(&self) -> Option<(String, NostrConnectUri, nostr::key::Keys)> {
+    pub fn start_qr(&self) -> Option<String> {
+        self.cancel_qr();
         let (uri, keys) = Auth::client_flow(&self.relays).ok()?;
-        Some((uri.to_string(), uri, keys))
+        let text = uri.to_string();
+        let auth = self.auth.clone();
+        let tx = self.tx.clone();
+        let timeout = self.timeout;
+        let handle = self.rt.spawn(async move {
+            let out = match auth.finish_client_flow(uri, keys, timeout).await {
+                Ok(_) => Outcome::SignedIn,
+                Err(e) => {
+                    tracing::warn!("qr login ended: {e:#}");
+                    Outcome::QrEnded(format!("{e:#}"))
+                }
+            };
+            let _ = tx.send(out);
+        });
+        if let Ok(mut slot) = self.qr.lock() {
+            *slot = Some(handle);
+        }
+        Some(text)
+    }
+
+    pub fn cancel_qr(&self) -> bool {
+        let Ok(mut slot) = self.qr.lock() else {
+            return false;
+        };
+        match slot.take() {
+            Some(h) => {
+                let live = !h.is_finished();
+                h.abort();
+                live
+            }
+            None => false,
+        }
     }
 
     pub fn session_view(&self) -> Option<SessionView> {
@@ -112,9 +149,10 @@ impl Controller {
             Intent::Reload => {
                 let signer = self.signer();
                 let relays = self.relays.clone();
+                let wait = self.relay_wait;
                 self.rt.spawn(async move {
                     let out = match signer {
-                        Ok(s) => load(&*s, &relays, timeout).await,
+                        Ok(s) => load(&*s, &relays, wait).await,
                         Err(e) => Err(e),
                     };
                     let _ = tx.send(notice_or(out));
@@ -123,9 +161,10 @@ impl Controller {
             Intent::SaveProfile(profile) => {
                 let signer = self.signer();
                 let relays = self.relays.clone();
+                let wait = self.relay_wait;
                 self.rt.spawn(async move {
                     let out = match signer {
-                        Ok(s) => save(&*s, &relays, &profile, timeout).await,
+                        Ok(s) => save(&*s, &relays, &profile, wait).await,
                         Err(e) => Err(e),
                     };
                     let _ = tx.send(notice_or(out));
@@ -141,6 +180,8 @@ impl Controller {
         while let Ok(o) = self.rx.try_recv() {
             match o {
                 Outcome::SignedIn => {
+                    self.cancel_qr();
+                    screen.qr = None;
                     screen.session = self.session_view();
                     screen.notice.clear();
                     self.handle(Intent::Reload);
@@ -150,6 +191,11 @@ impl Controller {
                     screen.notice.clear();
                 }
                 Outcome::Notice(n) => screen.notice = n,
+                Outcome::QrEnded(n) => {
+                    screen.qr = None;
+                    screen.qr_dismissed = true;
+                    screen.notice = n;
+                }
                 Outcome::Profile(p, f) => {
                     screen.follows = f;
                     screen.set_profile(p);
