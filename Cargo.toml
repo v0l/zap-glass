@@ -23,6 +23,7 @@ all = { level = "deny", priority = -1 }
 
 [features]
 default = []
+hwmedia = ["lumina-video-core/hwmedia"]
 
 [dependencies]
 glass_bench = { git = "https://github.com/v0l/glass_bench", rev = "3a88fb15a27d4a2775c9ce36656ed12aa34b8629", features = ["bundled-fonts", "kit", "winit", "check"] }
@@ -53,6 +54,9 @@ rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", 
 
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
 keyring = "4"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+lumina-video-core = { git = "https://github.com/v0l/lumina-video.git", rev = "a9b8319dee64fbfe17e9bfd66494c17bf8bd6693", default-features = false, features = ["ffmpeg", "device-audio"] }
 
 [target.'cfg(target_os = "ios")'.dependencies]
 keyring-core = "1"

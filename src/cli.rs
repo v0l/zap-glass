@@ -113,6 +113,11 @@ pub enum Command {
         #[arg(long, help = "Use the software (CPU) adapter")]
         software: bool,
     },
+    #[command(about = "Play a stream without a window and print lumina's counters")]
+    Play {
+        #[command(subcommand)]
+        action: PlayCommand,
+    },
     #[command(about = "Print the end of the newest log file")]
     Log {
         #[arg(short = 'n', long, default_value_t = 40)]
@@ -127,6 +132,23 @@ pub enum Command {
     Config {
         #[command(subcommand)]
         action: ConfigCommand,
+    },
+}
+
+#[derive(Subcommand, Debug)]
+pub enum PlayCommand {
+    Check {
+        url: String,
+        #[arg(long, default_value_t = 10.0)]
+        seconds: f64,
+        #[arg(long, help = "Decode on the CPU even when hardware decode is planned")]
+        software: bool,
+        #[arg(long, help = "Play audio into a null sink")]
+        null_audio: bool,
+        #[arg(long, value_name = "PX", help = "Pick the HLS variant of this height")]
+        variant_height: Option<u32>,
+        #[arg(long)]
+        json: bool,
     },
 }
 

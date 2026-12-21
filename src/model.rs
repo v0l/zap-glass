@@ -107,6 +107,8 @@ pub struct Stream {
     pub tags: Vec<String>,
     pub playable: bool,
     pub content_warning: bool,
+    pub streaming: Option<String>,
+    pub recording: Option<String>,
 }
 
 fn first<'a>(e: &'a RawEvent, name: &str) -> Option<&'a str> {
@@ -114,6 +116,15 @@ fn first<'a>(e: &'a RawEvent, name: &str) -> Option<&'a str> {
         .iter()
         .find(|t| t.len() > 1 && t[0] == name)
         .map(|t| t[1].as_str())
+}
+
+fn media_url(e: &RawEvent, name: &str) -> Option<String> {
+    e.tags
+        .iter()
+        .filter(|t| t.len() > 1 && t[0] == name)
+        .map(|t| t[1].as_str())
+        .find(|u| u.starts_with("https://") || u.starts_with("http://"))
+        .map(str::to_string)
 }
 
 fn safe_https(url: &str) -> Option<String> {
@@ -164,7 +175,16 @@ impl Stream {
             tags,
             playable,
             content_warning: first(e, "content-warning").is_some(),
+            streaming: media_url(e, "streaming"),
+            recording: media_url(e, "recording"),
         })
+    }
+
+    pub fn source(&self) -> Option<&str> {
+        match self.status {
+            Status::Ended => self.recording.as_deref(),
+            _ => self.streaming.as_deref(),
+        }
     }
 
     pub fn has_any_tag(&self, tags: &[&str]) -> bool {

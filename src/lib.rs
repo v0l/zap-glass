@@ -8,8 +8,11 @@ pub mod fetch;
 pub mod gpu;
 pub mod images;
 pub mod logging;
+pub mod lumina;
 pub mod model;
 pub mod paths;
+pub mod play;
+pub mod player_state;
 pub mod screen;
 pub mod session;
 pub mod signer;
@@ -162,6 +165,28 @@ fn dispatch(cli: Cli) -> Result<()> {
                 "wrote {} ({width}x{height} px, scale {scale})",
                 out.display()
             );
+            Ok(())
+        }
+        Command::Play {
+            action:
+                cli::PlayCommand::Check {
+                    url,
+                    seconds,
+                    software,
+                    null_audio,
+                    variant_height,
+                    json,
+                },
+        } => {
+            let text = play::run_check(&play::CheckRequest {
+                url: &url,
+                seconds,
+                software,
+                null_audio,
+                variant_height,
+                json,
+            })?;
+            println!("{text}");
             Ok(())
         }
         Command::Log { lines } => {
