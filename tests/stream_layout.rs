@@ -5,7 +5,7 @@ use glass_bench::{Rect, Theme};
 use zap_glass::app::{App, Canned, StillView, scale_for};
 use zap_glass::model::{RawEvent, streams_from};
 use zap_glass::screen::{Page, SAMPLE_STREAM_ID};
-use zap_glass::stream_page::{chat, video_area};
+use zap_glass::stream_page::{XL_VIDEO_MAX_H_72_DVH, chat, video_area};
 
 const SIZES: [(f32, f32, SizeClass); 4] = [
     (390.0, 844.0, SizeClass::Compact),
@@ -59,7 +59,7 @@ fn the_video_keeps_sixteen_by_nine_within_its_height_bound() {
         let app = app_at(w, h);
         let v = rect(&app, video_area());
         assert!(v.h <= v.w * 9.0 / 16.0 + 1.0, "{w}: {v:?}");
-        assert!(v.h <= h * 0.72 + 1.0, "{w}");
+        assert!(v.h <= h * XL_VIDEO_MAX_H_72_DVH + 1.0, "{w}");
     }
 }
 
@@ -85,9 +85,16 @@ fn nothing_sticks_out_sideways_and_controls_do_not_overlap() {
             }
         }
         for c in &controls {
-            assert!(outside(c.value, window, 0.5).is_none(), "{} at {w}", c.label);
+            assert!(
+                outside(c.value, window, 0.5).is_none(),
+                "{} at {w}",
+                c.label
+            );
         }
-        assert!(overlapping_pairs(&controls, 0.5).is_empty(), "overlap at {w}");
+        assert!(
+            overlapping_pairs(&controls, 0.5).is_empty(),
+            "overlap at {w}"
+        );
     }
 }
 
@@ -98,5 +105,29 @@ fn a_canned_frame_paints_at_every_size() {
         app.show_canned(Canned::gradient(64, 36));
         let p = app.paint(w, h, None);
         assert!(!p.items.is_empty());
+    }
+}
+
+#[test]
+fn every_phase_has_a_sample_and_a_layout_at_every_size() {
+    use zap_glass::player_state::{PHASE_NAMES, Phase};
+    let samples = Phase::samples();
+    let mut names: Vec<_> = samples.iter().map(|p| p.name()).collect();
+    names.sort();
+    let mut want = PHASE_NAMES.to_vec();
+    want.sort();
+    assert_eq!(names, want, "a Phase has no sample");
+    for phase in samples {
+        for (w, h, _) in SIZES {
+            let mut app = app_at(w, h);
+            app.watch.as_mut().unwrap().state.phase = phase.clone();
+            let mut m = FixedMeasure::default();
+            for _ in 0..3 {
+                app.frame(&[], 1.0 / 60.0, &mut m);
+            }
+            assert!(rect(&app, video_area()).w > 0.0, "{} at {w}", phase.name());
+            let painted = app.paint(w, h, None);
+            assert!(!painted.items.is_empty(), "{} at {w}", phase.name());
+        }
     }
 }
