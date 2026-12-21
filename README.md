@@ -57,7 +57,7 @@ Settings live in a redb store (`<data dir>/settings.redb`) behind the `ConfigSto
 
 One `Signer` trait (`src/signer.rs`: public key, sign event, NIP-44 encrypt and decrypt, NIP-98 header) with three implementations: a local key, a NIP-46 remote signer and a NIP-55 Android signer behind an `IntentBridge`, plus a `FakeSigner` for tests. Chat, zaps and go live call only the trait.
 
-Crates, from crates.io: `nostr` 0.45.11 (MIT, keys, NIP-44, NIP-98, NIP-46 types), `nostr-connect` 0.45.4 (MIT, the NIP-46 client), `nostr-sdk` 0.45.7 (MIT, relay pool for profile and follows), `keyring` 4.2.0 (MIT or Apache-2.0, macOS Keychain, Windows Credential Manager, Linux Secret Service). `keyring` has no Android or iOS store: there the local key method reports no credential store and the app offers NIP-46 (and NIP-55 on Android), which never hold a key. The NIP-55 JNI bridge for the installed signer app is not written yet; the trait and its tests are. NIP-07 does not apply.
+Crates, from crates.io: `nostr` 0.45.11 (MIT, keys, NIP-44, NIP-98, NIP-46 types), `nostr-connect` 0.45.4 (MIT, the NIP-46 client), `nostr-sdk` 0.45.7 (MIT, relay pool for profile and follows), `keyring` 4.2.0 (MIT or Apache-2.0, macOS Keychain, Windows Credential Manager, Linux Secret Service). `keyring` has no Android or iOS store. On Android the local key is wrapped with an AES-GCM key in the Android Keystore (Kotlin glue in `packaging/android/kotlin`, `jni` 0.22.5, MIT or Apache-2.0, released 2026-12-15) and stored in app private storage; NIP-55 launches the signer app's `nostrsigner:` intent through the same glue. `scripts/android-proof.sh` runs `zap-glass auth` through an `am instrument` test on a headless emulator against Amber 7.2.0 (GPL-3.0, sha256 de17ea685621f5d946621f51a8aecbb8c396986d1a0feeea8585fe4d8bae9b1e for `amber-offline-x86_64-v7.2.0.apk`) and checks logcat for the secret. On iOS the local key method reports no credential store. NIP-07 does not apply.
 
 The session (the nsec, or the NIP-46 app key and bunker URL) is stored only in the platform credential store, never in the config store, a log or a file. `scripts/private-keyring.sh CMD` runs CMD under a private D-Bus session with its own `gnome-keyring-daemon`, so tests never touch the user's keyring.
 
@@ -73,4 +73,4 @@ cargo test --test auth --test relay -- --nocapture
 
 `account.relays` (comma separated, default `relay.damus.io`, `nos.lol`, `relay.primal.net`) is a setting: `zap-glass config set account.relays ws://127.0.0.1:7777`. Tests only ever use loopback relays from `nak serve`.
 
-Android NIP-55 bridge and Keystore: zap-glass 3185, not built. iOS Keychain: zap-glass 3186, not built.
+iOS Keychain: zap-glass 3186, not built.

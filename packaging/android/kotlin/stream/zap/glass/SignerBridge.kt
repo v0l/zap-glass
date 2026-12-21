@@ -48,7 +48,7 @@ object SignerBridge {
             val pkg = resolve(context, wanted)
             out.put("package", pkg)
             val id = UUID.randomUUID().toString()
-            val forward = Intent(Intent.ACTION_VIEW, Uri.parse("nostrsigner:" + Uri.encode(payload))).apply {
+            val forward = Intent(Intent.ACTION_VIEW, Uri.parse("nostrsigner:" + payload)).apply {
                 setPackage(pkg)
                 putExtra("type", type)
                 putExtra("id", id)
