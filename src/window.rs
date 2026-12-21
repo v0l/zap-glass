@@ -2,6 +2,7 @@ use anyhow::Result;
 use glass_bench::core::input::Event;
 use glass_bench::winit_run::{self, Ready, WindowApp};
 use glass_bench::{Painter, Renderer};
+use winit::event_loop::EventLoop;
 
 use crate::app::{App, look_named, scale_for};
 use crate::gpu::{log_adapters, report};
@@ -67,7 +68,7 @@ impl WindowApp for Shell {
     }
 }
 
-pub fn run(opts: Options) -> Result<()> {
+pub fn run(opts: Options, event_loop: Option<EventLoop<()>>) -> Result<()> {
     let scale = scale_for(
         opts.size.map_or(800.0, |s| s.0 as f32),
         opts.size.map_or(600.0, |s| s.1 as f32),
@@ -79,14 +80,15 @@ pub fn run(opts: Options) -> Result<()> {
         queue: Vec::new(),
         first: true,
     };
-    winit_run::run(
-        shell,
-        winit_run::Options {
-            title: "zap.stream".to_string(),
-            size: opts.size,
-            software: opts.software,
-            max_frames: opts.frames,
-        },
-    )?;
+    let wopts = winit_run::Options {
+        title: "zap.stream".to_string(),
+        size: opts.size,
+        software: opts.software,
+        max_frames: opts.frames,
+    };
+    match event_loop {
+        Some(el) => winit_run::run_on(el, shell, wopts)?,
+        None => winit_run::run(shell, wopts)?,
+    };
     Ok(())
 }

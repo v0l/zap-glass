@@ -32,9 +32,13 @@ pub fn init(dir: &Path, level: &str, console: bool) -> Result<LogGuard> {
         .with_writer(writer);
     let console_layer =
         console.then(|| tracing_subscriber::fmt::layer().with_writer(std::io::stderr));
-    tracing_subscriber::registry()
+    let registry = tracing_subscriber::registry()
         .with(filter(level))
-        .with(file_layer)
+        .with(file_layer);
+    #[cfg(target_os = "android")]
+    let registry =
+        registry.with(tracing_android::layer("zap-glass").context("open the Android log")?);
+    registry
         .with(console_layer)
         .try_init()
         .context("install the log subscriber")?;
