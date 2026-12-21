@@ -1,0 +1,227 @@
+use std::collections::BTreeMap;
+use std::io::Write;
+use std::path::PathBuf;
+
+use anyhow::{Context, Result, bail};
+use clap::{Parser, Subcommand};
+use serde::Serialize;
+
+use crate::app::scale_for;
+use crate::config::{ConfigStore, RedbStore, effective, get_effective, redacted};
+use crate::gpu::{self, AdapterReport};
+use crate::paths::Paths;
+
+#[derive(Parser, Debug)]
+#[command(name = "zap-glass", version = concat!(env!("CARGO_PKG_VERSION"), " (", env!("ZAP_GLASS_REV"), ")"), about = "A zap.stream client built from glass_bench parts")]
+pub struct Cli {
+    #[arg(
+        long,
+        global = true,
+        value_name = "DIR",
+        help = "Use DIR for data and config instead of the platform folders"
+    )]
+    pub home: Option<PathBuf>,
+    #[command(subcommand)]
+    pub command: Option<Command>,
+}
+
+#[derive(Subcommand, Debug)]
+pub enum Command {
+    #[command(about = "Open the window (the default)")]
+    Run {
+        #[arg(long, help = "Use the software (CPU) adapter")]
+        software: bool,
+        #[arg(long, help = "Close after this many frames")]
+        frames: Option<u32>,
+        #[arg(long, help = "Window width in pixels")]
+        width: Option<u32>,
+        #[arg(long, help = "Window height in pixels")]
+        height: Option<u32>,
+    },
+    #[command(about = "Print the adapter, scale and size class a window would get")]
+    Check {
+        #[arg(long, default_value_t = 1280)]
+        width: u32,
+        #[arg(long, default_value_t = 800)]
+        height: u32,
+        #[arg(long, default_value_t = 1.0)]
+        scale: f32,
+        #[arg(long, help = "Use the software (CPU) adapter")]
+        software: bool,
+        #[arg(long, help = "Do not open a GPU adapter")]
+        no_gpu: bool,
+        #[arg(long)]
+        json: bool,
+    },
+    #[command(about = "Render the screen to a PNG without a window")]
+    Still {
+        #[arg(long)]
+        width: u32,
+        #[arg(long)]
+        height: u32,
+        #[arg(long, default_value_t = 1.0)]
+        scale: f32,
+        #[arg(long)]
+        out: PathBuf,
+        #[arg(long, help = "Use the software (CPU) adapter")]
+        software: bool,
+    },
+    #[command(about = "Print the end of the newest log file")]
+    Log {
+        #[arg(short = 'n', long, default_value_t = 40)]
+        lines: usize,
+    },
+    #[command(about = "Read and change settings in the config store")]
+    Config {
+        #[command(subcommand)]
+        action: ConfigCommand,
+    },
+}
+
+#[derive(Subcommand, Debug)]
+pub enum ConfigCommand {
+    Get { key: String },
+    Set { key: String, value: String },
+    List,
+    Export,
+    Import { file: PathBuf },
+}
+
+#[derive(Serialize)]
+pub struct CheckReport {
+    pub version: String,
+    pub revision: String,
+    pub platform: String,
+    pub width_px: u32,
+    pub height_px: u32,
+    pub scale: f32,
+    pub width_dp: f32,
+    pub height_dp: f32,
+    pub size_class: String,
+    pub side_nav: bool,
+    pub columns: usize,
+    pub adapter: Option<String>,
+    pub adapter_error: Option<String>,
+    pub adapters: Vec<AdapterReport>,
+}
+
+pub fn platform() -> String {
+    format!("{}-{}", std::env::consts::OS, std::env::consts::ARCH)
+}
+
+pub fn check_report(
+    width: u32,
+    height: u32,
+    factor: f32,
+    software: bool,
+    no_gpu: bool,
+) -> CheckReport {
+    let scale = scale_for(width as f32, height as f32, factor);
+    let class = scale.size_class();
+    let (adapter, adapter_error, adapters) = if no_gpu {
+        (None, None, Vec::new())
+    } else {
+        match gpu::open(software) {
+            Ok((g, list)) => (Some(g.adapter_name()), None, list),
+            Err(e) => (None, Some(format!("{e:#}")), Vec::new()),
+        }
+    };
+    CheckReport {
+        version: env!("CARGO_PKG_VERSION").to_string(),
+        revision: env!("ZAP_GLASS_REV").to_string(),
+        platform: platform(),
+        width_px: width,
+        height_px: height,
+        scale: scale.factor,
+        width_dp: scale.width_dp,
+        height_dp: scale.height_dp,
+        size_class: class.name().to_string(),
+        side_nav: class.side_nav(),
+        columns: class.columns(),
+        adapter,
+        adapter_error,
+        adapters,
+    }
+}
+
+pub fn render_check(r: &CheckReport) -> String {
+    let mut s = String::new();
+    s.push_str(&format!(
+        "zap-glass {} ({}) on {}\n",
+        r.version, r.revision, r.platform
+    ));
+    s.push_str(&format!(
+        "window: {}x{} px at scale {}\n",
+        r.width_px, r.height_px, r.scale
+    ));
+    s.push_str(&format!("size: {:.0}x{:.0} dp\n", r.width_dp, r.height_dp));
+    s.push_str(&format!(
+        "size class: {} (side nav: {}, columns: {})\n",
+        r.size_class, r.side_nav, r.columns
+    ));
+    match (&r.adapter, &r.adapter_error) {
+        (Some(a), _) => s.push_str(&format!("adapter: {a}\n")),
+        (None, Some(e)) => s.push_str(&format!("adapter: none ({e})\n")),
+        (None, None) => s.push_str("adapter: not opened\n"),
+    }
+    for a in &r.adapters {
+        let mark = if a.chosen { "chosen" } else { "rejected" };
+        s.push_str(&format!(
+            "  {mark}: {} ({}, {})\n",
+            a.name, a.backend, a.device_type
+        ));
+    }
+    s
+}
+
+pub struct Outcome {
+    pub code: i32,
+}
+
+pub fn open_store(paths: &Paths) -> Result<RedbStore> {
+    let store = RedbStore::open(&paths.store())?;
+    store.seed_once(&paths.seed_file())?;
+    Ok(store)
+}
+
+pub fn run_config(
+    action: &ConfigCommand,
+    store: &dyn ConfigStore,
+    out: &mut dyn Write,
+) -> Result<()> {
+    match action {
+        ConfigCommand::Get { key } => writeln!(out, "{}", get_effective(store, key)?)?,
+        ConfigCommand::Set { key, value } => {
+            store.set(key, value)?;
+            tracing::info!(key = %key, "setting changed");
+            writeln!(out, "{key} = {value}")?;
+        }
+        ConfigCommand::List => {
+            for (k, v) in redacted(&effective(store)?) {
+                writeln!(out, "{k} = {v}")?;
+            }
+        }
+        ConfigCommand::Export => {
+            let values: BTreeMap<String, String> = redacted(&effective(store)?);
+            writeln!(out, "{}", serde_json::to_string_pretty(&values)?)?;
+        }
+        ConfigCommand::Import { file } => {
+            let text = std::fs::read_to_string(file)
+                .with_context(|| format!("read {}", file.display()))?;
+            let values: BTreeMap<String, String> =
+                serde_json::from_str(&text).with_context(|| {
+                    format!(
+                        "{} is not a flat JSON object of text values",
+                        file.display()
+                    )
+                })?;
+            if values.values().any(|v| v == "<redacted>") {
+                bail!("the file has redacted values, remove them before importing");
+            }
+            let count = values.len();
+            crate::config::import(store, &values)?;
+            writeln!(out, "imported {count} settings")?;
+        }
+    }
+    Ok(())
+}

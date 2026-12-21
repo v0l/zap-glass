@@ -1,0 +1,56 @@
+[package]
+name = "zap-glass"
+description = "A zap.stream client built from glass_bench parts"
+edition = "2024"
+version = "0.1.0"
+license = "MIT"
+rust-version = "1.90"
+build = "build.rs"
+
+[lib]
+name = "zap_glass"
+crate-type = ["rlib", "cdylib"]
+
+[[bin]]
+name = "zap-glass"
+path = "src/main.rs"
+
+[lints.rust]
+unsafe_code = "deny"
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+
+[features]
+default = []
+
+[dependencies]
+glass_bench = { git = "https://github.com/v0l/glass_bench", rev = "655f2933eaca39c6cf6e6815b1704e1065cd77dd", features = ["bundled-fonts", "kit", "winit", "check"] }
+wgpu = { version = "30", default-features = false, features = ["std", "parking_lot", "wgsl", "vulkan", "metal", "dx12"] }
+winit = { version = "0.30", default-features = false, features = ["rwh_06", "x11", "wayland", "wayland-dlopen"] }
+pollster = "0.4"
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.9"
+redb = "2"
+directories = "6"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+tracing-appender = "0.2"
+
+[target.'cfg(target_os = "android")'.dependencies]
+winit = { version = "0.30", default-features = false, features = ["rwh_06", "android-native-activity"] }
+android-activity = { version = "0.6", features = ["native-activity"] }
+
+[dev-dependencies]
+tempfile = "3"
+
+[package.metadata.android]
+package = "stream.zap.glass"
+build_targets = ["aarch64-linux-android", "x86_64-linux-android"]
+
+[package.metadata.android.sdk]
+min_sdk_version = 26
+target_sdk_version = 34

@@ -1,0 +1,368 @@
+use std::collections::BTreeMap;
+use std::path::Path;
+
+use anyhow::{Context, Result, bail};
+use redb::{Database, ReadableTable, TableDefinition};
+
+pub const SCHEMA_VERSION: u32 = 1;
+
+const SETTINGS: TableDefinition<&str, &str> = TableDefinition::new("settings");
+const META: TableDefinition<&str, &str> = TableDefinition::new("meta");
+const VERSION_KEY: &str = "schema";
+const SEEDED_KEY: &str = "seeded";
+
+pub struct Setting {
+    pub key: &'static str,
+    pub default: &'static str,
+    pub help: &'static str,
+}
+
+pub const SETTINGS_LIST: [Setting; 3] = [
+    Setting {
+        key: "ui.theme",
+        default: "cinema",
+        help: "cinema (dark) or daylight",
+    },
+    Setting {
+        key: "ui.scale",
+        default: "auto",
+        help: "auto (the window's scale factor) or a number above zero",
+    },
+    Setting {
+        key: "log.level",
+        default: "info",
+        help: "error, warn, info, debug or trace",
+    },
+];
+
+pub trait ConfigStore {
+    fn get(&self, key: &str) -> Result<Option<String>>;
+    fn set(&self, key: &str, value: &str) -> Result<()>;
+    fn list(&self) -> Result<BTreeMap<String, String>>;
+    fn migrate(&self) -> Result<u32>;
+}
+
+pub fn validate(key: &str, value: &str) -> Result<()> {
+    match key {
+        "ui.theme" if matches!(value, "cinema" | "daylight") => Ok(()),
+        "ui.theme" => bail!("ui.theme must be cinema or daylight, not {value:?}"),
+        "ui.scale" if value == "auto" => Ok(()),
+        "ui.scale" => match value.parse::<f32>() {
+            Ok(v) if v.is_finite() && v > 0.0 => Ok(()),
+            _ => bail!("ui.scale must be auto or a number above zero, not {value:?}"),
+        },
+        "log.level" if matches!(value, "error" | "warn" | "info" | "debug" | "trace") => Ok(()),
+        "log.level" => bail!("log.level must be error, warn, info, debug or trace, not {value:?}"),
+        other => bail!("unknown setting {other:?}"),
+    }
+}
+
+pub fn effective(store: &dyn ConfigStore) -> Result<BTreeMap<String, String>> {
+    let stored = store.list()?;
+    Ok(SETTINGS_LIST
+        .iter()
+        .map(|s| {
+            let v = stored
+                .get(s.key)
+                .cloned()
+                .unwrap_or_else(|| s.default.to_string());
+            (s.key.to_string(), v)
+        })
+        .collect())
+}
+
+pub fn get_effective(store: &dyn ConfigStore, key: &str) -> Result<String> {
+    let Some(setting) = SETTINGS_LIST.iter().find(|s| s.key == key) else {
+        bail!("unknown setting {key:?}");
+    };
+    Ok(store
+        .get(key)?
+        .unwrap_or_else(|| setting.default.to_string()))
+}
+
+pub fn is_secret(key: &str) -> bool {
+    let k = key.to_ascii_lowercase();
+    ["secret", "token", "password", "nsec", "privkey", "key"]
+        .iter()
+        .any(|w| k.contains(w))
+}
+
+pub fn redacted(values: &BTreeMap<String, String>) -> BTreeMap<String, String> {
+    values
+        .iter()
+        .map(|(k, v)| {
+            let v = if is_secret(k) {
+                "<redacted>".to_string()
+            } else {
+                v.clone()
+            };
+            (k.clone(), v)
+        })
+        .collect()
+}
+
+pub struct RedbStore {
+    db: Database,
+}
+
+impl RedbStore {
+    pub fn open(path: &Path) -> Result<RedbStore> {
+        if let Some(dir) = path.parent() {
+            std::fs::create_dir_all(dir).with_context(|| format!("create {}", dir.display()))?;
+        }
+        let db = Database::create(path)
+            .with_context(|| format!("open settings store {}", path.display()))?;
+        let store = RedbStore { db };
+        store.migrate()?;
+        Ok(store)
+    }
+
+    fn read_meta(&self, key: &str) -> Result<Option<String>> {
+        let tx = self.db.begin_read()?;
+        let Ok(table) = tx.open_table(META) else {
+            return Ok(None);
+        };
+        Ok(table.get(key)?.map(|v| v.value().to_string()))
+    }
+
+    fn write_meta(&self, key: &str, value: &str) -> Result<()> {
+        let tx = self.db.begin_write()?;
+        {
+            let mut table = tx.open_table(META)?;
+            table.insert(key, value)?;
+        }
+        tx.commit()?;
+        Ok(())
+    }
+
+    pub fn schema_version(&self) -> Result<u32> {
+        match self.read_meta(VERSION_KEY)? {
+            Some(v) => v.parse().context("schema version is not a number"),
+            None => Ok(0),
+        }
+    }
+
+    pub fn seeded_from(&self) -> Result<Option<String>> {
+        self.read_meta(SEEDED_KEY)
+    }
+
+    pub fn seed_once(&self, seed_file: &Path) -> Result<bool> {
+        if self.seeded_from()?.is_some() || !self.list()?.is_empty() || !seed_file.exists() {
+            return Ok(false);
+        }
+        let text = std::fs::read_to_string(seed_file)
+            .with_context(|| format!("read {}", seed_file.display()))?;
+        let values = parse_seed(&text).with_context(|| format!("seed {}", seed_file.display()))?;
+        for (k, v) in &values {
+            validate(k, v)?;
+        }
+        for (k, v) in &values {
+            self.set(k, v)?;
+        }
+        self.write_meta(SEEDED_KEY, &seed_file.display().to_string())?;
+        tracing::info!(file = %seed_file.display(), keys = values.len(), "config seeded once from file");
+        Ok(true)
+    }
+}
+
+pub fn import(store: &dyn ConfigStore, values: &BTreeMap<String, String>) -> Result<()> {
+    for (k, v) in values {
+        validate(k, v)?;
+    }
+    for (k, v) in values {
+        store.set(k, v)?;
+    }
+    Ok(())
+}
+
+fn flatten(prefix: &str, value: &toml::Value, out: &mut BTreeMap<String, String>) -> Result<()> {
+    match value {
+        toml::Value::Table(t) => {
+            for (k, v) in t {
+                let key = if prefix.is_empty() {
+                    k.clone()
+                } else {
+                    format!("{prefix}.{k}")
+                };
+                flatten(&key, v, out)?;
+            }
+            Ok(())
+        }
+        toml::Value::String(s) => {
+            out.insert(prefix.to_string(), s.clone());
+            Ok(())
+        }
+        toml::Value::Integer(i) => {
+            out.insert(prefix.to_string(), i.to_string());
+            Ok(())
+        }
+        toml::Value::Float(f) => {
+            out.insert(prefix.to_string(), f.to_string());
+            Ok(())
+        }
+        toml::Value::Boolean(b) => {
+            out.insert(prefix.to_string(), b.to_string());
+            Ok(())
+        }
+        _ => bail!("setting {prefix:?} has a value that is not text or a number"),
+    }
+}
+
+pub fn parse_seed(text: &str) -> Result<BTreeMap<String, String>> {
+    let table: toml::Table = text.parse().context("not valid TOML")?;
+    let mut out = BTreeMap::new();
+    flatten("", &toml::Value::Table(table), &mut out)?;
+    Ok(out)
+}
+
+impl ConfigStore for RedbStore {
+    fn get(&self, key: &str) -> Result<Option<String>> {
+        let tx = self.db.begin_read()?;
+        let Ok(table) = tx.open_table(SETTINGS) else {
+            return Ok(None);
+        };
+        Ok(table.get(key)?.map(|v| v.value().to_string()))
+    }
+
+    fn set(&self, key: &str, value: &str) -> Result<()> {
+        validate(key, value)?;
+        let tx = self.db.begin_write()?;
+        {
+            let mut table = tx.open_table(SETTINGS)?;
+            table.insert(key, value)?;
+        }
+        tx.commit()?;
+        Ok(())
+    }
+
+    fn list(&self) -> Result<BTreeMap<String, String>> {
+        let tx = self.db.begin_read()?;
+        let Ok(table) = tx.open_table(SETTINGS) else {
+            return Ok(BTreeMap::new());
+        };
+        let mut out = BTreeMap::new();
+        for row in table.iter()? {
+            let (k, v) = row?;
+            out.insert(k.value().to_string(), v.value().to_string());
+        }
+        Ok(out)
+    }
+
+    fn migrate(&self) -> Result<u32> {
+        let from = self.schema_version()?;
+        if from > SCHEMA_VERSION {
+            bail!("settings store is schema {from}, this build reads up to {SCHEMA_VERSION}");
+        }
+        if from < 1 {
+            let tx = self.db.begin_write()?;
+            {
+                let mut table = tx.open_table(SETTINGS)?;
+                let old = table.remove("theme")?.map(|v| v.value().to_string());
+                if let Some(v) = old {
+                    table.insert("ui.theme", v.as_str())?;
+                }
+            }
+            tx.commit()?;
+        }
+        if from != SCHEMA_VERSION {
+            self.write_meta(VERSION_KEY, &SCHEMA_VERSION.to_string())?;
+            tracing::info!(from, to = SCHEMA_VERSION, "settings store migrated");
+        }
+        Ok(SCHEMA_VERSION)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn store() -> (tempfile::TempDir, RedbStore) {
+        let dir = tempfile::tempdir().unwrap();
+        let s = RedbStore::open(&dir.path().join("s.redb")).unwrap();
+        (dir, s)
+    }
+
+    #[test]
+    fn set_then_get_and_list_round_trip() {
+        let (_d, s) = store();
+        assert_eq!(s.get("ui.theme").unwrap(), None);
+        s.set("ui.theme", "daylight").unwrap();
+        assert_eq!(s.get("ui.theme").unwrap().as_deref(), Some("daylight"));
+        assert_eq!(s.list().unwrap().len(), 1);
+        assert_eq!(get_effective(&s, "log.level").unwrap(), "info");
+    }
+
+    #[test]
+    fn bad_values_and_unknown_keys_are_refused() {
+        let (_d, s) = store();
+        assert!(s.set("ui.theme", "neon").is_err());
+        assert!(s.set("ui.scale", "0").is_err());
+        assert!(s.set("nope", "x").is_err());
+        assert!(s.list().unwrap().is_empty());
+    }
+
+    #[test]
+    fn a_version_zero_store_migrates_to_current() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("old.redb");
+        {
+            let db = Database::create(&path).unwrap();
+            let tx = db.begin_write().unwrap();
+            {
+                let mut t = tx.open_table(SETTINGS).unwrap();
+                t.insert("theme", "daylight").unwrap();
+            }
+            tx.commit().unwrap();
+        }
+        let s = RedbStore::open(&path).unwrap();
+        assert_eq!(s.schema_version().unwrap(), SCHEMA_VERSION);
+        assert_eq!(s.get("ui.theme").unwrap().as_deref(), Some("daylight"));
+        assert_eq!(s.get("theme").unwrap(), None);
+    }
+
+    #[test]
+    fn a_newer_store_is_refused() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("new.redb");
+        {
+            let s = RedbStore::open(&path).unwrap();
+            s.write_meta(VERSION_KEY, "99").unwrap();
+        }
+        assert!(RedbStore::open(&path).is_err());
+    }
+
+    #[test]
+    fn the_seed_file_is_read_once_and_never_again() {
+        let dir = tempfile::tempdir().unwrap();
+        let seed = dir.path().join("zap-glass.toml");
+        std::fs::write(&seed, "[ui]\ntheme = \"daylight\"\n").unwrap();
+        let s = RedbStore::open(&dir.path().join("s.redb")).unwrap();
+        assert!(s.seed_once(&seed).unwrap());
+        assert_eq!(s.get("ui.theme").unwrap().as_deref(), Some("daylight"));
+        s.set("ui.theme", "cinema").unwrap();
+        std::fs::write(&seed, "[ui]\ntheme = \"daylight\"\n").unwrap();
+        assert!(!s.seed_once(&seed).unwrap());
+        assert_eq!(s.get("ui.theme").unwrap().as_deref(), Some("cinema"));
+        assert!(seed.exists());
+    }
+
+    #[test]
+    fn a_seed_with_an_unknown_key_names_the_key() {
+        let dir = tempfile::tempdir().unwrap();
+        let seed = dir.path().join("zap-glass.toml");
+        std::fs::write(&seed, "bogus = 1\n").unwrap();
+        let s = RedbStore::open(&dir.path().join("s.redb")).unwrap();
+        let err = format!("{:#}", s.seed_once(&seed).unwrap_err());
+        assert!(err.contains("bogus"), "{err}");
+    }
+
+    #[test]
+    fn secrets_are_redacted_in_listings() {
+        let mut m = BTreeMap::new();
+        m.insert("signer.token".to_string(), "hunter2".to_string());
+        m.insert("ui.theme".to_string(), "cinema".to_string());
+        let r = redacted(&m);
+        assert_eq!(r["signer.token"], "<redacted>");
+        assert_eq!(r["ui.theme"], "cinema");
+    }
+}
