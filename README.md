@@ -20,6 +20,16 @@ Software rendering on a machine without a GPU needs `VK_ICD_FILENAMES=/usr/share
 
 The app pins glass_bench by git rev. The size class (`Scale::size_class`) is not in that rev yet, so `.cargo/config.toml` (not committed) patches `glass_bench_core` to a local branch until glass_bench merges it.
 
+The window loop is `glass_bench::winit_run` (glass_bench branch `winit-runner`), the size class is `Scale::size_class` (branch `zap-glass-size-class`); `zap-glass-integ` merges both.
+
+## Android
+
+`ABI=x86_64 packaging/android/build.sh` (or the default `arm64-v8a`) builds `out/android/zap-glass.apk` with cargo-ndk, aapt2 and the debug key; `RELEASE=1 KEYSTORE=... KEYSTORE_PASS=...` signs a release. The entry point is `android_main` in `src/lib.rs` on winit's native-activity backend. Logs also go to logcat under the tag `zap-glass`.
+
+## iOS
+
+`cargo build --bin zap-glass --target aarch64-apple-ios-sim`, wrap the binary in a `.app` with an `Info.plist` (`stream.zap.glass`) and `xcrun simctl install` it.
+
 ## Logging
 
 `tracing` with `tracing-subscriber` and `tracing-appender`: a daily rotating file (7 kept) in `<data dir>/logs/zap-glass.log.*`, plus the console. Level from `ZAP_GLASS_LOG` (env filter syntax), else the `log.level` setting. Panics are logged with a backtrace. Print the tail with `zap-glass log`.
