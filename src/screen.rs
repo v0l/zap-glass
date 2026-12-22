@@ -48,6 +48,7 @@ pub const ZAP_ROW_DP: f32 = 52.0;
 pub const ZAP_PANEL_HEADER_DP: f32 = 96.0;
 pub const WATCH_BUTTON_MIN_DP: f32 = 640.0;
 pub const WORDMARK_MIN_DP: f32 = 768.0;
+pub const LOGIN_BUTTON_MIN_DP: f32 = 640.0;
 pub const FOLLOWING_ROWS: usize = 10;
 pub const AVATAR_CARD_DP: f32 = 32.0;
 pub const AVATAR_NAV_DP: f32 = 28.0;
@@ -968,7 +969,7 @@ impl Shell {
         }
         t.field(search_field(), "Search").expand();
         t.button(search_go(), "Search");
-        if !view.social.signed_in {
+        if !view.social.signed_in && view.size_dp.0 >= LOGIN_BUTTON_MIN_DP {
             t.button(login_button(), "Login");
         }
         t.end();

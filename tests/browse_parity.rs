@@ -345,6 +345,10 @@ fn the_header_has_a_login_button_signed_out_and_none_signed_in() {
         let out = app_with("home", w, h, None);
         let b = rect(&out, zap_glass::screen::login_button());
         let bar = rect(&out, top_bar());
+        if w < 640.0 {
+            assert!(b.w == 0.0, "{w}");
+            continue;
+        }
         assert!(b.w > 0.0 && b.right() <= bar.right() + 0.5, "{w}: {b:?} {bar:?}");
         assert!(b.h >= MIN_TOUCH_DP - 0.5, "{w}: {b:?}");
         let inn = app_with("home", w, h, Some(VIEWER));
