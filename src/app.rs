@@ -48,6 +48,7 @@ pub struct App {
     pub thumbs: Vec<Thumb>,
     pub images: Option<ImageStore>,
     pub account: AccountScreen,
+    pub live: crate::live_screen::LiveScreen,
     pub controller: Option<Controller>,
     pub watch: Option<Watch>,
     pub player: Option<LuminaPlayer>,
@@ -92,6 +93,7 @@ impl App {
             thumbs: Vec::new(),
             images: None,
             account: AccountScreen::default(),
+            live: crate::live_screen::LiveScreen::default(),
             controller: None,
             watch: None,
             player: None,
@@ -163,17 +165,25 @@ impl App {
         self.follow_stream();
         if let Some(c) = &self.controller {
             c.pump(&mut self.account);
+            if self.shell.page == Page::Live {
+                c.pump_live(&mut self.live);
+            }
         }
         self.follow_qr();
+        for (id, text) in std::mem::take(&mut self.live.fill) {
+            self.ui.field_mut(id).set_text(&text);
+        }
         let shell = &mut self.shell;
         let view = &self.view;
         let thumbs = &mut self.thumbs;
         let account = &mut self.account;
+        let live = &mut self.live;
         let watch = self.watch.as_ref();
         let mut build = |t: &mut Tree, r: &Responses, q: &Query| {
             let mut pane = Pane {
                 thumbs,
                 account,
+                live,
                 watch,
             };
             shell.build(t, (r, q), class, view, &mut pane)
@@ -431,11 +441,18 @@ impl App {
     }
 
     fn paint_qr(&self, p: &mut Painter) {
-        let Some(qr) = &self.account.qr else { return };
-        if !self.on_account() || self.account.session.is_some() {
-            return;
+        if self.on_account() && self.account.session.is_none() {
+            self.paint_qr_at(p, self.account.qr.as_ref(), qr_node());
         }
-        let r = self.node_rect(qr_node());
+        if self.shell.page == Page::Live {
+            self.paint_qr_at(p, self.live.topup_qr.as_ref(), crate::live_screen::topup_qr());
+            self.paint_qr_at(p, self.live.key_qr.as_ref(), crate::live_screen::key_qr());
+        }
+    }
+
+    fn paint_qr_at(&self, p: &mut Painter, qr: Option<&QrModules>, id: Id) {
+        let Some(qr) = qr else { return };
+        let r = self.node_rect(id);
         if r.w <= 0.0 {
             return;
         }
@@ -502,6 +519,7 @@ pub enum StillView {
     Login,
     Account,
     Watch,
+    Live(crate::live_screen::Step),
 }
 
 impl App {
@@ -516,6 +534,18 @@ impl App {
             }
             self.follow_stream();
             self.show_canned(Canned::gradient(640, 360));
+            return;
+        }
+        if let StillView::Live(step) = view {
+            self.shell.page = Page::Live;
+            self.view.page = Page::Live;
+            self.live.load_sample(step);
+            self.live.key_shown = true;
+            self.live.key_qr = self
+                .live
+                .current_key()
+                .and_then(|e| QrModules::new(&format!("{}/{}", e.url, e.key)));
+            self.live.topup_qr = QrModules::new("lnbc210n1sampleinvoiceforstills");
             return;
         }
         self.shell.page = Page::Account;

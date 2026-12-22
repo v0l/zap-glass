@@ -12,6 +12,7 @@ pub mod images;
 pub mod live_api;
 pub mod live_cli;
 pub mod live_screen;
+pub mod live_session;
 pub mod logging;
 pub mod lumina;
 pub mod model;
@@ -177,7 +178,15 @@ fn dispatch(cli: Cli) -> Result<()> {
                 "login" => app::StillView::Login,
                 "account" => app::StillView::Account,
                 "watch" => app::StillView::Watch,
-                other => anyhow::bail!("unknown view {other:?}, use home, login, account or watch"),
+                other => match other
+                    .strip_prefix("live-")
+                    .and_then(live_screen::Step::parse)
+                {
+                    Some(step) => app::StillView::Live(step),
+                    None => anyhow::bail!(
+                        "unknown view {other:?}, use home, login, account, watch or live-<step>"
+                    ),
+                },
             };
             let store = cli::open_store(&paths)?;
             let theme = get_effective(&store, "ui.theme")?;
@@ -341,6 +350,10 @@ pub fn run_gui(
         std::time::Duration::from_secs(relay_secs),
         relays,
     )?;
+    controller.configure_live(
+        &config::parse_api_url(&values["live.api_url"])?,
+        std::time::Duration::from_secs(values["live.api_timeout_secs"].parse()?),
+    );
     window::run(
         window::Options {
             theme: values["ui.theme"].clone(),

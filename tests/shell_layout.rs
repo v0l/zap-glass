@@ -108,7 +108,7 @@ fn regions_do_not_overlap_and_stay_inside_the_window() {
                 Labelled::new("top bar", rect(&app, top_bar())),
                 Labelled::new("nav", rect(&app, nav())),
             ];
-            if name != "account" {
+            if name != "account" && name != "live" {
                 regions.push(Labelled::new("list", rect(&app, list())));
             }
             assert!(

@@ -22,11 +22,12 @@ pub enum Outcome {
 }
 
 pub struct Controller {
-    auth: Arc<Auth>,
-    rt: tokio::runtime::Runtime,
-    timeout: Duration,
-    relay_wait: Duration,
-    relays: Vec<String>,
+    pub(crate) auth: Arc<Auth>,
+    pub(crate) rt: tokio::runtime::Runtime,
+    pub(crate) timeout: Duration,
+    pub(crate) relay_wait: Duration,
+    pub(crate) relays: Vec<String>,
+    pub(crate) live: Mutex<Option<crate::live_session::LiveLink>>,
     qr: Mutex<Option<JoinHandle<()>>>,
     tx: Sender<Outcome>,
     rx: Receiver<Outcome>,
@@ -50,6 +51,7 @@ impl Controller {
             timeout,
             relay_wait,
             relays,
+            live: Mutex::new(None),
             qr: Mutex::new(None),
             tx,
             rx,
@@ -110,7 +112,7 @@ impl Controller {
         })
     }
 
-    fn signer(&self) -> Result<Box<dyn Signer>> {
+    pub(crate) fn signer(&self) -> Result<Box<dyn Signer>> {
         self.auth.signer(self.timeout)
     }
 
