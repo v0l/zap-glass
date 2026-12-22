@@ -2158,6 +2158,7 @@ dependencies = [
  "glass_bench_paint",
  "qrcode",
  "spin",
+ "toml",
 ]
 
 [[package]]

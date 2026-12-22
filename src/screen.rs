@@ -936,7 +936,12 @@ impl Shell {
         }
         t.custom(logo(), LOGO_DP.0, LOGO_DP.1);
         thumbs.push(
-            Thumb::new(logo(), ThumbSource::Icon(Icon::Logo, true), None).layer(ThumbLayer::Pinned),
+            Thumb::new(
+                logo(),
+                ThumbSource::Icon(crate::theme::logo_icon(), true),
+                None,
+            )
+            .layer(ThumbLayer::Pinned),
         );
         if view.size_dp.0 >= WORDMARK_MIN_DP {
             t.label("zap.stream").text_size(20.0);

@@ -1,0 +1,62 @@
+[colors]
+paper = [0.949, 0.933, 0.910]
+ink = [0.051, 0.047, 0.059]
+accent = [1.0, 0.690, 0.0]
+
+[tokens]
+name = "zap_stream"
+
+[tokens.glass]
+tint = 0.04
+ring_alpha = 0.12
+
+[tokens.type_scale]
+bold = 600
+tab = 14.0
+button = 14.0
+title = 18.0
+hint = 14.0
+caption = 12.0
+display = 34.0
+
+[tokens.spacing]
+tab_height = 44.0
+tab_pad = 24.0
+tab_gap = 8.0
+button_height = 44.0
+button_pad = 16.0
+pill_gap = 8.0
+message_gap = 8.0
+toast_max_w = 360.0
+
+[tokens.card]
+rest_shadow_alpha = 0.0
+focus_shadow_alpha = 0.0
+
+[panel.frame]
+radius = 16.0
+pad = 12.0
+gap = 12.0
+min_height = 44.0
+
+[card.frame]
+radius = 12.0
+pad = 8.0
+gap = 6.0
+border = 1.0
+
+[skeleton.frame]
+radius = 12.0
+
+[text_input.frame]
+radius = 12.0
+pad = [10.0, 12.0]
+min_height = 44.0
+
+[segmented.frame]
+pad = 12.0
+min_height = 44.0
+gap = 4.0
+
+[toast.frame]
+pad = 16.0

@@ -1,8 +1,8 @@
+use glass_bench::Rect;
 use glass_bench::check::{Labelled, outside, overlapping_pairs, tap_target_ok};
 use glass_bench::core::SizeClass;
 use glass_bench::core::scale::MIN_TOUCH_DP;
-use glass_bench::widgets::{FixedMeasure, Look};
-use glass_bench::{Rect, Theme};
+use glass_bench::widgets::FixedMeasure;
 use zap_glass::app::{App, scale_for};
 use zap_glass::model::{RawEvent, streams_from};
 use zap_glass::screen::{PAGE_NAMES, Page, card, featured, nav, sample_arg, top_bar};
@@ -24,7 +24,7 @@ fn app_at(name: &str, w: f32, h: f32) -> App {
     let now = events.iter().map(|e| e.created_at).max().unwrap();
     let page = Page::parse(name, sample_arg(name)).unwrap();
     let mut app = App::with_view(
-        Look::from_theme(Theme::zap_stream()),
+        zap_glass::theme::app_look(),
         scale_for(w, h, 1.0),
         page,
         streams_from(&events),

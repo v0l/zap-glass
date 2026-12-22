@@ -1,8 +1,7 @@
 #![allow(dead_code)]
 
-use glass_bench::Theme;
 use glass_bench::core::SizeClass;
-use glass_bench::widgets::{FixedMeasure, Look};
+use glass_bench::widgets::FixedMeasure;
 use zap_glass::app::{App, scale_for};
 use zap_glass::browse::Social;
 use zap_glass::model::{RawEvent, streams_from};
@@ -49,7 +48,7 @@ pub fn app_with(name: &str, w: f32, h: f32, viewer: Option<&str>) -> App {
     let at = feed_now();
     let page = Page::parse(name, sample_arg(name)).unwrap();
     let mut app = App::with_view(
-        Look::from_theme(Theme::zap_stream()),
+        zap_glass::theme::app_look(),
         scale_for(w, h, 1.0),
         page,
         streams_from(&events),
