@@ -9,6 +9,7 @@ use serde::Serialize;
 use crate::auth::{Auth, parse_secret_key};
 use crate::chat::{ChatLog, Item, Scope, Seg, segments};
 use crate::chat_net::{self, PublishResult, ReadReport};
+use crate::complete::{Suggestion, complete};
 use crate::model::RawEvent;
 use crate::signer::{LocalSigner, Signer};
 use crate::zap::{self, ZapRequestPlan, ZapTarget};
@@ -62,6 +63,8 @@ pub struct ChatOut<'a> {
     pub raised_msat: u64,
     pub items: Vec<&'a Item>,
     pub published: Vec<PublishResult>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    suggestions: Option<Vec<Suggestion>>,
 }
 
 pub fn render_item(log: &ChatLog, item: &Item) -> String {
@@ -99,6 +102,7 @@ pub struct ChatRequest<'a> {
     pub setting_relays: &'a [String],
     pub json: bool,
     pub say: Option<&'a str>,
+    pub suggest: Option<&'a str>,
     pub nsec: Option<&'a str>,
     pub publish_wait: Duration,
 }
@@ -143,6 +147,11 @@ pub fn run_chat(req: ChatRequest, out: &mut dyn Write) -> Result<()> {
         .filter(|i| matches!(i, Item::Message(_)))
         .count();
     let zaps = items.len() - messages;
+    let suggestions = req.suggest.map(|typed| {
+        let found = complete(&log, typed, typed.len()).items;
+        tracing::debug!(offered = found.len(), "chat suggestions");
+        found
+    });
     if req.json {
         let o = ChatOut {
             coordinate: &s.scope.coordinate,
@@ -153,6 +162,7 @@ pub fn run_chat(req: ChatRequest, out: &mut dyn Write) -> Result<()> {
             raised_msat: log.raised_msat(),
             items: items.clone(),
             published,
+            suggestions,
         };
         writeln!(out, "{}", serde_json::to_string_pretty(&o)?)?;
         return Ok(());
@@ -177,6 +187,12 @@ pub fn run_chat(req: ChatRequest, out: &mut dyn Write) -> Result<()> {
     )?;
     for i in &items {
         writeln!(out, "{}", render_item(&log, i))?;
+    }
+    if let Some(found) = suggestions {
+        writeln!(out, "suggestions: {}", found.len())?;
+        for s in found {
+            writeln!(out, "suggest: {} -> {}", s.label, s.insert)?;
+        }
     }
     Ok(())
 }

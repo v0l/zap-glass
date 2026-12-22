@@ -3,8 +3,10 @@ use std::sync::Arc;
 
 use anyhow::Result;
 use glass_bench::core::SizeClass;
-use glass_bench::core::input::Event;
+use glass_bench::core::input::{Event, KeyName};
 use glass_bench::core::nav::NavStack;
+use glass_bench::core::text_field::Edit;
+use glass_bench::core::text_focus::KeyboardHint;
 use glass_bench::render::image_out::write_png;
 use glass_bench::widgets::{FrameInfo, Id, Look, Measurer, Query, Responses, Tree, Ui};
 use glass_bench::{Color, Gpu, Painter, Rect, Renderer, Scale};
@@ -201,6 +203,7 @@ impl App {
     }
 
     pub fn frame(&mut self, events: &[Event], dt: f32, meas: &mut dyn Measurer) -> FrameInfo {
+        let events = &self.take_suggestion_keys(events);
         let class = self.class();
         self.view.tile_w = self.tile_width_dp();
         self.view.size_dp = (self.ui.scale.width_dp, self.ui.scale.height_dp);
@@ -243,6 +246,59 @@ impl App {
         self.view.page = self.shell.page.clone();
         self.drive_player();
         info
+    }
+
+    fn take_suggestion_keys(&mut self, events: &[Event]) -> Vec<Event> {
+        let id = chat_screen::composer();
+        let typing = self.ui.focus() == Some(id);
+        let mut kept = Vec::with_capacity(events.len());
+        for e in events {
+            if typing
+                && let Event::Key {
+                    key, down, mods, ..
+                } = e
+                && !mods.ctrl
+                && !mods.alt
+                && !self.chat.suggest.items.is_empty()
+                && matches!(
+                    key,
+                    KeyName::Up | KeyName::Down | KeyName::Enter | KeyName::Escape
+                )
+            {
+                if *down {
+                    let text = self.ui.field_text(id).to_string();
+                    self.chat.suggestion_key(*key, &text);
+                }
+                continue;
+            }
+            kept.push(e.clone());
+        }
+        kept
+    }
+
+    fn drive_suggestions(&mut self) {
+        let id = chat_screen::composer();
+        if let Some(i) = self.chat.accept.take()
+            && let Some((text, caret)) = self.chat.suggest.apply(self.ui.field_text(id), i)
+        {
+            let field = self.ui.field_mut(id);
+            field.set_text(&text);
+            field.apply(Edit::Caret {
+                index: caret,
+                extend: false,
+            });
+            self.ui.set_focus(id);
+            self.ui.text.focus(id.0 as u64, KeyboardHint::Text);
+        }
+        let text = self.ui.field_text(id).to_string();
+        let caret = if text.is_empty() {
+            0
+        } else {
+            self.ui.field_mut(id).caret()
+        };
+        if self.chat.offer(&text, caret) && self.chat.stick {
+            self.chat.stick_frames = STICK_SETTLE_FRAMES;
+        }
     }
 
     fn chat_context(&self) -> Option<ChatContext> {
@@ -320,6 +376,7 @@ impl App {
         if std::mem::take(&mut self.chat.clear_composer) {
             self.ui.field_mut(chat_screen::composer()).clear();
         }
+        self.drive_suggestions();
         let intents = std::mem::take(&mut self.chat.intents);
         for intent in intents {
             if let ChatIntent::Copy(text) = &intent {
@@ -617,7 +674,15 @@ impl App {
         let theme = self.ui.look.theme;
         let avatars = self.chat.avatar_overlays().into_iter().map(|w| (w, true));
         let emoji = self.chat.emoji_overlays().into_iter().map(|w| (w, false));
-        for ((id, url), is_avatar) in avatars.chain(emoji).collect::<Vec<_>>() {
+        let in_list = avatars
+            .chain(emoji)
+            .map(|((id, url), is_avatar)| (id, url, is_avatar, view));
+        let offered = self
+            .chat
+            .suggestion_overlays()
+            .into_iter()
+            .map(|(id, url, person)| (id, url, person, self.node_rect(id)));
+        for (id, url, is_avatar, view) in in_list.chain(offered).collect::<Vec<_>>() {
             let rect = self.node_rect(id);
             let top = rect.y.max(view.y);
             let bottom = rect.bottom().min(view.bottom());
@@ -854,6 +919,8 @@ pub enum StillView {
     Account,
     Watch,
     Chat,
+    Mention,
+    Emoji,
     Zap,
     Live(crate::live_screen::Step),
 }
@@ -883,6 +950,19 @@ impl App {
         }
         if matches!(view, StillView::Chat | StillView::Zap) {
             self.show_chat(view == StillView::Zap);
+            return;
+        }
+        if matches!(view, StillView::Mention | StillView::Emoji) {
+            self.show_chat(false);
+            let typed = if view == StillView::Mention {
+                STILL_MENTION_TYPED
+            } else {
+                STILL_EMOJI_TYPED
+            };
+            let id = chat_screen::composer();
+            self.ui.field_mut(id).set_text(typed);
+            self.ui.set_focus(id);
+            self.chat.offer(typed, typed.len());
             return;
         }
         if view == StillView::Watch {
@@ -925,6 +1005,8 @@ impl App {
 }
 
 pub const STILL_SETTLE_FRAMES: usize = 20;
+const STILL_MENTION_TYPED: &str = "hi @a";
+const STILL_EMOJI_TYPED: &str = "nice :so";
 pub const STILL_NPUB: &str = "npub10xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vqpkge6d";
 
 pub fn still(

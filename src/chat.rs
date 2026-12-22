@@ -137,6 +137,8 @@ pub struct ChatLog {
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
 pub struct Person {
     pub name: String,
+    pub username: Option<String>,
+    pub nip05: Option<String>,
     pub picture: Option<String>,
     pub lud16: Option<String>,
 }
@@ -250,10 +252,12 @@ pub fn parse_person(e: &RawEvent) -> Option<Person> {
     let name = m
         .display_name
         .filter(|n| !n.trim().is_empty())
-        .or(m.name)
+        .or_else(|| m.name.clone())
         .unwrap_or_default();
     Some(Person {
         name,
+        username: m.name,
+        nip05: m.nip05,
         picture: m.picture.filter(|p| safe_image_url(p)),
         lud16: m.lud16,
     })
@@ -473,6 +477,10 @@ impl ChatLog {
         }
         self.packs.insert(key, (e.created_at, emoji_tags(e)));
         true
+    }
+
+    pub fn people(&self) -> impl Iterator<Item = (&str, &Person)> {
+        self.people.iter().map(|(k, (_, p))| (k.as_str(), p))
     }
 
     pub fn person(&self, pubkey: &str) -> Option<&Person> {
@@ -722,6 +730,15 @@ pub fn sample_events(scope: &Scope) -> Vec<RawEvent> {
         Tag::parse(["description", request.as_json().as_str()]).expect("tag"),
     ]);
     out.push(sign(receipt, &keys[3], 1005));
+    let pack = EventBuilder::new(Kind::Custom(PACK_KIND), "").tags(
+        [
+            ["d", "sample"].as_slice(),
+            &["emoji", "soon", "https://example.com/soon.png"],
+            &["emoji", "sob", "https://example.com/sob.png"],
+        ]
+        .map(|t| Tag::parse(t.iter().copied()).expect("tag")),
+    );
+    out.push(sign(pack, &keys[0], 1006));
     out
 }
 

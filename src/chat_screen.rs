@@ -1,4 +1,6 @@
 use glass_bench::core::SizeClass;
+use glass_bench::core::input::KeyName;
+use glass_bench::core::scale::MIN_TOUCH_DP;
 use glass_bench::ui::qr::QrModules;
 use glass_bench::widgets::{Align, Id, Responses, Role, Space, Surface, Tree};
 
@@ -6,6 +8,7 @@ use crate::chat::{
     ChatLog, Item, Message, Seg, WEB_APP_CHAT_LIMIT_ROWS, Zap, emoji_only, format_sats, segments,
     unicode_label,
 };
+use crate::complete::{Completion, complete};
 use crate::zap::WEB_APP_SATS_PRESETS;
 
 pub const ZAP_SHEET_MAX_DP: f32 = 420.0;
@@ -27,6 +30,12 @@ pub fn composer() -> Id {
 }
 pub fn send() -> Id {
     Id::new("chat-send")
+}
+pub fn suggestion(i: usize) -> Id {
+    Id::new("chat-suggestion").index(i as u32)
+}
+pub fn suggestion_image(i: usize) -> Id {
+    Id::new("chat-suggestion-image").index(i as u32)
 }
 pub fn zap_open() -> Id {
     Id::new("chat-zap-open")
@@ -145,9 +154,61 @@ pub struct ChatScreen {
     pub last_rows: usize,
     pub stick_frames: u8,
     pub picker: Option<usize>,
+    pub suggest: Completion,
+    pub highlighted: usize,
+    pub accept: Option<usize>,
+    pub dismissed: Option<String>,
 }
 
 impl ChatScreen {
+    pub fn offer(&mut self, text: &str, caret: usize) -> bool {
+        if self.dismissed.as_deref() != Some(text) {
+            self.dismissed = None;
+        }
+        let next = if self.signed_in && self.dismissed.is_none() {
+            complete(&self.log, text, caret)
+        } else {
+            Completion::default()
+        };
+        if next == self.suggest {
+            return false;
+        }
+        if next.items != self.suggest.items {
+            self.highlighted = 0;
+            if !next.items.is_empty() {
+                tracing::debug!(offered = next.items.len(), "chat suggestions");
+            }
+        }
+        self.suggest = next;
+        true
+    }
+
+    pub fn suggestion_key(&mut self, key: KeyName, text: &str) {
+        let n = self.suggest.items.len();
+        if n == 0 {
+            return;
+        }
+        match key {
+            KeyName::Up => self.highlighted = (self.highlighted + n - 1) % n,
+            KeyName::Down => self.highlighted = (self.highlighted + 1) % n,
+            KeyName::Enter => self.accept = Some(self.highlighted),
+            KeyName::Escape => {
+                self.dismissed = Some(text.to_string());
+                self.suggest = Completion::default();
+            }
+            _ => {}
+        }
+    }
+
+    pub fn suggestion_overlays(&self) -> Vec<(Id, String, bool)> {
+        self.suggest
+            .items
+            .iter()
+            .enumerate()
+            .filter_map(|(i, s)| Some((suggestion_image(i), s.image.clone()?, s.person)))
+            .collect()
+    }
+
     pub fn rows(&self) -> Vec<&Item> {
         let all = self.log.visible();
         let from = all.len().saturating_sub(WEB_APP_CHAT_LIMIT_ROWS);
@@ -235,6 +296,11 @@ impl ChatScreen {
                     });
                     self.picker = None;
                 }
+            }
+        }
+        for i in 0..self.suggest.items.len() {
+            if r.clicked(suggestion(i)) {
+                self.accept = Some(i);
             }
         }
         if r.clicked(send()) || r.activated(composer()) {
@@ -442,10 +508,32 @@ impl ChatScreen {
                 .wrap_lines(2);
             return;
         }
+        self.suggestions(t);
         t.row().gap(Space::Sm).align(Align::Center);
         t.field(composer(), "Write a message").expand();
         t.button(send(), "Send");
         t.button(zap_open(), "Zap");
+        t.end();
+    }
+
+    fn suggestions(&self, t: &mut Tree) {
+        if self.suggest.items.is_empty() {
+            return;
+        }
+        t.col().gap(Space::Xs).align(Align::Stretch);
+        for (i, s) in self.suggest.items.iter().enumerate() {
+            t.list_row(suggestion(i))
+                .min_h(MIN_TOUCH_DP)
+                .gap(Space::Sm)
+                .selected(i == self.highlighted);
+            let side = if s.person { self.avatar_dp } else { EMOJI_DP };
+            let initial = s.label.trim_start_matches(':').chars().next();
+            t.tile(&initial.map(String::from).unwrap_or_default())
+                .id(suggestion_image(i))
+                .size(side, side);
+            t.label(&s.label).expand().wrap_lines(1);
+            t.end();
+        }
         t.end();
     }
 

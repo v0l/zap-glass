@@ -165,6 +165,12 @@ pub enum Command {
             help = "The stream's naddr1... or kind:pubkey:d"
         )]
         stream: String,
+        #[arg(
+            long,
+            value_name = "TYPED",
+            help = "Print what the composer would suggest after typing this, such as \"hi @a\" or \":so\""
+        )]
+        suggest: Option<String>,
         #[arg(long, default_value_t = 10.0)]
         seconds: f64,
         #[arg(

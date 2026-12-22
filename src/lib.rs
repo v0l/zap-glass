@@ -12,6 +12,7 @@ pub mod chat_net;
 pub mod chat_screen;
 pub mod cli;
 pub mod clipboard;
+pub mod complete;
 pub mod config;
 pub mod fetch;
 pub mod gpu;
@@ -197,6 +198,8 @@ fn dispatch(cli: Cli) -> Result<()> {
                 "account" => app::StillView::Account,
                 "watch" => app::StillView::Watch,
                 "chat" => app::StillView::Chat,
+                "chat-mention" => app::StillView::Mention,
+                "chat-emoji" => app::StillView::Emoji,
                 "zap" => app::StillView::Zap,
                 other => match other
                     .strip_prefix("live-")
@@ -204,7 +207,7 @@ fn dispatch(cli: Cli) -> Result<()> {
                 {
                     Some(step) => app::StillView::Live(step),
                     None => anyhow::bail!(
-                        "unknown view {other:?}, use home, login, account, watch, chat, zap or live-<step>"
+                        "unknown view {other:?}, use home, login, account, watch, chat, chat-mention, chat-emoji, zap or live-<step>"
                     ),
                 },
             };
@@ -299,6 +302,7 @@ fn dispatch(cli: Cli) -> Result<()> {
         }
         Command::Chat {
             stream,
+            suggest,
             seconds,
             relay,
             json,
@@ -320,6 +324,7 @@ fn dispatch(cli: Cli) -> Result<()> {
                     setting_relays: &setting,
                     json,
                     say: say.as_deref(),
+                    suggest: suggest.as_deref(),
                     nsec: nsec.as_deref(),
                     publish_wait: wait,
                 },
