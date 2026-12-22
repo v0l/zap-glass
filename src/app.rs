@@ -742,17 +742,15 @@ impl App {
                         p.push_scale_about(0.0, 0.0, k);
                         glass_bench::ui::image_card(p, &skin, &layout, &spec);
                         if let Some(text) = pill {
-                            let badge = &crate::badge::LIVE_NOW;
-                            let mark = crate::badge::Mark::Dot;
-                            let size =
-                                crate::badge::badge_size(rend, &theme, badge, mark, text, rect.w);
-                            let at = Rect::new(
+                            crate::badge::paint_live_now(
+                                rend,
+                                p,
+                                &theme,
                                 layout.title.x,
-                                layout.title.y - crate::badge::LIVE_NOW_GAP_DP - size.1,
-                                size.0,
-                                size.1,
+                                layout.title.y,
+                                layout.title.w,
+                                text,
                             );
-                            crate::badge::paint_badge(rend, p, &theme, badge, at, mark, text);
                         }
                         p.pop_transform();
                     }

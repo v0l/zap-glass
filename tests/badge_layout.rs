@@ -1,8 +1,9 @@
 use std::sync::Arc;
 
 use glass_bench::render::TextMeasurer;
+use glass_bench::ui::BadgeMark as Mark;
 use glass_bench::{Gpu, Rect, Renderer};
-use zap_glass::badge::{Mark, tile_badge_layout};
+use zap_glass::badge::{tile_badge_layout, zap_mark};
 use zap_glass::browse::compact_sats;
 use zap_glass::theme::app_theme;
 
@@ -27,7 +28,7 @@ fn the_status_pill_and_the_zap_badge_never_overlap_on_any_thumbnail_width() {
         for sats in SATS {
             for viewers in VIEWERS {
                 let left = Some((Mark::Dot, format!("{viewers} watching")));
-                let right = Some((Mark::Zap, compact_sats(sats)));
+                let right = Some((zap_mark(), compact_sats(sats)));
                 let (l, z) = tile_badge_layout(
                     &mut r as &mut dyn TextMeasurer,
                     &theme,
@@ -50,7 +51,7 @@ fn the_status_pill_sits_top_left_and_the_zap_badge_top_right_with_the_same_inset
     let theme = app_theme();
     let thumb = Rect::new(20.0, 30.0, 300.0, 170.0);
     let left = Some((Mark::None, "Live".to_string()));
-    let right = Some((Mark::Zap, "4K".to_string()));
+    let right = Some((zap_mark(), "4K".to_string()));
     let (l, z) = tile_badge_layout(&mut r, &theme, thumb, left.as_ref(), right.as_ref());
     let (l, z) = (l.unwrap(), z.unwrap());
     assert_eq!(l.x - thumb.x, thumb.right() - z.right());

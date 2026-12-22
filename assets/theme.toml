@@ -42,6 +42,19 @@ title_max = 52.0
 title_width_ratio = 0.036
 title_lines = 3
 
+[tokens.badge]
+inset = 10.0
+pad_x = 8.0
+pad_y = 2.0
+text = 13.0
+mark = 12.0
+dot = 7.0
+gap = 6.0
+radius = 6.0
+fill_alpha = 0.8
+halo = 4.0
+halo_alpha = 0.22
+
 [panel.frame]
 radius = 16.0
 pad = 12.0

@@ -5,12 +5,12 @@ use glass_bench::ui::Icon;
 use glass_bench::widgets::{Align, Id, Query, Responses, Space, Tree};
 
 use crate::account_screen::AccountScreen;
-use crate::badge::Mark;
 use crate::browse::{Social, compact_sats};
 use crate::model::{
     CATEGORIES, FEED_WINDOW_SECS, Sorted, Status, Stream, category, category_live_count,
     coordinate, pick_featured, sort_streams,
 };
+use glass_bench::ui::BadgeMark as Mark;
 
 pub const PAGE_NAMES: [&str; 10] = [
     "home", "category", "tag", "search", "streams", "account", "stream", "live", "videos", "shorts",
@@ -931,7 +931,7 @@ impl Shell {
                     zap_badge_icon(i),
                     ThumbSource::TileBadges {
                         left: status_badge(s),
-                        right: (sats > 0).then(|| (Mark::Zap, compact_sats(sats))),
+                        right: (sats > 0).then(|| (crate::badge::zap_mark(), compact_sats(sats))),
                     },
                     None,
                 ));
