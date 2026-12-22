@@ -1,0 +1,601 @@
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
+use std::str::FromStr;
+
+use lightning_invoice::Bolt11Invoice;
+use linkify::{LinkFinder, LinkKind};
+use nostr::event::Event;
+use nostr::key::PublicKey;
+use nostr::nips::nip19::{FromBech32, Nip19};
+use serde::Serialize;
+use unicode_segmentation::UnicodeSegmentation;
+
+use crate::model::{RawEvent, Stream};
+
+pub const CHAT_KIND: u16 = 1311;
+pub const REACTION_KIND: u16 = 7;
+pub const MUTE_KIND: u16 = 10000;
+pub const ZAP_REQUEST_KIND: u16 = 9734;
+pub const ZAP_RECEIPT_KIND: u16 = 9735;
+pub const GOAL_KIND: u16 = 9041;
+pub const BIG_ZAP_SATS: u64 = 50_000;
+pub const LIVE_EVENT_KIND: u16 = crate::model::LIVE_EVENT_KIND;
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct Message {
+    pub id: String,
+    pub created_at: u64,
+    pub pubkey: String,
+    pub content: String,
+    pub emoji: Vec<(String, String)>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct Zap {
+    pub id: String,
+    pub created_at: u64,
+    pub sender: Option<String>,
+    pub recipient: String,
+    pub amount_msat: u64,
+    pub message: String,
+    pub goal: bool,
+}
+
+impl Zap {
+    pub fn sats(&self) -> u64 {
+        self.amount_msat / 1000
+    }
+
+    pub fn big(&self) -> bool {
+        self.sats() >= BIG_ZAP_SATS
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[serde(tag = "type", rename_all = "lowercase")]
+pub enum Item {
+    Message(Message),
+    Zap(Zap),
+}
+
+impl Item {
+    pub fn id(&self) -> &str {
+        match self {
+            Item::Message(m) => &m.id,
+            Item::Zap(z) => &z.id,
+        }
+    }
+
+    pub fn created_at(&self) -> u64 {
+        match self {
+            Item::Message(m) => m.created_at,
+            Item::Zap(z) => z.created_at,
+        }
+    }
+
+    pub fn sender(&self) -> Option<&str> {
+        match self {
+            Item::Message(m) => Some(&m.pubkey),
+            Item::Zap(z) => z.sender.as_deref(),
+        }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Scope {
+    pub coordinate: String,
+    pub host: String,
+    pub goal: Option<String>,
+}
+
+impl Scope {
+    pub fn of(s: &Stream) -> Scope {
+        Scope {
+            coordinate: format!("{LIVE_EVENT_KIND}:{}:{}", s.author, s.d),
+            host: s.host.clone(),
+            goal: s.goal.clone(),
+        }
+    }
+
+    pub fn parse(coordinate: &str, goal: Option<&str>) -> Option<Scope> {
+        let mut parts = coordinate.splitn(3, ':');
+        let kind = parts.next()?;
+        let author = parts.next()?;
+        parts.next()?;
+        (kind == LIVE_EVENT_KIND.to_string() && author.len() == 64).then(|| Scope {
+            coordinate: coordinate.to_string(),
+            host: author.to_string(),
+            goal: goal.map(str::to_string),
+        })
+    }
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
+pub struct Goal {
+    pub id: String,
+    pub target_msat: u64,
+    pub description: String,
+}
+
+#[derive(Clone, Debug, Default)]
+pub struct ChatLog {
+    scope: Option<Scope>,
+    items: Vec<Item>,
+    ids: HashSet<String>,
+    reactions: HashMap<String, BTreeMap<String, BTreeSet<String>>>,
+    reaction_ids: HashSet<String>,
+    mutes: HashMap<String, (u64, BTreeSet<String>)>,
+    goal: Option<Goal>,
+    goal_raised_msat: u64,
+    goal_zap_ids: HashSet<String>,
+    people: HashMap<String, (u64, Person)>,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
+pub struct Person {
+    pub name: String,
+    pub picture: Option<String>,
+    pub lud16: Option<String>,
+}
+
+fn tag_value<'a>(e: &'a RawEvent, name: &str) -> Option<&'a str> {
+    e.tags
+        .iter()
+        .find(|t| t.len() > 1 && t[0] == name)
+        .map(|t| t[1].as_str())
+}
+
+fn emoji_tags(e: &RawEvent) -> Vec<(String, String)> {
+    e.tags
+        .iter()
+        .filter(|t| t.len() > 2 && t[0] == "emoji" && t[2].starts_with("https://"))
+        .map(|t| (t[1].clone(), t[2].clone()))
+        .collect()
+}
+
+pub fn parse_zap(e: &RawEvent) -> Option<Zap> {
+    if e.kind != ZAP_RECEIPT_KIND {
+        return None;
+    }
+    let description = tag_value(e, "description")?;
+    let request = Event::from_json(description).ok()?;
+    if request.kind.as_u16() != ZAP_REQUEST_KIND || request.verify().is_err() {
+        return None;
+    }
+    let request_p = request
+        .tags
+        .iter()
+        .find(|t| t.as_slice().first().map(String::as_str) == Some("p"))
+        .and_then(|t| t.as_slice().get(1).cloned())?;
+    let recipient = tag_value(e, "p")?;
+    if recipient != request_p {
+        return None;
+    }
+    let requested = request
+        .tags
+        .iter()
+        .find(|t| t.as_slice().first().map(String::as_str) == Some("amount"))
+        .and_then(|t| t.as_slice().get(1))
+        .and_then(|v| v.parse::<u64>().ok());
+    let invoiced = tag_value(e, "bolt11")
+        .and_then(|b| Bolt11Invoice::from_str(b).ok())
+        .and_then(|i| i.amount_milli_satoshis());
+    let amount_msat = match (invoiced, requested) {
+        (Some(a), Some(b)) if a != b => return None,
+        (Some(a), _) => a,
+        (None, Some(b)) => b,
+        (None, None) => return None,
+    };
+    if amount_msat == 0 {
+        return None;
+    }
+    let anon = request
+        .tags
+        .iter()
+        .any(|t| t.as_slice().first().map(String::as_str) == Some("anon"));
+    Some(Zap {
+        id: e.id.clone(),
+        created_at: e.created_at,
+        sender: (!anon).then(|| request.pubkey.to_hex()),
+        recipient: recipient.to_string(),
+        amount_msat,
+        message: request.content.clone(),
+        goal: false,
+    })
+}
+
+pub fn parse_goal(e: &RawEvent) -> Option<Goal> {
+    if e.kind != GOAL_KIND {
+        return None;
+    }
+    Some(Goal {
+        id: e.id.clone(),
+        target_msat: tag_value(e, "amount")?.parse().ok()?,
+        description: e.content.clone(),
+    })
+}
+
+impl ChatLog {
+    pub fn new(scope: Scope) -> ChatLog {
+        ChatLog {
+            scope: Some(scope),
+            ..ChatLog::default()
+        }
+    }
+
+    pub fn scope(&self) -> Option<&Scope> {
+        self.scope.as_ref()
+    }
+
+    pub fn len(&self) -> usize {
+        self.items.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.items.is_empty()
+    }
+
+    pub fn goal(&self) -> Option<&Goal> {
+        self.goal.as_ref()
+    }
+
+    pub fn raised_msat(&self) -> u64 {
+        self.goal_raised_msat
+    }
+
+    pub fn goal_progress(&self) -> Option<f32> {
+        let g = self.goal.as_ref()?;
+        (g.target_msat > 0)
+            .then(|| (self.goal_raised_msat as f64 / g.target_msat as f64).min(1.0) as f32)
+    }
+
+    pub fn muted(&self) -> BTreeSet<String> {
+        self.mutes.values().flat_map(|(_, s)| s.iter().cloned()).collect()
+    }
+
+    pub fn is_muted(&self, pubkey: &str) -> bool {
+        self.mutes.values().any(|(_, s)| s.contains(pubkey))
+    }
+
+    pub fn visible(&self) -> Vec<&Item> {
+        self.items
+            .iter()
+            .filter(|i| i.sender().is_none_or(|s| !self.is_muted(s)))
+            .collect()
+    }
+
+    pub fn all(&self) -> &[Item] {
+        &self.items
+    }
+
+    pub fn reactions_for(&self, id: &str) -> Vec<(String, usize)> {
+        self.reactions
+            .get(id)
+            .map(|m| {
+                m.iter()
+                    .filter(|(_, who)| who.iter().any(|w| !self.is_muted(w)))
+                    .map(|(c, who)| (c.clone(), who.iter().filter(|w| !self.is_muted(w)).count()))
+                    .collect()
+            })
+            .unwrap_or_default()
+    }
+
+    pub fn set_mutes(&mut self, e: &RawEvent) -> bool {
+        if e.kind != MUTE_KIND {
+            return false;
+        }
+        if self.mutes.get(&e.pubkey).is_some_and(|(at, _)| *at >= e.created_at) {
+            return false;
+        }
+        let set = e
+            .tags
+            .iter()
+            .filter(|t| t.len() > 1 && t[0] == "p")
+            .map(|t| t[1].clone())
+            .collect();
+        self.mutes.insert(e.pubkey.clone(), (e.created_at, set));
+        true
+    }
+
+    fn insert(&mut self, item: Item) -> bool {
+        if !self.ids.insert(item.id().to_string()) {
+            return false;
+        }
+        let key = (item.created_at(), item.id().to_string());
+        let at = self
+            .items
+            .partition_point(|i| (i.created_at(), i.id().to_string()) < key);
+        self.items.insert(at, item);
+        true
+    }
+
+    fn count_goal_zap(&mut self, z: &Zap) {
+        if self.goal_zap_ids.insert(z.id.clone()) {
+            self.goal_raised_msat += z.amount_msat;
+        }
+    }
+
+    pub fn ingest(&mut self, e: &RawEvent) -> bool {
+        let Some(scope) = self.scope.clone() else {
+            return false;
+        };
+        match e.kind {
+            CHAT_KIND => {
+                if tag_value(e, "a") != Some(scope.coordinate.as_str()) {
+                    return false;
+                }
+                self.insert(Item::Message(Message {
+                    id: e.id.clone(),
+                    created_at: e.created_at,
+                    pubkey: e.pubkey.clone(),
+                    content: e.content.clone(),
+                    emoji: emoji_tags(e),
+                }))
+            }
+            ZAP_RECEIPT_KIND => {
+                let for_stream = tag_value(e, "a") == Some(scope.coordinate.as_str());
+                let for_goal = scope.goal.is_some() && tag_value(e, "e") == scope.goal.as_deref();
+                if !for_stream && !for_goal {
+                    return false;
+                }
+                let Some(mut z) = parse_zap(e) else {
+                    return false;
+                };
+                z.goal = for_goal;
+                if for_goal {
+                    self.count_goal_zap(&z);
+                }
+                self.insert(Item::Zap(z))
+            }
+            REACTION_KIND => {
+                let Some(target) = tag_value(e, "e") else {
+                    return false;
+                };
+                if !self.reaction_ids.insert(e.id.clone()) {
+                    return false;
+                }
+                let content = match e.content.as_str() {
+                    "" | "+" => "+".to_string(),
+                    "-" => return false,
+                    other => other.to_string(),
+                };
+                self.reactions
+                    .entry(target.to_string())
+                    .or_default()
+                    .entry(content)
+                    .or_default()
+                    .insert(e.pubkey.clone())
+            }
+            MUTE_KIND => self.set_mutes(e),
+            0 => self.set_person(e),
+            GOAL_KIND => {
+                if scope.goal.as_deref() != Some(e.id.as_str()) {
+                    return false;
+                }
+                match parse_goal(e) {
+                    Some(g) => {
+                        self.goal = Some(g);
+                        true
+                    }
+                    None => false,
+                }
+            }
+            _ => false,
+        }
+    }
+
+    pub fn person(&self, pubkey: &str) -> Option<&Person> {
+        self.people.get(pubkey).map(|(_, p)| p)
+    }
+
+    pub fn display_name(&self, pubkey: &str) -> String {
+        match self.person(pubkey) {
+            Some(p) if !p.name.is_empty() => p.name.clone(),
+            _ => pubkey.chars().take(8).collect(),
+        }
+    }
+
+    fn set_person(&mut self, e: &RawEvent) -> bool {
+        if self.people.get(&e.pubkey).is_some_and(|(at, _)| *at >= e.created_at) {
+            return false;
+        }
+        let Ok(m) = nostr::nips::nip01::Metadata::from_json(&e.content) else {
+            return false;
+        };
+        let name = m
+            .display_name
+            .filter(|n| !n.trim().is_empty())
+            .or(m.name)
+            .unwrap_or_default();
+        self.people.insert(
+            e.pubkey.clone(),
+            (
+                e.created_at,
+                Person {
+                    name,
+                    picture: m.picture.filter(|p| p.starts_with("https://")),
+                    lud16: m.lud16,
+                },
+            ),
+        );
+        true
+    }
+
+    pub fn ingest_all<'a>(&mut self, events: impl IntoIterator<Item = &'a RawEvent>) -> usize {
+        events.into_iter().filter(|e| self.ingest(e)).count()
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Seg {
+    Text(String),
+    Mention(String),
+    Link(String),
+    Emoji { code: String, url: String },
+    Unicode(String),
+}
+
+fn is_shortcode_char(c: char) -> bool {
+    c.is_ascii_alphanumeric() || c == '_'
+}
+
+fn mention_of(token: &str) -> Option<String> {
+    let body = token.strip_prefix("nostr:")?;
+    let end = body
+        .find(|c: char| !c.is_ascii_alphanumeric())
+        .unwrap_or(body.len());
+    match Nip19::from_bech32(&body[..end]).ok()? {
+        Nip19::Pubkey(p) => Some(p.to_hex()),
+        Nip19::Profile(p) => Some(p.public_key.to_hex()),
+        _ => None,
+    }
+}
+
+fn push_text(out: &mut Vec<Seg>, s: &str) {
+    if s.is_empty() {
+        return;
+    }
+    if let Some(Seg::Text(t)) = out.last_mut() {
+        t.push_str(s);
+    } else {
+        out.push(Seg::Text(s.to_string()));
+    }
+}
+
+fn scan_token(token: &str, emoji: &[(String, String)], out: &mut Vec<Seg>) {
+    if let Some(p) = mention_of(token) {
+        out.push(Seg::Mention(p));
+        return;
+    }
+    let finder = {
+        let mut f = LinkFinder::new();
+        f.kinds(&[LinkKind::Url]);
+        f
+    };
+    if let Some(link) = finder.links(token).next() {
+        push_text(out, &token[..link.start()]);
+        out.push(Seg::Link(link.as_str().to_string()));
+        push_text(out, &token[link.end()..]);
+        return;
+    }
+    let mut rest = token;
+    while let Some(open) = rest.find(':') {
+        let after = &rest[open + 1..];
+        let len = after.find(|c: char| !is_shortcode_char(c)).unwrap_or(after.len());
+        let name = &after[..len];
+        let closed = after[len..].starts_with(':');
+        let url = emoji.iter().find(|(n, _)| n == name).map(|(_, u)| u.clone());
+        if closed && !name.is_empty() && url.is_some() {
+            push_unicode(out, &rest[..open]);
+            out.push(Seg::Emoji {
+                code: name.to_string(),
+                url: url.unwrap_or_default(),
+            });
+            rest = &after[len + 1..];
+        } else {
+            push_unicode(out, &rest[..open + 1]);
+            rest = after;
+        }
+    }
+    push_unicode(out, rest);
+}
+
+fn push_unicode(out: &mut Vec<Seg>, s: &str) {
+    let mut plain = String::new();
+    for g in s.graphemes(true) {
+        if emojis::get(g).is_some() {
+            push_text(out, &plain);
+            plain.clear();
+            out.push(Seg::Unicode(g.to_string()));
+        } else {
+            plain.push_str(g);
+        }
+    }
+    push_text(out, &plain);
+}
+
+pub fn segments(content: &str, emoji: &[(String, String)]) -> Vec<Seg> {
+    let mut out = Vec::new();
+    let mut token = String::new();
+    let flush = |token: &mut String, out: &mut Vec<Seg>| {
+        if !token.is_empty() {
+            scan_token(token, emoji, out);
+            token.clear();
+        }
+    };
+    for c in content.chars() {
+        if c.is_whitespace() {
+            flush(&mut token, &mut out);
+            push_text(&mut out, &c.to_string());
+        } else {
+            token.push(c);
+        }
+    }
+    flush(&mut token, &mut out);
+    out
+}
+
+pub fn emoji_only(segs: &[Seg]) -> bool {
+    let mut any = false;
+    for s in segs {
+        match s {
+            Seg::Emoji { .. } | Seg::Unicode(_) => any = true,
+            Seg::Text(t) if t.trim().is_empty() => {}
+            _ => return false,
+        }
+    }
+    any
+}
+
+pub fn unicode_label(g: &str) -> String {
+    emojis::get(g)
+        .and_then(|e| e.shortcode())
+        .map(|s| format!(":{s}:"))
+        .unwrap_or_else(|| "?".to_string())
+}
+
+pub fn format_sats(sats: u64) -> String {
+    match sats {
+        s if s >= 1_000_000 => format!("{:.1}M", s as f64 / 1_000_000.0),
+        s if s >= 10_000 => format!("{}K", s / 1000),
+        s if s >= 1000 => format!("{:.1}K", s as f64 / 1000.0),
+        s => s.to_string(),
+    }
+}
+
+pub fn parse_pubkey(text: &str) -> Option<PublicKey> {
+    PublicKey::parse(text).ok()
+}
+
+pub fn message_builder(
+    scope: &Scope,
+    content: &str,
+    emoji: &[(String, String)],
+) -> anyhow::Result<nostr::event::EventBuilder> {
+    let mut tags = vec![nostr::event::Tag::parse(["a", scope.coordinate.as_str(), "", "root"])?];
+    for (name, url) in emoji {
+        if content.contains(&format!(":{name}:")) {
+            tags.push(nostr::event::Tag::parse(["emoji", name.as_str(), url.as_str()])?);
+        }
+    }
+    Ok(nostr::event::EventBuilder::new(nostr::event::Kind::Custom(CHAT_KIND), content).tags(tags))
+}
+
+pub fn reaction_builder(
+    target_id: &str,
+    target_author: &str,
+    content: &str,
+) -> anyhow::Result<nostr::event::EventBuilder> {
+    Ok(nostr::event::EventBuilder::new(nostr::event::Kind::Reaction, content).tags([
+        nostr::event::Tag::parse(["e", target_id])?,
+        nostr::event::Tag::parse(["p", target_author])?,
+    ]))
+}
+
+pub async fn sign_builder(
+    signer: &dyn crate::signer::Signer,
+    builder: nostr::event::EventBuilder,
+) -> anyhow::Result<Event> {
+    use nostr::event::FinalizeUnsignedEvent;
+    let public = signer.public_key().await?;
+    signer.sign_event(builder.finalize_unsigned(public)).await
+}

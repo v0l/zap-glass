@@ -4,6 +4,8 @@ pub mod account_screen;
 pub mod android;
 pub mod app;
 pub mod auth;
+pub mod chat;
+pub mod chat_net;
 pub mod cli;
 pub mod config;
 pub mod fetch;
@@ -19,6 +21,7 @@ pub mod screen;
 pub mod session;
 pub mod signer;
 pub mod stream_page;
+pub mod zap;
 pub mod vault;
 pub mod window;
 

@@ -97,6 +97,9 @@ pub struct Stream {
     pub id: String,
     pub d: String,
     pub host: String,
+    pub author: String,
+    pub goal: Option<String>,
+    pub relays: Vec<String>,
     pub title: String,
     pub summary: String,
     pub image: Option<String>,
@@ -163,6 +166,14 @@ impl Stream {
             id: e.id.clone(),
             d: first(e, "d").unwrap_or_default().to_string(),
             host,
+            author: e.pubkey.clone(),
+            goal: first(e, "goal").map(str::to_string),
+            relays: e
+                .tags
+                .iter()
+                .find(|t| t.len() > 1 && t[0] == "relays")
+                .map(|t| t[1..].to_vec())
+                .unwrap_or_default(),
             title: first(e, "title").unwrap_or_default().to_string(),
             summary: first(e, "summary").unwrap_or_default().to_string(),
             image: first(e, "image")
