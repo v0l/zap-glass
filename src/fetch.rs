@@ -165,6 +165,7 @@ pub async fn fetch_one(
             filter = %report.filter,
             ms = report.millis as u64,
             error = %e,
+            tls_provider_installed = crate::tls::installed(),
             "fetch failed"
         ),
     }
@@ -199,7 +200,6 @@ pub async fn search_one(relay: &str, term: &str, timeout: Duration) -> Result<Ve
 }
 
 pub fn search_all(relays: &[String], term: &str, timeout: Duration) -> Result<Vec<RawEvent>> {
-    let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
     let rt = tokio::runtime::Builder::new_multi_thread()
         .worker_threads(2)
         .enable_all()
@@ -262,7 +262,6 @@ pub fn fetch_all_at(
     timeout: Duration,
     now: u64,
 ) -> Result<(Vec<RawEvent>, Vec<FetchReport>)> {
-    let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
     let rt = tokio::runtime::Builder::new_multi_thread()
         .worker_threads(2)
         .enable_all()

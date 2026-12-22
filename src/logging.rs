@@ -102,6 +102,8 @@ pub fn log_startup(s: &Startup) {
         config = %s.config.display(),
         logs = %s.logs.display(),
         store = %s.store.display(),
+        tls_provider = crate::tls::provider_name(),
+        tls_provider_installed = crate::tls::installed(),
         "startup"
     );
     for (k, v) in &s.settings {
