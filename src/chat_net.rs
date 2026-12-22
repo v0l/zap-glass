@@ -94,7 +94,6 @@ impl ChatFeed {
         viewer: Option<String>,
         connect_wait: Duration,
     ) -> Result<ChatFeed> {
-        let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
         let rt = tokio::runtime::Builder::new_multi_thread()
             .worker_threads(2)
             .enable_all()
@@ -141,7 +140,6 @@ pub async fn follow(
     stop_after: Option<Duration>,
     connect_wait: Duration,
 ) -> Result<ReadReport> {
-    let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
     let started = Instant::now();
     let client = Client::default();
     for r in &relays {
@@ -314,7 +312,6 @@ pub async fn publish(
     event: &Event,
     wait: Duration,
 ) -> Result<Vec<PublishResult>> {
-    let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
     let mut out = Vec::new();
     let mut allowed = Vec::new();
     for r in relays {

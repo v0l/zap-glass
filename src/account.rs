@@ -95,6 +95,20 @@ impl Relays {
                 .map_err(|e| anyhow!("relay {u}: {e}"))?;
         }
         client.connect().and_wait(wait).await;
+        for (url, relay) in client.relays().await {
+            let status = relay.status();
+            if status.is_connected() {
+                tracing::info!(host = %url.host().map(|h| h.to_string()).unwrap_or_default(), "relay connected");
+            } else {
+                tracing::warn!(
+                    host = %url.host().map(|h| h.to_string()).unwrap_or_default(),
+                    status = ?status,
+                    provider = crate::tls::provider_name(),
+                    tls_provider_installed = crate::tls::installed(),
+                    "relay not connected"
+                );
+            }
+        }
         Ok(Relays { client, wait })
     }
 

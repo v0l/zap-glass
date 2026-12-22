@@ -32,6 +32,7 @@ pub mod session;
 pub mod signer;
 pub mod stream_page;
 pub mod theme;
+pub mod tls;
 pub mod vault;
 pub mod window;
 pub mod zap;
@@ -44,6 +45,7 @@ use config::{effective, get_effective};
 use paths::Paths;
 
 pub fn main_with(args: impl IntoIterator<Item = String>) -> i32 {
+    tls::init_crypto();
     let cli = match Cli::try_parse_from(args) {
         Ok(c) => c,
         Err(e) => {
@@ -418,6 +420,7 @@ pub fn run_gui(
     args: GuiArgs,
     event_loop: Option<winit::event_loop::EventLoop<()>>,
 ) -> Result<()> {
+    tls::init_crypto();
     let store = cli::open_store(paths)?;
     let values = effective(&store)?;
     let level = values["log.level"].clone();
@@ -465,6 +468,7 @@ pub fn run_gui(
 #[unsafe(no_mangle)]
 fn android_main(app: winit::platform::android::activity::AndroidApp) {
     use winit::platform::android::EventLoopBuilderExtAndroid;
+    tls::init_crypto();
     let Some(home) = app.internal_data_path() else {
         return;
     };
