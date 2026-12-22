@@ -28,7 +28,7 @@ pub struct CheckRequest<'a> {
     pub json: bool,
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
 pub fn run_check(req: &CheckRequest) -> Result<String> {
     use lumina_video_core::probe::{CheckOptions, ProbeOptions, check};
     if !(req.url.starts_with("http://") || req.url.starts_with("https://")) {
@@ -64,7 +64,7 @@ pub fn run_check(req: &CheckRequest) -> Result<String> {
     Ok(strip_query(&text))
 }
 
-#[cfg(not(target_os = "linux"))]
+#[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
 pub fn run_check(_req: &CheckRequest) -> Result<String> {
     bail!("play check needs a desktop build, lumina-video-core runs FFmpeg there")
 }

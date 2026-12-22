@@ -210,6 +210,8 @@ fn dispatch(cli: Cli) -> Result<()> {
             };
             let store = cli::open_store(&paths)?;
             let theme = get_effective(&store, "ui.theme")?;
+            let level = get_effective(&store, "log.level")?;
+            let _guard = logging::init(&paths.logs(), &level, false).ok();
             let page = screen::Page::parse(&page, arg.as_deref())
                 .with_context(|| format!("unknown page {page:?} or a missing argument"))?;
             let events = cli::read_fixtures(&fixture)?;

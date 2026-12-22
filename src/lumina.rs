@@ -1,8 +1,8 @@
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
 use crate::player_state::Quality;
 use crate::player_state::{Effect, Event};
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
 mod desktop {
     use std::sync::mpsc::{Receiver, channel};
     use std::sync::{Arc, Mutex};
@@ -464,13 +464,13 @@ mod desktop {
     }
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
 pub use desktop::LuminaPlayer;
 
-#[cfg(not(target_os = "linux"))]
+#[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
 pub struct LuminaPlayer;
 
-#[cfg(not(target_os = "linux"))]
+#[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
 impl LuminaPlayer {
     pub fn new(_gpu: std::sync::Arc<glass_bench::render::Gpu>) -> Result<Self, String> {
         Err("this build has no lumina-video player yet".to_string())

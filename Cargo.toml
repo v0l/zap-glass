@@ -66,6 +66,12 @@ arboard = { version = "3", default-features = false, features = ["wayland-data-c
 [target.'cfg(target_os = "linux")'.dependencies]
 lumina-video-core = { git = "https://github.com/v0l/lumina-video.git", rev = "a9b8319dee64fbfe17e9bfd66494c17bf8bd6693", default-features = false, features = ["ffmpeg", "device-audio"] }
 
+[target.'cfg(target_os = "macos")'.dependencies]
+lumina-video-core = { git = "https://github.com/v0l/lumina-video.git", rev = "a9b8319dee64fbfe17e9bfd66494c17bf8bd6693", default-features = false, features = ["ffmpeg", "device-audio", "hwmedia"] }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+lumina-video-core = { git = "https://github.com/v0l/lumina-video.git", rev = "a9b8319dee64fbfe17e9bfd66494c17bf8bd6693", default-features = false, features = ["ffmpeg", "device-audio", "windows-native-video"] }
+
 [target.'cfg(target_os = "ios")'.dependencies]
 keyring-core = "1"
 apple-native-keyring-store = { version = "1", default-features = false, features = ["protected"] }
