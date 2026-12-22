@@ -201,7 +201,9 @@ impl AccountScreen {
     pub fn build(&mut self, t: &mut Tree, r: &Responses, q: &Query, class: SizeClass) {
         self.apply(r, q);
         t.col().expand().align(Align::Stretch);
-        t.label("Account").text_size(20.0).pad(Space::Md);
+        t.row().pad(Space::Md).align(Align::Center);
+        t.label("Account").text_size(20.0);
+        t.end();
         match self.session.clone() {
             None => self.login(t, class),
             Some(s) => self.account(t, q, &s),

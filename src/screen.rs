@@ -1155,7 +1155,9 @@ impl Shell {
         if following.is_empty() || rows == 0 {
             return;
         }
-        t.label("Following").dim().pad(Space::Sm);
+        t.row().pad_xy(Space::Md, Space::Sm);
+        t.label("Following").dim();
+        t.end();
         for (i, s) in following.iter().take(FOLLOWING_ROWS.min(rows)).enumerate() {
             t.list_row(follow_row(i)).min_h(NAV_ROW_DP).gap(Space::Sm);
             let side = view.theme.avatar_metrics().small_size;

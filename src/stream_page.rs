@@ -107,7 +107,9 @@ pub fn build(
     chat: Option<&ChatScreen>,
 ) {
     let Some(s) = stream else {
-        t.label("Stream not found").dim().pad(Space::Md);
+        t.col().pad(Space::Md);
+        t.label("Stream not found").dim();
+        t.end();
         return;
     };
     let default = Watch::new(&s.id);
@@ -131,7 +133,10 @@ pub fn build(
         video(t, Some(h), w);
         controls(t, w);
         t.scroll(list()).expand();
-        t.col().gap(Space::Md).pad(Space::Sm).align(Align::Stretch);
+        t.col()
+            .gap(Space::Md)
+            .pad_xy(Space::None, Space::Sm)
+            .align(Align::Stretch);
         info(t, s, l.avatar_dp);
         t.end();
         t.end();
@@ -145,10 +150,11 @@ pub fn build(
         controls(t, w);
         t.end();
         t.scroll(list()).h(COMPACT_TITLE_ROW_DP);
+        t.col().pad_xy(Space::Sm, Space::None).align(Align::Stretch);
         t.label(s.display_title())
             .text_size(COMPACT_TITLE_PX)
-            .wrap_lines(2)
-            .pad(Space::Sm);
+            .wrap_lines(2);
+        t.end();
         t.end();
         t.col().expand().pad(Space::Sm).align(Align::Stretch);
         chat_panel(t, chat, None);

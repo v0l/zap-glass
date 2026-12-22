@@ -3,7 +3,8 @@ use glass_bench::check::{Labelled, outside, overlapping_pairs, tap_target_ok};
 use glass_bench::core::SizeClass;
 use glass_bench::core::scale::MIN_TOUCH_DP;
 use glass_bench::widgets::{DrawOp, FixedMeasure, Id, Kind};
-use zap_glass::app::{App, scale_for};
+use zap_glass::app::{App, StillView, scale_for};
+use zap_glass::live_screen::STEPS;
 use zap_glass::model::{RawEvent, streams_from};
 use zap_glass::screen::{
     NAV_ENTRIES, PAGE_NAMES, Page, ThumbSource, card, list, nav, nav_entry, nav_icon, sample_arg,
@@ -212,6 +213,22 @@ fn every_page_title_starts_at_the_content_left_edge() {
         }
     }
     assert!(wrong.is_empty(), "{wrong:?}");
+}
+
+#[test]
+fn signed_in_titles_start_at_the_content_left_edge() {
+    let views = std::iter::once((StillView::Account, "Account"))
+        .chain(STEPS.iter().map(|s| (StillView::Live(*s), "Go live")));
+    for (view, title) in views {
+        for (w, h) in CHECKED_SIZES {
+            let mut app = app_at("home", w, h);
+            app.show(view);
+            for _ in 0..4 {
+                app.frame(&[], 1.0 / 60.0, &mut FixedMeasure::default());
+            }
+            assert_title_lines_up(&mut app, title, &format!("{view:?}"), w, h);
+        }
+    }
 }
 
 #[test]
