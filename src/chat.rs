@@ -783,6 +783,21 @@ pub fn message_builder(
         "",
         "root",
     ])?];
+    let opts = nostr::parser::NostrParserOptions::disable_all()
+        .hashtags(true)
+        .urls(true);
+    let mut seen: Vec<String> = Vec::new();
+    for token in nostr::parser::NostrParser::new().parse(content).opts(opts) {
+        if let nostr::parser::Token::Hashtag(h) = token {
+            let lower = h.to_lowercase();
+            if !seen.contains(&lower) {
+                seen.push(lower);
+            }
+        }
+    }
+    for hashtag in seen {
+        tags.push(nostr::event::Tag::hashtag(hashtag));
+    }
     let (content, mentioned) = link_mentions(content);
     for pubkey in mentioned {
         tags.push(nostr::event::Tag::parse(["p", pubkey.as_str()])?);

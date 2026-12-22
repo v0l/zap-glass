@@ -290,6 +290,21 @@ fn colon_matches_custom_emoji_and_offers_at_most_the_web_rows() {
 }
 
 #[test]
+fn a_hashtag_is_published_as_a_lowercase_t_tag_once_and_a_link_fragment_is_not() {
+    let e = publish("#Rust and #nostr and #rust", &[]);
+    let t: Vec<Vec<String>> = tags(&e).into_iter().filter(|t| t[0] == "t").collect();
+    assert_eq!(
+        t,
+        [
+            vec!["t".to_string(), "rust".to_string()],
+            vec!["t".to_string(), "nostr".to_string()],
+        ]
+    );
+    let link = publish("see https://example.com/#Rust", &[]);
+    assert!(tags(&link).iter().all(|t| t[0] != "t"));
+}
+
+#[test]
 fn a_mention_and_a_custom_emoji_are_published_as_the_web_app_publishes_them() {
     let who = Keys::generate().public_key();
     let npub = who.to_bech32().unwrap();
