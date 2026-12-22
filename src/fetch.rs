@@ -6,6 +6,9 @@ use serde::Serialize;
 
 use crate::model::{FEED_WINDOW_SECS, LIVE_EVENT_KIND, RawEvent};
 
+pub const SEARCH_KINDS: [u16; 2] = [LIVE_EVENT_KIND, 21];
+pub const SEARCH_LIMIT: usize = 50;
+
 #[derive(Clone, Debug, Default, Serialize)]
 pub struct Nip11Limits {
     pub max_limit: Option<u64>,
@@ -182,6 +185,60 @@ async fn run_fetch(relay: &str, filter: Filter, timeout: Duration) -> Result<Vec
         .with_context(|| format!("fetch from {relay}"))?;
     client.shutdown().await;
     Ok(events.iter().map(raw).collect())
+}
+
+pub fn search_filter(term: &str) -> Filter {
+    Filter::new()
+        .kinds(SEARCH_KINDS.map(Kind::Custom))
+        .search(term)
+        .limit(SEARCH_LIMIT)
+}
+
+pub async fn search_one(relay: &str, term: &str, timeout: Duration) -> Result<Vec<RawEvent>> {
+    run_fetch(relay, search_filter(term), timeout).await
+}
+
+pub fn search_all(relays: &[String], term: &str, timeout: Duration) -> Result<Vec<RawEvent>> {
+    let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
+    let rt = tokio::runtime::Builder::new_multi_thread()
+        .worker_threads(2)
+        .enable_all()
+        .build()?;
+    let results = rt.block_on(futures::future::join_all(
+        relays.iter().map(|r| search_one(r, term, timeout)),
+    ));
+    let mut seen = std::collections::BTreeSet::new();
+    let mut all = Vec::new();
+    for (relay, result) in relays.iter().zip(results) {
+        match result {
+            Ok(events) => {
+                tracing::info!(relay, term, count = events.len(), "search");
+                for e in events {
+                    if seen.insert(e.id.clone()) {
+                        all.push(e);
+                    }
+                }
+            }
+            Err(e) => tracing::error!(relay, term, error = %format!("{e:#}"), "search failed"),
+        }
+    }
+    Ok(all)
+}
+
+pub async fn count_one(relay: &str, filter: Filter, timeout: Duration) -> Result<usize> {
+    let client = Client::default();
+    client
+        .add_relay(relay)
+        .await
+        .with_context(|| format!("add relay {relay}"))?;
+    client.connect().and_wait(timeout).await;
+    let relay_handle = client
+        .relay(relay)
+        .await?
+        .ok_or_else(|| anyhow::anyhow!("relay {relay} is not in the pool"))?;
+    let n = relay_handle.count_events(filter, timeout).await?;
+    client.shutdown().await;
+    Ok(n)
 }
 
 pub fn fetch_all(

@@ -6,13 +6,6 @@ pub const LIVE_EVENT_KIND: u16 = 30311;
 pub const WEB_APP_STREAM_FEED_WINDOW_SECS: u64 = 7 * 24 * 60 * 60;
 pub use WEB_APP_STREAM_FEED_WINDOW_SECS as FEED_WINDOW_SECS;
 
-pub const WEB_APP_SEARCH_RELAYS: [&str; 4] = [
-    "wss://search.nos.today",
-    "wss://relay.noswhere.com",
-    "wss://relay.ditto.pub",
-    "wss://nostr.polyserv.xyz",
-];
-
 pub struct Category {
     pub id: &'static str,
     pub name: &'static str,

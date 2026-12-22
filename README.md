@@ -54,7 +54,7 @@ Today the app logs the startup block and `window ready` (class compact, 411 dp),
 
 ## Config
 
-Settings live in a redb store (`<data dir>/settings.redb`) behind the `ConfigStore` trait (get, set, list, migrate), versioned schema. `<config dir>/zap-glass.toml` is only a one time seed, read when the store is empty and never written. redb is a pure Rust embedded store that works on every target here, so no second engine is needed. Keys: `ui.theme`, `ui.scale`, `ui.language`, `log.level`, `auth.signer_timeout_secs`, `account.relays`, `account.relay_timeout_secs`. Signer timeout is how long a remote signer may take to answer, 120 by default.
+Settings live in a redb store (`<data dir>/settings.redb`) behind the `ConfigStore` trait (get, set, list, migrate), versioned schema. `<config dir>/zap-glass.toml` is only a one time seed, read when the store is empty and never written. redb is a pure Rust embedded store that works on every target here, so no second engine is needed. Keys: `ui.theme`, `ui.scale`, `ui.language`, `log.level`, `auth.signer_timeout_secs`, `account.relays`, `account.search_relays`, `account.relay_timeout_secs`. Signer timeout is how long a remote signer may take to answer, 120 by default.
 
 ## Sign in
 
@@ -74,7 +74,7 @@ target/debug/zap-glass --home /tmp/zg auth login --bunker 'bunker://...&secret=t
 cargo test --test auth --test relay -- --nocapture
 ```
 
-`account.relays` (comma separated, default `relay.damus.io`, `nos.lol`, `relay.primal.net`) is a setting: `zap-glass config set account.relays ws://127.0.0.1:7777`. Tests only ever use loopback relays from `nak serve`.
+`account.relays` (comma separated, default `relay.damus.io`, `nos.lol`, `relay.primal.net`) is a setting: `zap-glass config set account.relays ws://127.0.0.1:7777`. `account.search_relays` is the NIP-50 list search asks (default the web app's four search relays). Tests only ever use loopback relays from `nak serve`.
 
 iOS simulator proof: `scripts/ios-sim-build.sh` on the Mac builds `aarch64-apple-ios-sim` with `packaging/ios/simulator.entitlements` linked in (the protected store needs a keychain access group, the simulator accepts a test one), then `xcrun simctl spawn <udid> <binary> --home /tmp/zg auth login --generate`, `auth status`, `auth sign`, `auth logout`, each a new process. macOS: the login keychain refuses a headless ssh run ("User interaction is not allowed"), so use a temporary keychain from `security create-keychain`, make it the default for the run and delete it after. A physical iPhone is not tested.
 

@@ -438,6 +438,13 @@ pub fn render_check(r: &CheckReport) -> String {
     s
 }
 
+pub fn search_relay_setting(store: &dyn ConfigStore) -> Result<Vec<String>> {
+    crate::config::parse_relay_list(
+        "account.search_relays",
+        &get_effective(store, "account.search_relays")?,
+    )
+}
+
 pub fn relay_settings(store: &dyn ConfigStore) -> Result<(Vec<String>, std::time::Duration)> {
     let relays = crate::config::parse_relays(&get_effective(store, "account.relays")?)?;
     let secs: u64 = get_effective(store, "account.relay_timeout_secs")?.parse()?;

@@ -19,7 +19,9 @@ pub struct Setting {
 
 pub const WEB_APP_DEFAULT_RELAYS: &str = "wss://relay.snort.social,wss://nos.lol,wss://relay.damus.io,wss://nostr.wine,wss://relay.primal.net,wss://relay.fountain.fm,wss://relay.divine.video/";
 
-pub const SETTINGS_LIST: [Setting; 9] = [
+pub const WEB_APP_SEARCH_RELAYS: &str = "wss://search.nos.today,wss://relay.noswhere.com,wss://relay.ditto.pub,wss://nostr.polyserv.xyz";
+
+pub const SETTINGS_LIST: [Setting; 10] = [
     Setting {
         key: "live.api_url",
         default: "https://api-core.zap.stream",
@@ -34,6 +36,11 @@ pub const SETTINGS_LIST: [Setting; 9] = [
         key: "account.relays",
         default: WEB_APP_DEFAULT_RELAYS,
         help: "comma separated relay URLs for browsing, the profile and follows; the default is defaultRelays in the web app src/const.ts line 43",
+    },
+    Setting {
+        key: "account.search_relays",
+        default: WEB_APP_SEARCH_RELAYS,
+        help: "comma separated NIP-50 relay URLs that search asks; the default is SearchRelays in the web app src/pages/search.tsx line 10",
     },
     Setting {
         key: "account.relay_timeout_secs",
@@ -79,6 +86,7 @@ pub fn validate(key: &str, value: &str) -> Result<()> {
         "ui.theme" if matches!(value, "zap_stream" | "cinema" | "daylight") => Ok(()),
         "ui.theme" => bail!("ui.theme must be zap_stream, cinema or daylight, not {value:?}"),
         "account.relays" => parse_relays(value).map(|_| ()),
+        "account.search_relays" => parse_relay_list("account.search_relays", value).map(|_| ()),
         "account.relay_timeout_secs" => match value.parse::<u64>() {
             Ok(v) if v > 0 => Ok(()),
             _ => {
@@ -117,17 +125,21 @@ pub fn parse_api_url(value: &str) -> Result<String> {
 }
 
 pub fn parse_relays(value: &str) -> Result<Vec<String>> {
+    parse_relay_list("account.relays", value)
+}
+
+pub fn parse_relay_list(key: &str, value: &str) -> Result<Vec<String>> {
     let list: Vec<String> = value
         .split(',')
         .map(|s| s.trim().to_string())
         .filter(|s| !s.is_empty())
         .collect();
     if list.is_empty() {
-        bail!("account.relays needs at least one relay URL");
+        bail!("{key} needs at least one relay URL");
     }
     for url in &list {
         nostr::types::url::RelayUrl::parse(url)
-            .map_err(|e| anyhow::anyhow!("account.relays has a bad URL {url:?}: {e}"))?;
+            .map_err(|e| anyhow::anyhow!("{key} has a bad URL {url:?}: {e}"))?;
     }
     Ok(list)
 }

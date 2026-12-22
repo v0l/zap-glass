@@ -153,7 +153,11 @@ fn dispatch(cli: Cli) -> Result<()> {
             let _guard = logging::init(&paths.logs(), "info", false)?;
             let store = cli::open_store(&paths)?;
             let (configured, timeout) = cli::relay_settings(&store)?;
-            let relay = if relay.is_empty() { configured } else { relay };
+            let relay = match (relay.is_empty(), search.is_some()) {
+                (false, _) => relay,
+                (true, true) => cli::search_relay_setting(&store)?,
+                (true, false) => configured,
+            };
             cli::run_events(cli::EventsRequest {
                 relays: &relay,
                 kind,
