@@ -77,12 +77,7 @@ pub fn render_item(log: &ChatLog, item: &Item) -> String {
                     Seg::Unicode(g) => g.clone(),
                 })
                 .collect();
-            format!(
-                "{} {} {}",
-                m.created_at,
-                log.display_name(&m.pubkey),
-                text
-            )
+            format!("{} {} {}", m.created_at, log.display_name(&m.pubkey), text)
         }
         Item::Zap(z) => format!(
             "{} ZAP {} sats from {} {}",
@@ -128,13 +123,25 @@ pub fn run_chat(req: ChatRequest, out: &mut dyn Write) -> Result<()> {
             chat_net::publish(&relays, &ev, req.publish_wait).await
         })?;
     }
-    let (events, report): (Vec<RawEvent>, ReadReport) =
-        rt.block_on(chat_net::read_for(relays.clone(), s.scope.clone(), req.seconds))?;
+    let viewer = match req.nsec {
+        Some(n) => Some(parse_secret_key(n)?.public_key().to_hex()),
+        None => None,
+    };
+    let (events, report): (Vec<RawEvent>, ReadReport) = rt.block_on(chat_net::read_for(
+        relays.clone(),
+        s.scope.clone(),
+        viewer,
+        req.seconds,
+        req.publish_wait,
+    ))?;
     let mut log = ChatLog::new(s.scope.clone());
     let accepted = log.ingest_all(events.iter());
     tracing::info!(events = events.len(), accepted, "chat read");
     let items = log.visible();
-    let messages = items.iter().filter(|i| matches!(i, Item::Message(_))).count();
+    let messages = items
+        .iter()
+        .filter(|i| matches!(i, Item::Message(_)))
+        .count();
     let zaps = items.len() - messages;
     if req.json {
         let o = ChatOut {
@@ -245,12 +252,26 @@ pub fn run_zap(a: ZapRequestArgs, out: &mut dyn Write) -> Result<()> {
     if a.json {
         writeln!(out, "{}", serde_json::to_string_pretty(&o)?)?;
     } else {
-        writeln!(out, "zap request {}", o.request_event.clone().unwrap_or_default())?;
+        writeln!(
+            out,
+            "zap request {}",
+            o.request_event.clone().unwrap_or_default()
+        )?;
         for p in &o.published {
-            writeln!(out, "published: kind={} relay={} ok={} {}", p.kind, p.relay, p.ok, p.detail)?;
+            writeln!(
+                out,
+                "published: kind={} relay={} ok={} {}",
+                p.kind, p.relay, p.ok, p.detail
+            )?;
         }
         if let Some(i) = &o.invoice {
-            writeln!(out, "invoice {} sats hash {}\n{}", i.amount_msat / 1000, i.payment_hash, i.bolt11)?;
+            writeln!(
+                out,
+                "invoice {} sats hash {}\n{}",
+                i.amount_msat / 1000,
+                i.payment_hash,
+                i.bolt11
+            )?;
         }
     }
     Ok(())

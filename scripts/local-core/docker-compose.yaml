@@ -1,0 +1,27 @@
+name: zapglass-local-core
+services:
+  db:
+    image: mariadb:lts
+    environment:
+      - "MARIADB_ROOT_PASSWORD=root"
+      - "MARIADB_DATABASE=zap_stream"
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 2s
+      retries: 30
+  redis:
+    image: redis:7-alpine
+  core:
+    image: ${CORE_IMAGE:-voidic/zap-stream-core:ios-fix-7c70468}
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    environment:
+      - "RUST_LOG=info"
+    volumes:
+      - "./config.yaml:/app/config.yaml:ro"
+    ports:
+      - "127.0.0.1:${CORE_HTTP_PORT:-18080}:8080"
+      - "127.0.0.1:${CORE_RTMP_PORT:-11935}:1935"

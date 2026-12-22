@@ -52,7 +52,9 @@ pub fn sats_to_msat(sats: u64) -> Result<u64> {
 
 pub fn parse_amount(text: &str) -> Result<u64> {
     let t = text.trim().replace([',', '_', ' '], "");
-    let sats: u64 = t.parse().map_err(|_| anyhow!("amount is not a whole number of sats"))?;
+    let sats: u64 = t
+        .parse()
+        .map_err(|_| anyhow!("amount is not a whole number of sats"))?;
     sats_to_msat(sats)?;
     Ok(sats)
 }
@@ -67,7 +69,10 @@ pub fn lnurl_url(pay: &str) -> Result<String> {
         return Ok(addr.lnurlp_url());
     }
     let lower = pay.to_lowercase();
-    let lower = lower.strip_prefix("lightning:").unwrap_or(&lower).to_string();
+    let lower = lower
+        .strip_prefix("lightning:")
+        .unwrap_or(&lower)
+        .to_string();
     let decoded = LnUrl::decode(lower).map_err(|e| anyhow!("lnurl: {e}"))?;
     Ok(decoded.url)
 }
@@ -115,7 +120,12 @@ pub fn check_supports_zaps(p: &PayResponse, msat: u64) -> Result<()> {
     Ok(())
 }
 
-pub fn plan(target: &ZapTarget, amount_msat: u64, message: &str, lnurl_url: Option<&str>) -> ZapRequestPlan {
+pub fn plan(
+    target: &ZapTarget,
+    amount_msat: u64,
+    message: &str,
+    lnurl_url: Option<&str>,
+) -> ZapRequestPlan {
     ZapRequestPlan {
         recipient: target.recipient.to_hex(),
         coordinate: target.coordinate.as_ref().map(|c| c.to_string()),
@@ -148,7 +158,11 @@ pub fn request_builder(plan: &ZapRequestPlan, target: &ZapTarget) -> Result<Even
     Ok(data.into_event_builder())
 }
 
-pub async fn sign_request(signer: &dyn Signer, plan: &ZapRequestPlan, target: &ZapTarget) -> Result<Event> {
+pub async fn sign_request(
+    signer: &dyn Signer,
+    plan: &ZapRequestPlan,
+    target: &ZapTarget,
+) -> Result<Event> {
     let public = signer.public_key().await?;
     let unsigned = request_builder(plan, target)?.finalize_unsigned(public);
     signer.sign_event(unsigned).await
@@ -211,14 +225,24 @@ pub fn nwc_summary(uri: &NostrWalletConnectUri) -> String {
     format!(
         "wallet {} via {}",
         &uri.public_key.to_hex()[..8],
-        uri.relays.iter().map(|r| r.to_string()).collect::<Vec<_>>().join(",")
+        uri.relays
+            .iter()
+            .map(|r| r.to_string())
+            .collect::<Vec<_>>()
+            .join(",")
     )
 }
 
-pub async fn pay_with_nwc(uri: NostrWalletConnectUri, bolt11: &str, timeout: Duration) -> Result<()> {
+pub async fn pay_with_nwc(
+    uri: NostrWalletConnectUri,
+    bolt11: &str,
+    timeout: Duration,
+) -> Result<()> {
     let summary = nwc_summary(&uri);
     let started = Instant::now();
-    let client = nwc::NostrWalletConnect::builder(uri).timeout(timeout).build();
+    let client = nwc::NostrWalletConnect::builder(uri)
+        .timeout(timeout)
+        .build();
     let result = client.pay_invoice(PayInvoiceRequest::new(bolt11)).await;
     client.shutdown().await;
     match result {

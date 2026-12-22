@@ -9,10 +9,16 @@ pub mod chat_cli;
 pub mod chat_net;
 pub mod chat_screen;
 pub mod cli;
+pub mod clipboard;
 pub mod config;
 pub mod fetch;
 pub mod gpu;
 pub mod images;
+pub mod live_api;
+pub mod live_cli;
+pub mod live_screen;
+pub mod live_session;
+pub mod live_stream;
 pub mod logging;
 pub mod lumina;
 pub mod model;
@@ -23,9 +29,9 @@ pub mod screen;
 pub mod session;
 pub mod signer;
 pub mod stream_page;
-pub mod zap;
 pub mod vault;
 pub mod window;
+pub mod zap;
 
 use anyhow::{Context, Result};
 use clap::Parser;
@@ -172,6 +178,7 @@ fn dispatch(cli: Cli) -> Result<()> {
             view,
             live,
             seconds,
+            core,
             software,
         } => {
             let view = match view.as_str() {
@@ -181,7 +188,15 @@ fn dispatch(cli: Cli) -> Result<()> {
                 "watch" => app::StillView::Watch,
                 "chat" => app::StillView::Chat,
                 "zap" => app::StillView::Zap,
-                other => anyhow::bail!("unknown view {other:?}, use home, login, account, watch, chat or zap"),
+                other => match other
+                    .strip_prefix("live-")
+                    .and_then(live_screen::Step::parse)
+                {
+                    Some(step) => app::StillView::Live(step),
+                    None => anyhow::bail!(
+                        "unknown view {other:?}, use home, login, account, watch, chat, zap or live-<step>"
+                    ),
+                },
             };
             let store = cli::open_store(&paths)?;
             let theme = get_effective(&store, "ui.theme")?;
@@ -204,6 +219,17 @@ fn dispatch(cli: Cli) -> Result<()> {
                 "still"
             );
             let (gpu, _) = gpu::open(software)?;
+            let core = match &core {
+                Some(url) => {
+                    let mut text = String::new();
+                    std::io::Read::read_to_string(&mut std::io::stdin(), &mut text)?;
+                    Some(app::Core {
+                        api_url: config::parse_api_url(url)?,
+                        nsec: text,
+                    })
+                }
+                None => None,
+            };
             app::write_still(
                 gpu,
                 app::StillRequest {
@@ -218,6 +244,7 @@ fn dispatch(cli: Cli) -> Result<()> {
                     image_dir: images.as_deref(),
                     view,
                     live: live.as_deref().map(|url| app::Live { url, seconds }),
+                    core,
                 },
             )?;
             println!(
@@ -326,6 +353,31 @@ fn dispatch(cli: Cli) -> Result<()> {
             let store = cli::open_store(&paths)?;
             cli::run_config(&action, &store, &mut std::io::stdout())
         }
+        Command::Live { action } => {
+            let store = cli::open_store(&paths)?;
+            let _guard =
+                logging::init(&paths.logs(), &get_effective(&store, "log.level")?, false).ok();
+            let common = action.common();
+            let api_url = match &common.api {
+                Some(u) => config::parse_api_url(u)?,
+                None => config::parse_api_url(&get_effective(&store, "live.api_url")?)?,
+            };
+            let timeout = std::time::Duration::from_secs(
+                get_effective(&store, "live.api_timeout_secs")?.parse()?,
+            );
+            let signer_timeout = std::time::Duration::from_secs(
+                get_effective(&store, "auth.signer_timeout_secs")?.parse()?,
+            );
+            let auth = auth::Auth::new(vault::platform_store());
+            let ctx = live_cli::LiveContext {
+                api_url: &api_url,
+                timeout,
+                signer_timeout,
+                auth: &auth,
+                nsec: None,
+            };
+            live_cli::run_live(&action, &ctx, &mut std::io::stdin(), &mut std::io::stdout())
+        }
         Command::Run {
             software,
             frames,
@@ -384,6 +436,10 @@ pub fn run_gui(
         std::time::Duration::from_secs(relay_secs),
         relays,
     )?;
+    controller.configure_live(
+        &config::parse_api_url(&values["live.api_url"])?,
+        std::time::Duration::from_secs(values["live.api_timeout_secs"].parse()?),
+    );
     window::run(
         window::Options {
             theme: values["ui.theme"].clone(),

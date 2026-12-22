@@ -93,15 +93,15 @@ fn serve(dir: PathBuf, stall_after_segments: usize) -> Server {
                     );
                     return;
                 }
-                if path.ends_with(".ts") || path.ends_with(".aac") || path.ends_with(".m4s") {
-                    if n.fetch_add(1, Ordering::SeqCst) >= stall_after_segments {
-                        s.store(true, Ordering::SeqCst);
-                        let _ = write!(
-                            c,
-                            "HTTP/1.1 503 Service Unavailable\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
-                        );
-                        return;
-                    }
+                if (path.ends_with(".ts") || path.ends_with(".aac") || path.ends_with(".m4s"))
+                    && n.fetch_add(1, Ordering::SeqCst) >= stall_after_segments
+                {
+                    s.store(true, Ordering::SeqCst);
+                    let _ = write!(
+                        c,
+                        "HTTP/1.1 503 Service Unavailable\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+                    );
+                    return;
                 }
                 match std::fs::read(dir.join(&path)) {
                     Ok(body) => {

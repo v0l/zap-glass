@@ -32,6 +32,20 @@ pub fn send() -> Id {
 pub fn zap_open() -> Id {
     Id::new("chat-zap-open")
 }
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ReactionChoice {
+    pub content: String,
+    pub label: String,
+}
+
+pub const WEB_APP_LIKE_LABEL: &str = "Like";
+pub const WEB_APP_DISLIKE_LABEL: &str = "Dislike";
+pub const MAX_PICKER_CUSTOM: usize = 6;
+
+pub fn pick(i: usize, j: usize) -> Id {
+    Id::new("chat-pick").index((i as u32) * 64 + (j as u32).min(63))
+}
+
 pub fn like(i: usize) -> Id {
     Id::new("chat-like").index(i as u32)
 }
@@ -130,6 +144,7 @@ pub struct ChatScreen {
     pub max_len: Option<usize>,
     pub last_rows: usize,
     pub stick_frames: u8,
+    pub picker: Option<usize>,
 }
 
 impl ChatScreen {
@@ -170,6 +185,30 @@ impl ChatScreen {
         out
     }
 
+    pub fn reaction_choices(&self) -> Vec<ReactionChoice> {
+        let mut out = vec![
+            ReactionChoice {
+                content: "+".to_string(),
+                label: WEB_APP_LIKE_LABEL.to_string(),
+            },
+            ReactionChoice {
+                content: "-".to_string(),
+                label: WEB_APP_DISLIKE_LABEL.to_string(),
+            },
+        ];
+        out.extend(
+            self.log
+                .emoji_pool()
+                .into_iter()
+                .take(MAX_PICKER_CUSTOM)
+                .map(|(name, _)| ReactionChoice {
+                    content: format!(":{name}:"),
+                    label: format!(":{name}:"),
+                }),
+        );
+        out
+    }
+
     pub fn handle(&mut self, r: &Responses, field: &dyn Fn(Id) -> String) {
         let rows: Vec<(String, String)> = self
             .rows()
@@ -181,11 +220,21 @@ impl ChatScreen {
             .collect();
         for (i, (id, author)) in rows.iter().enumerate() {
             if r.clicked(like(i)) {
-                self.intents.push(ChatIntent::React {
-                    id: id.clone(),
-                    author: author.clone(),
-                    content: "+".to_string(),
-                });
+                self.picker = if self.picker == Some(i) {
+                    None
+                } else {
+                    Some(i)
+                };
+            }
+            for (j, choice) in self.reaction_choices().iter().enumerate() {
+                if self.picker == Some(i) && r.clicked(pick(i, j)) {
+                    self.intents.push(ChatIntent::React {
+                        id: id.clone(),
+                        author: author.clone(),
+                        content: choice.content.clone(),
+                    });
+                    self.picker = None;
+                }
             }
         }
         if r.clicked(send()) || r.activated(composer()) {
@@ -207,10 +256,10 @@ impl ChatScreen {
                 self.zap.sats = *sats;
             }
         }
-        if r.changed(zap_amount()) || r.clicked(zap_pay()) {
-            if let Ok(s) = crate::zap::parse_amount(&field(zap_amount())) {
-                self.zap.sats = s;
-            }
+        if (r.changed(zap_amount()) || r.clicked(zap_pay()))
+            && let Ok(s) = crate::zap::parse_amount(&field(zap_amount()))
+        {
+            self.zap.sats = s;
         }
         if r.clicked(zap_pay()) {
             self.intents.push(ChatIntent::Zap {
@@ -296,14 +345,19 @@ impl ChatScreen {
         self.body(t, i, &segs, big);
         let reactions = self.log.reactions_for(&m.id);
         t.wrap().gap(Space::Xs).align(Align::Center);
-        t.button(like(i), "Like").disabled(!self.signed_in);
+        t.button(like(i), "React").disabled(!self.signed_in);
+        if self.picker == Some(i) {
+            for (j, c) in self.reaction_choices().iter().enumerate() {
+                t.button(pick(i, j), &c.label);
+            }
+        }
         for (content, n) in reactions {
-            let shown = if content == "+" {
-                "Liked".to_string()
-            } else {
-                unicode_or_text(&content)
+            let shown = match content.as_str() {
+                "+" => format!("{WEB_APP_LIKE_LABEL} {n}"),
+                "-" => format!("{WEB_APP_DISLIKE_LABEL} {n}"),
+                other => format!("{} {n}", unicode_or_text(other)),
             };
-            t.badge(&format!("{shown} {n}"));
+            t.badge(&shown);
         }
         t.end();
         t.end();
@@ -383,7 +437,9 @@ impl ChatScreen {
 
     fn composer(&self, t: &mut Tree) {
         if !self.signed_in {
-            t.label("Sign in to chat and zap").role(Role::Hint).wrap_lines(2);
+            t.label("Sign in to chat and zap")
+                .role(Role::Hint)
+                .wrap_lines(2);
             return;
         }
         t.row().gap(Space::Sm).align(Align::Center);
@@ -399,7 +455,11 @@ impl ChatScreen {
         }
         let _ = class;
         let w = (t.width - SHEET_MARGIN_DP * 2.0).clamp(0.0, ZAP_SHEET_MAX_DP);
-        let nav = if class.side_nav() { 0.0 } else { BOTTOM_NAV_CLEARANCE_DP };
+        let nav = if class.side_nav() {
+            0.0
+        } else {
+            BOTTOM_NAV_CLEARANCE_DP
+        };
         let h = (t.height - SHEET_MARGIN_DP * 2.0 - nav).max(0.0);
         t.dialog(zap_dialog()).dismissable();
         t.panel()
@@ -420,8 +480,11 @@ impl ChatScreen {
                 t.label(s).wrap_lines(3);
             }
             ZapState::Invoice { bolt11, sats, .. } => {
-                t.label(&format!("Pay {} sats with any lightning wallet", format_sats(*sats)))
-                    .wrap_lines(3);
+                t.label(&format!(
+                    "Pay {} sats with any lightning wallet",
+                    format_sats(*sats)
+                ))
+                .wrap_lines(3);
                 t.custom(zap_qr(), QR_SIDE_DP, QR_SIDE_DP)
                     .align_self(Align::Center, Align::Start);
                 t.label(bolt11).dim().wrap_lines(2);
@@ -452,7 +515,8 @@ impl ChatScreen {
         let pay = format!("Zap {} sats", format_sats(self.zap.sats));
         t.button(zap_pay(), &pay).disabled(!self.signed_in);
         if self.wallet {
-            t.label("Paying with your connected wallet").role(Role::Hint);
+            t.label("Paying with your connected wallet")
+                .role(Role::Hint);
         } else {
             t.label("No wallet connected: you will get an invoice to scan")
                 .role(Role::Hint)

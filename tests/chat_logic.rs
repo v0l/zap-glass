@@ -36,7 +36,12 @@ fn chat_is_ordered_by_time_then_id_whatever_order_events_arrive_in() {
     let mut mixed = events.clone();
     mixed.sort_by(|a, b| a.content.len().cmp(&b.content.len()).then(b.id.cmp(&a.id)));
     shuffled.ingest_all(mixed.iter());
-    let ids = |l: &ChatLog| l.all().iter().map(|i| i.id().to_string()).collect::<Vec<_>>();
+    let ids = |l: &ChatLog| {
+        l.all()
+            .iter()
+            .map(|i| i.id().to_string())
+            .collect::<Vec<_>>()
+    };
     assert_eq!(ids(&forward), ids(&backward));
     assert_eq!(ids(&forward), ids(&shuffled));
     let times: Vec<u64> = forward.all().iter().map(|i| i.created_at()).collect();
@@ -122,7 +127,7 @@ fn a_muted_author_is_hidden_and_unmuting_restores_them() {
 }
 
 #[test]
-fn reactions_count_once_per_author_and_ignore_dislikes() {
+fn reactions_count_once_per_author_and_show_dislikes_apart() {
     let s = scope();
     let a = Keys::generate();
     let b = Keys::generate();
@@ -141,7 +146,10 @@ fn reactions_count_once_per_author_and_ignore_dislikes() {
     log.ingest(&react(&a, "", 3));
     log.ingest(&react(&b, "+", 4));
     log.ingest(&react(&b, "-", 5));
-    assert_eq!(log.reactions_for(&m.id), vec![("+".to_string(), 2)]);
+    assert_eq!(
+        log.reactions_for(&m.id),
+        vec![("+".to_string(), 2), ("-".to_string(), 1)]
+    );
 }
 
 #[test]
@@ -160,7 +168,10 @@ fn text_splits_into_mentions_links_custom_emoji_and_unicode_emoji() {
         url: "https://e.example/soon.png".to_string()
     }));
     assert!(segs.contains(&Seg::Unicode("\u{1F389}".to_string())));
-    assert!(segs.iter().any(|s| matches!(s, Seg::Text(t) if t.contains(":unknown:"))));
+    assert!(
+        segs.iter()
+            .any(|s| matches!(s, Seg::Text(t) if t.contains(":unknown:")))
+    );
 }
 
 #[test]
@@ -198,7 +209,11 @@ fn a_chat_message_carries_the_stream_coordinate_and_only_used_emoji() {
     assert_eq!(ev.kind.as_u16(), CHAT_KIND);
     assert!(tags.iter().any(|t| t[0] == "a" && t[1] == s.coordinate));
     assert!(tags.iter().any(|t| t[0] == "emoji" && t[1] == "soon"));
-    assert!(!tags.iter().any(|t| t.get(1).map(String::as_str) == Some("unused")));
+    assert!(
+        !tags
+            .iter()
+            .any(|t| t.get(1).map(String::as_str) == Some("unused"))
+    );
 }
 
 fn target(relays: Vec<String>) -> zap::ZapTarget {
@@ -222,8 +237,14 @@ fn a_zap_request_is_a_signed_9734_with_amount_relays_lnurl_and_coordinate() {
     assert_eq!(ev.content, "gm");
     let tags: Vec<Vec<String>> = ev.tags.iter().map(|x| x.clone().to_vec()).collect();
     assert!(tags.iter().any(|x| x[0] == "amount" && x[1] == "21000"));
-    assert!(tags.iter().any(|x| x[0] == "relays" && x[1].starts_with("wss://relay.example.com")));
-    assert!(tags.iter().any(|x| x[0] == "a" && x[1] == scope().coordinate));
+    assert!(
+        tags.iter()
+            .any(|x| x[0] == "relays" && x[1].starts_with("wss://relay.example.com"))
+    );
+    assert!(
+        tags.iter()
+            .any(|x| x[0] == "a" && x[1] == scope().coordinate)
+    );
     assert!(tags.iter().any(|x| x[0] == "lnurl"));
     assert!(ev.verify().is_ok());
 }
@@ -244,4 +265,3 @@ fn lnurl_bech32_and_address_forms_resolve_to_the_same_url() {
     assert_eq!(zap::lnurl_url(&bech).unwrap(), url);
     assert_eq!(zap::lnurl_url(&format!("lightning:{bech}")).unwrap(), url);
 }
-

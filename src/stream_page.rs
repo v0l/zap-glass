@@ -131,7 +131,7 @@ pub fn build(
         t.end();
         t.end();
         t.end();
-        chat_panel(t, l, chat, Some(chat_width(l.size_dp.0)));
+        chat_panel(t, chat, Some(chat_width(l.size_dp.0)));
         t.end();
     } else {
         t.col().expand().align(Align::Stretch);
@@ -146,7 +146,7 @@ pub fn build(
             .pad(Space::Sm);
         t.end();
         t.col().expand().pad(Space::Sm).align(Align::Stretch);
-        chat_panel(t, l, chat, None);
+        chat_panel(t, chat, None);
         t.end();
         t.end();
     }
@@ -266,7 +266,7 @@ fn info(t: &mut Tree, s: &Stream) {
     }
 }
 
-fn chat_panel(t: &mut Tree, l: &Layout, chat: Option<&ChatScreen>, width: Option<f32>) {
+fn chat_panel(t: &mut Tree, chat: Option<&ChatScreen>, width: Option<f32>) {
     match chat {
         Some(c) => c.build(t, width),
         None => ChatScreen::default().build(t, width),

@@ -13,12 +13,15 @@ use crate::model::{RawEvent, Stream};
 
 pub const CHAT_KIND: u16 = 1311;
 pub const REACTION_KIND: u16 = 7;
+pub const PACK_KIND: u16 = 30030;
+pub const EMOJI_LIST_KIND: u16 = 10030;
 pub const MUTE_KIND: u16 = 10000;
 pub const ZAP_REQUEST_KIND: u16 = 9734;
 pub const ZAP_RECEIPT_KIND: u16 = 9735;
 pub const GOAL_KIND: u16 = 9041;
 pub const WEB_APP_CHAT_LIMIT_ROWS: usize = 200;
-pub const BIG_ZAP_SATS: u64 = 50_000;pub const LIVE_EVENT_KIND: u16 = crate::model::LIVE_EVENT_KIND;
+pub const BIG_ZAP_SATS: u64 = 50_000;
+pub const LIVE_EVENT_KIND: u16 = crate::model::LIVE_EVENT_KIND;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct Message {
@@ -128,6 +131,7 @@ pub struct ChatLog {
     goal_raised_msat: u64,
     goal_zap_ids: HashSet<String>,
     people: HashMap<String, (u64, Person)>,
+    packs: HashMap<String, (u64, Vec<(String, String)>)>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
@@ -144,12 +148,49 @@ fn tag_value<'a>(e: &'a RawEvent, name: &str) -> Option<&'a str> {
         .map(|t| t[1].as_str())
 }
 
+pub fn safe_image_url(url: &str) -> bool {
+    if url.starts_with("https://") {
+        return true;
+    }
+    url::Url::parse(url).is_ok_and(|u| {
+        u.scheme() == "http"
+            && matches!(
+                u.host_str(),
+                Some("127.0.0.1") | Some("localhost") | Some("[::1]")
+            )
+    })
+}
+
 fn emoji_tags(e: &RawEvent) -> Vec<(String, String)> {
     e.tags
         .iter()
-        .filter(|t| t.len() > 2 && t[0] == "emoji" && t[2].starts_with("https://"))
+        .filter(|t| t.len() > 2 && t[0] == "emoji" && safe_image_url(&t[2]))
         .map(|t| (t[1].clone(), t[2].clone()))
         .collect()
+}
+
+pub fn request_amount_msat(receipt: &RawEvent) -> Option<u64> {
+    let description = tag_value(receipt, "description")?;
+    let request: serde_json::Value = serde_json::from_str(description).ok()?;
+    request["tags"]
+        .as_array()?
+        .iter()
+        .find(|t| t.get(0).and_then(serde_json::Value::as_str) == Some("amount"))?
+        .get(1)?
+        .as_str()?
+        .parse()
+        .ok()
+}
+
+pub fn zap_total_sats(receipts: &[RawEvent]) -> u64 {
+    let mut seen: HashSet<&str> = HashSet::new();
+    let mut msat = 0u64;
+    for r in receipts.iter().filter(|r| r.kind == ZAP_RECEIPT_KIND) {
+        if seen.insert(r.id.as_str()) {
+            msat = msat.saturating_add(request_amount_msat(r).unwrap_or(0));
+        }
+    }
+    msat / 1000
 }
 
 pub fn parse_zap(e: &RawEvent) -> Option<Zap> {
@@ -170,12 +211,7 @@ pub fn parse_zap(e: &RawEvent) -> Option<Zap> {
     if recipient != request_p {
         return None;
     }
-    let requested = request
-        .tags
-        .iter()
-        .find(|t| t.as_slice().first().map(String::as_str) == Some("amount"))
-        .and_then(|t| t.as_slice().get(1))
-        .and_then(|v| v.parse::<u64>().ok());
+    let requested = request_amount_msat(e);
     let invoiced = tag_value(e, "bolt11")
         .and_then(|b| Bolt11Invoice::from_str(b).ok())
         .and_then(|i| i.amount_milli_satoshis());
@@ -249,7 +285,10 @@ impl ChatLog {
     }
 
     pub fn muted(&self) -> BTreeSet<String> {
-        self.mutes.values().flat_map(|(_, s)| s.iter().cloned()).collect()
+        self.mutes
+            .values()
+            .flat_map(|(_, s)| s.iter().cloned())
+            .collect()
     }
 
     pub fn is_muted(&self, pubkey: &str) -> bool {
@@ -283,7 +322,11 @@ impl ChatLog {
         if e.kind != MUTE_KIND {
             return false;
         }
-        if self.mutes.get(&e.pubkey).is_some_and(|(at, _)| *at >= e.created_at) {
+        if self
+            .mutes
+            .get(&e.pubkey)
+            .is_some_and(|(at, _)| *at >= e.created_at)
+        {
             return false;
         }
         let set = e
@@ -355,7 +398,6 @@ impl ChatLog {
                 }
                 let content = match e.content.as_str() {
                     "" | "+" => "+".to_string(),
-                    "-" => return false,
                     other => other.to_string(),
                 };
                 self.reactions
@@ -367,6 +409,7 @@ impl ChatLog {
             }
             MUTE_KIND => self.set_mutes(e),
             0 => self.set_person(e),
+            PACK_KIND | EMOJI_LIST_KIND => self.set_pack(e),
             GOAL_KIND => {
                 if scope.goal.as_deref() != Some(e.id.as_str()) {
                     return false;
@@ -383,6 +426,35 @@ impl ChatLog {
         }
     }
 
+    pub fn emoji_pool(&self) -> Vec<(String, String)> {
+        let mut seen = BTreeSet::new();
+        let mut packs: Vec<_> = self.packs.iter().collect();
+        packs.sort_by(|a, b| a.0.cmp(b.0));
+        packs
+            .into_iter()
+            .flat_map(|(_, (_, v))| v.iter().cloned())
+            .filter(|(n, _)| seen.insert(n.clone()))
+            .collect()
+    }
+
+    fn set_pack(&mut self, e: &RawEvent) -> bool {
+        let key = format!(
+            "{}:{}:{}",
+            e.kind,
+            e.pubkey,
+            tag_value(e, "d").unwrap_or_default()
+        );
+        if self
+            .packs
+            .get(&key)
+            .is_some_and(|(at, _)| *at >= e.created_at)
+        {
+            return false;
+        }
+        self.packs.insert(key, (e.created_at, emoji_tags(e)));
+        true
+    }
+
     pub fn person(&self, pubkey: &str) -> Option<&Person> {
         self.people.get(pubkey).map(|(_, p)| p)
     }
@@ -395,7 +467,11 @@ impl ChatLog {
     }
 
     fn set_person(&mut self, e: &RawEvent) -> bool {
-        if self.people.get(&e.pubkey).is_some_and(|(at, _)| *at >= e.created_at) {
+        if self
+            .people
+            .get(&e.pubkey)
+            .is_some_and(|(at, _)| *at >= e.created_at)
+        {
             return false;
         }
         let Ok(m) = nostr::nips::nip01::Metadata::from_json(&e.content) else {
@@ -412,7 +488,7 @@ impl ChatLog {
                 e.created_at,
                 Person {
                     name,
-                    picture: m.picture.filter(|p| p.starts_with("https://")),
+                    picture: m.picture.filter(|p| safe_image_url(p)),
                     lud16: m.lud16,
                 },
             ),
@@ -480,10 +556,15 @@ fn scan_token(token: &str, emoji: &[(String, String)], out: &mut Vec<Seg>) {
     let mut rest = token;
     while let Some(open) = rest.find(':') {
         let after = &rest[open + 1..];
-        let len = after.find(|c: char| !is_shortcode_char(c)).unwrap_or(after.len());
+        let len = after
+            .find(|c: char| !is_shortcode_char(c))
+            .unwrap_or(after.len());
         let name = &after[..len];
         let closed = after[len..].starts_with(':');
-        let url = emoji.iter().find(|(n, _)| n == name).map(|(_, u)| u.clone());
+        let url = emoji
+            .iter()
+            .find(|(n, _)| n == name)
+            .map(|(_, u)| u.clone());
         if closed && !name.is_empty() && url.is_some() {
             push_unicode(out, &rest[..open]);
             out.push(Seg::Emoji {
@@ -592,7 +673,10 @@ pub fn sample_events(scope: &Scope) -> Vec<RawEvent> {
     let profile = |name: &str| {
         EventBuilder::new(
             Kind::Metadata,
-            format!("{{\"display_name\":{}}}", serde_json::to_string(name).expect("json")),
+            format!(
+                "{{\"display_name\":{}}}",
+                serde_json::to_string(name).expect("json")
+            ),
         )
     };
     let mut out = vec![
@@ -605,7 +689,9 @@ pub fn sample_events(scope: &Scope) -> Vec<RawEvent> {
         sign(profile("Bo"), &keys[2], 1000),
         sign(msg("hello chat"), &keys[0], 1001),
         sign(
-            msg("This is a long message that has to wrap across several lines of the chat column without ever running under the composer or the row below it, and it keeps going to be sure https://zap.stream/some/very/long/link/path/that/does/not/break"),
+            msg(
+                "This is a long message that has to wrap across several lines of the chat column without ever running under the composer or the row below it, and it keeps going to be sure https://zap.stream/some/very/long/link/path/that/does/not/break",
+            ),
             &keys[1],
             1002,
         ),
@@ -639,10 +725,19 @@ pub fn message_builder(
     content: &str,
     emoji: &[(String, String)],
 ) -> anyhow::Result<nostr::event::EventBuilder> {
-    let mut tags = vec![nostr::event::Tag::parse(["a", scope.coordinate.as_str(), "", "root"])?];
+    let mut tags = vec![nostr::event::Tag::parse([
+        "a",
+        scope.coordinate.as_str(),
+        "",
+        "root",
+    ])?];
     for (name, url) in emoji {
         if content.contains(&format!(":{name}:")) {
-            tags.push(nostr::event::Tag::parse(["emoji", name.as_str(), url.as_str()])?);
+            tags.push(nostr::event::Tag::parse([
+                "emoji",
+                name.as_str(),
+                url.as_str(),
+            ])?);
         }
     }
     Ok(nostr::event::EventBuilder::new(nostr::event::Kind::Custom(CHAT_KIND), content).tags(tags))
@@ -652,11 +747,22 @@ pub fn reaction_builder(
     target_id: &str,
     target_author: &str,
     content: &str,
+    emoji: &[(String, String)],
 ) -> anyhow::Result<nostr::event::EventBuilder> {
-    Ok(nostr::event::EventBuilder::new(nostr::event::Kind::Reaction, content).tags([
+    let mut tags = vec![
         nostr::event::Tag::parse(["e", target_id])?,
         nostr::event::Tag::parse(["p", target_author])?,
-    ]))
+    ];
+    for (name, url) in emoji {
+        if content == format!(":{name}:") {
+            tags.push(nostr::event::Tag::parse([
+                "emoji",
+                name.as_str(),
+                url.as_str(),
+            ])?);
+        }
+    }
+    Ok(nostr::event::EventBuilder::new(nostr::event::Kind::Reaction, content).tags(tags))
 }
 
 pub async fn sign_builder(

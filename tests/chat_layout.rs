@@ -83,7 +83,10 @@ fn chat_controls_stay_inside_the_window_and_do_not_overlap() {
             .filter(|c| c.value.y >= list_rect.y && c.value.bottom() <= list_rect.bottom())
             .cloned()
             .collect();
-        assert!(overlapping_pairs(&clipped, 0.5).is_empty(), "overlap at {w}");
+        assert!(
+            overlapping_pairs(&clipped, 0.5).is_empty(),
+            "overlap at {w}"
+        );
     }
 }
 
@@ -97,10 +100,12 @@ fn the_zap_sheet_fits_and_keeps_its_buttons_above_the_bottom_nav() {
         let floor = if class.side_nav() { h } else { h - 64.0 };
         assert!(pay.bottom() <= floor, "pay under the nav at {w}: {pay:?}");
         assert!(close.right() <= w + 0.5, "{w}");
-        assert!(overlapping_pairs(
-            &[Labelled::new("pay", pay), Labelled::new("close", close)],
-            0.5
-        )
-        .is_empty());
+        assert!(
+            overlapping_pairs(
+                &[Labelled::new("pay", pay), Labelled::new("close", close)],
+                0.5
+            )
+            .is_empty()
+        );
     }
 }

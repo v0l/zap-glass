@@ -109,6 +109,16 @@ impl Relays {
         Ok(events.into_iter().max_by_key(|e| e.created_at))
     }
 
+    pub async fn events(&self, filter: Filter) -> Result<Vec<Event>> {
+        let events = self
+            .client
+            .fetch_events(filter)
+            .timeout(self.wait)
+            .await
+            .map_err(|e| anyhow!("fetch: {e}"))?;
+        Ok(events.into_iter().collect())
+    }
+
     pub async fn profile_event(&self, who: &PublicKey) -> Result<Option<Event>> {
         self.latest(who, Kind::Metadata).await
     }

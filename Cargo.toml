@@ -48,6 +48,7 @@ async-trait = "0.1"
 base64 = "0.22"
 url = "2"
 ureq = "3"
+zap-stream-api-common = { git = "https://github.com/v0l/zap-stream-core", rev = "d47c7aca418484b30ab28f2da64f539599946331", features = ["axum"] }
 futures = { version = "0.3", default-features = false, features = ["std", "executor", "async-await"] }
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
 rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std"] }
@@ -60,6 +61,7 @@ unicode-segmentation = "1"
 
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
 keyring = "4"
+arboard = { version = "3", default-features = false, features = ["wayland-data-control"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 lumina-video-core = { git = "https://github.com/v0l/lumina-video.git", rev = "a9b8319dee64fbfe17e9bfd66494c17bf8bd6693", default-features = false, features = ["ffmpeg", "device-audio"] }

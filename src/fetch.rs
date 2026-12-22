@@ -10,6 +10,8 @@ use crate::model::{FEED_WINDOW_SECS, LIVE_EVENT_KIND, RawEvent};
 pub struct Nip11Limits {
     pub max_limit: Option<u64>,
     pub default_limit: Option<u64>,
+    pub max_content_length: Option<u64>,
+    pub max_message_length: Option<u64>,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -35,6 +37,8 @@ pub fn parse_limits(body: &str) -> Nip11Limits {
     Nip11Limits {
         max_limit: l["max_limit"].as_u64(),
         default_limit: l["default_limit"].as_u64(),
+        max_content_length: l["max_content_length"].as_u64(),
+        max_message_length: l["max_message_length"].as_u64(),
     }
 }
 

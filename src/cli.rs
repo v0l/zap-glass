@@ -122,6 +122,12 @@ pub enum Command {
             help = "Seconds to play before the still, with --live"
         )]
         seconds: f64,
+        #[arg(
+            long,
+            value_name = "URL",
+            help = "Load the live view from this zap-stream-core API, signing with the key on standard input"
+        )]
+        core: Option<String>,
         #[arg(long, help = "Use the software (CPU) adapter")]
         software: bool,
     },
@@ -147,18 +153,32 @@ pub enum Command {
     },
     #[command(about = "Read a stream's live chat and zaps for a while and print them")]
     Chat {
-        #[arg(long, value_name = "NADDR", help = "The stream's naddr1... or kind:pubkey:d")]
+        #[arg(
+            long,
+            value_name = "NADDR",
+            help = "The stream's naddr1... or kind:pubkey:d"
+        )]
         stream: String,
         #[arg(long, default_value_t = 10.0)]
         seconds: f64,
-        #[arg(long, value_name = "URL", help = "Repeat for several relays, default the stream's relays then the relays setting")]
+        #[arg(
+            long,
+            value_name = "URL",
+            help = "Repeat for several relays, default the stream's relays then the relays setting"
+        )]
         relay: Vec<String>,
         #[arg(long)]
         json: bool,
-        #[arg(long, value_name = "TEXT", help = "Publish this message first, signed by the key read from stdin")]
+        #[arg(
+            long,
+            value_name = "TEXT",
+            help = "Publish this message first, signed by the key read from stdin"
+        )]
         say: Option<String>,
     },
-    #[command(about = "Build a zap request, and without --dry-run publish it and fetch the invoice")]
+    #[command(
+        about = "Build a zap request, and without --dry-run publish it and fetch the invoice"
+    )]
     Zap {
         #[arg(long, value_name = "NADDR")]
         stream: String,
@@ -166,7 +186,11 @@ pub enum Command {
         sats: u64,
         #[arg(long, default_value = "")]
         comment: String,
-        #[arg(long, value_name = "ADDR", help = "Lightning address or LNURL of the streamer")]
+        #[arg(
+            long,
+            value_name = "ADDR",
+            help = "Lightning address or LNURL of the streamer"
+        )]
         lnurl: String,
         #[arg(long, value_name = "URL")]
         relay: Vec<String>,
@@ -177,6 +201,88 @@ pub enum Command {
         #[arg(long)]
         json: bool,
     },
+    #[command(about = "The go live dashboard from the command line")]
+    Live {
+        #[command(subcommand)]
+        action: LiveCommand,
+    },
+}
+
+#[derive(Subcommand, Debug)]
+pub enum LiveCommand {
+    #[command(about = "Show the account, endpoints and stream info from the API")]
+    Status {
+        #[arg(long)]
+        json: bool,
+        #[arg(long, help = "Print the stream key instead of hiding it")]
+        show: bool,
+        #[command(flatten)]
+        common: LiveCommon,
+    },
+    #[command(about = "Print the ingest URL and stream key")]
+    Key {
+        #[arg(long)]
+        json: bool,
+        #[arg(long, help = "Print the stream key instead of hiding it")]
+        show: bool,
+        #[command(flatten)]
+        common: LiveCommon,
+    },
+    #[command(about = "Set the stream info, then read it back")]
+    Set {
+        #[arg(long)]
+        title: Option<String>,
+        #[arg(long)]
+        summary: Option<String>,
+        #[arg(long)]
+        image: Option<String>,
+        #[arg(long, help = "Comma separated tags")]
+        tags: Option<String>,
+        #[arg(long, help = "Goal event id")]
+        goal: Option<String>,
+        #[arg(long)]
+        content_warning: Option<bool>,
+        #[arg(long)]
+        json: bool,
+        #[arg(long, help = "Print the stream key instead of hiding it")]
+        show: bool,
+        #[command(flatten)]
+        common: LiveCommon,
+    },
+}
+
+#[derive(clap::Args, Debug)]
+pub struct LiveCommon {
+    #[arg(
+        long,
+        value_name = "URL",
+        help = "API base URL, default the live.api_url setting"
+    )]
+    pub api: Option<String>,
+    #[arg(long, help = "Sign with an nsec or hex key read from standard input")]
+    pub nsec_stdin: bool,
+}
+
+impl LiveCommand {
+    pub fn common(&self) -> &LiveCommon {
+        match self {
+            LiveCommand::Status { common, .. }
+            | LiveCommand::Key { common, .. }
+            | LiveCommand::Set { common, .. } => common,
+        }
+    }
+
+    pub fn nsec_stdin(&self) -> bool {
+        self.common().nsec_stdin
+    }
+
+    pub fn name(&self) -> &'static str {
+        match self {
+            LiveCommand::Status { .. } => "status",
+            LiveCommand::Key { .. } => "key",
+            LiveCommand::Set { .. } => "set",
+        }
+    }
 }
 
 #[derive(Subcommand, Debug)]

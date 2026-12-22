@@ -19,7 +19,17 @@ pub struct Setting {
 
 pub const WEB_APP_DEFAULT_RELAYS: &str = "wss://relay.snort.social,wss://nos.lol,wss://relay.damus.io,wss://nostr.wine,wss://relay.primal.net,wss://relay.fountain.fm,wss://relay.divine.video/";
 
-pub const SETTINGS_LIST: [Setting; 7] = [
+pub const SETTINGS_LIST: [Setting; 9] = [
+    Setting {
+        key: "live.api_url",
+        default: "https://api-core.zap.stream",
+        help: "base URL of the zap-stream-core API for the dashboard, without /api/v1; the default is the url of DEFAULT_CONFIG in the web app src/hooks/stream-provider.ts line 21",
+    },
+    Setting {
+        key: "live.api_timeout_secs",
+        default: "15",
+        help: "seconds to wait for one dashboard API call, a number above zero",
+    },
     Setting {
         key: "account.relays",
         default: WEB_APP_DEFAULT_RELAYS,
@@ -79,6 +89,11 @@ pub fn validate(key: &str, value: &str) -> Result<()> {
             Ok(v) if v > 0 => Ok(()),
             _ => bail!("auth.signer_timeout_secs must be a whole number above zero, not {value:?}"),
         },
+        "live.api_url" => parse_api_url(value).map(|_| ()),
+        "live.api_timeout_secs" => match value.parse::<u64>() {
+            Ok(v) if v > 0 => Ok(()),
+            _ => bail!("live.api_timeout_secs must be a whole number above zero, not {value:?}"),
+        },
         "ui.language" if !value.is_empty() => Ok(()),
         "ui.language" => bail!("ui.language must not be empty"),
         "ui.scale" if value == "auto" => Ok(()),
@@ -90,6 +105,15 @@ pub fn validate(key: &str, value: &str) -> Result<()> {
         "log.level" => bail!("log.level must be error, warn, info, debug or trace, not {value:?}"),
         other => bail!("unknown setting {other:?}"),
     }
+}
+
+pub fn parse_api_url(value: &str) -> Result<String> {
+    let url = url::Url::parse(value.trim())
+        .map_err(|e| anyhow::anyhow!("live.api_url is not a URL: {e}"))?;
+    if !matches!(url.scheme(), "http" | "https") || url.host_str().is_none() {
+        bail!("live.api_url must be an http or https URL, not {value:?}");
+    }
+    Ok(url.as_str().trim_end_matches('/').to_string())
 }
 
 pub fn parse_relays(value: &str) -> Result<Vec<String>> {

@@ -53,6 +53,7 @@ pub struct App {
     pub thumbs: Vec<Thumb>,
     pub images: Option<ImageStore>,
     pub account: AccountScreen,
+    pub live: crate::live_screen::LiveScreen,
     pub controller: Option<Controller>,
     pub watch: Option<Watch>,
     pub chat: ChatScreen,
@@ -100,6 +101,7 @@ impl App {
             thumbs: Vec::new(),
             images: None,
             account: AccountScreen::default(),
+            live: crate::live_screen::LiveScreen::default(),
             controller: None,
             watch: None,
             chat: ChatScreen::default(),
@@ -174,18 +176,26 @@ impl App {
         self.follow_stream();
         if let Some(c) = &self.controller {
             c.pump(&mut self.account);
+            if self.shell.page == Page::Live {
+                c.pump_live(&mut self.live);
+            }
         }
         self.follow_qr();
+        for (id, text) in std::mem::take(&mut self.live.fill) {
+            self.ui.field_mut(id).set_text(&text);
+        }
         let shell = &mut self.shell;
         let view = &self.view;
         let thumbs = &mut self.thumbs;
         let account = &mut self.account;
+        let live = &mut self.live;
         let watch = self.watch.as_ref();
         let chat = &self.chat;
         let mut build = |t: &mut Tree, r: &Responses, q: &Query| {
             let mut pane = Pane {
                 thumbs,
                 account,
+                live,
                 watch,
                 chat: Some(chat),
             };
@@ -211,7 +221,7 @@ impl App {
             scope,
             relays,
             lud16,
-            emoji: Vec::new(),
+            emoji: self.chat.log.emoji_pool(),
         })
     }
 
@@ -241,6 +251,12 @@ impl App {
         if relays.is_empty() || s.author.chars().all(|c| c == '0') {
             return;
         }
+        let viewer = self.controller.as_ref().and_then(|c| c.viewer_hex());
+        let connect_wait = self
+            .controller
+            .as_ref()
+            .map(|c| c.relay_wait())
+            .unwrap_or_default();
         let scope = Scope::of(&s);
         self.chat = ChatScreen {
             log: ChatLog::new(scope.clone()),
@@ -248,7 +264,7 @@ impl App {
             stick: true,
             ..ChatScreen::default()
         };
-        match ChatFeed::start(relays, scope, None) {
+        match ChatFeed::start(relays, scope, viewer, connect_wait) {
             Ok(f) => self.chat_feed = Some(f),
             Err(e) => tracing::error!("chat feed: {e:#}"),
         }
@@ -273,7 +289,14 @@ impl App {
         let intents = std::mem::take(&mut self.chat.intents);
         for intent in intents {
             if let ChatIntent::Copy(text) = &intent {
-                self.ui.clipboard_out = Some(text.clone());
+                let note = self
+                    .controller
+                    .as_ref()
+                    .map(|c| c.copy_text(text))
+                    .unwrap_or_default();
+                if !note.is_empty() {
+                    self.chat.notice = note;
+                }
                 continue;
             }
             if matches!(intent, ChatIntent::Zap { .. }) {
@@ -397,10 +420,10 @@ impl App {
                 p.set_paused(pause);
             }
         }
-        if let Some(w) = self.watch.as_mut() {
-            if theatre {
-                w.theatre = !w.theatre;
-            }
+        if let Some(w) = self.watch.as_mut()
+            && theatre
+        {
+            w.theatre = !w.theatre;
         }
         if back {
             self.shell.page = Page::Streams;
@@ -573,7 +596,14 @@ impl App {
             let Some(t) = tex else { continue };
             let area = Rect::new(rect.x * k, rect.y * k, rect.w * k, rect.h * k);
             p.push_clip(Rect::new(view.x * k, view.y * k, view.w * k, view.h * k));
-            p.image_cover(t.id, t.size, area, area.w / 2.0, (0.5, 0.5), Color::new(1.0, 1.0, 1.0, 1.0));
+            p.image_cover(
+                t.id,
+                t.size,
+                area,
+                area.w / 2.0,
+                (0.5, 0.5),
+                Color::new(1.0, 1.0, 1.0, 1.0),
+            );
             p.pop_clip();
         }
     }
@@ -597,11 +627,22 @@ impl App {
     }
 
     fn paint_qr(&self, p: &mut Painter) {
-        let Some(qr) = &self.account.qr else { return };
-        if !self.on_account() || self.account.session.is_some() {
-            return;
+        if self.on_account() && self.account.session.is_none() {
+            self.paint_qr_at(p, self.account.qr.as_ref(), qr_node());
         }
-        let r = self.node_rect(qr_node());
+        if self.shell.page == Page::Live {
+            self.paint_qr_at(
+                p,
+                self.live.topup_qr.as_ref(),
+                crate::live_screen::topup_qr(),
+            );
+            self.paint_qr_at(p, self.live.key_qr.as_ref(), crate::live_screen::key_qr());
+        }
+    }
+
+    fn paint_qr_at(&self, p: &mut Painter, qr: Option<&QrModules>, id: Id) {
+        let Some(qr) = qr else { return };
+        let r = self.node_rect(id);
         if r.w <= 0.0 {
             return;
         }
@@ -670,6 +711,7 @@ pub enum StillView {
     Watch,
     Chat,
     Zap,
+    Live(crate::live_screen::Step),
 }
 
 impl App {
@@ -706,6 +748,18 @@ impl App {
             }
             self.follow_stream();
             self.show_canned(Canned::gradient(640, 360));
+            return;
+        }
+        if let StillView::Live(step) = view {
+            self.shell.page = Page::Live;
+            self.view.page = Page::Live;
+            self.live.load_stills_data(step);
+            self.live.key_shown = true;
+            self.live.key_qr = self
+                .live
+                .current_key()
+                .and_then(|e| QrModules::new(&format!("{}/{}", e.url, e.key)));
+            self.live.topup_qr = QrModules::new("lnbc210n1sampleinvoiceforstills");
             return;
         }
         self.shell.page = Page::Account;
@@ -755,6 +809,46 @@ pub struct StillRequest<'a> {
     pub image_dir: Option<&'a Path>,
     pub view: StillView,
     pub live: Option<Live<'a>>,
+    pub core: Option<Core>,
+}
+
+pub struct Core {
+    pub api_url: String,
+    pub nsec: String,
+}
+
+const CORE_WAIT_SECS: f64 = 20.0;
+
+fn show_from_core(
+    r: &mut Renderer,
+    app: &mut App,
+    core: &Core,
+    step: crate::live_screen::Step,
+) -> Result<()> {
+    use crate::auth::{Auth, parse_secret_key};
+    use crate::vault::MemoryStore;
+    let auth = Auth::new(Box::new(MemoryStore::default()));
+    auth.login_local(&parse_secret_key(&core.nsec)?)?;
+    let timeout = std::time::Duration::from_secs(10);
+    let controller = Controller::new(auth, timeout, timeout, Vec::new())?;
+    controller.configure_live(&core.api_url, timeout);
+    app.attach(controller);
+    app.shell.page = Page::Live;
+    app.view.page = Page::Live;
+    app.live.step = crate::live_screen::Step::Dashboard;
+    let end = std::time::Instant::now() + std::time::Duration::from_secs_f64(CORE_WAIT_SECS);
+    while app.live.account.is_none() {
+        if std::time::Instant::now() > end {
+            anyhow::bail!(
+                "the core at {} gave no account in {CORE_WAIT_SECS}s",
+                core.api_url
+            );
+        }
+        app.frame(&[], 1.0 / 60.0, r);
+        std::thread::sleep(std::time::Duration::from_millis(50));
+    }
+    app.live.go(step);
+    Ok(())
 }
 
 pub struct Live<'a> {
@@ -776,6 +870,7 @@ pub fn live_stream(url: &str) -> Stream {
         status: crate::model::Status::Live,
         watching: Some(1),
         starts: 0,
+        ends: 0,
         created_at: 0,
         tags: vec!["test".to_string()],
         playable: true,
@@ -805,7 +900,10 @@ pub fn write_still(gpu: Arc<Gpu>, req: StillRequest) -> Result<()> {
     let mut r = Renderer::new(gpu)?;
     let scale = scale_for(req.width as f32, req.height as f32, req.factor);
     let mut app = App::with_view(look_named(req.theme), scale, req.page, req.streams, req.now);
-    app.show(req.view);
+    match (&req.core, req.view) {
+        (Some(core), StillView::Live(step)) => show_from_core(&mut r, &mut app, core, step)?,
+        _ => app.show(req.view),
+    }
     if let Some(dir) = req.image_dir {
         app.images = Some(ImageStore::new(dir, &r));
     }

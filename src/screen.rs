@@ -9,13 +9,14 @@ use crate::model::{
     pick_featured, sort_streams,
 };
 
-pub const PAGE_NAMES: [&str; 7] = [
-    "home", "category", "tag", "search", "streams", "account", "stream",
+pub const PAGE_NAMES: [&str; 8] = [
+    "home", "category", "tag", "search", "streams", "account", "stream", "live",
 ];
 pub const SAMPLE_STREAM_ID: &str =
     "12903c1c23ffd5bff499cf4287d034e2b7539dd27ea428d189be7b7c354dc451";
-pub const ACCOUNT_TAB: usize = 2;
-pub const TAB_NAMES: [&str; 3] = ["Streams", "Categories", "You"];
+pub const LIVE_TAB: usize = 2;
+pub const ACCOUNT_TAB: usize = 3;
+pub const TAB_NAMES: [&str; 4] = ["Streams", "Categories", "Go live", "You"];
 pub const RAIL_WIDTH_DP: f32 = 208.0;
 pub const CONTENT_MAX_DP: f32 = 1560.0;
 pub const TILE_ASPECT: f32 = 16.0 / 9.0;
@@ -32,6 +33,7 @@ pub enum Page {
     Tag(String),
     Search(String),
     Account,
+    Live,
     Stream(String),
 }
 
@@ -45,6 +47,7 @@ impl Page {
             Page::Tag(_) => "tag",
             Page::Search(_) => "search",
             Page::Account => "account",
+            Page::Live => "live",
         }
     }
 
@@ -60,6 +63,7 @@ impl Page {
             "tag" => Page::Tag(arg?),
             "search" => Page::Search(arg.unwrap_or_default()),
             "account" => Page::Account,
+            "live" => Page::Live,
             "stream" => Page::Stream(arg?),
             _ => return None,
         })
@@ -69,6 +73,7 @@ impl Page {
         match self {
             Page::CategoryIndex | Page::Category(_) => 1,
             Page::Account => ACCOUNT_TAB,
+            Page::Live => LIVE_TAB,
             _ => 0,
         }
     }
@@ -160,6 +165,7 @@ pub fn featured_thumb() -> Id {
 pub struct Pane<'a> {
     pub thumbs: &'a mut Vec<Thumb>,
     pub account: &'a mut AccountScreen,
+    pub live: &'a mut crate::live_screen::LiveScreen,
     pub watch: Option<&'a crate::stream_page::Watch>,
     pub chat: Option<&'a crate::chat_screen::ChatScreen>,
 }
@@ -216,6 +222,9 @@ impl Shell {
         if r.clicked(tab(1)) || (r.changed(nav()) && r.index(nav()) == 1) {
             self.page = Page::CategoryIndex;
         }
+        if r.clicked(tab(LIVE_TAB)) || (r.changed(nav()) && r.index(nav()) == LIVE_TAB as u32) {
+            self.page = Page::Live;
+        }
         if r.clicked(tab(ACCOUNT_TAB)) || (r.changed(nav()) && r.index(nav()) == ACCOUNT_TAB as u32)
         {
             self.page = Page::Account;
@@ -246,7 +255,7 @@ impl Shell {
     ) {
         let (r, q) = input;
         self.apply(r, q);
-        self.open_from(r, &pane.thumbs);
+        self.open_from(r, pane.thumbs);
         pane.thumbs.clear();
         let mut view = view.clone();
         view.page = self.page.clone();
@@ -278,6 +287,7 @@ impl Shell {
         let Pane {
             thumbs,
             account,
+            live,
             watch,
             chat,
         } = pane;
@@ -299,6 +309,11 @@ impl Shell {
             t.end();
             return;
         }
+        if view.page == Page::Live {
+            live.build(t, r, q, class);
+            t.end();
+            return;
+        }
         t.scroll(list()).expand();
         t.col()
             .pad(Space::Md)
@@ -311,7 +326,7 @@ impl Shell {
             Page::Category(id) => self.category_detail(t, class, view, id, thumbs),
             Page::Tag(tag) => self.tag_page(t, class, view, tag, thumbs),
             Page::Search(term) => self.search_page(t, class, view, term, thumbs),
-            Page::Account | Page::Stream(_) => {}
+            Page::Account | Page::Live | Page::Stream(_) => {}
         }
         t.end();
         t.end();
@@ -632,6 +647,7 @@ mod tests {
             Page::parse("category", Some("music")),
             Page::parse("tag", Some("x")),
             Page::parse("search", Some("x")),
+            Page::parse("live", None),
         ];
         for p in pages {
             assert!(PAGE_NAMES.contains(&p.unwrap().name()));
