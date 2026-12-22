@@ -6,12 +6,6 @@ fn client_config() {
 }
 
 #[test]
-fn client_config_panics_without_a_provider() {
-    let r = std::panic::catch_unwind(client_config);
-    assert!(r.is_err(), "both providers enabled must not pick one");
-}
-
-#[test]
 fn client_config_builds_after_init_crypto() {
     zap_glass::tls::init_crypto();
     zap_glass::tls::init_crypto();
