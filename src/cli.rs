@@ -145,6 +145,84 @@ pub enum Command {
         #[command(subcommand)]
         action: ConfigCommand,
     },
+    #[command(about = "The go live dashboard from the command line")]
+    Live {
+        #[command(subcommand)]
+        action: LiveCommand,
+    },
+}
+
+#[derive(Subcommand, Debug)]
+pub enum LiveCommand {
+    #[command(about = "Show the account, endpoints and stream info from the API")]
+    Status {
+        #[arg(long)]
+        json: bool,
+        #[arg(long, help = "Print the stream key instead of hiding it")]
+        show: bool,
+        #[command(flatten)]
+        common: LiveCommon,
+    },
+    #[command(about = "Print the ingest URL and stream key")]
+    Key {
+        #[arg(long)]
+        json: bool,
+        #[arg(long, help = "Print the stream key instead of hiding it")]
+        show: bool,
+        #[command(flatten)]
+        common: LiveCommon,
+    },
+    #[command(about = "Set the stream info, then read it back")]
+    Set {
+        #[arg(long)]
+        title: Option<String>,
+        #[arg(long)]
+        summary: Option<String>,
+        #[arg(long)]
+        image: Option<String>,
+        #[arg(long, help = "Comma separated tags")]
+        tags: Option<String>,
+        #[arg(long, help = "Goal event id")]
+        goal: Option<String>,
+        #[arg(long)]
+        content_warning: Option<bool>,
+        #[arg(long)]
+        json: bool,
+        #[arg(long, help = "Print the stream key instead of hiding it")]
+        show: bool,
+        #[command(flatten)]
+        common: LiveCommon,
+    },
+}
+
+#[derive(clap::Args, Debug)]
+pub struct LiveCommon {
+    #[arg(long, value_name = "URL", help = "API base URL, default the live.api_url setting")]
+    pub api: Option<String>,
+    #[arg(long, help = "Sign with an nsec or hex key read from standard input")]
+    pub nsec_stdin: bool,
+}
+
+impl LiveCommand {
+    pub fn common(&self) -> &LiveCommon {
+        match self {
+            LiveCommand::Status { common, .. }
+            | LiveCommand::Key { common, .. }
+            | LiveCommand::Set { common, .. } => common,
+        }
+    }
+
+    pub fn nsec_stdin(&self) -> bool {
+        self.common().nsec_stdin
+    }
+
+    pub fn name(&self) -> &'static str {
+        match self {
+            LiveCommand::Status { .. } => "status",
+            LiveCommand::Key { .. } => "key",
+            LiveCommand::Set { .. } => "set",
+        }
+    }
 }
 
 #[derive(Subcommand, Debug)]

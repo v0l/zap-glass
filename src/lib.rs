@@ -9,6 +9,9 @@ pub mod config;
 pub mod fetch;
 pub mod gpu;
 pub mod images;
+pub mod live_api;
+pub mod live_cli;
+pub mod live_screen;
 pub mod logging;
 pub mod lumina;
 pub mod model;
@@ -255,6 +258,30 @@ fn dispatch(cli: Cli) -> Result<()> {
         Command::Config { action } => {
             let store = cli::open_store(&paths)?;
             cli::run_config(&action, &store, &mut std::io::stdout())
+        }
+        Command::Live { action } => {
+            let store = cli::open_store(&paths)?;
+            let _guard = logging::init(&paths.logs(), &get_effective(&store, "log.level")?, false).ok();
+            let common = action.common();
+            let api_url = match &common.api {
+                Some(u) => config::parse_api_url(u)?,
+                None => config::parse_api_url(&get_effective(&store, "live.api_url")?)?,
+            };
+            let timeout = std::time::Duration::from_secs(
+                get_effective(&store, "live.api_timeout_secs")?.parse()?,
+            );
+            let signer_timeout = std::time::Duration::from_secs(
+                get_effective(&store, "auth.signer_timeout_secs")?.parse()?,
+            );
+            let auth = auth::Auth::new(vault::platform_store());
+            let ctx = live_cli::LiveContext {
+                api_url: &api_url,
+                timeout,
+                signer_timeout,
+                auth: &auth,
+                nsec: None,
+            };
+            live_cli::run_live(&action, &ctx, &mut std::io::stdin(), &mut std::io::stdout())
         }
         Command::Run {
             software,
