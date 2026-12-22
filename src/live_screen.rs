@@ -432,7 +432,7 @@ impl Default for LiveScreen {
     }
 }
 
-pub fn sample_account() -> AccountView {
+pub fn stills_account() -> AccountView {
     AccountView {
         balance: 21_000,
         tos_accepted: true,
@@ -479,7 +479,7 @@ pub fn sample_account() -> AccountView {
     }
 }
 
-pub fn sample_summary() -> SummaryView {
+pub fn stills_summary() -> SummaryView {
     SummaryView {
         title: "Evening coding stream".to_string(),
         duration_secs: 5_025,
@@ -490,13 +490,13 @@ pub fn sample_summary() -> SummaryView {
 }
 
 impl LiveScreen {
-    pub fn load_sample(&mut self, step: Step) {
+    pub fn load_stills_data(&mut self, step: Step) {
         self.signed_in = true;
-        self.account = Some(sample_account());
-        self.summary = Some(sample_summary());
+        self.account = Some(stills_account());
+        self.summary = Some(stills_summary());
         self.status = Status::Live;
         self.requested = true;
-        self.form = sample_account().details;
+        self.form = stills_account().details;
         self.go(step);
     }
 
@@ -900,7 +900,6 @@ impl LiveScreen {
             return;
         }
         if a.endpoints.len() > 1 {
-            let names: Vec<String> = a.endpoints.iter().map(|e| e.name.clone()).collect();
             t.wrap().gap(Space::Sm);
             for (i, e) in a.endpoints.iter().enumerate() {
                 t.button(endpoint_chip(i), &e.name)

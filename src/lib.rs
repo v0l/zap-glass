@@ -5,6 +5,7 @@ pub mod android;
 pub mod app;
 pub mod auth;
 pub mod cli;
+pub mod clipboard;
 pub mod config;
 pub mod fetch;
 pub mod gpu;
@@ -13,6 +14,7 @@ pub mod live_api;
 pub mod live_cli;
 pub mod live_screen;
 pub mod live_session;
+pub mod live_stream;
 pub mod logging;
 pub mod lumina;
 pub mod model;
@@ -171,6 +173,7 @@ fn dispatch(cli: Cli) -> Result<()> {
             view,
             live,
             seconds,
+            core,
             software,
         } => {
             let view = match view.as_str() {
@@ -209,6 +212,17 @@ fn dispatch(cli: Cli) -> Result<()> {
                 "still"
             );
             let (gpu, _) = gpu::open(software)?;
+            let core = match &core {
+                Some(url) => {
+                    let mut text = String::new();
+                    std::io::Read::read_to_string(&mut std::io::stdin(), &mut text)?;
+                    Some(app::Core {
+                        api_url: config::parse_api_url(url)?,
+                        nsec: text,
+                    })
+                }
+                None => None,
+            };
             app::write_still(
                 gpu,
                 app::StillRequest {
@@ -223,6 +237,7 @@ fn dispatch(cli: Cli) -> Result<()> {
                     image_dir: images.as_deref(),
                     view,
                     live: live.as_deref().map(|url| app::Live { url, seconds }),
+                    core,
                 },
             )?;
             println!(
@@ -270,7 +285,8 @@ fn dispatch(cli: Cli) -> Result<()> {
         }
         Command::Live { action } => {
             let store = cli::open_store(&paths)?;
-            let _guard = logging::init(&paths.logs(), &get_effective(&store, "log.level")?, false).ok();
+            let _guard =
+                logging::init(&paths.logs(), &get_effective(&store, "log.level")?, false).ok();
             let common = action.common();
             let api_url = match &common.api {
                 Some(u) => config::parse_api_url(u)?,

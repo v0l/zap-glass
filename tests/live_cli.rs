@@ -38,10 +38,9 @@ fn live(home: &std::path::Path, args: &[&str]) -> (i32, String) {
 }
 
 #[test]
+#[ignore = "needs the local core: docker compose -f scripts/local-core/docker-compose.yaml up -d, then cargo test --test live_cli -- --ignored"]
 fn set_then_read_back_against_a_local_core_hides_the_key_unless_shown() {
-    if !reachable() {
-        return;
-    }
+    assert!(reachable(), "the local core is not up on {API}");
     let home = tempfile::tempdir().unwrap();
     let title = format!("round-trip-{}", std::process::id());
     let (code, out) = live(

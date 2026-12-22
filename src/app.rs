@@ -445,7 +445,11 @@ impl App {
             self.paint_qr_at(p, self.account.qr.as_ref(), qr_node());
         }
         if self.shell.page == Page::Live {
-            self.paint_qr_at(p, self.live.topup_qr.as_ref(), crate::live_screen::topup_qr());
+            self.paint_qr_at(
+                p,
+                self.live.topup_qr.as_ref(),
+                crate::live_screen::topup_qr(),
+            );
             self.paint_qr_at(p, self.live.key_qr.as_ref(), crate::live_screen::key_qr());
         }
     }
@@ -539,7 +543,7 @@ impl App {
         if let StillView::Live(step) = view {
             self.shell.page = Page::Live;
             self.view.page = Page::Live;
-            self.live.load_sample(step);
+            self.live.load_stills_data(step);
             self.live.key_shown = true;
             self.live.key_qr = self
                 .live
@@ -593,6 +597,46 @@ pub struct StillRequest<'a> {
     pub image_dir: Option<&'a Path>,
     pub view: StillView,
     pub live: Option<Live<'a>>,
+    pub core: Option<Core>,
+}
+
+pub struct Core {
+    pub api_url: String,
+    pub nsec: String,
+}
+
+const CORE_WAIT_SECS: f64 = 20.0;
+
+fn show_from_core(
+    r: &mut Renderer,
+    app: &mut App,
+    core: &Core,
+    step: crate::live_screen::Step,
+) -> Result<()> {
+    use crate::auth::{Auth, parse_secret_key};
+    use crate::vault::MemoryStore;
+    let auth = Auth::new(Box::new(MemoryStore::default()));
+    auth.login_local(&parse_secret_key(&core.nsec)?)?;
+    let timeout = std::time::Duration::from_secs(10);
+    let controller = Controller::new(auth, timeout, timeout, Vec::new())?;
+    controller.configure_live(&core.api_url, timeout);
+    app.attach(controller);
+    app.shell.page = Page::Live;
+    app.view.page = Page::Live;
+    app.live.step = crate::live_screen::Step::Dashboard;
+    let end = std::time::Instant::now() + std::time::Duration::from_secs_f64(CORE_WAIT_SECS);
+    while app.live.account.is_none() {
+        if std::time::Instant::now() > end {
+            anyhow::bail!(
+                "the core at {} gave no account in {CORE_WAIT_SECS}s",
+                core.api_url
+            );
+        }
+        app.frame(&[], 1.0 / 60.0, r);
+        std::thread::sleep(std::time::Duration::from_millis(50));
+    }
+    app.live.go(step);
+    Ok(())
 }
 
 pub struct Live<'a> {
@@ -611,6 +655,7 @@ pub fn live_stream(url: &str) -> Stream {
         status: crate::model::Status::Live,
         watching: Some(1),
         starts: 0,
+        ends: 0,
         created_at: 0,
         tags: vec!["test".to_string()],
         playable: true,
@@ -640,7 +685,10 @@ pub fn write_still(gpu: Arc<Gpu>, req: StillRequest) -> Result<()> {
     let mut r = Renderer::new(gpu)?;
     let scale = scale_for(req.width as f32, req.height as f32, req.factor);
     let mut app = App::with_view(look_named(req.theme), scale, req.page, req.streams, req.now);
-    app.show(req.view);
+    match (&req.core, req.view) {
+        (Some(core), StillView::Live(step)) => show_from_core(&mut r, &mut app, core, step)?,
+        _ => app.show(req.view),
+    }
     if let Some(dir) = req.image_dir {
         app.images = Some(ImageStore::new(dir, &r));
     }

@@ -5,11 +5,14 @@ use std::time::Duration;
 
 use anyhow::{Result, anyhow};
 use nostr::event::{EventBuilder, FinalizeUnsignedEvent, Kind, Tag};
+use nostr::filter::{Filter, SingleLetterTag};
 use zap_stream_api_common::{ForwardRequest, PatchAccount};
 
 use crate::account::Relays;
 use crate::live_api::LiveApi;
 use crate::live_screen::{AccountView, LiveIntent, LiveScreen};
+use crate::live_stream::{StreamState, ZAP_RECEIPT_KIND, stream_state, zap_total_sats};
+use crate::model::{LIVE_EVENT_KIND, RawEvent};
 use crate::session::Controller;
 
 pub const GOAL_KIND: u16 = 9041;
@@ -20,21 +23,34 @@ pub enum LiveOutcome {
     Notice(String),
     Invoice(String),
     Goal(String),
+    Stream(StreamState),
+    Zaps(u64),
     NewKey(String),
 }
 
 pub struct LiveLink {
     api: Arc<LiveApi>,
+    pub clipboard: Arc<dyn crate::clipboard::ClipboardSink>,
     tx: Sender<LiveOutcome>,
     rx: Mutex<Receiver<LiveOutcome>>,
 }
 
 impl Controller {
     pub fn configure_live(&self, api_url: &str, timeout: Duration) {
+        self.configure_live_with(api_url, timeout, crate::clipboard::platform_sink());
+    }
+
+    pub fn configure_live_with(
+        &self,
+        api_url: &str,
+        timeout: Duration,
+        clipboard: Arc<dyn crate::clipboard::ClipboardSink>,
+    ) {
         let (tx, rx) = channel();
         if let Ok(mut slot) = self.live.lock() {
             *slot = Some(LiveLink {
                 api: Arc::new(LiveApi::new(api_url, timeout)),
+                clipboard,
                 tx,
                 rx: Mutex::new(rx),
             });
@@ -72,6 +88,25 @@ impl Controller {
         });
     }
 
+    pub fn copy_text(&self, text: &str) -> String {
+        let Ok(slot) = self.live.lock() else {
+            return String::new();
+        };
+        let Some(link) = slot.as_ref() else {
+            return String::new();
+        };
+        if !link.clipboard.available() {
+            return "No clipboard on this device, select the value and copy it by hand".to_string();
+        }
+        match link.clipboard.set(text) {
+            Ok(()) => "Copied".to_string(),
+            Err(e) => {
+                tracing::warn!(error = %e, "clipboard set failed");
+                format!("{e:#}")
+            }
+        }
+    }
+
     pub fn pump_live(&self, screen: &mut LiveScreen) {
         screen.signed_in = self.session_view().is_some();
         if screen.signed_in && !screen.requested {
@@ -83,12 +118,19 @@ impl Controller {
             screen.account = None;
         }
         for intent in std::mem::take(&mut screen.intents) {
+            if let LiveIntent::Copy(text) = &intent {
+                screen.notice = self.copy_text(text);
+                continue;
+            }
             self.live_handle(intent);
         }
-        let Ok(slot) = self.live.lock() else { return };
-        let Some(link) = slot.as_ref() else { return };
-        let Ok(rx) = link.rx.lock() else { return };
-        while let Ok(o) = rx.try_recv() {
+        let outcomes: Vec<LiveOutcome> = {
+            let Ok(slot) = self.live.lock() else { return };
+            let Some(link) = slot.as_ref() else { return };
+            let Ok(rx) = link.rx.lock() else { return };
+            std::iter::from_fn(|| rx.try_recv().ok()).collect()
+        };
+        for o in outcomes {
             match o {
                 LiveOutcome::Account(a) => {
                     screen.notice.clear();
@@ -104,9 +146,23 @@ impl Controller {
                     screen.queue_fill();
                     self.live_handle(LiveIntent::Save(screen.form.clone()));
                 }
-                LiveOutcome::NewKey(k) => {
+                LiveOutcome::Stream(state) => {
+                    screen.status = state.status;
+                    screen.summary = match (state.summary, screen.summary.take()) {
+                        (Some(mut fresh), Some(old)) if old.coordinate == fresh.coordinate => {
+                            fresh.zaps_sats = old.zaps_sats;
+                            Some(fresh)
+                        }
+                        (fresh, _) => fresh,
+                    };
+                }
+                LiveOutcome::Zaps(sats) => {
+                    if let Some(s) = screen.summary.as_mut() {
+                        s.zaps_sats = Some(sats);
+                    }
+                }
+                LiveOutcome::NewKey(_) => {
                     screen.notice = "Created a new stream key".to_string();
-                    let _ = k;
                     self.live_handle(LiveIntent::Refresh);
                 }
             }
@@ -114,11 +170,57 @@ impl Controller {
     }
 }
 
-async fn refreshed(api: &LiveApi, signer: &dyn crate::signer::Signer) -> Result<LiveOutcome> {
+async fn refreshed(
+    api: &LiveApi,
+    signer: &dyn crate::signer::Signer,
+    relays: &[String],
+    wait: Duration,
+) -> Result<Vec<LiveOutcome>> {
     let info = api.account(signer).await?;
     let mut view = AccountView::from(&info);
     view.extra_keys = api.keys(signer).await.map(|k| k.len()).unwrap_or(0);
-    Ok(LiveOutcome::Account(view))
+    let mut out = vec![LiveOutcome::Account(view)];
+    match stream_events(signer, relays, wait).await {
+        Ok(events) => {
+            let who = signer.public_key().await?.to_hex();
+            out.push(LiveOutcome::Stream(stream_state(&events, &who)));
+        }
+        Err(e) => tracing::warn!("{e:#}"),
+    }
+    Ok(out)
+}
+
+async fn stream_events(
+    signer: &dyn crate::signer::Signer,
+    relays: &[String],
+    wait: Duration,
+) -> Result<Vec<RawEvent>> {
+    let who = signer.public_key().await?;
+    let pool = Relays::connect(relays, wait).await?;
+    let filter = Filter::new()
+        .kind(Kind::Custom(LIVE_EVENT_KIND))
+        .custom_tag(SingleLetterTag::from_char('p').unwrap(), who.to_hex())
+        .limit(20);
+    let own = Filter::new()
+        .kind(Kind::Custom(LIVE_EVENT_KIND))
+        .author(who)
+        .limit(20);
+    let mut events = pool.events(filter).await?;
+    events.extend(pool.events(own).await?);
+    pool.shutdown().await;
+    Ok(events.iter().map(crate::fetch::raw).collect())
+}
+
+async fn zap_receipts(coordinate: &str, relays: &[String], wait: Duration) -> Result<u64> {
+    let pool = Relays::connect(relays, wait).await?;
+    let filter = Filter::new()
+        .kind(Kind::Custom(ZAP_RECEIPT_KIND))
+        .custom_tag(SingleLetterTag::from_char('a').unwrap(), coordinate)
+        .limit(500);
+    let events = pool.events(filter).await?;
+    pool.shutdown().await;
+    let raws: Vec<RawEvent> = events.iter().map(crate::fetch::raw).collect();
+    Ok(zap_total_sats(&raws))
 }
 
 async fn run_intent(
@@ -129,13 +231,12 @@ async fn run_intent(
     intent: LiveIntent,
 ) -> Result<Vec<LiveOutcome>> {
     match intent {
-        LiveIntent::Refresh => Ok(vec![refreshed(api, signer).await?]),
+        LiveIntent::Refresh => refreshed(api, signer, relays, wait).await,
         LiveIntent::Save(form) => {
             api.set_event(signer, &form.to_patch()).await?;
-            Ok(vec![
-                refreshed(api, signer).await?,
-                LiveOutcome::Notice("Saved".to_string()),
-            ])
+            let mut out = refreshed(api, signer, relays, wait).await?;
+            out.push(LiveOutcome::Notice("Saved".to_string()));
+            Ok(out)
         }
         LiveIntent::AcceptTos => {
             api.patch_account(
@@ -147,7 +248,7 @@ async fn run_intent(
                 },
             )
             .await?;
-            Ok(vec![refreshed(api, signer).await?])
+            refreshed(api, signer, relays, wait).await
         }
         LiveIntent::Topup(sats) => {
             let r = api.topup(signer, sats * MSATS_PER_SAT).await?;
@@ -156,11 +257,11 @@ async fn run_intent(
         LiveIntent::AddForward { name, target } => {
             api.create_forward(signer, &ForwardRequest { name, target })
                 .await?;
-            Ok(vec![refreshed(api, signer).await?])
+            refreshed(api, signer, relays, wait).await
         }
         LiveIntent::RemoveForward(id) => {
             api.delete_forward(signer, id).await?;
-            Ok(vec![refreshed(api, signer).await?])
+            refreshed(api, signer, relays, wait).await
         }
         LiveIntent::CreateKey(form) => {
             let r = api.create_key(signer, form.to_details()).await?;
@@ -184,6 +285,9 @@ async fn run_intent(
             }
             Ok(vec![LiveOutcome::Goal(event.id.to_hex())])
         }
-        LiveIntent::Copy(_) | LiveIntent::LoadZaps(_) => Ok(Vec::new()),
+        LiveIntent::LoadZaps(coordinate) => Ok(vec![LiveOutcome::Zaps(
+            zap_receipts(&coordinate, relays, wait).await?,
+        )]),
+        LiveIntent::Copy(_) => Ok(Vec::new()),
     }
 }

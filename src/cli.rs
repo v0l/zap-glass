@@ -122,6 +122,12 @@ pub enum Command {
             help = "Seconds to play before the still, with --live"
         )]
         seconds: f64,
+        #[arg(
+            long,
+            value_name = "URL",
+            help = "Load the live view from this zap-stream-core API, signing with the key on standard input"
+        )]
+        core: Option<String>,
         #[arg(long, help = "Use the software (CPU) adapter")]
         software: bool,
     },
@@ -197,7 +203,11 @@ pub enum LiveCommand {
 
 #[derive(clap::Args, Debug)]
 pub struct LiveCommon {
-    #[arg(long, value_name = "URL", help = "API base URL, default the live.api_url setting")]
+    #[arg(
+        long,
+        value_name = "URL",
+        help = "API base URL, default the live.api_url setting"
+    )]
     pub api: Option<String>,
     #[arg(long, help = "Sign with an nsec or hex key read from standard input")]
     pub nsec_stdin: bool,
