@@ -130,6 +130,7 @@ pub async fn follow(
     tx: Sender<RawEvent>,
     stop_after: Option<Duration>,
 ) -> Result<ReadReport> {
+    let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
     let started = Instant::now();
     let client = Client::default();
     for r in &relays {

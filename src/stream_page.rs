@@ -1,6 +1,7 @@
 use glass_bench::core::SizeClass;
 use glass_bench::widgets::{Align, Id, Space, Tree};
 
+use crate::chat_screen::ChatScreen;
 use crate::model::{Status, Stream};
 use crate::player_state::{Phase, PlayerState};
 use crate::screen::{list, short};
@@ -91,7 +92,13 @@ pub struct Layout {
     pub rail_dp: f32,
 }
 
-pub fn build(t: &mut Tree, l: &Layout, stream: Option<&Stream>, watch: Option<&Watch>) {
+pub fn build(
+    t: &mut Tree,
+    l: &Layout,
+    stream: Option<&Stream>,
+    watch: Option<&Watch>,
+    chat: Option<&ChatScreen>,
+) {
     let Some(s) = stream else {
         t.label("Stream not found").dim().pad(Space::Md);
         return;
@@ -122,7 +129,7 @@ pub fn build(t: &mut Tree, l: &Layout, stream: Option<&Stream>, watch: Option<&W
         t.end();
         t.end();
         t.end();
-        chat_panel(t, Some(chat_width(l.size_dp.0)));
+        chat_panel(t, l, chat, Some(chat_width(l.size_dp.0)));
         t.end();
     } else {
         t.col().expand().align(Align::Stretch);
@@ -130,11 +137,12 @@ pub fn build(t: &mut Tree, l: &Layout, stream: Option<&Stream>, watch: Option<&W
         t.col().pad(Space::Sm).align(Align::Stretch);
         controls(t, w);
         t.end();
-        t.scroll(list()).expand();
-        t.col().gap(Space::Md).pad(Space::Md).align(Align::Stretch);
-        info(t, s);
-        chat_panel(t, None);
-        t.end();
+        t.label(s.display_title())
+            .text_size(18.0)
+            .wrap_lines(2)
+            .pad(Space::Sm);
+        t.col().expand().pad(Space::Sm).align(Align::Stretch);
+        chat_panel(t, l, chat, None);
         t.end();
         t.end();
     }
@@ -254,15 +262,9 @@ fn info(t: &mut Tree, s: &Stream) {
     }
 }
 
-fn chat_panel(t: &mut Tree, width: Option<f32>) {
-    let b = t.panel().id(chat()).gap(Space::Sm).align(Align::Stretch);
-    match width {
-        Some(w) => b.w(w),
-        None => b.min_h(160.0),
-    };
-    t.label("Chat").text_size(20.0);
-    t.label("Live chat arrives with the chat slice")
-        .dim()
-        .wrap_lines(2);
-    t.end();
+fn chat_panel(t: &mut Tree, l: &Layout, chat: Option<&ChatScreen>, width: Option<f32>) {
+    match chat {
+        Some(c) => c.build(t, width),
+        None => ChatScreen::default().build(t, width),
+    }
 }

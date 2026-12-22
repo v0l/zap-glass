@@ -5,7 +5,9 @@ pub mod android;
 pub mod app;
 pub mod auth;
 pub mod chat;
+pub mod chat_cli;
 pub mod chat_net;
+pub mod chat_screen;
 pub mod cli;
 pub mod config;
 pub mod fetch;
@@ -177,7 +179,9 @@ fn dispatch(cli: Cli) -> Result<()> {
                 "login" => app::StillView::Login,
                 "account" => app::StillView::Account,
                 "watch" => app::StillView::Watch,
-                other => anyhow::bail!("unknown view {other:?}, use home, login, account or watch"),
+                "chat" => app::StillView::Chat,
+                "zap" => app::StillView::Zap,
+                other => anyhow::bail!("unknown view {other:?}, use home, login, account, watch, chat or zap"),
             };
             let store = cli::open_store(&paths)?;
             let theme = get_effective(&store, "ui.theme")?;
@@ -254,6 +258,69 @@ fn dispatch(cli: Cli) -> Result<()> {
             let mut stdin = std::io::stdin();
             let mut stdout = std::io::stdout();
             run_auth_command(&paths, &action, &mut stdin, &mut stdout)
+        }
+        Command::Chat {
+            stream,
+            seconds,
+            relay,
+            json,
+            say,
+        } => {
+            let store = cli::open_store(&paths)?;
+            let level = get_effective(&store, "log.level")?;
+            let _guard = logging::init(&paths.logs(), &level, false).ok();
+            let (setting, wait) = cli::relay_settings(&store)?;
+            let nsec = match &say {
+                Some(_) => Some(chat_cli::read_nsec(&mut std::io::stdin())?),
+                None => None,
+            };
+            chat_cli::run_chat(
+                chat_cli::ChatRequest {
+                    stream: &stream,
+                    seconds,
+                    relays: &relay,
+                    setting_relays: &setting,
+                    json,
+                    say: say.as_deref(),
+                    nsec: nsec.as_deref(),
+                    publish_wait: wait,
+                },
+                &mut std::io::stdout(),
+            )
+        }
+        Command::Zap {
+            stream,
+            sats,
+            comment,
+            lnurl,
+            relay,
+            dry_run,
+            resolve,
+            json,
+        } => {
+            let store = cli::open_store(&paths)?;
+            let level = get_effective(&store, "log.level")?;
+            let _guard = logging::init(&paths.logs(), &level, false).ok();
+            let (setting, wait) = cli::relay_settings(&store)?;
+            let secs: u64 = get_effective(&store, "auth.signer_timeout_secs")?.parse()?;
+            let auth = auth::Auth::new(vault::platform_store());
+            chat_cli::run_zap(
+                chat_cli::ZapRequestArgs {
+                    stream: &stream,
+                    sats,
+                    comment: &comment,
+                    lnurl: &lnurl,
+                    relays: &relay,
+                    setting_relays: &setting,
+                    dry_run,
+                    resolve,
+                    json,
+                    timeout: wait,
+                    auth: Some(&auth),
+                    signer_timeout: std::time::Duration::from_secs(secs),
+                },
+                &mut std::io::stdout(),
+            )
         }
         Command::Config { action } => {
             let store = cli::open_store(&paths)?;

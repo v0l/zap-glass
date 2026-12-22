@@ -17,8 +17,8 @@ pub const MUTE_KIND: u16 = 10000;
 pub const ZAP_REQUEST_KIND: u16 = 9734;
 pub const ZAP_RECEIPT_KIND: u16 = 9735;
 pub const GOAL_KIND: u16 = 9041;
-pub const BIG_ZAP_SATS: u64 = 50_000;
-pub const LIVE_EVENT_KIND: u16 = crate::model::LIVE_EVENT_KIND;
+pub const WEB_APP_CHAT_LIMIT_ROWS: usize = 200;
+pub const BIG_ZAP_SATS: u64 = 50_000;pub const LIVE_EVENT_KIND: u16 = crate::model::LIVE_EVENT_KIND;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct Message {
@@ -564,6 +564,74 @@ pub fn format_sats(sats: u64) -> String {
 
 pub fn parse_pubkey(text: &str) -> Option<PublicKey> {
     PublicKey::parse(text).ok()
+}
+
+pub fn sample_scope() -> Scope {
+    Scope {
+        coordinate: format!("{LIVE_EVENT_KIND}:{}:sample", "1".repeat(64)),
+        host: "1".repeat(64),
+        goal: None,
+    }
+}
+
+pub fn sample_events(scope: &Scope) -> Vec<RawEvent> {
+    use nostr::event::{EventBuilder, FinalizeEvent, Kind, Tag};
+    use nostr::key::Keys;
+    use nostr::nips::nip57::ZapRequestData;
+    use nostr::types::RelayUrl;
+    let keys: Vec<Keys> = (0..4).map(|_| Keys::generate()).collect();
+    let sign = |b: EventBuilder, k: &Keys, at: u64| -> RawEvent {
+        let e = b
+            .custom_created_at(nostr::types::Timestamp::from_secs(at))
+            .finalize(k)
+            .expect("sample event signs");
+        crate::fetch::raw(&e)
+    };
+    let a = Tag::parse(["a", scope.coordinate.as_str()]).expect("tag");
+    let msg = |text: &str| EventBuilder::new(Kind::Custom(CHAT_KIND), text).tag(a.clone());
+    let profile = |name: &str| {
+        EventBuilder::new(
+            Kind::Metadata,
+            format!("{{\"display_name\":{}}}", serde_json::to_string(name).expect("json")),
+        )
+    };
+    let mut out = vec![
+        sign(profile("Ada"), &keys[0], 1000),
+        sign(
+            profile("A very long display name that keeps going past the edge of any chat column"),
+            &keys[1],
+            1000,
+        ),
+        sign(profile("Bo"), &keys[2], 1000),
+        sign(msg("hello chat"), &keys[0], 1001),
+        sign(
+            msg("This is a long message that has to wrap across several lines of the chat column without ever running under the composer or the row below it, and it keeps going to be sure https://zap.stream/some/very/long/link/path/that/does/not/break"),
+            &keys[1],
+            1002,
+        ),
+        sign(msg("\u{1F389}\u{1F389}\u{1F389}"), &keys[2], 1003),
+        sign(msg("nice one :soon:"), &keys[0], 1004),
+    ];
+    let request = ZapRequestData::new(
+        keys[3].public_key(),
+        [RelayUrl::parse("wss://relay.example.com").expect("relay")],
+    )
+    .message("great stream, keep it up")
+    .amount(21_000_000);
+    let request = {
+        use nostr::event::IntoEventBuilder;
+        request
+            .into_event_builder()
+            .finalize(&keys[1])
+            .expect("request signs")
+    };
+    let receipt = EventBuilder::new(Kind::ZapReceipt, "").tags([
+        Tag::parse(["p", keys[3].public_key().to_hex().as_str()]).expect("tag"),
+        a.clone(),
+        Tag::parse(["description", request.as_json().as_str()]).expect("tag"),
+    ]);
+    out.push(sign(receipt, &keys[3], 1005));
+    out
 }
 
 pub fn message_builder(

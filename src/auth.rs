@@ -10,7 +10,7 @@ use nostr_connect::client::NostrConnect;
 use serde::{Deserialize, Serialize};
 
 use crate::signer::{LocalSigner, Method, RemoteSigner, Signer};
-use crate::vault::{ACCOUNT, SecretStore};
+use crate::vault::{ACCOUNT, NWC_ACCOUNT, SecretStore};
 
 #[derive(Serialize, Deserialize)]
 #[serde(tag = "method", rename_all = "lowercase")]
@@ -204,6 +204,23 @@ impl Auth {
             package: package.to_string(),
         })?;
         tracing::info!(method = "nip55", npub = %npub(pubkey), "signed in");
+        Ok(())
+    }
+
+    pub fn nwc(&self) -> Result<Option<String>> {
+        self.vault.get(NWC_ACCOUNT)
+    }
+
+    pub fn set_nwc(&self, text: &str) -> Result<()> {
+        let uri = crate::zap::parse_nwc(text)?;
+        self.vault.set(NWC_ACCOUNT, text.trim())?;
+        tracing::info!(wallet = %crate::zap::nwc_summary(&uri), "wallet connection stored");
+        Ok(())
+    }
+
+    pub fn clear_nwc(&self) -> Result<()> {
+        self.vault.delete(NWC_ACCOUNT)?;
+        tracing::info!("wallet connection removed");
         Ok(())
     }
 

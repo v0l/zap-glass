@@ -145,6 +145,38 @@ pub enum Command {
         #[command(subcommand)]
         action: ConfigCommand,
     },
+    #[command(about = "Read a stream's live chat and zaps for a while and print them")]
+    Chat {
+        #[arg(long, value_name = "NADDR", help = "The stream's naddr1... or kind:pubkey:d")]
+        stream: String,
+        #[arg(long, default_value_t = 10.0)]
+        seconds: f64,
+        #[arg(long, value_name = "URL", help = "Repeat for several relays, default the stream's relays then the relays setting")]
+        relay: Vec<String>,
+        #[arg(long)]
+        json: bool,
+        #[arg(long, value_name = "TEXT", help = "Publish this message first, signed by the key read from stdin")]
+        say: Option<String>,
+    },
+    #[command(about = "Build a zap request, and without --dry-run publish it and fetch the invoice")]
+    Zap {
+        #[arg(long, value_name = "NADDR")]
+        stream: String,
+        #[arg(long)]
+        sats: u64,
+        #[arg(long, default_value = "")]
+        comment: String,
+        #[arg(long, value_name = "ADDR", help = "Lightning address or LNURL of the streamer")]
+        lnurl: String,
+        #[arg(long, value_name = "URL")]
+        relay: Vec<String>,
+        #[arg(long, help = "Print the request that would be sent and stop")]
+        dry_run: bool,
+        #[arg(long, help = "Fetch the LNURL pay endpoint in a dry run")]
+        resolve: bool,
+        #[arg(long)]
+        json: bool,
+    },
 }
 
 #[derive(Subcommand, Debug)]

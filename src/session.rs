@@ -17,8 +17,26 @@ pub enum Outcome {
     SignedIn,
     SignedOut,
     Notice(String),
+    Chat(String),
+    Zap(ZapUpdate),
     Profile(Profile, Vec<String>),
     QrEnded(String),
+}
+
+#[derive(Clone, Debug)]
+pub enum ZapUpdate {
+    Working(String),
+    Invoice { bolt11: String, sats: u64 },
+    Done(String),
+    Failed(String),
+}
+
+#[derive(Clone, Debug)]
+pub struct ChatContext {
+    pub scope: crate::chat::Scope,
+    pub relays: Vec<String>,
+    pub lud16: Option<String>,
+    pub emoji: Vec<(String, String)>,
 }
 
 pub struct Controller {
@@ -30,6 +48,8 @@ pub struct Controller {
     qr: Mutex<Option<JoinHandle<()>>>,
     tx: Sender<Outcome>,
     rx: Receiver<Outcome>,
+    chat_tx: Sender<Outcome>,
+    chat_rx: Receiver<Outcome>,
 }
 
 impl Controller {
@@ -44,6 +64,7 @@ impl Controller {
             .enable_all()
             .build()?;
         let (tx, rx) = channel();
+        let (chat_tx, chat_rx) = channel();
         Ok(Controller {
             auth: Arc::new(auth),
             rt,
@@ -53,6 +74,8 @@ impl Controller {
             qr: Mutex::new(None),
             tx,
             rx,
+            chat_tx,
+            chat_rx,
         })
     }
 
@@ -112,6 +135,98 @@ impl Controller {
 
     fn signer(&self) -> Result<Box<dyn Signer>> {
         self.auth.signer(self.timeout)
+    }
+
+    pub fn relays(&self) -> &[String] {
+        &self.relays
+    }
+
+    pub fn signed_in(&self) -> bool {
+        self.auth.status().map(|s| s.signed_in).unwrap_or(false)
+    }
+
+    pub fn has_wallet(&self) -> bool {
+        self.auth.nwc().ok().flatten().is_some()
+    }
+
+    pub fn chat_action(&self, intent: crate::chat_screen::ChatIntent, ctx: ChatContext) {
+        use crate::chat_screen::ChatIntent;
+        let tx = self.chat_tx.clone();
+        let wait = self.relay_wait;
+        let timeout = self.timeout;
+        let signer = self.signer();
+        let nwc = self.auth.nwc().ok().flatten();
+        match intent {
+            ChatIntent::SetWallet(text) => {
+                let r = self.auth.set_nwc(&text);
+                let _ = tx.send(Outcome::Chat(match r {
+                    Ok(()) => "Wallet connected".to_string(),
+                    Err(e) => format!("{e:#}"),
+                }));
+            }
+            ChatIntent::Copy(_) => {}
+            ChatIntent::Send(text) => {
+                self.rt.spawn(async move {
+                    let out = async {
+                        let s = signer?;
+                        let b = crate::chat::message_builder(&ctx.scope, &text, &ctx.emoji)?;
+                        let ev = crate::chat::sign_builder(&*s, b).await?;
+                        crate::chat_net::publish(&ctx.relays, &ev, wait).await
+                    }
+                    .await;
+                    let _ = tx.send(Outcome::Chat(publish_notice(out)));
+                });
+            }
+            ChatIntent::React { id, author, content } => {
+                self.rt.spawn(async move {
+                    let out = async {
+                        let s = signer?;
+                        let b = crate::chat::reaction_builder(&id, &author, &content)?;
+                        let ev = crate::chat::sign_builder(&*s, b).await?;
+                        crate::chat_net::publish(&ctx.relays, &ev, wait).await
+                    }
+                    .await;
+                    let _ = tx.send(Outcome::Chat(publish_notice(out)));
+                });
+            }
+            ChatIntent::Zap { sats, comment } => {
+                let handle = self.rt.handle().clone();
+                self.rt.spawn(async move {
+                    let update = match run_zap(signer, nwc, ctx, sats, comment, wait, timeout, &tx, handle).await {
+                        Ok(u) => u,
+                        Err(e) => {
+                            tracing::error!("zap: {e:#}");
+                            ZapUpdate::Failed(format!("{e:#}"))
+                        }
+                    };
+                    let _ = tx.send(Outcome::Zap(update));
+                });
+            }
+        }
+    }
+
+    pub fn pump_chat(&self, screen: &mut crate::chat_screen::ChatScreen) {
+        use crate::chat_screen::ZapState;
+        screen.signed_in = self.signed_in();
+        screen.wallet = self.has_wallet();
+        while let Ok(o) = self.chat_rx.try_recv() {
+            match o {
+                Outcome::Chat(n) => screen.notice = n,
+                Outcome::Zap(u) => {
+                    screen.zap.state = match u {
+                        ZapUpdate::Working(s) => ZapState::Working(s),
+                        ZapUpdate::Invoice { bolt11, sats } => ZapState::Invoice {
+                            qr: glass_bench::ui::qr::QrModules::new(&bolt11.to_uppercase()),
+                            bolt11,
+                            sats,
+                        },
+                        ZapUpdate::Done(s) => ZapState::Done(s),
+                        ZapUpdate::Failed(s) => ZapState::Failed(s),
+                    }
+                }
+                _ => {}
+            }
+        }
     }
 
     pub fn handle(&self, intent: Intent) {
@@ -186,6 +301,7 @@ impl Controller {
                     screen.notice.clear();
                 }
                 Outcome::Notice(n) => screen.notice = n,
+                Outcome::Chat(_) | Outcome::Zap(_) => {}
                 Outcome::QrEnded(n) => {
                     screen.qr = None;
                     screen.qr_dismissed = true;
@@ -198,6 +314,71 @@ impl Controller {
                 }
             }
         }
+    }
+}
+
+fn publish_notice(r: Result<Vec<crate::chat_net::PublishResult>>) -> String {
+    match r {
+        Ok(v) if v.iter().any(|p| p.ok) => String::new(),
+        Ok(v) => format!(
+            "No relay accepted it: {}",
+            v.first().map(|p| p.detail.clone()).unwrap_or_default()
+        ),
+        Err(e) => {
+            tracing::error!("{e:#}");
+            format!("{e:#}")
+        }
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+async fn run_zap(
+    signer: Result<Box<dyn Signer>>,
+    nwc: Option<String>,
+    ctx: ChatContext,
+    sats: u64,
+    comment: String,
+    wait: Duration,
+    timeout: Duration,
+    tx: &Sender<Outcome>,
+    handle: tokio::runtime::Handle,
+) -> Result<ZapUpdate> {
+    let signer = signer?;
+    let lud16 = ctx
+        .lud16
+        .clone()
+        .ok_or_else(|| anyhow::anyhow!("the streamer has no lightning address on their profile"))?;
+    let msat = crate::zap::sats_to_msat(sats)?;
+    let _ = tx.send(Outcome::Zap(ZapUpdate::Working("Asking the wallet for an invoice".to_string())));
+    let host = PublicKey::parse(&ctx.scope.host)?;
+    let target = crate::zap::ZapTarget {
+        recipient: host,
+        coordinate: nostr::nips::nip01::Coordinate::parse(&ctx.scope.coordinate).ok(),
+        pay: lud16.clone(),
+        relays: ctx.relays.clone(),
+    };
+    let (url, pay) = {
+        let l = lud16.clone();
+        handle.spawn_blocking(move || crate::zap::resolve(&l, timeout)).await??
+    };
+    let plan = crate::zap::plan(&target, msat, &comment, Some(&url));
+    let request = crate::zap::sign_request(&*signer, &plan, &target).await?;
+    let results = crate::chat_net::publish(&ctx.relays, &request, wait).await.unwrap_or_default();
+    tracing::info!(kind = 9734, event = %request.id.to_hex(), relays = results.len(), "zap request signed");
+    let info = handle
+        .spawn_blocking(move || crate::zap::request_invoice(&pay, msat, &request, timeout))
+        .await??;
+    match nwc {
+        Some(text) => {
+            let _ = tx.send(Outcome::Zap(ZapUpdate::Working("Paying with your wallet".to_string())));
+            let uri = crate::zap::parse_nwc(&text)?;
+            crate::zap::pay_with_nwc(uri, &info.bolt11, timeout).await?;
+            Ok(ZapUpdate::Done(format!("Sent {sats} sats")))
+        }
+        None => Ok(ZapUpdate::Invoice {
+            bolt11: info.bolt11,
+            sats,
+        }),
     }
 }
 

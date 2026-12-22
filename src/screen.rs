@@ -161,6 +161,7 @@ pub struct Pane<'a> {
     pub thumbs: &'a mut Vec<Thumb>,
     pub account: &'a mut AccountScreen,
     pub watch: Option<&'a crate::stream_page::Watch>,
+    pub chat: Option<&'a crate::chat_screen::ChatScreen>,
 }
 
 pub struct Section<'a> {
@@ -260,6 +261,9 @@ impl Shell {
             self.bottom_nav(t, view.page.tab());
             t.end();
         }
+        if let (Page::Stream(_), Some(chat)) = (&view.page, pane.chat) {
+            chat.sheet(t, class);
+        }
     }
 
     fn main(
@@ -275,6 +279,7 @@ impl Shell {
             thumbs,
             account,
             watch,
+            chat,
         } = pane;
         t.col().expand().align(Align::Stretch);
         self.top_bar(t, class);
@@ -285,7 +290,7 @@ impl Shell {
                 rail_dp: if class.side_nav() { RAIL_WIDTH_DP } else { 0.0 },
             };
             let stream = view.streams.iter().find(|s| &s.id == id);
-            crate::stream_page::build(t, &layout, stream, *watch);
+            crate::stream_page::build(t, &layout, stream, *watch, *chat);
             t.end();
             return;
         }

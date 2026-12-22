@@ -10,12 +10,15 @@ use glass_bench::widgets::{FrameInfo, Id, Look, Measurer, Query, Responses, Tree
 use glass_bench::{Color, Gpu, Painter, Rect, Renderer, Scale, Theme};
 
 use crate::account_screen::{AccountScreen, qr_node};
+use crate::chat::{ChatLog, Scope};
+use crate::chat_net::ChatFeed;
+use crate::chat_screen::{self, ChatIntent, ChatScreen};
 use crate::images::ImageStore;
 use crate::lumina::LuminaPlayer;
 use crate::model::Stream;
 use crate::player_state::Event as PlayEvent;
 use crate::screen::{Page, Pane, Shell, Thumb, ThumbSource, View, list};
-use crate::session::Controller;
+use crate::session::{ChatContext, Controller};
 use crate::stream_page::{self, Watch};
 use glass_bench::ui::qr::{QrModules, paint_qr, qr_size};
 
@@ -40,6 +43,8 @@ pub fn look_named(theme: &str) -> Look {
     }
 }
 
+pub const STICK_SETTLE_FRAMES: u8 = 8;
+
 pub struct App {
     pub ui: Ui,
     pub nav: NavStack<u32>,
@@ -50,6 +55,9 @@ pub struct App {
     pub account: AccountScreen,
     pub controller: Option<Controller>,
     pub watch: Option<Watch>,
+    pub chat: ChatScreen,
+    pub chat_feed: Option<ChatFeed>,
+    chat_stream: Option<String>,
     pub player: Option<LuminaPlayer>,
     pub canned: Option<Canned>,
     canned_tex: Option<(glass_bench::render::TextureId, (u32, u32))>,
@@ -94,6 +102,9 @@ impl App {
             account: AccountScreen::default(),
             controller: None,
             watch: None,
+            chat: ChatScreen::default(),
+            chat_feed: None,
+            chat_stream: None,
             player: None,
             canned: None,
             canned_tex: None,
@@ -170,21 +181,127 @@ impl App {
         let thumbs = &mut self.thumbs;
         let account = &mut self.account;
         let watch = self.watch.as_ref();
+        let chat = &self.chat;
         let mut build = |t: &mut Tree, r: &Responses, q: &Query| {
             let mut pane = Pane {
                 thumbs,
                 account,
                 watch,
+                chat: Some(chat),
             };
             shell.build(t, (r, q), class, view, &mut pane)
         };
         let info = self.ui.frame(&mut self.nav, events, dt, meas, &mut build);
+        self.drive_chat();
         if let Some(c) = &self.controller {
             c.pump(&mut self.account);
         }
         self.view.page = self.shell.page.clone();
         self.drive_player();
         info
+    }
+
+    fn chat_context(&self) -> Option<ChatContext> {
+        let id = self.watch.as_ref()?.id.clone();
+        let s = self.view.streams.iter().find(|s| s.id == id)?;
+        let scope = Scope::of(s);
+        let relays = self.chat_relays(s);
+        let lud16 = self.chat.log.person(&s.host).and_then(|p| p.lud16.clone());
+        Some(ChatContext {
+            scope,
+            relays,
+            lud16,
+            emoji: Vec::new(),
+        })
+    }
+
+    fn chat_relays(&self, s: &Stream) -> Vec<String> {
+        if !s.relays.is_empty() {
+            return s.relays.clone();
+        }
+        self.controller
+            .as_ref()
+            .map(|c| c.relays().to_vec())
+            .unwrap_or_default()
+    }
+
+    fn follow_chat(&mut self) {
+        let id = self.watch.as_ref().map(|w| w.id.clone());
+        if id == self.chat_stream {
+            return;
+        }
+        self.chat_feed = None;
+        self.chat = ChatScreen::default();
+        self.chat_stream = id.clone();
+        let Some(id) = id else { return };
+        let Some(s) = self.view.streams.iter().find(|s| s.id == id).cloned() else {
+            return;
+        };
+        let relays = self.chat_relays(&s);
+        if relays.is_empty() || s.author.chars().all(|c| c == '0') {
+            return;
+        }
+        let scope = Scope::of(&s);
+        self.chat = ChatScreen {
+            log: ChatLog::new(scope.clone()),
+            stream: Some(id),
+            stick: true,
+            ..ChatScreen::default()
+        };
+        match ChatFeed::start(relays, scope, None) {
+            Ok(f) => self.chat_feed = Some(f),
+            Err(e) => tracing::error!("chat feed: {e:#}"),
+        }
+    }
+
+    fn drive_chat(&mut self) {
+        self.follow_chat();
+        if let Some(f) = &self.chat_feed {
+            for e in f.drain() {
+                self.chat.log.ingest(&e);
+            }
+        }
+        if let Some(c) = &self.controller {
+            c.pump_chat(&mut self.chat);
+        }
+        let ui = &self.ui;
+        let field = |id: Id| ui.field_text(id).to_string();
+        self.chat.handle(&self.ui.responses, &field);
+        if std::mem::take(&mut self.chat.clear_composer) {
+            self.ui.field_mut(chat_screen::composer()).clear();
+        }
+        let intents = std::mem::take(&mut self.chat.intents);
+        for intent in intents {
+            if let ChatIntent::Copy(text) = &intent {
+                self.ui.clipboard_out = Some(text.clone());
+                continue;
+            }
+            if matches!(intent, ChatIntent::Zap { .. }) {
+                self.chat.zap.state =
+                    chat_screen::ZapState::Working("Preparing the zap".to_string());
+            }
+            if let (Some(c), Some(ctx)) = (&self.controller, self.chat_context()) {
+                c.chat_action(intent, ctx);
+            }
+        }
+        if self.chat.note_rows() {
+            self.chat.stick_frames = STICK_SETTLE_FRAMES;
+        }
+        if self.chat.stick_frames > 0 {
+            self.chat.stick_frames -= 1;
+            self.stick_chat();
+        }
+    }
+
+    fn stick_chat(&mut self) {
+        let content = self
+            .ui
+            .scroller(chat_screen::list())
+            .map(|s| s.content())
+            .unwrap_or(0.0);
+        if content > 0.0 {
+            self.ui.scroll_to_row(chat_screen::list(), 1, content);
+        }
     }
 
     pub fn ensure_player(&mut self, gpu: &Arc<Gpu>) {
@@ -425,9 +542,56 @@ impl App {
         p.snapshot_backdrop();
         self.ui.paint(&mut p);
         self.paint_thumbs(&mut p, r.as_deref_mut());
+        self.paint_chat_images(&mut p, r.as_deref_mut());
         self.paint_video(&mut p, r);
         self.paint_qr(&mut p);
+        self.paint_zap_qr(&mut p);
         p
+    }
+
+    fn paint_chat_images(&mut self, p: &mut Painter, mut r: Option<&mut Renderer>) {
+        let view = self.node_rect(chat_screen::list());
+        if view.w <= 0.0 {
+            return;
+        }
+        let k = self.ui.scale.factor;
+        let mut wanted = self.chat.avatar_overlays();
+        wanted.extend(self.chat.emoji_overlays());
+        for (id, url) in wanted {
+            let rect = self.node_rect(id);
+            let top = rect.y.max(view.y);
+            let bottom = rect.bottom().min(view.bottom());
+            if rect.w <= 0.0 || bottom <= top {
+                continue;
+            }
+            let tex = match (self.images.as_mut(), r.as_deref_mut()) {
+                (Some(store), Some(rend)) => store.texture(rend, &url),
+                _ => None,
+            };
+            let Some(t) = tex else { continue };
+            let area = Rect::new(rect.x * k, rect.y * k, rect.w * k, rect.h * k);
+            p.push_clip(Rect::new(view.x * k, view.y * k, view.w * k, view.h * k));
+            p.image_cover(t.id, t.size, area, area.w / 2.0, (0.5, 0.5), Color::new(1.0, 1.0, 1.0, 1.0));
+            p.pop_clip();
+        }
+    }
+
+    fn paint_zap_qr(&self, p: &mut Painter) {
+        let chat_screen::ZapState::Invoice { qr: Some(qr), .. } = &self.chat.zap.state else {
+            return;
+        };
+        if !self.chat.zap.open {
+            return;
+        }
+        let r = self.node_rect(chat_screen::zap_qr());
+        if r.w <= 0.0 {
+            return;
+        }
+        let k = self.ui.scale.factor;
+        let side = (r.w * k).min(r.h * k);
+        let shown = qr_size(qr, side, 1.0);
+        let at = (r.x * k + (r.w * k - shown) / 2.0, r.y * k);
+        paint_qr(p, qr, at, side, 1.0);
     }
 
     fn paint_qr(&self, p: &mut Painter) {
@@ -502,11 +666,35 @@ pub enum StillView {
     Login,
     Account,
     Watch,
+    Chat,
+    Zap,
+}
+
+impl App {
+    pub fn show_chat(&mut self, zap: bool) {
+        self.show(StillView::Watch);
+        let scope = crate::chat::sample_scope();
+        let mut log = ChatLog::new(scope.clone());
+        log.ingest_all(crate::chat::sample_events(&scope).iter());
+        self.chat_stream = self.watch.as_ref().map(|w| w.id.clone());
+        self.chat = ChatScreen {
+            log,
+            signed_in: true,
+            stick: true,
+            ..ChatScreen::default()
+        };
+        self.chat.zap.open = zap;
+        self.chat.zap.sats = 1000;
+    }
 }
 
 impl App {
     pub fn show(&mut self, view: StillView) {
         if view == StillView::Home {
+            return;
+        }
+        if matches!(view, StillView::Chat | StillView::Zap) {
+            self.show_chat(view == StillView::Zap);
             return;
         }
         if view == StillView::Watch {
@@ -536,6 +724,8 @@ impl App {
     }
 }
 
+pub const STILL_SETTLE_FRAMES: usize = 20;
+
 pub fn still(
     r: &mut Renderer,
     app: &mut App,
@@ -543,7 +733,7 @@ pub fn still(
     height: u32,
 ) -> Result<(u32, u32, Vec<u8>)> {
     app.resize(scale_for(width as f32, height as f32, app.ui.scale.factor));
-    for _ in 0..4 {
+    for _ in 0..STILL_SETTLE_FRAMES {
         app.frame(&[], 1.0 / 60.0, r);
     }
     let p = app.paint(width as f32, height as f32, Some(r));

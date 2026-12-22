@@ -5,6 +5,7 @@ use anyhow::{Result, anyhow};
 
 pub const SERVICE: &str = "zap-glass";
 pub const ACCOUNT: &str = "session";
+pub const NWC_ACCOUNT: &str = "wallet";
 
 pub trait SecretStore: Send + Sync {
     fn name(&self) -> &'static str;
