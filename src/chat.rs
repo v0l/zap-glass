@@ -184,12 +184,11 @@ pub fn request_amount_msat(receipt: &RawEvent) -> Option<u64> {
 
 pub fn zap_total_sats(receipts: &[RawEvent]) -> u64 {
     let mut seen: HashSet<&str> = HashSet::new();
-    let mut msat = 0u64;
-    for r in receipts.iter().filter(|r| r.kind == ZAP_RECEIPT_KIND) {
-        if seen.insert(r.id.as_str()) {
-            msat = msat.saturating_add(request_amount_msat(r).unwrap_or(0));
-        }
-    }
+    let msat = receipts
+        .iter()
+        .filter(|r| seen.insert(r.id.as_str()))
+        .filter_map(parse_zap)
+        .fold(0u64, |sum, z| sum.saturating_add(z.amount_msat));
     msat / 1000
 }
 

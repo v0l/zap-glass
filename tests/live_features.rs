@@ -1,6 +1,7 @@
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+use nostr::event::FinalizeEvent;
 use zap_glass::auth::Auth;
 use zap_glass::clipboard::{ClipboardSink, MemorySink, NoClipboard};
 use zap_glass::live_screen::{LiveIntent, LiveScreen};
@@ -130,15 +131,25 @@ fn the_stream_state_comes_from_the_newest_30311_and_the_summary_from_the_last_en
 
 #[test]
 fn the_zap_total_counts_each_receipt_once_from_the_request_amount() {
-    let request =
-        |msat: &str| serde_json::json!({"kind": 9734, "tags": [["amount", msat]]}).to_string();
+    let signer = nostr::key::Keys::generate();
+    let recipient = nostr::key::Keys::generate().public_key().to_hex();
+    let request = |msat: &str| {
+        nostr::event::EventBuilder::new(nostr::event::Kind::Custom(9734), "")
+            .tags([
+                nostr::event::Tag::parse(["p", recipient.as_str()]).unwrap(),
+                nostr::event::Tag::parse(["amount", msat]).unwrap(),
+            ])
+            .finalize(&signer)
+            .unwrap()
+            .as_json()
+    };
     let receipt = |id: &str, msat: &str| {
         let d = request(msat);
         event(
             id,
             ZAP_RECEIPT_KIND,
             1,
-            &[&["description", &d]],
+            &[&["p", &recipient], &["description", &d]],
             &"c".repeat(64),
         )
     };

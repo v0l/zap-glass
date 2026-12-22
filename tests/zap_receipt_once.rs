@@ -75,13 +75,38 @@ fn only_the_zap_module_reads_a_zap_request_from_a_receipt() {
     }
 }
 
+const SPEC_INVOICE: &str = "lnbc20m1pvjluezsp5zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zygspp5qqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqypqhp58yjmdan79s6qqdhdzgynm4zwqd5d7xmw5fk98klysy043l2ahrqs9qrsgq7ea976txfraylvgzuxs8kgcw23ezlrszfnh8r6qtfpr6cxga50aj6txm9rxrydzd06dfeawfk6swupvz4erwnyutnjq7x39ymw6j38gp7ynn44";
+
+fn variant(base: &RawEvent, id: &str, change: impl Fn(&mut Vec<Vec<String>>)) -> RawEvent {
+    let mut e = base.clone();
+    e.id = id.repeat(64);
+    change(&mut e.tags);
+    e
+}
+
+fn set_tag(tags: &mut Vec<Vec<String>>, name: &str, value: &str) {
+    tags.retain(|t| t[0] != name);
+    tags.push(vec![name.to_string(), value.to_string()]);
+}
+
 #[test]
-fn the_live_summary_total_and_the_chat_badge_agree_over_one_event_set() {
+fn the_live_summary_total_and_the_chat_badge_both_count_only_valid_zaps() {
     let scope = sample_scope();
     let mut events: Vec<RawEvent> = sample_events(&scope);
-    let receipt = events.iter().find(|e| e.kind == 9735).unwrap().clone();
-    events.push(receipt);
+    let valid = events.iter().find(|e| e.kind == 9735).unwrap().clone();
+    let forged = variant(&valid, "a", |t| {
+        let d =
+            t.iter().find(|t| t[0] == "description").unwrap()[1].replace("great stream", "forged");
+        set_tag(t, "description", &d);
+    });
+    let mismatched_invoice = variant(&valid, "b", |t| set_tag(t, "bolt11", SPEC_INVOICE));
+    let no_description = variant(&valid, "c", |t| t.retain(|t| t[0] != "description"));
+    let malformed = variant(&valid, "d", |t| set_tag(t, "description", "not json"));
+    events.push(valid.clone());
+    events.extend([forged, mismatched_invoice, no_description, malformed]);
     let receipts: Vec<RawEvent> = events.iter().filter(|e| e.kind == 9735).cloned().collect();
+    let other_stream = variant(&valid, "e", |t| set_tag(t, "a", "30311:other:elsewhere"));
+    events.push(other_stream);
     let mut log = ChatLog::new(scope);
     log.ingest_all(events.iter());
     let badge: u64 = log
@@ -99,7 +124,7 @@ fn the_live_summary_total_and_the_chat_badge_agree_over_one_event_set() {
         .filter_map(parse_zap)
         .map(|z| z.sats())
         .sum();
-    assert_eq!(zap_total_sats(&receipts), 21_000);
+    assert_eq!(parsed, 21_000);
     assert_eq!(badge, 21_000);
-    assert_eq!(parsed, badge);
+    assert_eq!(zap_total_sats(&receipts), 21_000);
 }
