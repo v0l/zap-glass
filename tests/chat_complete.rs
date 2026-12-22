@@ -1,5 +1,5 @@
 use glass_bench::Rect;
-use glass_bench::core::input::{Button, Event, KeyName, Mods, Point};
+use glass_bench::core::input::{Button, Event, KeyName, Mods, Point, TouchPhase};
 use glass_bench::widgets::{FixedMeasure, Id};
 use nostr::event::{Event as Signed, FinalizeEvent};
 use nostr::key::Keys;
@@ -195,6 +195,26 @@ fn a_tap_picks_the_row_and_keeps_typing_in_the_composer() {
             .iter()
             .any(|i| matches!(i, ChatIntent::Send(_)))
     );
+}
+
+fn touch(app: &mut App, id: Id) {
+    let r = rect(app, id);
+    assert!(r.w > 0.0, "{id:?} is not on screen");
+    let at = Point {
+        x: r.x + r.w / 2.0,
+        y: r.y + r.h / 2.0,
+    };
+    for phase in [TouchPhase::Started, TouchPhase::Ended] {
+        frames(app, &[Event::Touch { id: 1, phase, at }]);
+    }
+}
+
+#[test]
+fn a_touch_picks_the_row() {
+    let mut app = app_at(390.0, 844.0, StillView::Emoji);
+    touch(&mut app, suggestion(1));
+    assert_eq!(typed(&app), "nice :sob: ");
+    assert_eq!(app.ui.focus(), Some(composer()));
 }
 
 fn publish(content: &str, emoji: &[(String, String)]) -> Signed {
