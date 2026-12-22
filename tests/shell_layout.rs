@@ -93,7 +93,8 @@ fn compact_has_a_bottom_nav_and_wide_has_a_side_rail() {
             let n = rect(&app, nav());
             if class.side_nav() {
                 assert_eq!(n.x, 0.0, "{name} {w}");
-                assert_eq!(n.h, h, "{name} {w}");
+                assert_eq!(n.y, rect(&app, top_bar()).bottom(), "{name} {w}");
+                assert_eq!(n.bottom(), h, "{name} {w}");
                 assert!(n.w < w / 2.0, "{name} {w}");
             } else {
                 assert!(n.w > w * 0.9 && n.x > 0.0, "{name} {w}");

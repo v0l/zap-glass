@@ -93,11 +93,13 @@ impl App {
     }
 
     pub fn with_view(look: Look, scale: Scale, page: Page, streams: Vec<Stream>, now: u64) -> App {
+        let mut view = View::new(page.clone(), streams, now);
+        view.theme = look.theme;
         App {
             ui: Ui::new(look, scale),
             nav: NavStack::new(0),
-            shell: Shell::new(page.clone()),
-            view: View::new(page, streams, now),
+            shell: Shell::new(page),
+            view,
             thumbs: Vec::new(),
             images: None,
             account: AccountScreen::default(),
@@ -139,6 +141,31 @@ impl App {
         } else if !wanted {
             self.account.qr_dismissed = false;
         }
+    }
+
+    fn viewer_is_live(&self) -> bool {
+        let Some(key) = self
+            .account
+            .session
+            .as_ref()
+            .and_then(|s| nostr::key::PublicKey::parse(&s.npub).ok())
+            .map(|k| k.to_hex())
+        else {
+            return false;
+        };
+        self.view
+            .streams
+            .iter()
+            .any(|s| s.host == key && s.status == crate::model::Status::Live)
+    }
+
+    pub fn page(&self) -> &Page {
+        &self.shell.page
+    }
+
+    pub fn open(&mut self, page: Page) {
+        self.shell.page = page.clone();
+        self.view.page = page;
     }
 
     pub fn resize(&mut self, scale: Scale) {
@@ -185,6 +212,9 @@ impl App {
             }
         }
         self.follow_qr();
+        self.view.theme = self.ui.look.theme;
+        self.chat.avatar_dp = self.view.theme.avatar_metrics().size;
+        self.account.live = self.viewer_is_live();
         for (id, text) in std::mem::take(&mut self.live.fill) {
             self.ui.field_mut(id).set_text(&text);
         }
@@ -584,9 +614,10 @@ impl App {
             return;
         }
         let k = self.ui.scale.factor;
-        let mut wanted = self.chat.avatar_overlays();
-        wanted.extend(self.chat.emoji_overlays());
-        for (id, url) in wanted {
+        let theme = self.ui.look.theme;
+        let avatars = self.chat.avatar_overlays().into_iter().map(|w| (w, true));
+        let emoji = self.chat.emoji_overlays().into_iter().map(|w| (w, false));
+        for ((id, url), is_avatar) in avatars.chain(emoji).collect::<Vec<_>>() {
             let rect = self.node_rect(id);
             let top = rect.y.max(view.y);
             let bottom = rect.bottom().min(view.bottom());
@@ -600,14 +631,24 @@ impl App {
             let Some(t) = tex else { continue };
             let area = Rect::new(rect.x * k, rect.y * k, rect.w * k, rect.h * k);
             p.push_clip(Rect::new(view.x * k, view.y * k, view.w * k, view.h * k));
-            p.image_cover(
-                t.id,
-                t.size,
-                area,
-                area.w / 2.0,
-                (0.5, 0.5),
-                Color::new(1.0, 1.0, 1.0, 1.0),
-            );
+            if is_avatar {
+                let image = glass_bench::ui::CardImage {
+                    tex: t.id,
+                    size: t.size,
+                    fade: 1.0,
+                    accent: theme.accent,
+                };
+                paint_avatar(p, theme, k, rect, Some(image), false);
+            } else {
+                p.image_cover(
+                    t.id,
+                    t.size,
+                    area,
+                    area.w / 2.0,
+                    (0.5, 0.5),
+                    Color::new(1.0, 1.0, 1.0, 1.0),
+                );
+            }
             p.pop_clip();
         }
     }
@@ -694,27 +735,22 @@ impl App {
                 ThumbSource::Nothing => {}
                 ThumbSource::Icon(which, lit) => {
                     let color = if *lit { theme.accent } else { theme.paper };
-                    paint_icon(p, area, *which, color);
+                    glass_bench::ui::icon_fit(p, area, *which, color);
                 }
-                ThumbSource::Avatar(url) => {
+                ThumbSource::Avatar { url, ringed } => {
                     let tex = match (url, self.images.as_mut(), r.as_deref_mut()) {
                         (Some(u), Some(store), Some(rend)) => {
                             store.texture_within(rend, u, area.w.max(area.h).ceil() as u32)
                         }
                         _ => None,
                     };
-                    let round = area.w.min(area.h) * 0.5;
-                    match tex {
-                        Some(t) => p.image_cover(
-                            t.id,
-                            t.size,
-                            area,
-                            round,
-                            (0.5, 0.5),
-                            Color::new(1.0, 1.0, 1.0, 1.0),
-                        ),
-                        None => p.fill(area, round, theme.paper.mix(theme.ink, 0.8)),
-                    }
+                    let image = tex.map(|t| glass_bench::ui::CardImage {
+                        tex: t.id,
+                        size: t.size,
+                        fade: 1.0,
+                        accent: theme.accent,
+                    });
+                    paint_avatar(p, theme, k, rect, image, *ringed);
                 }
                 ThumbSource::Category(g) => {
                     p.gradient(area, radius, Color::hex(g[0]), Color::hex(g[2]), 135.0);
@@ -797,20 +833,18 @@ impl App {
     }
 }
 
-pub const ICON_DESIGN_BOX: f32 = glass_bench::ui::ICON_EXTENT_W;
-pub const ICON_DESIGN_GLYPH: f32 = 44.0;
-
-pub fn paint_icon(p: &mut Painter, area: Rect, which: glass_bench::ui::Icon, color: Color) {
-    let (cx, cy) = area.center();
-    let s = area.w.min(area.h) / ICON_DESIGN_GLYPH;
-    let design = Rect::new(
-        cx - ICON_DESIGN_BOX / 2.0,
-        cy - ICON_DESIGN_BOX / 2.0,
-        ICON_DESIGN_BOX,
-        ICON_DESIGN_BOX,
-    );
-    p.push_scale_about(cx, cy, s);
-    glass_bench::ui::icon(p, design, which, "", 700, color);
+fn paint_avatar(
+    p: &mut Painter,
+    theme: glass_bench::Theme,
+    k: f32,
+    rect: Rect,
+    image: Option<glass_bench::ui::CardImage>,
+    ringed: bool,
+) {
+    let layout = glass_bench::ui::avatar_layout(&theme.avatar_metrics(), rect, ringed);
+    let spec = glass_bench::ui::AvatarSpec { image, ringed };
+    p.push_scale_about(0.0, 0.0, k);
+    glass_bench::ui::avatar(p, &glass_bench::Skin::new(theme), &layout, &spec);
     p.pop_transform();
 }
 
@@ -884,7 +918,7 @@ impl App {
         if view == StillView::Account {
             self.account.session = Some(crate::account_screen::SessionView {
                 method: "local".to_string(),
-                npub: "npub1demo".to_string(),
+                npub: STILL_NPUB.to_string(),
             });
         }
         self.account.set_profile(crate::account::Profile::default());
@@ -892,6 +926,7 @@ impl App {
 }
 
 pub const STILL_SETTLE_FRAMES: usize = 20;
+pub const STILL_NPUB: &str = "npub10xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vqpkge6d";
 
 pub fn still(
     r: &mut Renderer,

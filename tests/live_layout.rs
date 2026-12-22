@@ -2,7 +2,7 @@ use std::path::PathBuf;
 
 use glass_bench::Rect;
 use glass_bench::check::{Labelled, overlapping_pairs};
-use glass_bench::widgets::{FixedMeasure, Look};
+use glass_bench::widgets::FixedMeasure;
 use zap_glass::app::{App, StillView, scale_for};
 use zap_glass::live_api::{API_PREFIX, ENDPOINTS, HIDDEN, request_url, shown_key, spec};
 use zap_glass::live_screen::{
@@ -17,7 +17,7 @@ const SIZES: [(f32, f32); 4] = [
 ];
 
 fn app_at(w: f32, h: f32, step: Step) -> App {
-    let mut app = App::new(Look::cinema(), scale_for(w, h, 1.0));
+    let mut app = App::new(zap_glass::theme::app_look(), scale_for(w, h, 1.0));
     app.show(StillView::Live(step));
     let mut m = FixedMeasure::default();
     for _ in 0..4 {
@@ -94,7 +94,7 @@ fn the_stream_key_is_hidden_until_asked_for() {
 
 #[test]
 fn the_screen_never_paints_the_key_before_show_is_pressed() {
-    let mut app = App::new(Look::cinema(), scale_for(390.0, 844.0, 1.0));
+    let mut app = App::new(zap_glass::theme::app_look(), scale_for(390.0, 844.0, 1.0));
     app.show(StillView::Live(Step::Dashboard));
     app.live.key_shown = false;
     app.live.key_qr = None;

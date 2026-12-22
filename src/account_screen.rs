@@ -51,6 +51,9 @@ pub fn profile_field(i: usize) -> Id {
 pub fn follows_list() -> Id {
     Id::new("follows-list")
 }
+pub fn account_avatar() -> Id {
+    Id::new("account-avatar")
+}
 pub fn page_scroll() -> Id {
     Id::new("account-scroll")
 }
@@ -94,6 +97,8 @@ pub struct AccountScreen {
     pub store_name: String,
     pub fill: Option<Profile>,
     pub qr_dismissed: bool,
+    pub live: bool,
+    pub avatar_dp: f32,
 }
 
 fn settings_model() -> SettingsModel {
@@ -125,6 +130,8 @@ impl Default for AccountScreen {
             store_name: String::new(),
             fill: None,
             qr_dismissed: false,
+            live: false,
+            avatar_dp: 0.0,
         }
     }
 }
@@ -258,6 +265,8 @@ impl AccountScreen {
 
     fn account(&mut self, t: &mut Tree, q: &Query, s: &SessionView) {
         t.col().pad(Space::Md).gap(Space::Sm).align(Align::Stretch);
+        t.custom(account_avatar(), self.avatar_dp, self.avatar_dp)
+            .align_self(Align::Start, Align::Inherit);
         t.label(&format!("Signed in with {}", s.method))
             .role(Role::Hint);
         t.label(&s.npub).wrap_lines(2);

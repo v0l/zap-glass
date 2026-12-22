@@ -88,10 +88,15 @@ pub fn video_height(class: SizeClass, size_dp: (f32, f32), rail_dp: f32) -> f32 
     }
 }
 
+pub fn host_avatar() -> Id {
+    Id::new("host-avatar")
+}
+
 pub struct Layout {
     pub class: SizeClass,
     pub size_dp: (f32, f32),
     pub rail_dp: f32,
+    pub avatar_dp: f32,
 }
 
 pub fn build(
@@ -127,7 +132,7 @@ pub fn build(
         controls(t, w);
         t.scroll(list()).expand();
         t.col().gap(Space::Md).pad(Space::Sm).align(Align::Stretch);
-        info(t, s);
+        info(t, s, l.avatar_dp);
         t.end();
         t.end();
         t.end();
@@ -233,7 +238,7 @@ fn status_text(s: &Stream) -> &'static str {
     }
 }
 
-fn info(t: &mut Tree, s: &Stream) {
+fn info(t: &mut Tree, s: &Stream, avatar_dp: f32) {
     t.label(s.display_title()).text_size(28.0).wrap_lines(3);
     t.row().gap(Space::Sm).align(Align::Center);
     t.badge(status_text(s));
@@ -250,7 +255,7 @@ fn info(t: &mut Tree, s: &Stream) {
     }
     t.end();
     t.row().gap(Space::Sm).align(Align::Center);
-    t.tile(&short(&s.host).chars().next().unwrap_or('?').to_string());
+    t.custom(host_avatar(), avatar_dp, avatar_dp);
     t.label(&short(&s.host)).expand();
     t.button(follow(), "Follow").disabled(true);
     t.end();

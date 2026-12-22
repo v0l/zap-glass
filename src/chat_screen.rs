@@ -11,7 +11,6 @@ use crate::zap::WEB_APP_SATS_PRESETS;
 pub const ZAP_SHEET_MAX_DP: f32 = 420.0;
 pub const SHEET_MARGIN_DP: f32 = 16.0;
 pub const BOTTOM_NAV_CLEARANCE_DP: f32 = 80.0;
-pub const AVATAR_DP: f32 = 32.0;
 pub const EMOJI_DP: f32 = 20.0;
 pub const EMOJI_ONLY_DP: f32 = 40.0;
 pub const QR_SIDE_DP: f32 = 220.0;
@@ -140,6 +139,7 @@ pub struct ChatScreen {
     pub signed_in: bool,
     pub wallet: bool,
     pub clear_composer: bool,
+    pub avatar_dp: f32,
     pub stick: bool,
     pub max_len: Option<usize>,
     pub last_rows: usize,
@@ -339,7 +339,7 @@ impl ChatScreen {
         let name = self.name(&m.pubkey);
         t.tile(&name.chars().next().map(String::from).unwrap_or_default())
             .id(avatar(i))
-            .size(AVATAR_DP, AVATAR_DP);
+            .size(self.avatar_dp, self.avatar_dp);
         t.col().expand().gap(Space::Xs).align(Align::Stretch);
         t.label(&name).role(Role::Hint).wrap_lines(1);
         self.body(t, i, &segs, big);

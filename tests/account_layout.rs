@@ -1,6 +1,6 @@
 use glass_bench::Rect;
 use glass_bench::check::{Labelled, outside, overlapping_pairs};
-use glass_bench::widgets::{FixedMeasure, Look};
+use glass_bench::widgets::FixedMeasure;
 use zap_glass::app::{App, StillView, scale_for};
 
 const SIZES: [(f32, f32); 4] = [
@@ -11,7 +11,7 @@ const SIZES: [(f32, f32); 4] = [
 ];
 
 fn app_at(w: f32, h: f32, view: StillView) -> App {
-    let mut app = App::new(Look::cinema(), scale_for(w, h, 1.0));
+    let mut app = App::new(zap_glass::theme::app_look(), scale_for(w, h, 1.0));
     app.show(view);
     let mut m = FixedMeasure::default();
     for _ in 0..4 {

@@ -26,7 +26,7 @@ default = []
 hwmedia = ["lumina-video-core/hwmedia"]
 
 [dependencies]
-glass_bench = { git = "https://github.com/v0l/glass_bench", rev = "ae62f641fffdfdac15e266aafe73a8c3e3745b59", features = ["bundled-fonts", "kit", "winit", "check", "toml"] }
+glass_bench = { git = "https://github.com/v0l/glass_bench", rev = "22e689013822453168c5efd5d16fa4bca9730536", features = ["bundled-fonts", "kit", "winit", "check", "toml"] }
 wgpu = { version = "30", default-features = false, features = ["std", "parking_lot", "wgsl", "vulkan", "metal", "dx12"] }
 winit = { version = "0.30", default-features = false, features = ["rwh_06", "x11", "wayland", "wayland-dlopen"] }
 pollster = "0.4"

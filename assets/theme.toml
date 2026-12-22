@@ -30,6 +30,27 @@ pill_gap = 8.0
 message_gap = 8.0
 toast_max_w = 360.0
 
+[tokens.header_bar]
+height = 56.0
+pad = 16.0
+gap = 12.0
+rule_width = 1.0
+rule_alpha = 0.12
+title_size = 20.0
+centre_max_w = 460.0
+
+[tokens.avatar]
+ring_width = 4.0
+gap = 0.0
+size = 32.0
+small_size = 28.0
+large_size = 132.0
+
+[tokens.segmented]
+mark_size = 20.0
+mark_gap = 2.0
+float_inset = 8.0
+
 [tokens.card]
 rest_shadow_alpha = 0.0
 focus_shadow_alpha = 0.0
