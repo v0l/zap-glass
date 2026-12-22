@@ -1,7 +1,7 @@
+use glass_bench::Rect;
 use glass_bench::check::{Labelled, outside, overlapping_pairs};
 use glass_bench::core::SizeClass;
-use glass_bench::widgets::{FixedMeasure, Look};
-use glass_bench::{Rect, Theme};
+use glass_bench::widgets::FixedMeasure;
 use zap_glass::app::{App, StillView, scale_for};
 use zap_glass::chat_screen::{list, zap_close, zap_pay};
 use zap_glass::model::{RawEvent, streams_from};
@@ -20,7 +20,7 @@ fn app_at(w: f32, h: f32, view: StillView) -> App {
         serde_json::from_str(include_str!("fixtures/live_events.json")).unwrap();
     let now = events.iter().map(|e| e.created_at).max().unwrap();
     let mut app = App::with_view(
-        Look::from_theme(Theme::zap_stream()),
+        zap_glass::theme::app_look(),
         scale_for(w, h, 1.0),
         Page::Stream(SAMPLE_STREAM_ID.to_string()),
         streams_from(&events),

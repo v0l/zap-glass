@@ -7,7 +7,7 @@ use glass_bench::core::input::Event;
 use glass_bench::core::nav::NavStack;
 use glass_bench::render::image_out::write_png;
 use glass_bench::widgets::{FrameInfo, Id, Look, Measurer, Query, Responses, Tree, Ui};
-use glass_bench::{Color, Gpu, Painter, Rect, Renderer, Scale, Theme};
+use glass_bench::{Color, Gpu, Painter, Rect, Renderer, Scale};
 
 use crate::account_screen::{AccountScreen, qr_node};
 use crate::chat::{ChatLog, Scope};
@@ -39,7 +39,7 @@ pub fn look_named(theme: &str) -> Look {
     match theme {
         "daylight" => Look::flat(),
         "cinema" => Look::cinema(),
-        _ => Look::from_theme(Theme::zap_stream()),
+        _ => crate::theme::app_look(),
     }
 }
 

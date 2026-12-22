@@ -30,6 +30,7 @@ pub mod screen;
 pub mod session;
 pub mod signer;
 pub mod stream_page;
+pub mod theme;
 pub mod vault;
 pub mod window;
 pub mod zap;
