@@ -311,3 +311,56 @@ fn every_page_stays_inside_the_window_with_no_overlap_and_touchable_controls_sig
         }
     }
 }
+
+#[test]
+fn the_featured_title_sits_over_the_image_and_the_watch_button_is_the_accent_part() {
+    for (w, h, _) in SIZES {
+        let app = app_with("home", w, h, None);
+        let f = rect(&app, featured());
+        let t = rect(&app, zap_glass::screen::featured_thumb());
+        assert!(t.h >= f.h - 0.5 && t.w >= f.w - 0.5, "{w}: {t:?} {f:?}");
+        if w >= 640.0 {
+            assert!(shown(&app, featured_watch()), "{w}");
+        }
+    }
+}
+
+#[test]
+fn the_zap_badge_is_painted_on_the_thumbnail_not_in_a_row_below() {
+    let app = app_with("home", 390.0, 844.0, None);
+    let hit = (0..400)
+        .find(|i| shown(&app, zap_badge_icon(*i)))
+        .expect("a zapped card");
+    let badge = rect(&app, zap_badge_icon(hit));
+    let thumb = rect(&app, zap_glass::screen::thumb(hit));
+    assert!(
+        (badge.y - thumb.y).abs() < 0.5 && (badge.h - thumb.h).abs() < 0.5,
+        "{badge:?} {thumb:?}"
+    );
+}
+
+#[test]
+fn the_header_has_a_login_button_signed_out_and_none_signed_in() {
+    for (w, h, _) in SIZES {
+        let out = app_with("home", w, h, None);
+        let b = rect(&out, zap_glass::screen::login_button());
+        let bar = rect(&out, top_bar());
+        assert!(b.w > 0.0 && b.right() <= bar.right() + 0.5, "{w}: {b:?} {bar:?}");
+        assert!(b.h >= MIN_TOUCH_DP - 0.5, "{w}: {b:?}");
+        let inn = app_with("home", w, h, Some(VIEWER));
+        assert!(!shown(&inn, zap_glass::screen::login_button()), "{w}");
+    }
+}
+
+#[test]
+fn the_scrolling_list_ends_above_the_bottom_bar_at_phone_width() {
+    for (w, h, class) in SIZES {
+        if class.side_nav() {
+            continue;
+        }
+        let app = app_with("home", w, h, None);
+        let list = rect(&app, list());
+        let bar = rect(&app, zap_glass::screen::nav());
+        assert!(list.bottom() <= bar.y + 0.5, "{w}: {list:?} {bar:?}");
+    }
+}

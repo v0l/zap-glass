@@ -425,6 +425,9 @@ impl Shell {
         if r.clicked(chip(0)) {
             self.page = Page::Streams;
         }
+        if r.clicked(login_button()) {
+            self.page = Page::Account;
+        }
         if r.clicked(search_go()) || r.clicked(menu()) {
             let text = q.field_text(search_field()).trim().to_string();
             if !text.is_empty() {
@@ -965,6 +968,9 @@ impl Shell {
         }
         t.field(search_field(), "Search").expand();
         t.button(search_go(), "Search");
+        if !view.social.signed_in {
+            t.button(login_button(), "Login");
+        }
         t.end();
     }
 
