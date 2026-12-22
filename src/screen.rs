@@ -25,12 +25,7 @@ pub const SEARCH_FLEX: f32 = 100.0;
 pub const TAB_NAMES: [&str; 4] = ["Streams", "Categories", "Go live", "You"];
 
 pub fn tab_marks() -> [Icon; 4] {
-    [
-        Icon::Signal,
-        Icon::Grid,
-        crate::theme::live_icon(),
-        crate::theme::user_icon(),
-    ]
+    [Dest::Streams, Dest::Categories, Dest::Live, Dest::Account].map(Dest::icon)
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -43,13 +38,26 @@ pub enum Dest {
     Account,
 }
 
-pub const NAV_ENTRIES: [(&str, Option<Icon>, Dest); 6] = [
-    ("Streams", Some(Icon::Signal), Dest::Streams),
-    ("Videos", Some(Icon::PlayCircle), Dest::Videos),
-    ("Shorts", Some(Icon::Film), Dest::Shorts),
-    ("Categories", Some(Icon::Grid), Dest::Categories),
-    ("Go live", None, Dest::Live),
-    ("You", None, Dest::Account),
+impl Dest {
+    pub fn icon(self) -> Icon {
+        match self {
+            Dest::Streams => Icon::Signal,
+            Dest::Videos => Icon::PlayCircle,
+            Dest::Shorts => Icon::Film,
+            Dest::Categories => Icon::Grid,
+            Dest::Live => crate::theme::live_icon(),
+            Dest::Account => crate::theme::user_icon(),
+        }
+    }
+}
+
+pub const NAV_ENTRIES: [(&str, Dest); 6] = [
+    ("Streams", Dest::Streams),
+    ("Videos", Dest::Videos),
+    ("Shorts", Dest::Shorts),
+    ("Categories", Dest::Categories),
+    ("Go live", Dest::Live),
+    ("You", Dest::Account),
 ];
 pub const FLYOUT_ENTRIES: usize = 4;
 pub const FLYOUT_WIDTH_DP: f32 = 280.0;
@@ -230,7 +238,6 @@ pub enum ThumbSource {
         ringed: bool,
     },
     Icon(Icon, bool),
-    Nothing,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -441,7 +448,7 @@ impl Shell {
         if r.cancelled(nav_dialog()) {
             self.flyout = false;
         }
-        for (i, (_, _, dest)) in NAV_ENTRIES.iter().enumerate() {
+        for (i, (_, dest)) in NAV_ENTRIES.iter().enumerate() {
             if r.clicked(nav_entry(i)) {
                 self.page = Page::of(*dest);
                 self.flyout = false;
@@ -1073,7 +1080,7 @@ impl Shell {
             thumbs.push(
                 Thumb::new(
                     go_live_icon(),
-                    ThumbSource::Icon(crate::theme::live_icon(), false),
+                    ThumbSource::Icon(Dest::Live.icon(), false),
                     None,
                 )
                 .layer(ThumbLayer::Pinned),
@@ -1117,7 +1124,7 @@ impl Shell {
         thumbs: &mut Vec<Thumb>,
     ) {
         let here = view.page.dest();
-        for (i, (name, icon, dest)) in NAV_ENTRIES.iter().enumerate().take(count) {
+        for (i, (name, dest)) in NAV_ENTRIES.iter().enumerate().take(count) {
             let row = t
                 .list_row(nav_entry(i))
                 .min_h(NAV_ROW_DP)
@@ -1127,10 +1134,7 @@ impl Shell {
                 row.default_focus();
             }
             t.custom(nav_icon(i), NAV_ICON_DP, NAV_ICON_DP);
-            let source = match icon {
-                Some(icon) => ThumbSource::Icon(*icon, *dest == here),
-                None => ThumbSource::Nothing,
-            };
+            let source = ThumbSource::Icon(dest.icon(), *dest == here);
             thumbs.push(Thumb::new(nav_icon(i), source, None).layer(layer));
             t.label(name).wrap_lines(1).expand();
             t.end();

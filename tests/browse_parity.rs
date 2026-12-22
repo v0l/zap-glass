@@ -191,11 +191,9 @@ fn videos_and_shorts_have_nav_entries_with_icons_on_every_size_class() {
     for (w, h, class) in SIZES {
         let app = app_with("home", w, h, None);
         if class.side_nav() {
-            for (i, (name, icon, _)) in NAV_ENTRIES.iter().enumerate() {
+            for (i, (name, _)) in NAV_ENTRIES.iter().enumerate() {
                 assert!(shown(&app, nav_entry(i)), "{name} missing at {w}");
-                if icon.is_some() {
-                    assert!(shown(&app, nav_icon(i)), "{name} icon missing at {w}");
-                }
+                assert!(shown(&app, nav_icon(i)), "{name} icon missing at {w}");
             }
         } else {
             assert!(shown(&app, hamburger()), "no hamburger at {w}");

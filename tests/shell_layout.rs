@@ -2,10 +2,20 @@ use glass_bench::Rect;
 use glass_bench::check::{Labelled, outside, overlapping_pairs, tap_target_ok};
 use glass_bench::core::SizeClass;
 use glass_bench::core::scale::MIN_TOUCH_DP;
-use glass_bench::widgets::{FixedMeasure, Id};
+use glass_bench::widgets::{DrawOp, FixedMeasure, Id, Kind};
 use zap_glass::app::{App, scale_for};
 use zap_glass::model::{RawEvent, streams_from};
-use zap_glass::screen::{PAGE_NAMES, Page, card, list, nav, sample_arg, top_bar};
+use zap_glass::screen::{
+    NAV_ENTRIES, PAGE_NAMES, Page, ThumbSource, card, list, nav, nav_entry, nav_icon, sample_arg,
+    top_bar,
+};
+
+const CHECKED_SIZES: [(f32, f32); 4] = [
+    (390.0, 844.0),
+    (412.0, 900.0),
+    (1280.0, 800.0),
+    (1920.0, 1080.0),
+];
 
 const WIDTHS: [(f32, f32, SizeClass); 6] = [
     (390.0, 844.0, SizeClass::Compact),
@@ -16,9 +26,12 @@ const WIDTHS: [(f32, f32, SizeClass); 6] = [
     (2560.0, 1440.0, SizeClass::Huge),
 ];
 
+fn fixture_events() -> Vec<RawEvent> {
+    serde_json::from_str(include_str!("fixtures/live_events.json")).unwrap()
+}
+
 fn app_at(name: &str, w: f32, h: f32) -> App {
-    let events: Vec<RawEvent> =
-        serde_json::from_str(include_str!("fixtures/live_events.json")).unwrap();
+    let events = fixture_events();
     let now = events.iter().map(|e| e.created_at).max().unwrap();
     let page = Page::parse(name, sample_arg(name)).unwrap();
     let mut app = App::with_view(
@@ -76,6 +89,129 @@ fn every_control_is_inside_the_window_and_none_overlap() {
             );
         }
     }
+}
+
+#[test]
+fn every_nav_entry_has_an_icon_that_paints() {
+    for (w, h) in CHECKED_SIZES {
+        let app = app_at("home", w, h);
+        if !app.class().side_nav() {
+            continue;
+        }
+        for (i, entry) in NAV_ENTRIES.iter().enumerate() {
+            let name = entry.0;
+            assert!(rect(&app, nav_entry(i)).w > 0.0, "{name} row {w}");
+            let icon = rect(&app, nav_icon(i));
+            assert!(icon.w > 0.0 && icon.h > 0.0, "{name} icon rect {w}");
+            let thumb = app.thumbs.iter().find(|t| t.id == nav_icon(i));
+            assert!(
+                matches!(thumb.map(|t| &t.source), Some(ThumbSource::Icon(..))),
+                "{name} icon paints nothing at {w}"
+            );
+        }
+    }
+}
+
+fn painted_texts(app: &mut App, w: f32, h: f32) -> Vec<(String, f32, f32, f32)> {
+    app.paint(w, h, None);
+    app.ui
+        .ops
+        .iter()
+        .filter_map(|op| match op {
+            DrawOp::Text { x, y, s, style } => {
+                let text = &app.ui.ops_text[s.0 as usize..(s.0 + s.1) as usize];
+                Some((text.to_string(), *x, *y, style.size))
+            }
+            _ => None,
+        })
+        .collect()
+}
+
+fn title_of(name: &str) -> String {
+    match name {
+        "home" | "streams" => "Live".to_string(),
+        "category" => "Music".to_string(),
+        "tag" => "#music".to_string(),
+        "search" => "Results for radio".to_string(),
+        "account" => "Account".to_string(),
+        "live" => "Go live".to_string(),
+        "videos" => "Videos".to_string(),
+        "shorts" => "Shorts".to_string(),
+        "stream" => {
+            let id = sample_arg(name).unwrap();
+            let streams = streams_from(&fixture_events());
+            let stream = streams.iter().find(|s| s.id == id).unwrap();
+            stream.display_title().to_string()
+        }
+        other => panic!("no title known for page {other}"),
+    }
+}
+
+fn assert_title_lines_up(app: &mut App, title: &str, what: &str, w: f32, h: f32) {
+    let texts = painted_texts(app, w, h);
+    let top = rect(app, top_bar()).bottom();
+    let side = app.class().side_nav();
+    let left = if side { rect(app, nav()).right() } else { 0.0 };
+    let bottom = if side { h } else { rect(app, nav()).y };
+    let inside = |x: f32, y: f32| x >= left && x < w && y >= top && y < bottom;
+    let (_, title_x, title_y, _) = texts
+        .iter()
+        .filter(|(t, x, y, _)| t == title && inside(*x, *y))
+        .max_by(|a, b| a.3.total_cmp(&b.3))
+        .unwrap_or_else(|| panic!("{what} {w}: no title {title:?} painted in {texts:?}"));
+    let video = zap_glass::stream_page::video_area();
+    let content = texts
+        .iter()
+        .filter(|(t, x, y, _)| !(t == title && y == title_y) && inside(*x, *y))
+        .map(|(_, x, _, _)| *x)
+        .chain(
+            app.ui
+                .tree
+                .nodes
+                .iter()
+                .filter(|n| {
+                    n.focusable()
+                        || n.surface.is_some()
+                        || matches!(n.kind, Kind::Custom | Kind::Field)
+                })
+                .filter(|n| n.id != video && n.id != nav())
+                .filter(|n| n.rect.w > 0.0 && inside(n.rect.x, n.rect.y))
+                .map(|n| n.rect.x),
+        )
+        .fold(f32::INFINITY, f32::min);
+    assert!(
+        (title_x - content).abs() < 0.5,
+        "{what} {w}x{h}: title at {title_x}, content at {content}"
+    );
+}
+
+#[test]
+fn every_page_title_starts_at_the_content_left_edge() {
+    let mut wrong = Vec::new();
+    let pages = PAGE_NAMES
+        .iter()
+        .map(|name| (*name, sample_arg(name)))
+        .chain([("category", None)]);
+    for (name, arg) in pages {
+        for (w, h) in CHECKED_SIZES {
+            let mut app = app_at(name, w, h);
+            let title = if name == "category" && arg.is_none() {
+                app.open(Page::CategoryIndex);
+                app.frame(&[], 1.0 / 60.0, &mut FixedMeasure::default());
+                app.frame(&[], 1.0 / 60.0, &mut FixedMeasure::default());
+                "Categories".to_string()
+            } else {
+                title_of(name)
+            };
+            let checked = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                assert_title_lines_up(&mut app, &title, name, w, h)
+            }));
+            if checked.is_err() {
+                wrong.push(format!("{name} {w}"));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:?}");
 }
 
 #[test]

@@ -732,7 +732,6 @@ impl App {
             let radius = theme.radii.card * k;
             p.push_clip(Rect::new(clip.x * k, clip.y * k, clip.w * k, clip.h * k));
             match &th.source {
-                ThumbSource::Nothing => {}
                 ThumbSource::Icon(which, lit) => {
                     let color = if *lit { theme.accent } else { theme.paper };
                     glass_bench::ui::icon_fit(p, area, *which, color);
