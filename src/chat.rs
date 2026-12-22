@@ -725,6 +725,36 @@ pub fn sample_events(scope: &Scope) -> Vec<RawEvent> {
     out
 }
 
+fn link_mentions(content: &str) -> (String, Vec<String>) {
+    let mut out = String::new();
+    let mut mentioned: Vec<String> = Vec::new();
+    let mut rest = content;
+    while let Some(at) = rest.find('@') {
+        out.push_str(&rest[..at]);
+        rest = &rest[at + 1..];
+        let len = rest
+            .find(|c: char| !(c.is_ascii_lowercase() || c.is_ascii_digit()))
+            .unwrap_or(rest.len());
+        let pubkey = match Nip19::from_bech32(&rest[..len]) {
+            Ok(Nip19::Pubkey(p)) => Some(p.to_hex()),
+            Ok(Nip19::Profile(p)) => Some(p.public_key.to_hex()),
+            Ok(Nip19::EventId(_) | Nip19::Event(_) | Nip19::Coordinate(_)) => None,
+            _ => {
+                out.push('@');
+                continue;
+            }
+        };
+        if let Some(p) = pubkey
+            && !mentioned.contains(&p)
+        {
+            mentioned.push(p);
+        }
+        out.push_str("nostr:");
+    }
+    out.push_str(rest);
+    (out, mentioned)
+}
+
 pub fn message_builder(
     scope: &Scope,
     content: &str,
@@ -736,6 +766,10 @@ pub fn message_builder(
         "",
         "root",
     ])?];
+    let (content, mentioned) = link_mentions(content);
+    for pubkey in mentioned {
+        tags.push(nostr::event::Tag::parse(["p", pubkey.as_str()])?);
+    }
     for (name, url) in emoji {
         if content.contains(&format!(":{name}:")) {
             tags.push(nostr::event::Tag::parse([
