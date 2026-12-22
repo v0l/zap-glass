@@ -99,7 +99,19 @@ impl ImageStore {
     }
 
     pub fn texture(&mut self, r: &mut Renderer, url: &str) -> Option<CachedTexture> {
-        let k = key(url);
+        let side = r.gpu.device.limits().max_texture_dimension_2d;
+        self.texture_within(r, url, side)
+    }
+
+    pub fn texture_within(
+        &mut self,
+        r: &mut Renderer,
+        url: &str,
+        wanted_side: u32,
+    ) -> Option<CachedTexture> {
+        let device_side = r.gpu.device.limits().max_texture_dimension_2d;
+        let side = wanted_side.clamp(1, device_side);
+        let k = key(url) ^ (side as u64).wrapping_mul(0x9e37_79b9_7f4a_7c15);
         if let Some(t) = self.cache.get(k) {
             return Some(t);
         }
@@ -108,7 +120,6 @@ impl ImageStore {
         }
         let path = self.dir.join(file_name(url));
         let bytes = std::fs::read(&path).ok()?;
-        let side = r.gpu.device.limits().max_texture_dimension_2d;
         match decode(&bytes, side) {
             Ok(d) => self.cache.insert(r, k, d.w, d.h, &d.rgba),
             Err(e) => {

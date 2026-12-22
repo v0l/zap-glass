@@ -182,6 +182,10 @@ pub fn request_amount_msat(receipt: &RawEvent) -> Option<u64> {
         .ok()
 }
 
+pub fn is_receipt(e: &RawEvent) -> bool {
+    e.kind == ZAP_RECEIPT_KIND
+}
+
 pub fn zap_total_sats(receipts: &[RawEvent]) -> u64 {
     let mut seen: HashSet<&str> = HashSet::new();
     let msat = receipts
@@ -235,6 +239,23 @@ pub fn parse_zap(e: &RawEvent) -> Option<Zap> {
         amount_msat,
         message: request.content.clone(),
         goal: false,
+    })
+}
+
+pub fn parse_person(e: &RawEvent) -> Option<Person> {
+    if e.kind != 0 {
+        return None;
+    }
+    let m = nostr::nips::nip01::Metadata::from_json(&e.content).ok()?;
+    let name = m
+        .display_name
+        .filter(|n| !n.trim().is_empty())
+        .or(m.name)
+        .unwrap_or_default();
+    Some(Person {
+        name,
+        picture: m.picture.filter(|p| safe_image_url(p)),
+        lud16: m.lud16,
     })
 }
 
@@ -473,25 +494,10 @@ impl ChatLog {
         {
             return false;
         }
-        let Ok(m) = nostr::nips::nip01::Metadata::from_json(&e.content) else {
+        let Some(person) = parse_person(e) else {
             return false;
         };
-        let name = m
-            .display_name
-            .filter(|n| !n.trim().is_empty())
-            .or(m.name)
-            .unwrap_or_default();
-        self.people.insert(
-            e.pubkey.clone(),
-            (
-                e.created_at,
-                Person {
-                    name,
-                    picture: m.picture.filter(|p| safe_image_url(p)),
-                    lud16: m.lud16,
-                },
-            ),
-        );
+        self.people.insert(e.pubkey.clone(), (e.created_at, person));
         true
     }
 

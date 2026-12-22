@@ -4,6 +4,7 @@ pub mod account_screen;
 pub mod android;
 pub mod app;
 pub mod auth;
+pub mod browse;
 pub mod chat;
 pub mod chat_cli;
 pub mod chat_net;

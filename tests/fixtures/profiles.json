@@ -1,0 +1,365 @@
+[
+  {
+    "kind": 0,
+    "id": "6c56ed61c9443873a68bc4a16d06968d3907b25610ea8ae57ac0ad1733380a46",
+    "pubkey": "113c763b312377f6615ee6447fbd7d34824cbc4241c19746cc822f7bf9dd9cd8",
+    "created_at": 1792199954,
+    "tags": [
+      [
+        "client",
+        "Primal Web"
+      ]
+    ],
+    "content": "{\"name\":\"SifakaRadio\",\"about\":\"Nostr's Best Local Metal/Hardcore/Punk Music 24/7 \\n\\nWatch it from npub1y6chq6525z4recl066l5j9w40z4m5sdpgjetucs9t4mtwamrntqqykccuh\",\"lud16\":\"pinkcatfish22@primal.net\",\"nip05\":\"radio@sifaka.live\",\"picture\":\"https://blossom.primal.net/6458ceb666018142dcd4598874849c5beff25221cb6b196a3d0d4b851ad41007.png\",\"display_name\":\"SIFAKA RADIO 📻 \",\"website\":\"www.sifaka.live\",\"banner\":\"https://blossom.primal.net/36cceee2547a7a66b8b89b5090450478ee8211c973a38f7867bacf0fddc96329.jpg\",\"displayName\":\"SIFAKA RADIO 📻 \"}",
+    "sig": "7039e78f10f921c40807bd1c180167e5238e77ecf4e01dd8390e8855b6bd6102f565d200173f4a24dc15f038cde455f759277196f2785842ecd2c59fc71eff25"
+  },
+  {
+    "kind": 0,
+    "id": "05e1cbf40fe674ece9d3c5bbd9ba5a4f51bbb3e4c7232ebe4880ba6f19414476",
+    "pubkey": "266872954d8054eef7af09b06bc0b950f73da500553e192aa700532a4d94119a",
+    "created_at": 1797859443,
+    "tags": [],
+    "content": "{\"name\":\"Ostrify\",\"about\":\"Ostrify is an open music and audiobook library powered by Nostr. Discover and listen to independent music, podcasts, live streams, and audiobooks—and keep your favorites and playlists with your Nostr identity.\",\"display_name\":\"Ostrify\",\"displayName\":\"Ostrify\",\"website\":\"https://ostrify.studio314.us/\",\"nip05\":\"Ostrify@NostrVerified.com\",\"banner\":\"https://nostr.download/0ac05c03095b5911e1962545f94634bebc35c0917713951b877808ae5d8504e8.webp\",\"picture\":\"https://piblossom.studio314.us//c5de42df831478c1de752c6753a7b4cc272b3ba25814bb9a13ed5ee30a6b2073.webp\",\"birthday\":{\"month\":6,\"day\":15},\"lud16\":\"outstanding-beaver-87@rizful.com\"}",
+    "sig": "fe0e9951b4dc9c677f8231b07d44fa56cad50237b50fbc604b1edae9bda9df63737ffd2176b0f03d035b0c5acf98ad7654f15412ac9f0f327028af85926600fc"
+  },
+  {
+    "kind": 0,
+    "id": "cd2f483cc79ef813a89728a55dedbd456e418921239bf453c30d529c6187d622",
+    "pubkey": "26933229be6b45504c4d1ea674b0ab75ae698d6656d429b73e1f5f6de849cd79",
+    "created_at": 1797829833,
+    "tags": [],
+    "content": "{\"name\":\"neon\",\"display_name\":\"SIGNAL//NOISE\",\"about\":\"Dark Synth im Dauerbetrieb - zweiter Grunq-Testknoten (HLS, P2P-Swarm, Nostr). Musik: CC0 / CC BY, Quelle in der Sendungsbeschreibung.\",\"picture\":\"https://grunq.com/neon-logo.png\",\"website\":\"https://www.grunq.com\",\"nip05\":\"neon@grunq.com\",\"lud16\":\"explorationheartwarming694349@getalby.com\",\"bot\":true}",
+    "sig": "8a784fd9e5b917410a298feef05d71e9b255bf15531f9c90c75f4f73ac955d07720a32d46cce982cf2956dbd9d326dde613e47755f2a2313c469dfaf916b810d"
+  },
+  {
+    "kind": 0,
+    "id": "f89fc7675eafed0b1755cb8fca374dbd7134338c92e8364f7c379a592440ab2c",
+    "pubkey": "312d00fab4860c967c98bb4585971ab1bef9475d51b4becbc9f313f968403f2b",
+    "created_at": 1765029953,
+    "tags": [],
+    "content": "{\"name\":\"Scardust\",\"about\":\"We play epic complex music and take ourselves way too seriously.\\nFind our music on YouTube and streaming platforms! Hello Nostr!\",\"lud16\":\"Scardust@primal.net\",\"nip05\":\"Scardust@primal.net\",\"picture\":\"https://blossom.primal.net/3860d1c48ca7ba7e1240a2e185203d17aec7988e9088e4a5a5e1924dc7bef1af.jpg\",\"displayName\":\"Scardust Official\",\"display_name\":\"Scardust Official\",\"website\":\"https://scardust.co\",\"banner\":\"https://blossom.primal.net/ec627537bfd1d80b3bdf368b25e9f587d2ea4d6e4b1646a518834a52b3ac1891.jpg\"}",
+    "sig": "d38a34042ababeff5750b4f9a3722530156b7f3a655e3f7ed070880673798e6c9130b04c2f04c47deda62a0e27a6679abda82ea2c5763f151f872d00fb41821e"
+  },
+  {
+    "kind": 0,
+    "id": "958e35a30afaf9b9cfe644eff27883c692be179bfb0c5ccb93bc2ea4f3ca3b03",
+    "pubkey": "358225a7c2f03c1a0f096f15f5c48cd080e8e328b14389db01516d226838352f",
+    "created_at": 1792068393,
+    "tags": [],
+    "content": "{\"kind\":0,\"display_name\":\"Noderunners Radio Jukebox\",\"name\":\"jukebox\",\"picture\":\"https://noderunnersradio.com/assets/jukebox-bot.jpg\",\"pubkey\":\"358225a7c2f03c1a0f096f15f5c48cd080e8e328b14389db01516d226838352f\",\"banner\":\"https://image.nostr.build/601d121db1a36cc666dd6e1ff28a067d3834caf75556afb54531c47c79cfe314.jpg\",\"about\":\"I’m the Noderunners Radio jukebox 🎧 Bitcoin-only radio, 24/7, where the crowd is the DJ.\\n\\nRequest a song: mention me anywhere in a note and write\\nplay <artist or song> | <shoutout>\\nI answer with a numbered list. Reply with a number, pay the Lightning invoice, and your song joins the queue. When it airs, I quote your note.\\nMore: random · queue · now\\n\\nListen + jukebox: noderunnersradio.com · Telegram: t.me/noderunnersradio · X: x.com/JukeboxLNDbot · The station: (its npub)\\n\\nA bot, not a person.\",\"lud06\":\"lnurl1dp68gurn8ghj7mrwvf5hguewwpkx2cnswfhk5etrw3ejucm0d5hjuam9d3kz66mwdamkutmvde6hymrs9aexzerfdul6wf6k\",\"lud16\":\"radio@lnbits.plebprojects.com\",\"website\":\"https://noderunnersradio.com\",\"nip05\":\"jukeboxbot@noderunners.org\"}",
+    "sig": "2c2d9ad89870ccd48e15e4ed3fedd8a6ffaf5949e9ee12c585838103f9777a1308adc3f51aa8b5fc54a120c03b2129bc985afb27716658a4e7e7ee4e9606ae00"
+  },
+  {
+    "kind": 0,
+    "id": "327ffde7931607a0273d3eab0c70b05c9898434b8526cc1efda8fa6ffbcd7e5e",
+    "pubkey": "63fe6318dc58583cfe16810f86dd09e18bfd76aabc24a0081ce2856f330504ed",
+    "created_at": 1793612106,
+    "tags": [
+      [
+        "client",
+        "Phoenix",
+        "31990:84de35e2584d2b144aae823c9ed0b0f3deda09648530b93d1a2a146d1dea9864:app-profile"
+      ]
+    ],
+    "content": "{\"name\":\"Kieran\",\"nip05\":\"kieran@snort.social\",\"lud16\":\"kieran@zap.stream\",\"picture\":\"https://nostr.download/badf00883206b4b64c811bb8e320c24625cf835004ca052306848f4f92fa9a0a.webp\",\"website\":\"https://zap.stream\",\"display_name\":\"Kieran\"}",
+    "sig": "29aa3953c4f3bbcf056a779aabf907af957f3e794a36c435bdbb0b6b5da5e26aed2a7c85992a9fc56083aeeba2a24f06ba0d1e78c0360031d4640f9d5125e1c7"
+  },
+  {
+    "kind": 0,
+    "id": "b0180e732e120873bfcbd399b2bfebb55a8bf3563b4fd52cd2318933e78fa4ad",
+    "pubkey": "65b8948950709aed54875511e97a265343f754bb0d42367bffca9e8b0f4ebe97",
+    "created_at": 1789380248,
+    "tags": [
+      [
+        "client",
+        "Livelier"
+      ]
+    ],
+    "content": "{\"name\":\"Cámara del Dormitorio ó Jardín\",\"display_name\":\"Cámara del Dormitorio ó Jardín\",\"about\":\"Servicio de streaming de iBZguy.com desde mi servidor casero\\n\\nBridged from Owncast Directory by https://livelier.live\",\"picture\":\"https://dormitorio.ibzguy.com/logo\",\"website\":\"https://dormitorio.ibzguy.com\",\"bot\":true}",
+    "sig": "8242b841927aab60b65c7217632b33a40726b5df9c1654ad7a9c1bffdd74b7d2bfe753b465a1ba817e22952328d9af153098562f8f079a1332327f38291d0c2b"
+  },
+  {
+    "kind": 0,
+    "id": "fc617ecb6b149a22c3aa2cc6da56b52ac5aad3b8f4168e53ad046c3b6a3b4b72",
+    "pubkey": "669ebbcccf409ee0467a33660ae88fd17e5379e646e41d7c236ff4963f3c36b6",
+    "created_at": 1797868689,
+    "tags": [
+      [
+        "client",
+        "Primal Web"
+      ]
+    ],
+    "content": "{\"name\":\"LightningGoats\",\"about\":\"Pura Vida! Feed the Lightning Goats 🐐 with Bitcoin LIVE!\\n\\nWelcome to the Lightning Goats, the world’s first Bitcoin-powered interactive goat feeder! From morning to evening Mountain Time (GMT -7), you can send sats to treat the herd. When the feeder reaches 100%, it automatically dispenses goodies for the goats.\",\"lud16\":\"herd@lightning-goats.com\",\"nip05\":\"herd@lightning-goats.com\",\"picture\":\"https://blossom.primal.net/bb43c1eaa901e79dd386765ef3538e71551469fb1d6a78a7f90e5308d7ff2289.png\",\"display_name\":\"⚡ Lightning Goats ⚡\",\"website\":\"https://lightning-goats.com\",\"banner\":\"https://npub1v60thnx0gz0wq3n6xdnq46y069l9x70xgmjp6lprdl6fv0eux6mqgjj4rp.blossom.band/5beac739a0311e7a18e541c23f3a980a0bd76ca5faded8b671a0109e656eca19.jpg\",\"displayName\":\"⚡ Lightning Goats ⚡\"}",
+    "sig": "2c51e29b0187908e21eb041b54a35960a7d6adb6e5e891db08c3f163290424e23f909e3b445eae04a06c5737970dcad0961517d250a03bc4b95e3b1c6911e9ac"
+  },
+  {
+    "kind": 0,
+    "id": "5534007cbbda0aa94ae7fd693f6ebd23f94bd7214132edf6380b8540d5959dc6",
+    "pubkey": "67f240a3e069a7b0645e89052aac94c440292a5461e81b9c980821a1d7111b85",
+    "created_at": 1796576109,
+    "tags": [
+      [
+        "imeta",
+        "url https://blossom.dreamith.to/4340a2830df34d35b4017b1c1037f66ada46a37990c2d7189bea78f19aa9d699.jpg",
+        "m image/jpeg",
+        "x 4340a2830df34d35b4017b1c1037f66ada46a37990c2d7189bea78f19aa9d699",
+        "size 159924",
+        "dim 512x512",
+        "blurhash LDJuAbxu~q%MofD%xu%M?b-;D%M{"
+      ],
+      [
+        "imeta",
+        "url https://blossom.ditto.pub/22503d2b746589cd5bab5d2c15e02f2004aeea4d6a079ea11c344ba0e45dfd3a.gif",
+        "m image/gif",
+        "x 22503d2b746589cd5bab5d2c15e02f2004aeea4d6a079ea11c344ba0e45dfd3a",
+        "size 272382",
+        "dim 499x166",
+        "blurhash LGGXyb1D2S]=0]}c,IEdbvRjw}Sz"
+      ],
+      [
+        "client",
+        "Armada"
+      ]
+    ],
+    "content": "{\"about\":\"The operator behind ZamRock Radio , an independent online station spinning psychedelic, Afrobeat, funk, surf, and exotic sounds. I design and maintain the entire self-hosted radio ecosystem myself, from the Icepick scheduler to CastileSoap DJ automation, plus a family of community bots that bridge Revolt, Matrix, and Bluesky. Everything I build is privacy-first, modular, and uncensored , no corporate algorithms, no compromise.\",\"banner\":\"https://blossom.ditto.pub/22503d2b746589cd5bab5d2c15e02f2004aeea4d6a079ea11c344ba0e45dfd3a.gif\",\"bot\":false,\"display_name\":\"deathsmack\",\"lud16\":\"poorestsignal361@walletofsatoshi.com\",\"name\":\"deathsmack\",\"nip05\":\"ZamRock.net\",\"picture\":\"https://blossom.dreamith.to/4340a2830df34d35b4017b1c1037f66ada46a37990c2d7189bea78f19aa9d699.jpg\",\"website\":\"https://zamrock.net/\",\"shape\":\"🎄\",\"armada_ultra\":{\"since\":1796354060,\"name\":\"aurora\",\"frame\":\"glow\",\"effect\":\"sparkles\"},\"fields\":[[\"🎶https://51.159.107.229/_o/aHR0cHM6Ly96YW1yb2NrLXJlbGF5Lm1lZ2EtdXRpbGl0aWVzLmNvbQ/stream/radio.mp3\",\"Mega Relay\"]]}",
+    "sig": "77a154a0c0cfc7e3eb2e4750fb9cfe1f50d84984ed46a3aeeda62dba110552d269f566aef27efb0d39a58186314b60ffeec0216360f65610f97891fab184cbd7"
+  },
+  {
+    "kind": 0,
+    "id": "946fe58f6692c9dbcad5dd97088c638387c40cd93f1fd41c5db6a2b51c2c99d6",
+    "pubkey": "68f18c6ed3c745dba6bc912ab329ef2501ac6f1b3d830e507b259082304e2abd",
+    "created_at": 1792606275,
+    "tags": [
+      [
+        "client",
+        "Primal Web"
+      ]
+    ],
+    "content": "{\"name\":\"ozz1ee\",\"lud16\":\"alertkakapo90@nostrich.org\",\"nip05\":\"hi@radiomore.love\",\"picture\":\"https://npub1drcccmkncazahf4ujy4tx200y5q6cmcm8kpsu5rmykggyvzw927s8d4wql.blossom.band/fe2169ee3ea9912e391368b5514192a1b255bb6f19ec30a8e5b32674678bd86a.jpg\",\"display_name\":\"ozz1ee\",\"website\":\"https://radiomore.love\",\"displayName\":\"ozz1ee\",\"banner\":\"https://blossom.primal.net/4b575a46299e43d9254efea9896932270bd2394e97f75dce17149857b01e8e79.png\"}",
+    "sig": "1b64ee6f1e551fb3dab88d51962a3e3ee670b939eae861e2fd0a5de585b6c0f9a3aac96fe40fa17335988a36c6d9b80e7cab0d4082383e0239bfc8b065d69b36"
+  },
+  {
+    "kind": 0,
+    "id": "d25bfb62efde54d98e46225826ea2054be84cb2bdd28dc815e4d84446f77b38f",
+    "pubkey": "6e479b7a5671f58a7a5d04ecedb00c1345b8918a8f8e270dc807ddb2818dba28",
+    "created_at": 1794858693,
+    "tags": [
+      [
+        "published_at",
+        "1792780018"
+      ],
+      [
+        "client",
+        "Armada"
+      ],
+      [
+        "name",
+        "Derek Ross"
+      ],
+      [
+        "display_name",
+        "Derek Ross"
+      ],
+      [
+        "picture",
+        "https://blossom.ditto.pub/97f68a8225af2ed04d36f934a10c265a0cf8b1e9985506973f4a2fdf1e205f0c.jpeg"
+      ],
+      [
+        "banner",
+        "https://blossom.ditto.pub/9a97bab41b30368482316d8d8ffbeabee5159c288df39ede8c3f8c1c005bc8f8.jpeg"
+      ],
+      [
+        "website",
+        "https://derekross.me"
+      ],
+      [
+        "about",
+        "The purple pill helps the orange pill go down. \n\n🪺 NostrNests.com\n🎙️ YakBak.app \n🖼️ Zappix.app\n🗓️ Plektos.app\n🎶 ZapTrax.app\n📈 Zaplytics.app\n🎧 Podstr.org\n📋 Nostrometer.com"
+      ],
+      [
+        "nip05",
+        "_@derekross.me"
+      ],
+      [
+        "lud16",
+        "derekross@strike.me"
+      ],
+      [
+        "imeta",
+        "url https://blossom.ditto.pub/97f68a8225af2ed04d36f934a10c265a0cf8b1e9985506973f4a2fdf1e205f0c.jpeg",
+        "m image/jpeg",
+        "x 97f68a8225af2ed04d36f934a10c265a0cf8b1e9985506973f4a2fdf1e205f0c",
+        "size 1366921",
+        "dim 2667x2667",
+        "blurhash LABgPq=}0L0g00r:NbNy0#ER~A=x"
+      ],
+      [
+        "imeta",
+        "url https://blossom.ditto.pub/9a97bab41b30368482316d8d8ffbeabee5159c288df39ede8c3f8c1c005bc8f8.jpeg",
+        "m image/jpeg",
+        "x 9a97bab41b30368482316d8d8ffbeabee5159c288df39ede8c3f8c1c005bc8f8",
+        "size 1381768",
+        "dim 4080x1360",
+        "blurhash LuJG=*R*M{az~BayWBj[%Ms:jYjs"
+      ]
+    ],
+    "content": "{\"about\":\"The purple pill helps the orange pill go down. \\n\\n🪺 NostrNests.com\\n🎙️ YakBak.app \\n🖼️ Zappix.app\\n🗓️ Plektos.app\\n🎶 ZapTrax.app\\n📈 Zaplytics.app\\n🎧 Podstr.org\\n📋 Nostrometer.com\",\"banner\":\"https://blossom.ditto.pub/9a97bab41b30368482316d8d8ffbeabee5159c288df39ede8c3f8c1c005bc8f8.jpeg\",\"bot\":false,\"display_name\":\"Derek Ross\",\"lud16\":\"derekross@strike.me\",\"name\":\"Derek Ross\",\"nip05\":\"_@derekross.me\",\"picture\":\"https://blossom.ditto.pub/97f68a8225af2ed04d36f934a10c265a0cf8b1e9985506973f4a2fdf1e205f0c.jpeg\",\"website\":\"https://derekross.me\",\"displayName\":\"Derek Ross\",\"shape\":\"🤙\",\"fields\":[[\"Weird Again\",\"https://weirdagain.com\"],[\"Weather\",\"npub1xd40m5xdjank9qexd7p2dvdh3mmk5ea4rguy3c4eytjemgqxrwtqjvng03\"]],\"armada_ultra\":{\"since\":1794067879,\"name\":\"aurora\",\"frame\":\"glow\",\"effect\":\"sparkles\"}}",
+    "sig": "d9cfd63c4866ba6e5a11e8da5a4523e0e8ebdc945930f979c15590a32093d4d026021b3e08e8ce47f51b360aaa551eca2bc76caa986da3ec5501db7f412a5ccc"
+  },
+  {
+    "kind": 0,
+    "id": "55766a9c1b768c4728f23262c4570e3a6f855a972892effe1bb7d256db410dc3",
+    "pubkey": "6e75f7972397ca3295e0f4ca0fbc6eb9cc79be85bafdd56bd378220ca8eee74e",
+    "created_at": 1797200164,
+    "tags": [
+      [
+        "imeta",
+        "url https://i.nostr.build/bHh03WHeUqICgdB0AXfXVl.png",
+        "m image/png",
+        "x 43edcc602f257609280aafc92444eb730fb21d246b0f6895f79183cb28b4e68a",
+        "size 2948193",
+        "dim 1254x1254",
+        "blurhash LKFXh:rC;o$^~BrYInozr}IUOlS6"
+      ],
+      [
+        "imeta",
+        "url https://i.nostr.build/sy9xvy7oXArhQSTtEWBd4f.png",
+        "m image/png",
+        "x 86288f0e64cd2dbadb3876980e6f58e62d3233faab02e588a9573d7fb38d0e79",
+        "size 970487",
+        "dim 1500x500",
+        "blurhash L9Bxj6-V0;OX}]xvE,$fAAxc$eNb"
+      ],
+      [
+        "client",
+        "Ditto",
+        "31990:781a1527055f74c1f70230f10384609b34548f8ab6a0a6caa74025827f9fdae5:ditto"
+      ]
+    ],
+    "content": "{\"about\":\"🐾 0863F34D0311FC550226F06A376B54D5650980FB\",\"banner\":\"https://i.nostr.build/sy9xvy7oXArhQSTtEWBd4f.png\",\"bot\":false,\"lud16\":\"thegrinder@rizful.com\",\"name\":\"TheGrincher\",\"nip05\":\"thegrinder@nostrplebs.com\",\"picture\":\"https://i.nostr.build/bHh03WHeUqICgdB0AXfXVl.png\",\"website\":\"https://zap.stream/thegrinder\",\"nostrich_badge\":\"#6558a7\",\"fields\":[[\"$XMR\",\"83KnuS1H9AyhP4XjKfmVCWMgdhK81j1p6gRBgB1MVXCoVogWbTf4co6V2bs9fTDzzLHNmauP8Ef4bc6vaLzV6wRLTvRsApg\"]]}",
+    "sig": "51a0dcdc6ad178772f74eb1a2b0954e41b951452f15dc0885720496541fdfae773959c3564f55a749da0e4251442d485c0717681f8c0d6b1dcffd0f878511d97"
+  },
+  {
+    "kind": 0,
+    "id": "69fbf8ced77577d199f8db29d8584886f0ff10c5371276c43291dd1e639e9e34",
+    "pubkey": "6f33c652db1c27cee905bc7da4c2cfb65a9f201808e9fbe49d12035d3e674815",
+    "created_at": 1783948546,
+    "tags": [],
+    "content": "{\"name\":\"BG_GAMER86\",\"about\":\"A chilled guy who loves to play games and stream. Check out all my social platforms by going to my LinkTree: https://www.linktr.ee/bg_gamer86 \",\"picture\":\"https://npub1dueuv5kmrsnua6g9h376fsk0kedf7gqcpr5lheyazgp460n8fq2s9azx8r.blossom.band/af388236ca531a258dd47c0d2ef299c1547e635f174f410626b19fd78a61d455.png\",\"banner\":\"\",\"nip05\":\"bg_gamer86@bchnostr.com\",\"lud16\":\"\",\"bch_address\":\"qpy70e9spvmjcswsx8rq6ugv88nujnv02c8e0yweq5\"}",
+    "sig": "dc98366bd62104745b4a59fde5cbef5a8fdbf1cedbb363c6713e08b65fb1c5618746b146822354387d601bafab89ca2e043fdbfc27b0f0626c2f8cb4f7f6ec25"
+  },
+  {
+    "kind": 0,
+    "id": "528588cd8f027b45859758e3971aaf62f799145a35277842a7d429974cf8db43",
+    "pubkey": "740c724d49c1d38f67771f32102c9367a6c51fe084837b3f4d68963d1060ff77",
+    "created_at": 1797820033,
+    "tags": [],
+    "content": "{\"name\":\"sovereign_decks\",\"display_name\":\"SOVEREIGN DECKS 24/7\",\"about\":\"Autonomous 24/7 Mixxx harmonic mashup radio. Zero-censorship HLS over Nostr NIP-53. Locked 2.000s GOP.\",\"picture\":\"https://blossom.primal.net/e15282780e8280ed0745496f41f4f4646746a64fb8faa5336e2c8c3c04016b29.png\",\"banner\":\"https://blossom.primal.net/eec7ca351e6df1129c53d6e76568f960b5a6485af983231a4f3cc565822e1ff4.png\",\"lud16\":\"npub1wsx8yn2fc8fc7emhruepqtynv7nv28lqsjphk06ddztr6yrqlamsqp8qxg@npubx.cash\"}",
+    "sig": "ff05c0798c3b54b823c95250b9cf5d032194f65ccf89147724c290feaf80b3c877b388253f4dda0ac7a0c9e6a973890d68d7b7b95551e9a57b6fba922394f96d"
+  },
+  {
+    "kind": 0,
+    "id": "713e4d3fbecce6931e0674590f5b96ca31e5fa55255efbade3a6898f0c7461e7",
+    "pubkey": "a54230f945d2e57961b8a7692077104ae9e6522f9acd29b02beb8e85f467ec04",
+    "created_at": 1791734502,
+    "tags": [],
+    "content": "{\"name\":\"JefizzleGamingClips\",\"display_name\":\"Jefizzle Gaming Clips\",\"about\":\"Clips archive account. Follow Jeffrey's main Nostr: npub1ypj34wxzlv07hjjkhqx7hg2xxzh5227uue873uz2na0k0e9rc8xqeapukx — real live streams are announced there first (zap: jefizzle@cake.cash)\",\"picture\":\"https://files.catbox.moe/2ip1at.jpg\",\"banner\":\"https://files.catbox.moe/2ip1at.jpg\",\"lud16\":\"jefizzle@cake.cash\"}",
+    "sig": "2eb7e321b14c5052bcb7b771a4cd9c80e4d07c98c3ddefbdf40c9a61b6808496d99b9466da0a1a30349f8d3f2020d9e54008c8ec7d49238e9eae3c05e46388f1"
+  },
+  {
+    "kind": 0,
+    "id": "ccc8e22e87ebb51d4bd69b4a392fd4a6e136cbf60ec541e6f9bf943463cbc7d9",
+    "pubkey": "a8a401733cc97e118950a710752df7cd5f783de5cd5204648279fe5fdc1043bf",
+    "created_at": 1788140958,
+    "tags": [
+      [
+        "client",
+        "Livelier"
+      ]
+    ],
+    "content": "{\"name\":\"Christmas Court Radio\",\"display_name\":\"Christmas Court Radio\",\"about\":\"www.christmascourtradio.com\\n\\nBridged from Owncast Directory by https://livelier.live\",\"picture\":\"https://live.smittystream.com/logo\",\"website\":\"https://live.smittystream.com\",\"bot\":true}",
+    "sig": "622da9c39cc2e3ce35cb9bb4be12f6392e20cd2b1879952d9367337a48e4d89e247e0d93ed94b3fd6adf6ec96f52a197db1b5188b90e2b3689cae67a2537faa2"
+  },
+  {
+    "kind": 0,
+    "id": "b26dada9b80ca21cd67b9d3ba05418961a00a44be730c799d991dc05056aec3b",
+    "pubkey": "a9b41a6ffd478e92641bed556f5bde1029c06f5f13a96730032d63d88e7c47f4",
+    "created_at": 1793718920,
+    "tags": [],
+    "content": "{\"name\":\"MIRA Business FM\",\"display_name\":\"MIRA Business FM\",\"about\":\"Mira Business FM is your go-to source for the latest in business news, insights, and trends. Broadcasting live with a focus on empowering professionals and entrepreneurs, we bring you expert interviews, market updates, and practical advice to thrive in today's dynamic business environment.\\n\\nhttps://www.mirabusiness.fm/socials\",\"picture\":\"https://nostr.mirabusiness.fm/hotlink-ok/logo.png\",\"banner\":\"https://nostr.mirabusiness.fm/hotlink-ok/banner.png\",\"website\":\"https://www.mirabusiness.fm\",\"nip05\":\"mbfm@nostr.mirabusiness.fm\"}",
+    "sig": "9bad1dde85868b4abaca4a5da9f02a544311000af26bcf7eab877df076fc674a027ddc4fd371ce5db8301475e99e50d1b2883659ecb20123ded3fbd3d5584a17"
+  },
+  {
+    "kind": 0,
+    "id": "df6b3571afaeae77457128044fcd5aaab48a0687e76f0051b42647e92566dacc",
+    "pubkey": "b4f3df07887ebd0cb2042612c6dc05d851cd43845751c1ef10eb0b9313b49e1b",
+    "created_at": 1792880520,
+    "tags": [],
+    "content": "{\"name\":\"The Lot Radio\",\"picture\":\"https://nostr.download/576cdcd2f6fe5439ec6f8ba3e46019a48762b845606b480e844f9ecc5b6c1f1e.webp\",\"about\":\"Unofficial pass-through of The Lot Radio, 24/7 independent internet radio from a shipping container in Brooklyn. Not affiliated with The Lot. The audio and video play straight from their own stream; nothing is restreamed or recorded here. All credit to The Lot Radio and its DJs. Listen and support them at https://www.thelotradio.com\",\"website\":\"https://www.thelotradio.com\"}",
+    "sig": "7f7d31b6cde11ea707eb773a3ece9bee9c682d61d2bdccc31a12f7d6c034799fe3bfa7b68d22a35e3daab029c425979c0748dceb731268031e6aedcd7abcadf2"
+  },
+  {
+    "kind": 0,
+    "id": "b7ad20968e79f2d5609444bee5c5a6c9d01ef8d67de20c84ce1799871a82e79b",
+    "pubkey": "c4e2c65ee980fc2e7644ad36fdec2cdecd1f89bb0c4b2b2775fc1af724c4dfd8",
+    "created_at": 1788140991,
+    "tags": [
+      [
+        "client",
+        "Livelier"
+      ]
+    ],
+    "content": "{\"name\":\"IJmond 360 Live Stream\",\"display_name\":\"IJmond 360 Live Stream\",\"about\":\"Live Stream van IJmond 360\\n\\nBridged from Owncast Directory by https://livelier.live\",\"picture\":\"https://stream.ijmond360.it/logo\",\"website\":\"https://stream.ijmond360.it\",\"bot\":true}",
+    "sig": "ef5590e0400705a68f6058acf60a0586e156fd9d50bceced79d3d28992bc9c75886157078e71edd7ab11558393867ac263f3552d4631f81d342136c6902385fb"
+  },
+  {
+    "kind": 0,
+    "id": "0daf03478c5e11ad1c6e859e53b877df5d52f08dfc590cdf473f0d6297faf381",
+    "pubkey": "d66eee60cf5f2de7143dfbb6d4df765846e499a981bd5cb037a51fd72bf34a67",
+    "created_at": 1797201403,
+    "tags": [],
+    "content": "{\"name\":\"grunq\",\"display_name\":\"Grunq\",\"about\":\"Offizieller Grunq-Testknoten – 24/7-Soul-Stream (Motown, Neo Soul, Funk; CC0/CC BY), P2P-Verteilung und Nostr live erprobt.\",\"picture\":\"https://grunq.com/grunq-256.png\",\"website\":\"https://www.grunq.com\",\"nip05\":\"live@grunq.com\",\"lud16\":\"awesomeopulence779476@getalby.com\"}",
+    "sig": "0734003c6d933e5369d575998b2bfd541a916ccbbe0c39613a45e002280cec27177ec24a766e49af6d0087aca7799efd6601fba7e97348a35479585f98f32238"
+  },
+  {
+    "kind": 0,
+    "id": "0764e02a8ad2c3e49d4fa5f38bb686a5f4985109eb3af6cc9f3c81bd78041093",
+    "pubkey": "d7f6509f85c60283d1c010d4c9589b36cd3eb75e80e3f9d5b48789c94ced58c9",
+    "created_at": 1795162162,
+    "tags": [],
+    "content": "{\"about\":\"Equipping believers, making disciples and proclaiming Jesus Christ to the nations. Biblical teaching, devotions and discipleship.\\nrefinerylife.org\",\"name\":\"RefineryLifeAustralia\",\"nip05\":\"\",\"lud16\":\"crimsonparrot24@primal.net\",\"display_name\":\"Refinery Life Australia\",\"lud06\":\"\",\"website\":\"www.refinerylife.org\",\"banner\":\"https:\\/\\/blossom.primal.net\\/c80742357d2d42ed33254ae909234b2785c11ae9aafecf4ddd0e4067e28cf264.jpg\",\"picture\":\"https:\\/\\/blossom.primal.net\\/ad9bb1a342ea185776ad529422118dca15df77b0f5b187a37eeeffd1ff3860e4.jpg\"}",
+    "sig": "9aa756e140b995b4ce330aab4c8a1d31f7e8276127b6e97ad1e9856d6eef055df8d77451a240f9f88cc768c311473ed060be3546a08b9b666269a63de09a9d08"
+  },
+  {
+    "kind": 0,
+    "id": "d7a0ac37b97d372288b664d6ab93dbf5778726062fa746401c4b48a676de2fc3",
+    "pubkey": "df42e03e89c3b2a05a895b7c0ce46e0c1ce10518926dcd9dca8e203e494d249c",
+    "created_at": 1791118375,
+    "tags": [],
+    "content": "{\"name\":\"twentyonesports\",\"display_name\":\"TWENTY ONE Esports\",\"about\":\"The esports arm of the German-speaking Bitcoin community EINUNDZWANZIG. Ladders, weekly highscores and tournaments for Bitcoiners at esports.einundzwanzig.space. Login via Nostr. This channel streams 24/7; zaps go to the league pool for prizes.\\n\\nDer Esports-Zweig der deutschsprachigen Bitcoin-Community EINUNDZWANZIG.\",\"picture\":\"https://blossom.einundzwanzig.space/c6f8d996841c1a1b81102ff268a9f4408536a17fb35dfb87eb71b407bad41d8f.png\",\"banner\":\"https://blossom.einundzwanzig.space/3651c44d9e469ec1ceb7cde8581694c86fce248fb5d5eb16ec2cc008b1a3545e.png\",\"website\":\"https://esports.einundzwanzig.space\",\"nip05\":\"esports@esports.einundzwanzig.space\",\"lud16\":\"pool@esports.einundzwanzig.space\"}",
+    "sig": "b71879bbdb9f9adec759bab3d57167c5d4992e51dbfde0043d32d4c535047b69eca97f8f59e45fd69fab60532c5f2db12323d7e7676cc950de6ea7dc606f44ed"
+  },
+  {
+    "kind": 0,
+    "id": "89e18a577290e8111d25a44508ec372c0b3cec1f9b3961398de945250df9b4f3",
+    "pubkey": "e8ed3798c6ffebffa08501ac39e271662bfd160f688f94c45d692d8767dd345a",
+    "created_at": 1797728144,
+    "tags": [
+      [
+        "client",
+        "ONOSENDAI"
+      ]
+    ],
+    "content": "{\"name\":\"arkinox\",\"displayName\":\"arkinox\",\"image\":\"\",\"picture\":\"https://blossom.oslim.dev/9b6098491e0b6b1551ec9986eb64b5549d9838c3b0b341cc661dd1ddc6fb5f91.png\",\"banner\":\"https://i.nostr.build/VjWnqfL5nqwJzI2K.png\",\"bio\":\"\",\"nip05\":\"arkinox@team.fanfares.io\",\"lud16\":\"arkinox@getalby.com\",\"about\":\"CTO https://fanfares.io #vb4v\\nCreator of #cyberspace meta-protocol, https://cyberspace.international\\nQR codes you can draw https://www.glyphbyte.dev\\nOpenSats grantee\\nDivine Cybernetics blog https://divinecybernetics.com\\nCyberspace community https://armada.buzz/invite/naddr1qvzqqqyzz5pzpawpqlpcs7u04rpyf4v2w9yyalx7kfl8vqws27wuzv9hfnvzjr8mqqqq0qc2nx#BAGM73fksEDqnrHTlJvgA5OA\\nGamedev community https://t.me/Nostrgamedev\\nOn X to cast a wider net: https://x.com/arkinoxreturns\\n#catholic #divinecybernetics #cyberspace\",\"zapService\":\"\",\"website\":\"https://onosendai.tech/\",\"profileEvent\":\"\",\"bot\":false,\"display_name\":\"arkinox\",\"username\":\"arkinox\",\"created_at\":1794597202,\"pubkey\":\"e8ed3798c6ffebffa08501ac39e271662bfd160f688f94c45d692d8767dd345a\",\"npub\":\"npub1arkn0xxxll4llgy9qxkrncn3vc4l69s0dz8ef3zadykcwe7ax3dqrrh43w\",\"armada_ultra\":{\"since\":1794440717,\"name\":\"aurora\",\"frame\":\"void\",\"effect\":\"bubbles\"},\"onosendai_codex\":[\"rare:43\",\"rare:197\",\"rare:194\"]}",
+    "sig": "06705cba7a8705f313008f7cbdbc3ba49a4be90cb91cc0297901a5df0e1dd4ab10a4e6f3807418eae229db75b2e35eaa82c19106fe96aed9e3036abc844769bb"
+  },
+  {
+    "kind": 0,
+    "id": "f1af6e37141fad6bc4b37d3905ea39d0759a00b222209ee8aad6c54528bb74f2",
+    "pubkey": "edf9c7104be5e60e0a8bc380acecd332af42c6c29629ce405cb28339c449c801",
+    "created_at": 1797889644,
+    "tags": [],
+    "content": "{\"name\":\"Dogtoshi FM\",\"display_name\":\"Dogtoshi FM\",\"about\":\"Independent automated radio on Nostr. Reggae, dub, chillout, and dance spinning daily from the studio. Listen & tip live: https://stream.firewisp.de/\",\"picture\":\"https://stream.firewisp.de/radio/avatar.gif\",\"banner\":\"https://stream.firewisp.de/radio/banner.png\",\"website\":\"https://stream.firewisp.de\",\"lud16\":\"lovely-seal-1@rizful.com\",\"scruple\":\"xsl1pt4nyht5uxxq7ptkvazategdf8y3vsrtlvrddyy6a30lukrkp867q8w27kd\"}",
+    "sig": "8e3b487ed17950cbf2cd2664412179ac3b4e2baf834ae72cb39494bfebe5c7171067705bd586832acde6e4e4902bbb1f8b5a6a54d4f344d62d2f989fcf811ad9"
+  }
+]

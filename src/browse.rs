@@ -1,0 +1,311 @@
+use std::collections::{BTreeMap, BTreeSet};
+
+use crate::chat::{Person, is_receipt, parse_person, parse_zap};
+use crate::model::RawEvent;
+
+pub const ZAP_WINDOW_SECS: u64 = 24 * 60 * 60;
+pub const VIDEO_KINDS: [u16; 2] = [21, 34235];
+pub const SHORT_KINDS: [u16; 2] = [22, 34236];
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ZapRow {
+    pub sender: Option<String>,
+    pub msat: u64,
+    pub message: String,
+    pub created_at: u64,
+}
+
+impl ZapRow {
+    pub fn sats(&self) -> u64 {
+        self.msat / 1000
+    }
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Zaps {
+    totals: BTreeMap<String, u64>,
+    rows: BTreeMap<String, Vec<ZapRow>>,
+}
+
+fn target(e: &RawEvent) -> Option<String> {
+    e.tags
+        .iter()
+        .find(|t| t.len() > 1 && t[0] == "a")
+        .map(|t| t[1].clone())
+}
+
+impl Zaps {
+    pub fn from_receipts(receipts: &[RawEvent], now: u64) -> Zaps {
+        let since = now.saturating_sub(ZAP_WINDOW_SECS);
+        let mut seen = BTreeSet::new();
+        let mut zaps = Zaps::default();
+        for e in receipts {
+            if e.created_at < since || !seen.insert(e.id.as_str()) {
+                continue;
+            }
+            let (Some(coordinate), Some(zap)) = (target(e), parse_zap(e)) else {
+                continue;
+            };
+            *zaps.totals.entry(coordinate.clone()).or_default() += zap.amount_msat;
+            zaps.rows.entry(coordinate).or_default().push(ZapRow {
+                sender: zap.sender,
+                msat: zap.amount_msat,
+                message: zap.message,
+                created_at: zap.created_at,
+            });
+        }
+        for rows in zaps.rows.values_mut() {
+            rows.sort_by_key(|r| std::cmp::Reverse(r.created_at));
+        }
+        zaps
+    }
+
+    pub fn sats(&self, coordinate: &str) -> u64 {
+        self.totals.get(coordinate).copied().unwrap_or(0) / 1000
+    }
+
+    pub fn rows(&self, coordinate: &str) -> &[ZapRow] {
+        self.rows.get(coordinate).map(Vec::as_slice).unwrap_or(&[])
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.totals.is_empty()
+    }
+}
+
+pub fn people_from(events: &[RawEvent]) -> BTreeMap<String, Person> {
+    let mut latest: BTreeMap<&str, &RawEvent> = BTreeMap::new();
+    for e in events.iter().filter(|e| e.kind == 0) {
+        match latest.get(e.pubkey.as_str()) {
+            Some(old) if old.created_at >= e.created_at => {}
+            _ => {
+                latest.insert(e.pubkey.as_str(), e);
+            }
+        }
+    }
+    latest
+        .into_iter()
+        .filter_map(|(k, e)| parse_person(e).map(|p| (k.to_string(), p)))
+        .collect()
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Video {
+    pub id: String,
+    pub host: String,
+    pub title: String,
+    pub image: Option<String>,
+    pub short: bool,
+    pub created_at: u64,
+    pub tags: Vec<String>,
+}
+
+fn https(url: &str) -> Option<String> {
+    url.starts_with("https://").then(|| url.to_string())
+}
+
+fn imeta_image(e: &RawEvent) -> Option<String> {
+    e.tags
+        .iter()
+        .filter(|t| t.first().map(String::as_str) == Some("imeta"))
+        .flat_map(|t| t.iter().skip(1))
+        .find_map(|f| f.strip_prefix("image ").and_then(https))
+}
+
+pub fn video_from(e: &RawEvent) -> Option<Video> {
+    let short = SHORT_KINDS.contains(&e.kind);
+    if !short && !VIDEO_KINDS.contains(&e.kind) {
+        return None;
+    }
+    let tag = |name: &str| {
+        e.tags
+            .iter()
+            .find(|t| t.len() > 1 && t[0] == name)
+            .map(|t| t[1].as_str())
+    };
+    Some(Video {
+        id: e.id.clone(),
+        host: e.pubkey.clone(),
+        title: tag("title").unwrap_or_default().to_string(),
+        image: tag("image")
+            .and_then(https)
+            .or_else(|| tag("thumb").and_then(https))
+            .or_else(|| imeta_image(e)),
+        short,
+        created_at: e.created_at,
+        tags: e
+            .tags
+            .iter()
+            .filter(|t| t.len() > 1 && t[0] == "t")
+            .map(|t| t[1].clone())
+            .collect(),
+    })
+}
+
+pub const FOLLOW_LIST_KIND: u16 = 3;
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Social {
+    pub zaps: Zaps,
+    pub people: BTreeMap<String, Person>,
+    pub follows: BTreeSet<String>,
+    pub signed_in: bool,
+    pub videos: Vec<Video>,
+}
+
+impl Social {
+    pub fn from_events(events: &[RawEvent], now: u64, viewer: Option<&str>) -> Social {
+        let receipts: Vec<RawEvent> = events.iter().filter(|e| is_receipt(e)).cloned().collect();
+        let follows = viewer.map(|v| follows_of(events, v)).unwrap_or_default();
+        Social {
+            zaps: Zaps::from_receipts(&receipts, now),
+            people: people_from(events),
+            follows,
+            signed_in: viewer.is_some(),
+            videos: videos_from(events),
+        }
+    }
+
+    pub fn name(&self, pubkey: &str) -> String {
+        match self.people.get(pubkey) {
+            Some(p) if !p.name.is_empty() => p.name.clone(),
+            _ => short_npub(pubkey),
+        }
+    }
+
+    pub fn picture(&self, pubkey: &str) -> Option<&str> {
+        self.people.get(pubkey)?.picture.as_deref()
+    }
+}
+
+pub const NPUB_SHORT_CHARS: usize = 12;
+
+pub fn short_npub(pubkey: &str) -> String {
+    use nostr::nips::nip19::ToBech32;
+    nostr::key::PublicKey::parse(pubkey)
+        .ok()
+        .and_then(|k| k.to_bech32().ok())
+        .map(|n| n.chars().take(NPUB_SHORT_CHARS).collect())
+        .unwrap_or_else(|| pubkey.chars().take(NPUB_SHORT_CHARS).collect())
+}
+
+pub fn follows_of(events: &[RawEvent], viewer: &str) -> BTreeSet<String> {
+    events
+        .iter()
+        .filter(|e| e.kind == FOLLOW_LIST_KIND && e.pubkey == viewer)
+        .max_by_key(|e| e.created_at)
+        .map(|e| {
+            e.tags
+                .iter()
+                .filter(|t| t.len() > 1 && t[0] == "p")
+                .map(|t| t[1].clone())
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+pub fn compact_sats(n: u64) -> String {
+    const UNITS: [(u64, &str); 3] = [(1_000, "K"), (1_000_000, "M"), (1_000_000_000, "G")];
+    if n < 2_000 {
+        return n.to_string();
+    }
+    let mut index = if n < 1_000_000 {
+        0
+    } else if n < 1_000_000_000 {
+        1
+    } else {
+        2
+    };
+    let mut scaled = (n as f64 / UNITS[index].0 as f64).round() as u64;
+    while index < UNITS.len() - 1 && scaled >= 1000 {
+        index += 1;
+        scaled = (n as f64 / UNITS[index].0 as f64).round() as u64;
+    }
+    format!("{scaled}{}", UNITS[index].1)
+}
+
+pub fn videos_from(events: &[RawEvent]) -> Vec<Video> {
+    let mut seen = BTreeSet::new();
+    let mut out: Vec<Video> = events
+        .iter()
+        .filter(|e| seen.insert(e.id.as_str()))
+        .filter_map(video_from)
+        .collect();
+    out.sort_by(|a, b| b.created_at.cmp(&a.created_at).then(a.id.cmp(&b.id)));
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn ev(kind: u16, tags: &[&[&str]]) -> RawEvent {
+        RawEvent {
+            id: format!("id{kind}"),
+            pubkey: "pk".into(),
+            created_at: 5,
+            kind,
+            tags: tags
+                .iter()
+                .map(|t| t.iter().map(|s| s.to_string()).collect())
+                .collect(),
+            content: String::new(),
+            sig: String::new(),
+        }
+    }
+
+    #[test]
+    fn the_latest_follow_list_of_the_viewer_is_the_one_used() {
+        let mut old = ev(3, &[&["p", "a"]]);
+        old.pubkey = "me".into();
+        old.created_at = 1;
+        let mut new = ev(3, &[&["p", "b"], &["p", "c"]]);
+        new.id = "new".into();
+        new.pubkey = "me".into();
+        let mut other = ev(3, &[&["p", "z"]]);
+        other.id = "other".into();
+        let got = follows_of(&[old, new, other], "me");
+        assert_eq!(got.into_iter().collect::<Vec<_>>(), vec!["b", "c"]);
+    }
+
+    #[test]
+    fn a_name_falls_back_to_twelve_characters_of_the_npub() {
+        let social = Social::default();
+        let key = "0".repeat(63) + "1";
+        let name = social.name(&key);
+        assert_eq!(name.len(), NPUB_SHORT_CHARS);
+        assert!(name.starts_with("npub1"));
+    }
+
+    #[test]
+    fn compact_sats_follows_the_web_app_short_format() {
+        assert_eq!(compact_sats(1999), "1999");
+        assert_eq!(compact_sats(2000), "2K");
+        assert_eq!(compact_sats(12_400), "12K");
+        assert_eq!(compact_sats(999_600), "1M");
+        assert_eq!(compact_sats(3_400_000), "3M");
+    }
+
+    #[test]
+    fn shorts_and_videos_are_told_apart_by_kind() {
+        assert!(!video_from(&ev(21, &[])).unwrap().short);
+        assert!(!video_from(&ev(34235, &[])).unwrap().short);
+        assert!(video_from(&ev(22, &[])).unwrap().short);
+        assert!(video_from(&ev(34236, &[])).unwrap().short);
+        assert!(video_from(&ev(1, &[])).is_none());
+    }
+
+    #[test]
+    fn the_image_comes_from_the_tag_or_the_imeta_and_must_be_https() {
+        let imeta = ev(
+            21,
+            &[&["imeta", "url https://a/v.mp4", "image https://a/i.jpg"]],
+        );
+        assert_eq!(
+            video_from(&imeta).unwrap().image.as_deref(),
+            Some("https://a/i.jpg")
+        );
+        let plain = ev(21, &[&["image", "http://a/i.jpg"]]);
+        assert_eq!(video_from(&plain).unwrap().image, None);
+    }
+}
