@@ -32,7 +32,7 @@ fn serve_lnurl(invoice: &'static str) -> (String, std::thread::JoinHandle<Vec<St
             let path = req.split_whitespace().nth(1).unwrap_or("").to_string();
             let body = if path.starts_with("/pay") {
                 format!(
-                    r#"{{"callback":"{b}/cb","maxSendable":1000000000,"minSendable":1000,"tag":"payRequest","metadata":"[[\"text/plain\",\"x\"]]","allowsNostr":true,"nostrPubkey":"79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798"}}"#
+                    r#"{{"callback":"{b}/cb","maxSendable":10000000000,"minSendable":1000,"tag":"payRequest","metadata":"[[\"text/plain\",\"x\"]]","allowsNostr":true,"nostrPubkey":"79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798"}}"#
                 )
             } else {
                 format!(r#"{{"pr":"{invoice}","routes":[]}}"#)

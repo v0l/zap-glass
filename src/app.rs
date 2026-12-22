@@ -543,7 +543,9 @@ impl App {
         self.ui.paint(&mut p);
         self.paint_thumbs(&mut p, r.as_deref_mut());
         self.paint_chat_images(&mut p, r.as_deref_mut());
-        self.paint_video(&mut p, r);
+        if !self.chat.zap.open {
+            self.paint_video(&mut p, r);
+        }
         self.paint_qr(&mut p);
         self.paint_zap_qr(&mut p);
         p

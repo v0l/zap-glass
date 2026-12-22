@@ -9,6 +9,8 @@ use crate::screen::{list, short};
 pub const CHAT_WIDTH_DP: f32 = 400.0;
 pub const CHAT_WIDTH_WIDE_DP: f32 = 440.0;
 pub const TAILWIND_2XL_MIN_DP: f32 = 1536.0;
+pub const COMPACT_TITLE_PX: f32 = 18.0;
+pub const COMPACT_TITLE_ROW_DP: f32 = 56.0;
 pub const VIDEO_ASPECT: f32 = 16.0 / 9.0;
 pub const MAX_XL_VIDEO_MAX_H_30_DVH: f32 = 0.30;
 pub const XL_VIDEO_MAX_H_72_DVH: f32 = 0.72;
@@ -137,10 +139,12 @@ pub fn build(
         t.col().pad(Space::Sm).align(Align::Stretch);
         controls(t, w);
         t.end();
+        t.scroll(list()).h(COMPACT_TITLE_ROW_DP);
         t.label(s.display_title())
-            .text_size(18.0)
+            .text_size(COMPACT_TITLE_PX)
             .wrap_lines(2)
             .pad(Space::Sm);
+        t.end();
         t.col().expand().pad(Space::Sm).align(Align::Stretch);
         chat_panel(t, l, chat, None);
         t.end();
