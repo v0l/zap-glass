@@ -48,6 +48,7 @@ async-trait = "0.1"
 base64 = "0.22"
 url = "2"
 ureq = "3"
+zap-stream-api-common = { git = "https://github.com/v0l/zap-stream-core", rev = "d47c7aca418484b30ab28f2da64f539599946331", features = ["axum"] }
 futures = { version = "0.3", default-features = false, features = ["std", "executor", "async-await"] }
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
 rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std"] }
