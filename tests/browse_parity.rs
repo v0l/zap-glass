@@ -326,6 +326,15 @@ fn the_featured_title_sits_over_the_image_and_the_watch_button_is_the_accent_par
 }
 
 #[test]
+fn the_featured_watch_inset_is_20_and_16_below_640_and_28_and_24_from_640() {
+    use zap_glass::screen::featured_watch_inset;
+    assert_eq!(featured_watch_inset(639.0), (20.0, 16.0));
+    assert_eq!(featured_watch_inset(390.0), (20.0, 16.0));
+    assert_eq!(featured_watch_inset(640.0), (28.0, 24.0));
+    assert_eq!(featured_watch_inset(1920.0), (28.0, 24.0));
+}
+
+#[test]
 fn the_zap_badge_is_painted_on_the_thumbnail_not_in_a_row_below() {
     let app = app_with("home", 390.0, 844.0, None);
     let hit = (0..400)
@@ -345,12 +354,13 @@ fn the_header_has_a_login_button_signed_out_and_none_signed_in() {
         let out = app_with("home", w, h, None);
         let b = rect(&out, zap_glass::screen::login_button());
         let bar = rect(&out, top_bar());
-        if w < 640.0 {
-            assert!(b.w == 0.0, "{w}");
-            continue;
-        }
-        assert!(b.w > 0.0 && b.right() <= bar.right() + 0.5, "{w}: {b:?} {bar:?}");
+        assert!(
+            b.w > 0.0 && b.right() <= bar.right() + 0.5,
+            "{w}: {b:?} {bar:?}"
+        );
         assert!(b.h >= MIN_TOUCH_DP - 0.5, "{w}: {b:?}");
+        let s = rect(&out, zap_glass::screen::search_go());
+        assert!(s.w > 0.0 && s.right() <= b.x + 0.5, "{w}: {s:?} {b:?}");
         let inn = app_with("home", w, h, Some(VIEWER));
         assert!(!shown(&inn, zap_glass::screen::login_button()), "{w}");
     }

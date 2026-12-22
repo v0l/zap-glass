@@ -48,7 +48,6 @@ pub const ZAP_ROW_DP: f32 = 52.0;
 pub const ZAP_PANEL_HEADER_DP: f32 = 96.0;
 pub const WATCH_BUTTON_MIN_DP: f32 = 640.0;
 pub const WORDMARK_MIN_DP: f32 = 768.0;
-pub const LOGIN_BUTTON_MIN_DP: f32 = 640.0;
 pub const FOLLOWING_ROWS: usize = 10;
 pub const AVATAR_CARD_DP: f32 = 32.0;
 pub const AVATAR_NAV_DP: f32 = 28.0;
@@ -64,7 +63,17 @@ pub const TILE_BADGE_ICON_DP: f32 = 12.0;
 pub const TILE_BADGE_GAP_DP: f32 = 6.0;
 pub const TILE_BADGE_RADIUS_DP: f32 = 6.0;
 pub const TILE_BADGE_ALPHA: f32 = 0.8;
-pub const FEATURED_WATCH_INSET_DP: (f32, f32) = (28.0, 24.0);
+pub const FEATURED_SM_MIN_DP: f32 = 640.0;
+pub const FEATURED_INSET_DP: (f32, f32) = (20.0, 16.0);
+pub const FEATURED_INSET_SM_DP: (f32, f32) = (28.0, 24.0);
+
+pub fn featured_watch_inset(width_dp: f32) -> (f32, f32) {
+    if width_dp >= FEATURED_SM_MIN_DP {
+        FEATURED_INSET_SM_DP
+    } else {
+        FEATURED_INSET_DP
+    }
+}
 pub const SHORT_ASPECT: f32 = 9.0 / 16.0;
 pub const NAV_ROW_DP: f32 = 44.0;
 pub const RAIL_CHROME_DP: f32 = 120.0;
@@ -968,8 +977,18 @@ impl Shell {
             t.label("zap.stream").text_size(20.0);
         }
         t.field(search_field(), "Search").expand();
-        t.button(search_go(), "Search");
-        if !view.social.signed_in && view.size_dp.0 >= LOGIN_BUTTON_MIN_DP {
+        t.button(search_go(), "")
+            .size(HEADER_ICON_DP, HEADER_ICON_DP)
+            .surface_none();
+        thumbs.push(
+            Thumb::new(
+                search_go(),
+                ThumbSource::Icon(crate::theme::search_icon(), false),
+                None,
+            )
+            .layer(ThumbLayer::Pinned),
+        );
+        if !view.social.signed_in {
             t.button(login_button(), "Login");
         }
         t.end();

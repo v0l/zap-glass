@@ -731,11 +731,7 @@ impl App {
                             fade: 1.0,
                             accent: theme.accent,
                         });
-                        let spec = glass_bench::ui::ImageCardSpec {
-                            title,
-                            meta,
-                            image,
-                        };
+                        let spec = glass_bench::ui::ImageCardSpec { title, meta, image };
                         let skin = glass_bench::Skin::new(theme);
                         let layout = glass_bench::ui::image_card_layout(rend, &skin, rect, &spec);
                         p.push_scale_about(0.0, 0.0, k);
@@ -747,7 +743,7 @@ impl App {
                     if let Some(rend) = r.as_deref_mut() {
                         let skin = glass_bench::Skin::new(theme);
                         let w = glass_bench::ui::accent_button_width(rend, &skin, label);
-                        let inset = crate::screen::FEATURED_WATCH_INSET_DP;
+                        let inset = crate::screen::featured_watch_inset(self.ui.scale.width_dp);
                         let x = rect.right() - inset.0 - w;
                         let y = rect.bottom() - inset.1 - theme.spacing.button_height;
                         p.push_scale_about(0.0, 0.0, k);
@@ -793,9 +789,10 @@ pub fn paint_zap_badge(
     text: &str,
 ) {
     use crate::screen::*;
-    let style = glass_bench::TextStyle::new(TILE_BADGE_TEXT_DP, theme.type_scale.bold, theme.accent)
-        .width(rect.w)
-        .lines(1);
+    let style =
+        glass_bench::TextStyle::new(TILE_BADGE_TEXT_DP, theme.type_scale.bold, theme.accent)
+            .width(rect.w)
+            .lines(1);
     let m = m.measure_text(text, &style);
     let w = TILE_BADGE_PAD_X_DP * 2.0 + TILE_BADGE_ICON_DP + TILE_BADGE_GAP_DP + m.width.ceil();
     let h = (TILE_BADGE_ICON_DP.max(m.height) + TILE_BADGE_PAD_Y_DP * 2.0).ceil();
@@ -805,7 +802,11 @@ pub fn paint_zap_badge(
         w,
         h,
     );
-    p.fill(box_, TILE_BADGE_RADIUS_DP, theme.ink.alpha(TILE_BADGE_ALPHA));
+    p.fill(
+        box_,
+        TILE_BADGE_RADIUS_DP,
+        theme.ink.alpha(TILE_BADGE_ALPHA),
+    );
     let icon = Rect::new(
         box_.x + TILE_BADGE_PAD_X_DP,
         box_.y + (h - TILE_BADGE_ICON_DP) * 0.5,
