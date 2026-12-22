@@ -43,11 +43,17 @@ fn real_relays_connect() {
     let _ = tracing_subscriber::fmt().with_test_writer().try_init();
     let rt = tokio::runtime::Runtime::new().unwrap();
     rt.block_on(async {
-        let urls: Vec<String> = ["wss://relay.snort.social", "wss://nos.lol", "wss://relay.damus.io"]
-            .iter()
-            .map(|s| s.to_string())
-            .collect();
-        let pool = Relays::connect(&urls, Duration::from_secs(15)).await.unwrap();
+        let urls: Vec<String> = [
+            "wss://relay.snort.social",
+            "wss://nos.lol",
+            "wss://relay.damus.io",
+        ]
+        .iter()
+        .map(|s| s.to_string())
+        .collect();
+        let pool = Relays::connect(&urls, Duration::from_secs(15))
+            .await
+            .unwrap();
         pool.shutdown().await;
     });
 }
