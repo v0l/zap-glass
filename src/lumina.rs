@@ -17,7 +17,7 @@ mod desktop {
     use lumina_video_core::media_info::{AspectMode, Variant, fetch_variants, place_video};
     use lumina_video_core::packet_player::stall_bound;
     use lumina_video_core::player::CorePlayer;
-    use lumina_video_core::video::{VideoError, VideoState};
+    use lumina_video_core::video::VideoState;
 
     use super::{Effect, Event, Quality};
     use crate::play::host_of;
@@ -329,8 +329,7 @@ mod desktop {
             }
             self.opening = false;
             if let VideoState::Error(e) = core.state().clone() {
-                let no_video =
-                    matches!(&e, VideoError::OpenFailed(m) if m.contains("No video stream"));
+                let no_video = e.to_string().contains("No video stream");
                 if no_video && self.start_audio_only() {
                     self.core = None;
                     self.video = false;
