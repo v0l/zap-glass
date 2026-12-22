@@ -1,22 +1,63 @@
 use std::collections::BTreeMap;
 
 use glass_bench::core::SizeClass;
+use glass_bench::ui::Icon;
 use glass_bench::widgets::{Align, Id, Query, Responses, Space, Tree};
 
 use crate::account_screen::AccountScreen;
+use crate::browse::{Social, compact_sats};
 use crate::model::{
     CATEGORIES, FEED_WINDOW_SECS, Sorted, Status, Stream, category, category_live_count,
-    pick_featured, sort_streams,
+    coordinate, pick_featured, sort_streams,
 };
 
-pub const PAGE_NAMES: [&str; 8] = [
-    "home", "category", "tag", "search", "streams", "account", "stream", "live",
+pub const PAGE_NAMES: [&str; 10] = [
+    "home", "category", "tag", "search", "streams", "account", "stream", "live", "videos", "shorts",
 ];
 pub const SAMPLE_STREAM_ID: &str =
     "12903c1c23ffd5bff499cf4287d034e2b7539dd27ea428d189be7b7c354dc451";
 pub const LIVE_TAB: usize = 2;
 pub const ACCOUNT_TAB: usize = 3;
 pub const TAB_NAMES: [&str; 4] = ["Streams", "Categories", "Go live", "You"];
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Dest {
+    Streams,
+    Videos,
+    Shorts,
+    Categories,
+    Live,
+    Account,
+}
+
+pub const NAV_ENTRIES: [(&str, Option<Icon>, Dest); 6] = [
+    ("Streams", Some(Icon::Signal), Dest::Streams),
+    ("Videos", Some(Icon::PlayCircle), Dest::Videos),
+    ("Shorts", Some(Icon::Film), Dest::Shorts),
+    ("Categories", Some(Icon::Grid), Dest::Categories),
+    ("Go live", None, Dest::Live),
+    ("You", None, Dest::Account),
+];
+pub const FLYOUT_ENTRIES: usize = 4;
+pub const FLYOUT_WIDTH_DP: f32 = 280.0;
+pub const ZAP_PANEL_WIDTH_DP: f32 = 340.0;
+pub const ZAP_PANEL_BESIDE_MIN_DP: f32 = 1100.0;
+pub const ZAP_PANEL_STACKED_MAX_DP: f32 = 340.0;
+pub const ZAP_PANEL_ROWS: usize = 12;
+pub const ZAP_ROW_DP: f32 = 52.0;
+pub const ZAP_PANEL_HEADER_DP: f32 = 96.0;
+pub const WATCH_BUTTON_MIN_DP: f32 = 640.0;
+pub const WORDMARK_MIN_DP: f32 = 768.0;
+pub const FOLLOWING_ROWS: usize = 10;
+pub const AVATAR_CARD_DP: f32 = 32.0;
+pub const AVATAR_NAV_DP: f32 = 28.0;
+pub const NAV_ICON_DP: f32 = 24.0;
+pub const HEADER_ICON_DP: f32 = 44.0;
+pub const LOGO_DP: (f32, f32) = (44.0, 32.0);
+pub const ZAP_BADGE_ICON_DP: f32 = 18.0;
+pub const SHORT_ASPECT: f32 = 9.0 / 16.0;
+pub const NAV_ROW_DP: f32 = 44.0;
+pub const RAIL_CHROME_DP: f32 = 120.0;
 pub const RAIL_WIDTH_DP: f32 = 208.0;
 pub const CONTENT_MAX_DP: f32 = 1560.0;
 pub const TILE_ASPECT: f32 = 16.0 / 9.0;
@@ -34,6 +75,8 @@ pub enum Page {
     Search(String),
     Account,
     Live,
+    Videos,
+    Shorts,
     Stream(String),
 }
 
@@ -48,6 +91,8 @@ impl Page {
             Page::Search(_) => "search",
             Page::Account => "account",
             Page::Live => "live",
+            Page::Videos => "videos",
+            Page::Shorts => "shorts",
         }
     }
 
@@ -64,6 +109,8 @@ impl Page {
             "search" => Page::Search(arg.unwrap_or_default()),
             "account" => Page::Account,
             "live" => Page::Live,
+            "videos" => Page::Videos,
+            "shorts" => Page::Shorts,
             "stream" => Page::Stream(arg?),
             _ => return None,
         })
@@ -77,6 +124,28 @@ impl Page {
             _ => 0,
         }
     }
+
+    pub fn dest(&self) -> Dest {
+        match self {
+            Page::CategoryIndex | Page::Category(_) => Dest::Categories,
+            Page::Account => Dest::Account,
+            Page::Live => Dest::Live,
+            Page::Videos => Dest::Videos,
+            Page::Shorts => Dest::Shorts,
+            _ => Dest::Streams,
+        }
+    }
+
+    pub fn of(dest: Dest) -> Page {
+        match dest {
+            Dest::Streams => Page::Streams,
+            Dest::Videos => Page::Videos,
+            Dest::Shorts => Page::Shorts,
+            Dest::Categories => Page::CategoryIndex,
+            Dest::Live => Page::Live,
+            Dest::Account => Page::Account,
+        }
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -87,6 +156,7 @@ pub struct View {
     pub tile_w: f32,
     pub loading: bool,
     pub size_dp: (f32, f32),
+    pub social: Social,
 }
 
 impl View {
@@ -98,11 +168,22 @@ impl View {
             tile_w: 0.0,
             loading: false,
             size_dp: (0.0, 0.0),
+            social: Social::default(),
         }
     }
 
     fn sorted(&self, window: u64) -> Sorted {
         sort_streams(&self.streams, self.now, window)
+    }
+
+    pub fn following(&self, live: &[Stream]) -> Vec<Stream> {
+        if !self.social.signed_in {
+            return Vec::new();
+        }
+        live.iter()
+            .filter(|s| self.social.follows.contains(&s.host))
+            .cloned()
+            .collect()
     }
 }
 
@@ -110,6 +191,16 @@ impl View {
 pub enum ThumbSource {
     Stream(Option<String>),
     Category([u32; 3]),
+    Avatar(Option<String>),
+    Icon(Icon, bool),
+    Nothing,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ThumbLayer {
+    List,
+    Pinned,
+    Flyout,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -117,6 +208,69 @@ pub struct Thumb {
     pub id: Id,
     pub source: ThumbSource,
     pub opens: Option<(Id, String)>,
+    pub layer: ThumbLayer,
+}
+
+impl Thumb {
+    pub fn new(id: Id, source: ThumbSource, opens: Option<(Id, String)>) -> Thumb {
+        Thumb {
+            id,
+            source,
+            opens,
+            layer: ThumbLayer::List,
+        }
+    }
+
+    pub fn layer(mut self, layer: ThumbLayer) -> Thumb {
+        self.layer = layer;
+        self
+    }
+}
+
+pub fn video_card(i: usize) -> Id {
+    Id::new("video-card").index(i as u32)
+}
+pub fn video_thumb(i: usize) -> Id {
+    Id::new("video-thumb").index(i as u32)
+}
+pub fn video_avatar(i: usize) -> Id {
+    Id::new("video-avatar").index(i as u32)
+}
+pub fn hamburger() -> Id {
+    Id::new("hamburger")
+}
+pub fn logo() -> Id {
+    Id::new("logo")
+}
+pub fn nav_dialog() -> Id {
+    Id::new("nav-dialog")
+}
+pub fn nav_entry(i: usize) -> Id {
+    Id::new("nav-entry").index(i as u32)
+}
+pub fn nav_icon(i: usize) -> Id {
+    Id::new("nav-icon").index(i as u32)
+}
+pub fn follow_row(i: usize) -> Id {
+    Id::new("follow-row").index(i as u32)
+}
+pub fn follow_avatar(i: usize) -> Id {
+    Id::new("follow-avatar").index(i as u32)
+}
+pub fn card_avatar(i: usize) -> Id {
+    Id::new("card-avatar").index(i as u32)
+}
+pub fn zap_badge_icon(i: usize) -> Id {
+    Id::new("zap-badge-icon").index(i as u32)
+}
+pub fn featured_watch() -> Id {
+    Id::new("featured-watch")
+}
+pub fn zap_panel() -> Id {
+    Id::new("zap-panel")
+}
+pub fn zap_panel_icon() -> Id {
+    Id::new("zap-panel-icon")
 }
 
 pub fn top_bar() -> Id {
@@ -192,6 +346,7 @@ impl<'a> Section<'a> {
 pub struct Shell {
     pub page: Page,
     pub search_text: String,
+    pub flyout: bool,
 }
 
 impl Shell {
@@ -202,6 +357,7 @@ impl Shell {
                 _ => String::new(),
             },
             page,
+            flyout: false,
         }
     }
 
@@ -211,11 +367,24 @@ impl Shell {
                 && r.clicked(*c)
             {
                 self.page = Page::Stream(s.clone());
+                self.flyout = false;
             }
         }
     }
 
     pub fn apply(&mut self, r: &Responses, q: &Query) {
+        if r.clicked(hamburger()) {
+            self.flyout = !self.flyout;
+        }
+        if r.cancelled(nav_dialog()) {
+            self.flyout = false;
+        }
+        for (i, (_, _, dest)) in NAV_ENTRIES.iter().enumerate() {
+            if r.clicked(nav_entry(i)) {
+                self.page = Page::of(*dest);
+                self.flyout = false;
+            }
+        }
         if r.clicked(tab(0)) || (r.changed(nav()) && r.index(nav()) == 0) {
             self.page = Page::Streams;
         }
@@ -260,8 +429,9 @@ impl Shell {
         let mut view = view.clone();
         view.page = self.page.clone();
         if class.side_nav() {
+            self.flyout = false;
             t.row().align_self(Align::Stretch, Align::Stretch);
-            self.rail(t);
+            self.rail(t, &view, pane.thumbs);
             self.main(t, input, class, &view, pane);
             t.end();
         } else {
@@ -269,6 +439,9 @@ impl Shell {
             self.main(t, input, class, &view, pane);
             self.bottom_nav(t, view.page.tab());
             t.end();
+            if self.flyout {
+                self.flyout_panel(t, &view, pane.thumbs);
+            }
         }
         if let (Page::Stream(_), Some(chat)) = (&view.page, pane.chat) {
             chat.sheet(t, class);
@@ -292,7 +465,7 @@ impl Shell {
             chat,
         } = pane;
         t.col().expand().align(Align::Stretch);
-        self.top_bar(t, class);
+        self.top_bar(t, class, view, thumbs);
         if let Page::Stream(id) = &view.page {
             let layout = crate::stream_page::Layout {
                 class,
@@ -326,6 +499,8 @@ impl Shell {
             Page::Category(id) => self.category_detail(t, class, view, id, thumbs),
             Page::Tag(tag) => self.tag_page(t, class, view, tag, thumbs),
             Page::Search(term) => self.search_page(t, class, view, term, thumbs),
+            Page::Videos => self.videos_page(t, class, view, false, thumbs),
+            Page::Shorts => self.videos_page(t, class, view, true, thumbs),
             Page::Account | Page::Live | Page::Stream(_) => {}
         }
         t.end();
@@ -335,17 +510,100 @@ impl Shell {
 
     fn home(&self, t: &mut Tree, class: SizeClass, view: &View, thumbs: &mut Vec<Thumb>) {
         let sorted = view.sorted(FEED_WINDOW_SECS);
-        if let Some(f) = pick_featured(&sorted.live) {
+        if let Some(f) = pick_featured(&sorted.live, &view.social.zaps) {
             self.featured(t, class, view, f, thumbs);
         }
         self.chips(t, None);
+        let following = view.following(&sorted.live);
+        let rest: Vec<Stream> = sorted
+            .live
+            .iter()
+            .filter(|s| !following.iter().any(|f| f.id == s.id))
+            .cloned()
+            .collect();
+        let mut at = 0;
+        if !following.is_empty() {
+            at = self.section(
+                t,
+                class,
+                view,
+                Section::new("Following", &following, at, false),
+                thumbs,
+            );
+        }
         self.section(
             t,
             class,
             view,
-            Section::new("Live", &sorted.live, 0, view.loading),
+            Section::new("Live", &rest, at, view.loading),
             thumbs,
         );
+    }
+
+    fn videos_page(
+        &self,
+        t: &mut Tree,
+        class: SizeClass,
+        view: &View,
+        shorts: bool,
+        thumbs: &mut Vec<Thumb>,
+    ) {
+        t.label(if shorts { "Shorts" } else { "Videos" })
+            .text_size(34.0);
+        let items: Vec<&crate::browse::Video> = view
+            .social
+            .videos
+            .iter()
+            .filter(|v| v.short == shorts)
+            .collect();
+        if items.is_empty() {
+            t.label(if view.loading {
+                "Loading"
+            } else {
+                "Nothing here yet"
+            })
+            .dim();
+            return;
+        }
+        let aspect = if shorts { SHORT_ASPECT } else { TILE_ASPECT };
+        let cols = if shorts {
+            class.columns() * 2
+        } else {
+            class.columns()
+        };
+        let tile_w = view.tile_w * class.columns() as f32 / cols as f32;
+        t.grid(cols as u32).gap(Space::Md);
+        for (i, v) in items.iter().enumerate() {
+            t.card(video_card(i)).gap(Space::Sm).align(Align::Stretch);
+            t.custom(video_thumb(i), 0.0, (tile_w / aspect).max(60.0))
+                .w(-1.0);
+            thumbs.push(Thumb::new(
+                video_thumb(i),
+                ThumbSource::Stream(v.image.clone()),
+                None,
+            ));
+            t.label(if v.title.is_empty() {
+                "Untitled video"
+            } else {
+                &v.title
+            })
+            .wrap_lines(2);
+            self.author(t, view, &v.host, video_avatar(i), thumbs);
+            t.end();
+        }
+        t.end();
+    }
+
+    fn author(&self, t: &mut Tree, view: &View, host: &str, avatar: Id, thumbs: &mut Vec<Thumb>) {
+        t.row().gap(Space::Sm).align(Align::Center);
+        t.custom(avatar, AVATAR_CARD_DP, AVATAR_CARD_DP);
+        thumbs.push(Thumb::new(
+            avatar,
+            ThumbSource::Avatar(view.social.picture(host).map(str::to_string)),
+            None,
+        ));
+        t.label(&view.social.name(host)).dim().wrap_lines(1);
+        t.end();
     }
 
     fn category_index(&self, t: &mut Tree, class: SizeClass, view: &View, thumbs: &mut Vec<Thumb>) {
@@ -357,11 +615,11 @@ impl Shell {
             t.card(tile(i)).gap(Space::Sm).align(Align::Stretch);
             t.custom(cat_thumb(i), 0.0, (view.tile_w * 1.3).max(120.0))
                 .w(-1.0);
-            thumbs.push(Thumb {
-                id: cat_thumb(i),
-                source: ThumbSource::Category(c.gradient),
-                opens: None,
-            });
+            thumbs.push(Thumb::new(
+                cat_thumb(i),
+                ThumbSource::Category(c.gradient),
+                None,
+            ));
             t.label(c.name);
             let status = if live == 0 {
                 "Nobody live".to_string()
@@ -487,31 +745,120 @@ impl Shell {
         s: &Stream,
         thumbs: &mut Vec<Thumb>,
     ) {
+        let coordinate = coordinate(s);
+        let rows = view.social.zaps.rows(&coordinate);
+        let beside = !rows.is_empty() && view.size_dp.0 >= ZAP_PANEL_BESIDE_MIN_DP;
         let aspect = if matches!(class, SizeClass::Compact) {
             FEATURED_ASPECT_COMPACT
         } else {
             FEATURED_ASPECT
         };
-        let width = if view.tile_w > 0.0 {
+        let full = if view.tile_w > 0.0 {
             view.tile_w * class.columns() as f32
         } else {
             300.0
         };
+        let width = if beside {
+            (full - ZAP_PANEL_WIDTH_DP).max(120.0)
+        } else {
+            full
+        };
         let h = (width / aspect).min(FEATURED_MAX_DP);
-        t.card(featured()).gap(Space::Sm).align(Align::Stretch);
+        if beside {
+            t.row().gap(Space::Md).align(Align::Start);
+        } else {
+            t.col().gap(Space::Md).align(Align::Stretch);
+        }
+        let card = t.card(featured()).gap(Space::Sm).align(Align::Stretch);
+        if beside {
+            card.flex(1.0);
+        }
         t.custom(featured_thumb(), 0.0, h).w(-1.0);
-        thumbs.push(Thumb {
-            id: featured_thumb(),
-            source: ThumbSource::Stream(s.image.clone()),
-            opens: Some((featured(), s.id.clone())),
-        });
+        thumbs.push(Thumb::new(
+            featured_thumb(),
+            ThumbSource::Stream(s.image.clone()),
+            Some((featured(), s.id.clone())),
+        ));
         t.label("Live now").dim();
         t.label(s.display_title()).text_size(28.0).wrap_lines(2);
+        t.row().gap(Space::Md).align(Align::Center);
         let watching = s
             .watching
-            .map(|w| format!("{w} watching"))
+            .map(|w| format!("{} watching", compact_sats(w)))
             .unwrap_or_default();
-        t.label(&format!("{}  {watching}", short(&s.host))).dim();
+        t.label(&format!("{}  {watching}", view.social.name(&s.host)))
+            .dim()
+            .wrap_lines(1)
+            .expand();
+        if view.size_dp.0 >= WATCH_BUTTON_MIN_DP {
+            t.button(featured_watch(), "Watch stream");
+            thumbs.push(Thumb::new(
+                featured_watch(),
+                ThumbSource::Nothing,
+                Some((featured_watch(), s.id.clone())),
+            ));
+        }
+        t.end();
+        t.end();
+        if !rows.is_empty() {
+            let panel_h = if beside { h } else { ZAP_PANEL_STACKED_MAX_DP };
+            self.zapped_panel(t, view, &coordinate, panel_h, beside, thumbs);
+        }
+        t.end();
+    }
+
+    fn zapped_panel(
+        &self,
+        t: &mut Tree,
+        view: &View,
+        coordinate: &str,
+        height: f32,
+        beside: bool,
+        thumbs: &mut Vec<Thumb>,
+    ) {
+        let rows = view.social.zaps.rows(coordinate);
+        let fit = ((height - ZAP_PANEL_HEADER_DP) / ZAP_ROW_DP).max(0.0) as usize;
+        let shown = rows.len().min(ZAP_PANEL_ROWS).min(fit.max(1));
+        let p = t
+            .panel()
+            .id(zap_panel())
+            .gap(Space::Xs)
+            .align(Align::Stretch);
+        if beside {
+            p.w(ZAP_PANEL_WIDTH_DP).h(height);
+        } else {
+            p.max_h(height);
+        }
+        t.row().gap(Space::Sm).align(Align::Center);
+        t.custom(zap_panel_icon(), ZAP_BADGE_ICON_DP, ZAP_BADGE_ICON_DP);
+        thumbs.push(Thumb::new(
+            zap_panel_icon(),
+            ThumbSource::Icon(Icon::Zap, true),
+            None,
+        ));
+        t.label("Zapped in the last 24 hours")
+            .dim()
+            .wrap_lines(1)
+            .expand();
+        t.end();
+        t.label(&format!(
+            "{} sats",
+            grouped(view.social.zaps.sats(coordinate))
+        ))
+        .text_size(28.0);
+        for z in rows.iter().take(shown) {
+            t.row().gap(Space::Sm).align(Align::Center);
+            let who = match &z.sender {
+                Some(s) => view.social.name(s),
+                None => "Anon".to_string(),
+            };
+            t.label(&who).wrap_lines(1).expand();
+            t.label(&grouped(z.sats())).dim();
+            t.end();
+            if !z.message.is_empty() {
+                t.label(&z.message).dim().wrap_lines(1);
+            }
+        }
         t.end();
     }
 
@@ -543,38 +890,59 @@ impl Shell {
         for (k, s) in items.iter().enumerate() {
             let i = start + k;
             t.card(card(i)).gap(Space::Sm).align(Align::Stretch);
-            t.stack();
             t.custom(thumb(i), 0.0, (view.tile_w / TILE_ASPECT).max(60.0))
                 .w(-1.0);
-            thumbs.push(Thumb {
-                id: thumb(i),
-                source: ThumbSource::Stream(s.image.clone()),
-                opens: Some((card(i), s.id.clone())),
-            });
-            t.row()
-                .align_self(Align::Start, Align::Start)
-                .pad(Space::Sm);
+            thumbs.push(Thumb::new(
+                thumb(i),
+                ThumbSource::Stream(s.image.clone()),
+                Some((card(i), s.id.clone())),
+            ));
+            t.row().w(-1.0).gap(Space::Xs).align(Align::Center);
             t.badge(&badge_text(s));
-            t.end();
+            t.spacer();
+            let sats = view.social.zaps.sats(&coordinate(s));
+            if sats > 0 {
+                t.custom(zap_badge_icon(i), ZAP_BADGE_ICON_DP, ZAP_BADGE_ICON_DP);
+                thumbs.push(Thumb::new(
+                    zap_badge_icon(i),
+                    ThumbSource::Icon(Icon::Zap, true),
+                    None,
+                ));
+                t.badge(&compact_sats(sats));
+            }
             t.end();
             t.label(s.display_title()).wrap_lines(2);
-            t.label(&short(&s.host)).dim();
+            self.author(t, view, &s.host, card_avatar(i), thumbs);
             t.end();
         }
         t.end();
         start + items.len()
     }
 
-    fn top_bar(&self, t: &mut Tree, class: SizeClass) {
+    fn top_bar(&self, t: &mut Tree, class: SizeClass, view: &View, thumbs: &mut Vec<Thumb>) {
         t.row()
             .id(top_bar())
             .pad(Space::Sm)
             .gap(Space::Sm)
             .align(Align::Center);
-        t.label("zap.stream").text_size(20.0);
+        if !class.side_nav() {
+            t.button(hamburger(), "")
+                .size(HEADER_ICON_DP, HEADER_ICON_DP)
+                .surface_none();
+            thumbs.push(
+                Thumb::new(hamburger(), ThumbSource::Icon(Icon::Hamburger, false), None)
+                    .layer(ThumbLayer::Pinned),
+            );
+        }
+        t.custom(logo(), LOGO_DP.0, LOGO_DP.1);
+        thumbs.push(
+            Thumb::new(logo(), ThumbSource::Icon(Icon::Logo, true), None).layer(ThumbLayer::Pinned),
+        );
+        if view.size_dp.0 >= WORDMARK_MIN_DP {
+            t.label("zap.stream").text_size(20.0);
+        }
         t.field(search_field(), "Search").expand();
         t.button(search_go(), "Search");
-        let _ = class;
         t.end();
     }
 
@@ -584,18 +952,102 @@ impl Shell {
         t.end();
     }
 
-    fn rail(&self, t: &mut Tree) {
+    fn nav_entries(
+        &self,
+        t: &mut Tree,
+        view: &View,
+        count: usize,
+        layer: ThumbLayer,
+        thumbs: &mut Vec<Thumb>,
+    ) {
+        let here = view.page.dest();
+        for (i, (name, icon, dest)) in NAV_ENTRIES.iter().enumerate().take(count) {
+            t.list_row(nav_entry(i))
+                .min_h(NAV_ROW_DP)
+                .gap(Space::Sm)
+                .selected(*dest == here);
+            t.custom(nav_icon(i), NAV_ICON_DP, NAV_ICON_DP);
+            let source = match icon {
+                Some(icon) => ThumbSource::Icon(*icon, *dest == here),
+                None => ThumbSource::Nothing,
+            };
+            thumbs.push(Thumb::new(nav_icon(i), source, None).layer(layer));
+            t.label(name).wrap_lines(1).expand();
+            t.end();
+        }
+    }
+
+    fn following_list(
+        &self,
+        t: &mut Tree,
+        view: &View,
+        room_dp: f32,
+        layer: ThumbLayer,
+        thumbs: &mut Vec<Thumb>,
+    ) {
+        let sorted = view.sorted(FEED_WINDOW_SECS);
+        let rows = ((room_dp - NAV_ROW_DP) / NAV_ROW_DP).max(0.0) as usize;
+        let following = view.following(&sorted.live);
+        if following.is_empty() || rows == 0 {
+            return;
+        }
+        t.label("Following").dim().pad(Space::Sm);
+        for (i, s) in following.iter().take(FOLLOWING_ROWS.min(rows)).enumerate() {
+            t.list_row(follow_row(i)).min_h(NAV_ROW_DP).gap(Space::Sm);
+            t.custom(follow_avatar(i), AVATAR_NAV_DP, AVATAR_NAV_DP);
+            thumbs.push(
+                Thumb::new(
+                    follow_avatar(i),
+                    ThumbSource::Avatar(view.social.picture(&s.host).map(str::to_string)),
+                    Some((follow_row(i), s.id.clone())),
+                )
+                .layer(layer),
+            );
+            t.label(&view.social.name(&s.host)).wrap_lines(1).expand();
+            t.dot();
+            t.end();
+        }
+    }
+
+    fn rail(&self, t: &mut Tree, view: &View, thumbs: &mut Vec<Thumb>) {
         t.col()
             .id(nav())
             .w(RAIL_WIDTH_DP)
             .pad(Space::Sm)
-            .gap(Space::Sm)
+            .gap(Space::Xs)
             .align(Align::Stretch);
-        for (i, name) in TAB_NAMES.iter().enumerate() {
-            t.button(tab(i), name).selected(self.page.tab() == i);
-        }
+        self.nav_entries(t, view, NAV_ENTRIES.len(), ThumbLayer::Pinned, thumbs);
+        let used = NAV_ENTRIES.len() as f32 * NAV_ROW_DP + RAIL_CHROME_DP;
+        self.following_list(t, view, view.size_dp.1 - used, ThumbLayer::Pinned, thumbs);
         t.end();
     }
+
+    fn flyout_panel(&self, t: &mut Tree, view: &View, thumbs: &mut Vec<Thumb>) {
+        t.dialog(nav_dialog()).dismissable();
+        t.panel()
+            .w(FLYOUT_WIDTH_DP.min(view.size_dp.0))
+            .h(view.size_dp.1)
+            .gap(Space::Xs)
+            .align_self(Align::Start, Align::Start)
+            .align(Align::Stretch);
+        self.nav_entries(t, view, FLYOUT_ENTRIES, ThumbLayer::Flyout, thumbs);
+        let used = FLYOUT_ENTRIES as f32 * NAV_ROW_DP + RAIL_CHROME_DP;
+        self.following_list(t, view, view.size_dp.1 - used, ThumbLayer::Flyout, thumbs);
+        t.end();
+        t.end();
+    }
+}
+
+pub fn grouped(n: u64) -> String {
+    let digits = n.to_string();
+    let mut out = String::new();
+    for (i, c) in digits.chars().enumerate() {
+        if i > 0 && (digits.len() - i).is_multiple_of(3) {
+            out.push(',');
+        }
+        out.push(c);
+    }
+    out
 }
 
 pub fn sample_arg(name: &str) -> Option<&'static str> {

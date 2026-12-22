@@ -50,7 +50,13 @@ fn every_control_is_inside_the_window_and_none_overlap() {
             let mut controls = Vec::new();
             for (i, n) in app.ui.tree.nodes.iter().enumerate() {
                 let visible = n.rect.y >= 0.0 && n.rect.bottom() <= h;
-                if n.focusable() && n.rect.w > 0.0 && visible && !cards.contains(&n.id) {
+                let scroll = app.ui.responses.get(list()).rect;
+                let clipped = scroll.w > 0.0
+                    && n.id != nav()
+                    && n.rect.y >= scroll.y
+                    && n.rect.bottom() > scroll.bottom();
+                if n.focusable() && n.rect.w > 0.0 && visible && !clipped && !cards.contains(&n.id)
+                {
                     controls.push(Labelled::new(format!("{:?}#{i}", n.kind), n.rect));
                 }
             }

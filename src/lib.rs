@@ -174,6 +174,7 @@ fn dispatch(cli: Cli) -> Result<()> {
             page,
             arg,
             fixture,
+            viewer,
             images,
             now,
             width,
@@ -207,11 +208,9 @@ fn dispatch(cli: Cli) -> Result<()> {
             let theme = get_effective(&store, "ui.theme")?;
             let page = screen::Page::parse(&page, arg.as_deref())
                 .with_context(|| format!("unknown page {page:?} or a missing argument"))?;
-            let events = match &fixture {
-                Some(f) => cli::read_fixture(f)?,
-                None => Vec::new(),
-            };
+            let events = cli::read_fixtures(&fixture)?;
             let now = now.unwrap_or_else(|| events.iter().map(|e| e.created_at).max().unwrap_or(0));
+            let social = browse::Social::from_events(&events, now, viewer.as_deref());
             let streams = match &live {
                 Some(u) => vec![app::live_stream(u)],
                 None => model::streams_from(&events),
@@ -245,6 +244,7 @@ fn dispatch(cli: Cli) -> Result<()> {
                     theme: &theme,
                     page,
                     streams,
+                    social,
                     now,
                     image_dir: images.as_deref(),
                     view,

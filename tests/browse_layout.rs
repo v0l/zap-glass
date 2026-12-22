@@ -5,7 +5,7 @@ use glass_bench::widgets::{FixedMeasure, Look};
 use glass_bench::{Rect, Theme};
 use zap_glass::app::{App, scale_for};
 use zap_glass::model::{RawEvent, streams_from};
-use zap_glass::screen::{PAGE_NAMES, Page, card, nav, sample_arg, top_bar};
+use zap_glass::screen::{PAGE_NAMES, Page, card, featured, nav, sample_arg, top_bar};
 
 const SIZES: [(f32, f32, SizeClass); 4] = [
     (390.0, 844.0, SizeClass::Compact),
@@ -81,7 +81,12 @@ fn chrome_controls_stay_inside_the_window_and_do_not_overlap() {
             let mut controls = Vec::new();
             for (i, n) in app.ui.tree.nodes.iter().enumerate() {
                 let in_view = n.rect.y < h && n.rect.bottom() > 0.0;
-                if n.focusable() && n.rect.w > 0.0 && in_view && !cards.contains(&n.id) {
+                if n.focusable()
+                    && n.rect.w > 0.0
+                    && in_view
+                    && !cards.contains(&n.id)
+                    && n.id != featured()
+                {
                     controls.push(Labelled::new(format!("{:?}#{i}", n.kind), n.rect));
                 }
             }

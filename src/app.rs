@@ -17,7 +17,7 @@ use crate::images::ImageStore;
 use crate::lumina::LuminaPlayer;
 use crate::model::Stream;
 use crate::player_state::Event as PlayEvent;
-use crate::screen::{Page, Pane, Shell, Thumb, ThumbSource, View, list};
+use crate::screen::{Page, Pane, Shell, Thumb, ThumbLayer, ThumbSource, View, list};
 use crate::session::{ChatContext, Controller};
 use crate::stream_page::{self, Watch};
 use glass_bench::ui::qr::{QrModules, paint_qr, qr_size};
@@ -152,6 +152,10 @@ impl App {
     pub fn set_streams(&mut self, streams: Vec<Stream>) {
         self.view.streams = streams;
         self.view.loading = false;
+    }
+
+    pub fn set_social(&mut self, social: crate::browse::Social) {
+        self.view.social = social;
     }
 
     pub fn tile_width_dp(&self) -> f32 {
@@ -665,18 +669,53 @@ impl App {
         let k = self.ui.scale.factor;
         let theme = self.ui.look.theme;
         let view = self.node_rect(list());
+        let window = Rect::new(0.0, 0.0, p.size().0, p.size().1);
         let thumbs = self.thumbs.clone();
         for th in thumbs {
+            if th.layer == ThumbLayer::Pinned && self.shell.flyout {
+                continue;
+            }
             let rect = self.node_rect(th.id);
-            let top = rect.y.max(view.y);
-            let bottom = rect.bottom().min(view.bottom());
+            let clip = match th.layer {
+                ThumbLayer::List => view,
+                ThumbLayer::Pinned | ThumbLayer::Flyout => {
+                    Rect::new(window.x / k, window.y / k, window.w / k, window.h / k)
+                }
+            };
+            let top = rect.y.max(clip.y);
+            let bottom = rect.bottom().min(clip.bottom());
             if rect.w <= 0.0 || bottom <= top {
                 continue;
             }
             let area = Rect::new(rect.x * k, rect.y * k, rect.w * k, rect.h * k);
             let radius = theme.radii.card * k;
-            p.push_clip(Rect::new(view.x * k, view.y * k, view.w * k, view.h * k));
+            p.push_clip(Rect::new(clip.x * k, clip.y * k, clip.w * k, clip.h * k));
             match &th.source {
+                ThumbSource::Nothing => {}
+                ThumbSource::Icon(which, lit) => {
+                    let color = if *lit { theme.accent } else { theme.paper };
+                    paint_icon(p, area, *which, color);
+                }
+                ThumbSource::Avatar(url) => {
+                    let tex = match (url, self.images.as_mut(), r.as_deref_mut()) {
+                        (Some(u), Some(store), Some(rend)) => {
+                            store.texture_within(rend, u, area.w.max(area.h).ceil() as u32)
+                        }
+                        _ => None,
+                    };
+                    let round = area.w.min(area.h) * 0.5;
+                    match tex {
+                        Some(t) => p.image_cover(
+                            t.id,
+                            t.size,
+                            area,
+                            round,
+                            (0.5, 0.5),
+                            Color::new(1.0, 1.0, 1.0, 1.0),
+                        ),
+                        None => p.fill(area, round, theme.paper.mix(theme.ink, 0.8)),
+                    }
+                }
                 ThumbSource::Category(g) => {
                     p.gradient(area, radius, Color::hex(g[0]), Color::hex(g[2]), 135.0);
                 }
@@ -701,6 +740,23 @@ impl App {
             p.pop_clip();
         }
     }
+}
+
+pub const ICON_DESIGN_BOX: f32 = glass_bench::ui::ICON_EXTENT_W;
+pub const ICON_DESIGN_GLYPH: f32 = 44.0;
+
+pub fn paint_icon(p: &mut Painter, area: Rect, which: glass_bench::ui::Icon, color: Color) {
+    let (cx, cy) = area.center();
+    let s = area.w.min(area.h) / ICON_DESIGN_GLYPH;
+    let design = Rect::new(
+        cx - ICON_DESIGN_BOX / 2.0,
+        cy - ICON_DESIGN_BOX / 2.0,
+        ICON_DESIGN_BOX,
+        ICON_DESIGN_BOX,
+    );
+    p.push_scale_about(cx, cy, s);
+    glass_bench::ui::icon(p, design, which, "", 700, color);
+    p.pop_transform();
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -805,6 +861,7 @@ pub struct StillRequest<'a> {
     pub theme: &'a str,
     pub page: Page,
     pub streams: Vec<Stream>,
+    pub social: crate::browse::Social,
     pub now: u64,
     pub image_dir: Option<&'a Path>,
     pub view: StillView,
@@ -900,6 +957,7 @@ pub fn write_still(gpu: Arc<Gpu>, req: StillRequest) -> Result<()> {
     let mut r = Renderer::new(gpu)?;
     let scale = scale_for(req.width as f32, req.height as f32, req.factor);
     let mut app = App::with_view(look_named(req.theme), scale, req.page, req.streams, req.now);
+    app.set_social(req.social);
     match (&req.core, req.view) {
         (Some(core), StillView::Live(step)) => show_from_core(&mut r, &mut app, core, step)?,
         _ => app.show(req.view),

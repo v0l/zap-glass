@@ -262,10 +262,14 @@ pub fn sort_streams(streams: &[Stream], now: u64, window: u64) -> Sorted {
     }
 }
 
-pub fn pick_featured(live: &[Stream]) -> Option<&Stream> {
+pub fn coordinate(s: &Stream) -> String {
+    format!("{LIVE_EVENT_KIND}:{}:{}", s.author, s.d)
+}
+
+pub fn pick_featured<'a>(live: &'a [Stream], zaps: &crate::browse::Zaps) -> Option<&'a Stream> {
     live.iter()
         .filter(|s| s.status == Status::Live && !s.content_warning)
-        .max_by_key(|s| s.watching.unwrap_or(0))
+        .max_by_key(|s| (zaps.sats(&coordinate(s)), s.watching.unwrap_or(0)))
 }
 
 pub fn category_live_count(live: &[Stream], c: &Category) -> (usize, u64) {

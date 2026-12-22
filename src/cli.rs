@@ -77,8 +77,8 @@ pub enum Command {
     },
     #[command(about = "Download the images a fixture uses into a folder")]
     Images {
-        #[arg(long, value_name = "FILE")]
-        fixture: PathBuf,
+        #[arg(long, value_name = "FILE", required = true)]
+        fixture: Vec<PathBuf>,
         #[arg(long, value_name = "DIR")]
         dir: PathBuf,
         #[arg(long, help = "Most images to fetch, default all live ones")]
@@ -94,8 +94,14 @@ pub enum Command {
         page: String,
         #[arg(long, help = "Category id, tag or search term")]
         arg: Option<String>,
-        #[arg(long, value_name = "FILE", help = "JSON array of recorded events")]
-        fixture: Option<PathBuf>,
+        #[arg(
+            long,
+            value_name = "FILE",
+            help = "JSON array of recorded events, repeat for more"
+        )]
+        fixture: Vec<PathBuf>,
+        #[arg(long, value_name = "HEX", help = "Public key of the signed in viewer")]
+        viewer: Option<String>,
         #[arg(long, value_name = "DIR", help = "Folder of cached images")]
         images: Option<PathBuf>,
         #[arg(long, help = "Clock for the feed window, default the newest event")]
@@ -452,26 +458,31 @@ pub fn relay_settings(store: &dyn ConfigStore) -> Result<(Vec<String>, std::time
 }
 
 pub fn run_images(
-    fixture: &std::path::Path,
+    fixtures: &[std::path::PathBuf],
     dir: &std::path::Path,
     max: Option<usize>,
     timeout: std::time::Duration,
     max_texture_side: u32,
 ) -> Result<()> {
-    let events = read_fixture(fixture)?;
+    let events = read_fixtures(fixtures)?;
+    let now = events.iter().map(|e| e.created_at).max().unwrap_or(0);
     let streams = crate::model::streams_from(&events);
-    let sorted = crate::model::sort_streams(
-        &streams,
-        events.iter().map(|e| e.created_at).max().unwrap_or(0),
-        crate::model::FEED_WINDOW_SECS,
-    );
+    let sorted = crate::model::sort_streams(&streams, now, crate::model::FEED_WINDOW_SECS);
+    let people = crate::browse::people_from(&events);
     std::fs::create_dir_all(dir)?;
-    let urls: Vec<String> = sorted
-        .live
-        .iter()
-        .filter_map(|s| s.image.clone())
-        .take(max.unwrap_or(usize::MAX))
-        .collect();
+    let mut urls: Vec<String> = Vec::new();
+    for s in &sorted.live {
+        urls.extend(s.image.clone());
+        urls.extend(people.get(&s.host).and_then(|p| p.picture.clone()));
+    }
+    urls.extend(
+        crate::browse::videos_from(&events)
+            .into_iter()
+            .filter_map(|v| v.image),
+    );
+    let mut seen = std::collections::BTreeSet::new();
+    urls.retain(|u| seen.insert(u.clone()));
+    urls.truncate(max.unwrap_or(usize::MAX));
     let (mut ok, mut failed) = (0, 0);
     for u in &urls {
         let path = dir.join(crate::images::file_name(u));
@@ -500,6 +511,14 @@ pub fn run_images(
 
 pub struct Outcome {
     pub code: i32,
+}
+
+pub fn read_fixtures(paths: &[std::path::PathBuf]) -> Result<Vec<crate::model::RawEvent>> {
+    let mut all = Vec::new();
+    for p in paths {
+        all.extend(read_fixture(p)?);
+    }
+    Ok(all)
 }
 
 pub fn read_fixture(path: &std::path::Path) -> Result<Vec<crate::model::RawEvent>> {
