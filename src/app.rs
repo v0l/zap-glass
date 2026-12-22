@@ -719,6 +719,49 @@ impl App {
                 ThumbSource::Category(g) => {
                     p.gradient(area, radius, Color::hex(g[0]), Color::hex(g[2]), 135.0);
                 }
+                ThumbSource::ImageCard { url, title, meta } => {
+                    let tex = match (url, self.images.as_mut(), r.as_deref_mut()) {
+                        (Some(u), Some(store), Some(rend)) => store.texture(rend, u),
+                        _ => None,
+                    };
+                    if let Some(rend) = r.as_deref_mut() {
+                        let image = tex.map(|t| glass_bench::ui::CardImage {
+                            tex: t.id,
+                            size: t.size,
+                            fade: 1.0,
+                            accent: theme.accent,
+                        });
+                        let spec = glass_bench::ui::ImageCardSpec {
+                            title,
+                            meta,
+                            image,
+                        };
+                        let skin = glass_bench::Skin::new(theme);
+                        let layout = glass_bench::ui::image_card_layout(rend, &skin, rect, &spec);
+                        p.push_scale_about(0.0, 0.0, k);
+                        glass_bench::ui::image_card(p, &skin, &layout, &spec);
+                        p.pop_transform();
+                    }
+                }
+                ThumbSource::AccentButton(label) => {
+                    if let Some(rend) = r.as_deref_mut() {
+                        let skin = glass_bench::Skin::new(theme);
+                        let w = glass_bench::ui::accent_button_width(rend, &skin, label);
+                        let inset = crate::screen::FEATURED_WATCH_INSET_DP;
+                        let x = rect.right() - inset.0 - w;
+                        let y = rect.bottom() - inset.1 - theme.spacing.button_height;
+                        p.push_scale_about(0.0, 0.0, k);
+                        glass_bench::ui::accent_button(rend, p, &skin, label, x, y, 0.0);
+                        p.pop_transform();
+                    }
+                }
+                ThumbSource::ZapBadge(text) => {
+                    if let Some(rend) = r.as_deref_mut() {
+                        p.push_scale_about(0.0, 0.0, k);
+                        paint_zap_badge(rend, p, &theme, rect, text);
+                        p.pop_transform();
+                    }
+                }
                 ThumbSource::Stream(url) => {
                     let tex = match (url, self.images.as_mut(), r.as_deref_mut()) {
                         (Some(u), Some(store), Some(rend)) => store.texture(rend, u),
@@ -740,6 +783,52 @@ impl App {
             p.pop_clip();
         }
     }
+}
+
+pub fn paint_zap_badge(
+    m: &mut dyn glass_bench::render::TextMeasurer,
+    p: &mut Painter,
+    theme: &glass_bench::Theme,
+    rect: Rect,
+    text: &str,
+) {
+    use crate::screen::*;
+    let style = glass_bench::TextStyle::new(TILE_BADGE_TEXT_DP, theme.type_scale.bold, theme.accent)
+        .width(rect.w)
+        .lines(1);
+    let m = m.measure_text(text, &style);
+    let w = TILE_BADGE_PAD_X_DP * 2.0 + TILE_BADGE_ICON_DP + TILE_BADGE_GAP_DP + m.width.ceil();
+    let h = (TILE_BADGE_ICON_DP.max(m.height) + TILE_BADGE_PAD_Y_DP * 2.0).ceil();
+    let box_ = Rect::new(
+        rect.right() - TILE_BADGE_INSET_DP - w,
+        rect.y + TILE_BADGE_INSET_DP,
+        w,
+        h,
+    );
+    p.fill(box_, TILE_BADGE_RADIUS_DP, theme.ink.alpha(TILE_BADGE_ALPHA));
+    let icon = Rect::new(
+        box_.x + TILE_BADGE_PAD_X_DP,
+        box_.y + (h - TILE_BADGE_ICON_DP) * 0.5,
+        TILE_BADGE_ICON_DP,
+        TILE_BADGE_ICON_DP,
+    );
+    let (cx, cy) = icon.center();
+    let scale = TILE_BADGE_ICON_DP / ICON_DESIGN_GLYPH;
+    p.push_scale_about(cx, cy, scale);
+    let design = Rect::new(
+        cx - ICON_DESIGN_BOX / 2.0,
+        cy - ICON_DESIGN_BOX / 2.0,
+        ICON_DESIGN_BOX,
+        ICON_DESIGN_BOX,
+    );
+    glass_bench::ui::icon(p, design, glass_bench::ui::Icon::Zap, "", 700, theme.accent);
+    p.pop_transform();
+    p.text(
+        icon.right() + TILE_BADGE_GAP_DP,
+        box_.y + (h - m.height) * 0.5,
+        text,
+        style,
+    );
 }
 
 pub const ICON_DESIGN_BOX: f32 = glass_bench::ui::ICON_EXTENT_W;

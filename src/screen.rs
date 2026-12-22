@@ -55,6 +55,15 @@ pub const NAV_ICON_DP: f32 = 24.0;
 pub const HEADER_ICON_DP: f32 = 44.0;
 pub const LOGO_DP: (f32, f32) = (44.0, 32.0);
 pub const ZAP_BADGE_ICON_DP: f32 = 18.0;
+pub const TILE_BADGE_INSET_DP: f32 = 10.0;
+pub const TILE_BADGE_PAD_X_DP: f32 = 8.0;
+pub const TILE_BADGE_PAD_Y_DP: f32 = 2.0;
+pub const TILE_BADGE_TEXT_DP: f32 = 13.0;
+pub const TILE_BADGE_ICON_DP: f32 = 12.0;
+pub const TILE_BADGE_GAP_DP: f32 = 6.0;
+pub const TILE_BADGE_RADIUS_DP: f32 = 6.0;
+pub const TILE_BADGE_ALPHA: f32 = 0.8;
+pub const FEATURED_WATCH_INSET_DP: (f32, f32) = (28.0, 24.0);
 pub const SHORT_ASPECT: f32 = 9.0 / 16.0;
 pub const NAV_ROW_DP: f32 = 44.0;
 pub const RAIL_CHROME_DP: f32 = 120.0;
@@ -190,6 +199,13 @@ impl View {
 #[derive(Clone, Debug, PartialEq)]
 pub enum ThumbSource {
     Stream(Option<String>),
+    ImageCard {
+        url: Option<String>,
+        title: String,
+        meta: String,
+    },
+    AccentButton(String),
+    ZapBadge(String),
     Category([u32; 3]),
     Avatar(Option<String>),
     Icon(Icon, bool),
@@ -265,6 +281,9 @@ pub fn zap_badge_icon(i: usize) -> Id {
 }
 pub fn featured_watch() -> Id {
     Id::new("featured-watch")
+}
+pub fn login_button() -> Id {
+    Id::new("login-button")
 }
 pub fn zap_panel() -> Id {
     Id::new("zap-panel")
@@ -769,36 +788,34 @@ impl Shell {
         } else {
             t.col().gap(Space::Md).align(Align::Stretch);
         }
-        let card = t.card(featured()).gap(Space::Sm).align(Align::Stretch);
+        let card = t.stack().id(featured()).focusable();
         if beside {
             card.flex(1.0);
         }
         t.custom(featured_thumb(), 0.0, h).w(-1.0);
-        thumbs.push(Thumb::new(
-            featured_thumb(),
-            ThumbSource::Stream(s.image.clone()),
-            Some((featured(), s.id.clone())),
-        ));
-        t.label("Live now").dim();
-        t.label(s.display_title()).text_size(28.0).wrap_lines(2);
-        t.row().gap(Space::Md).align(Align::Center);
         let watching = s
             .watching
             .map(|w| format!("{} watching", compact_sats(w)))
             .unwrap_or_default();
-        t.label(&format!("{}  {watching}", view.social.name(&s.host)))
-            .dim()
-            .wrap_lines(1)
-            .expand();
+        thumbs.push(Thumb::new(
+            featured_thumb(),
+            ThumbSource::ImageCard {
+                url: s.image.clone(),
+                title: s.display_title().to_string(),
+                meta: format!("{}  {watching}", view.social.name(&s.host))
+                    .trim()
+                    .to_string(),
+            },
+            Some((featured(), s.id.clone())),
+        ));
         if view.size_dp.0 >= WATCH_BUTTON_MIN_DP {
-            t.button(featured_watch(), "Watch stream");
+            t.custom(featured_watch(), 0.0, h).w(-1.0);
             thumbs.push(Thumb::new(
                 featured_watch(),
-                ThumbSource::Nothing,
+                ThumbSource::AccentButton("Watch stream".to_string()),
                 Some((featured_watch(), s.id.clone())),
             ));
         }
-        t.end();
         t.end();
         if !rows.is_empty() {
             let panel_h = if beside { h } else { ZAP_PANEL_STACKED_MAX_DP };
@@ -890,26 +907,26 @@ impl Shell {
         for (k, s) in items.iter().enumerate() {
             let i = start + k;
             t.card(card(i)).gap(Space::Sm).align(Align::Stretch);
-            t.custom(thumb(i), 0.0, (view.tile_w / TILE_ASPECT).max(60.0))
-                .w(-1.0);
+            let sats = view.social.zaps.sats(&coordinate(s));
+            let tile_h = (view.tile_w / TILE_ASPECT).max(60.0);
+            t.stack().w(-1.0);
+            t.custom(thumb(i), 0.0, tile_h).w(-1.0);
             thumbs.push(Thumb::new(
                 thumb(i),
                 ThumbSource::Stream(s.image.clone()),
                 Some((card(i), s.id.clone())),
             ));
-            t.row().w(-1.0).gap(Space::Xs).align(Align::Center);
-            t.badge(&badge_text(s));
-            t.spacer();
-            let sats = view.social.zaps.sats(&coordinate(s));
             if sats > 0 {
-                t.custom(zap_badge_icon(i), ZAP_BADGE_ICON_DP, ZAP_BADGE_ICON_DP);
+                t.custom(zap_badge_icon(i), 0.0, tile_h).w(-1.0);
                 thumbs.push(Thumb::new(
                     zap_badge_icon(i),
-                    ThumbSource::Icon(Icon::Zap, true),
+                    ThumbSource::ZapBadge(compact_sats(sats)),
                     None,
                 ));
-                t.badge(&compact_sats(sats));
             }
+            t.end();
+            t.row().w(-1.0).gap(Space::Xs).align(Align::Center);
+            t.badge(&badge_text(s));
             t.end();
             t.label(s.display_title()).wrap_lines(2);
             self.author(t, view, &s.host, card_avatar(i), thumbs);
