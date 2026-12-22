@@ -5,6 +5,7 @@ use glass_bench::ui::Icon;
 use glass_bench::widgets::{Align, Id, Query, Responses, Space, Tree};
 
 use crate::account_screen::AccountScreen;
+use crate::badge::Mark;
 use crate::browse::{Social, compact_sats};
 use crate::model::{
     CATEGORIES, FEED_WINDOW_SECS, Sorted, Status, Stream, category, category_live_count,
@@ -55,14 +56,6 @@ pub const NAV_ICON_DP: f32 = 24.0;
 pub const HEADER_ICON_DP: f32 = 44.0;
 pub const LOGO_DP: (f32, f32) = (44.0, 32.0);
 pub const ZAP_BADGE_ICON_DP: f32 = 18.0;
-pub const TILE_BADGE_INSET_DP: f32 = 10.0;
-pub const TILE_BADGE_PAD_X_DP: f32 = 8.0;
-pub const TILE_BADGE_PAD_Y_DP: f32 = 2.0;
-pub const TILE_BADGE_TEXT_DP: f32 = 13.0;
-pub const TILE_BADGE_ICON_DP: f32 = 12.0;
-pub const TILE_BADGE_GAP_DP: f32 = 6.0;
-pub const TILE_BADGE_RADIUS_DP: f32 = 6.0;
-pub const TILE_BADGE_ALPHA: f32 = 0.8;
 pub const FEATURED_SM_MIN_DP: f32 = 640.0;
 pub const FEATURED_INSET_DP: (f32, f32) = (20.0, 16.0);
 pub const FEATURED_INSET_SM_DP: (f32, f32) = (28.0, 24.0);
@@ -213,9 +206,13 @@ pub enum ThumbSource {
         url: Option<String>,
         title: String,
         meta: String,
+        pill: Option<String>,
     },
     AccentButton(String),
-    ZapBadge(String),
+    TileBadges {
+        left: Option<crate::badge::Tagged>,
+        right: Option<crate::badge::Tagged>,
+    },
     Category([u32; 3]),
     Avatar(Option<String>),
     Icon(Icon, bool),
@@ -815,9 +812,8 @@ impl Shell {
             ThumbSource::ImageCard {
                 url: s.image.clone(),
                 title: s.display_title().to_string(),
-                meta: format!("{}  {watching}", view.social.name(&s.host))
-                    .trim()
-                    .to_string(),
+                meta: featured_meta(&view.social.name(&s.host), s.game(), &watching),
+                pill: Some("Live now".to_string()),
             },
             Some((featured(), s.id.clone())),
         ));
@@ -929,17 +925,17 @@ impl Shell {
                 ThumbSource::Stream(s.image.clone()),
                 Some((card(i), s.id.clone())),
             ));
-            if sats > 0 {
+            if sats > 0 || !badge_text(s).is_empty() {
                 t.custom(zap_badge_icon(i), 0.0, tile_h).w(-1.0);
                 thumbs.push(Thumb::new(
                     zap_badge_icon(i),
-                    ThumbSource::ZapBadge(compact_sats(sats)),
+                    ThumbSource::TileBadges {
+                        left: status_badge(s),
+                        right: (sats > 0).then(|| (Mark::Zap, compact_sats(sats))),
+                    },
                     None,
                 ));
             }
-            t.end();
-            t.row().w(-1.0).gap(Space::Xs).align(Align::Center);
-            t.badge(&badge_text(s));
             t.end();
             t.label(s.display_title()).wrap_lines(2);
             self.author(t, view, &s.host, card_avatar(i), thumbs);
@@ -1106,6 +1102,24 @@ pub fn sample_arg(name: &str) -> Option<&'static str> {
         "stream" => Some(SAMPLE_STREAM_ID),
         _ => None,
     }
+}
+
+pub fn featured_meta(host: &str, game: Option<&str>, watching: &str) -> String {
+    [Some(host), game, Some(watching)]
+        .into_iter()
+        .flatten()
+        .filter(|p| !p.is_empty())
+        .collect::<Vec<_>>()
+        .join("  ")
+}
+
+pub fn status_badge(s: &Stream) -> Option<(Mark, String)> {
+    let mark = if s.status == Status::Live {
+        Mark::Dot
+    } else {
+        Mark::None
+    };
+    Some((mark, badge_text(s)))
 }
 
 pub fn badge_text(s: &Stream) -> String {

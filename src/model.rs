@@ -197,6 +197,13 @@ impl Stream {
         self.tags.iter().any(|t| tags.contains(&t.as_str()))
     }
 
+    pub fn game(&self) -> Option<&'static str> {
+        CATEGORIES
+            .iter()
+            .find(|c| self.has_any_tag(c.tags))
+            .map(|c| c.name)
+    }
+
     pub fn display_title(&self) -> &str {
         if self.title.is_empty() {
             "Untitled stream"

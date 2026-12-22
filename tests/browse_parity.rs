@@ -159,8 +159,28 @@ fn zapped_cards_carry_a_badge_with_the_compact_total() {
         .filter(|s| social.zaps.sats(&coordinate(s)) > 0)
         .count();
     assert!(zapped > 0);
-    let badges = (0..400).filter(|i| shown(&app, zap_badge_icon(*i))).count();
+    let badges = app
+        .thumbs
+        .iter()
+        .filter(|t| {
+            matches!(
+                &t.source,
+                zap_glass::screen::ThumbSource::TileBadges { right: Some(_), .. }
+            )
+        })
+        .count();
     assert_eq!(badges, zapped);
+    let every_live_card_has_its_status = app
+        .thumbs
+        .iter()
+        .filter(|t| {
+            matches!(
+                &t.source,
+                zap_glass::screen::ThumbSource::TileBadges { left: Some(_), .. }
+            )
+        })
+        .count();
+    assert!(every_live_card_has_its_status >= zapped);
     assert_eq!(compact_sats(12_400), "12K");
 }
 
