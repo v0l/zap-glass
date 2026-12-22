@@ -705,14 +705,7 @@ impl App {
                 };
                 paint_avatar(p, theme, k, rect, Some(image), false);
             } else {
-                p.image_cover(
-                    t.id,
-                    t.size,
-                    area,
-                    area.w / 2.0,
-                    (0.5, 0.5),
-                    Color::new(1.0, 1.0, 1.0, 1.0),
-                );
+                p.image_contain(t.id, t.size, area, 0.0, Color::new(1.0, 1.0, 1.0, 1.0));
             }
             p.pop_clip();
         }
