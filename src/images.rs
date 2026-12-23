@@ -169,16 +169,24 @@ pub struct ImageStore {
 }
 
 impl ImageStore {
-    pub fn new(dir: &Path, r: &Renderer) -> ImageStore {
+    fn empty_cache(r: &Renderer) -> TextureCache {
         let budget = r.gpu.device.limits().max_buffer_size as usize;
         tracing::info!(
             budget_bytes = budget,
             source = "adapter max_buffer_size",
             "texture cache"
         );
+        TextureCache::new(budget)
+    }
+
+    pub fn rebind(&mut self, r: &Renderer) {
+        self.cache = ImageStore::empty_cache(r);
+    }
+
+    pub fn new(dir: &Path, r: &Renderer) -> ImageStore {
         ImageStore {
             dir: dir.to_path_buf(),
-            cache: TextureCache::new(budget),
+            cache: ImageStore::empty_cache(r),
             pending: BTreeMap::new(),
             fetcher: None,
         }

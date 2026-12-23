@@ -1,5 +1,5 @@
 use std::path::Path;
-use std::sync::Arc;
+use std::sync::{Arc, Weak};
 
 use anyhow::Result;
 use glass_bench::core::SizeClass;
@@ -70,6 +70,7 @@ pub struct App {
     pub loader: Option<Loader>,
     image_cache: Option<(std::path::PathBuf, std::time::Duration)>,
     player_failed: bool,
+    gpu: Option<Weak<Gpu>>,
     pub canned: Option<Canned>,
     canned_tex: Option<(glass_bench::render::TextureId, (u32, u32))>,
 }
@@ -124,6 +125,7 @@ impl App {
             loader: None,
             image_cache: None,
             player_failed: false,
+            gpu: None,
             canned: None,
             canned_tex: None,
         }
@@ -294,6 +296,7 @@ impl App {
     }
 
     pub fn drive(&mut self, events: &[Event], dt: f32, r: &mut Renderer) -> FrameInfo {
+        self.adopt_gpu(r);
         self.ensure_player(&r.gpu);
         if self.images.is_none()
             && let Some((dir, wait)) = &self.image_cache
@@ -301,6 +304,26 @@ impl App {
             self.images = Some(ImageStore::fetching(dir, r, *wait));
         }
         self.frame(events, dt, r)
+    }
+
+    fn adopt_gpu(&mut self, r: &Renderer) {
+        let held = self.gpu.replace(Arc::downgrade(&r.gpu));
+        if held.is_none_or(|g| g.as_ptr() == Arc::as_ptr(&r.gpu)) {
+            return;
+        }
+        tracing::info!("new graphics device, uploading textures again");
+        if let Some(images) = self.images.as_mut() {
+            images.rebind(r);
+        }
+        self.canned_tex = None;
+        self.player_failed = false;
+        if let Some(p) = self.player.as_mut()
+            && let Err(e) = p.rebind(r.gpu.clone())
+        {
+            tracing::error!(reason = %e, "player unavailable on the new device");
+            self.player = None;
+            self.player_failed = true;
+        }
     }
 
     fn drive_loader(&mut self) {

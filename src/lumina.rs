@@ -137,6 +137,25 @@ mod desktop {
             })
         }
 
+        pub fn rebind(&mut self, gpu: Arc<Gpu>) -> Result<(), String> {
+            let renderer =
+                VideoRenderer::new(&gpu.device, SCENE_FORMAT).map_err(|e| e.to_string())?;
+            let frame = self.core.as_mut().and_then(|c| c.poll_frame());
+            let texture = frame.and_then(|f| {
+                renderer
+                    .import_frame(&gpu.device, &gpu.queue, &f.frame, None)
+                    .inspect_err(
+                        |e| tracing::error!(host = %self.host, reason = %e, "frame import failed"),
+                    )
+                    .ok()
+            });
+            let mut s = self.shared.lock().map_err(|e| e.to_string())?;
+            s.renderer = renderer;
+            s.texture = texture;
+            self.gpu = gpu;
+            Ok(())
+        }
+
         pub fn set_null_audio(&mut self, on: bool) {
             self.null_audio = on;
         }
@@ -480,6 +499,9 @@ impl LuminaPlayer {
     pub fn set_area(&self, _area: glass_bench::Rect) {}
     pub fn has_picture(&self) -> bool {
         false
+    }
+    pub fn rebind(&mut self, _gpu: std::sync::Arc<glass_bench::render::Gpu>) -> Result<(), String> {
+        Ok(())
     }
     pub fn close(&mut self) {}
     pub fn open(&mut self, _url: &str, _variant_height: Option<u32>) {}

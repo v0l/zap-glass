@@ -159,6 +159,27 @@ fn drive(
 }
 
 #[test]
+fn a_paused_picture_survives_a_new_graphics_device() {
+    if !ready() {
+        return;
+    }
+    let dir = tempfile::tempdir().unwrap();
+    make_hls(dir.path(), true);
+    let srv = serve(dir.path().to_path_buf(), usize::MAX);
+    let mut p = player();
+    let mut s = PlayerState::default();
+    p.open(&format!("http://127.0.0.1:{}/live.m3u8", srv.port), None);
+    let fx = s.apply(zap_glass::player_state::Event::Open);
+    p.apply(fx);
+    drive(&mut p, &mut s, 20, |s| s.frames > 0);
+    assert!(p.has_picture(), "never played: {:?}", s.phase);
+    p.set_paused(true);
+    p.rebind(Arc::new(glass_bench::Gpu::software().unwrap()))
+        .unwrap();
+    assert!(p.has_picture());
+}
+
+#[test]
 fn a_source_with_no_video_track_is_the_audio_only_state() {
     if !ready() {
         return;
