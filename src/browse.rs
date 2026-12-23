@@ -6,6 +6,7 @@ use crate::model::RawEvent;
 pub const ZAP_WINDOW_SECS: u64 = 24 * 60 * 60;
 pub const VIDEO_KINDS: [u16; 2] = [21, 34235];
 pub const SHORT_KINDS: [u16; 2] = [22, 34236];
+pub const WEB_APP_VIDEO_LIMIT: usize = 100;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ZapRow {

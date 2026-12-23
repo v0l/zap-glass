@@ -7,7 +7,9 @@ use futures::StreamExt;
 use nostr_sdk::prelude::*;
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
 
-use crate::browse::{FOLLOW_LIST_KIND, SHORT_KINDS, Social, VIDEO_KINDS, ZAP_WINDOW_SECS};
+use crate::browse::{
+    FOLLOW_LIST_KIND, SHORT_KINDS, Social, VIDEO_KINDS, WEB_APP_VIDEO_LIMIT, ZAP_WINDOW_SECS,
+};
 use crate::chat_net::{profile_filter, zap_receipt_filter};
 use crate::fetch::{Nip11Limits, fetch_limits, live_filter, raw, search_filter};
 use crate::model::{
@@ -473,7 +475,11 @@ fn address(e: &RawEvent) -> String {
 }
 
 fn video_query(kinds: [u16; 2]) -> Query {
-    Query::Filters(vec![Filter::new().kinds(kinds.map(Kind::Custom))])
+    Query::Filters(vec![
+        Filter::new()
+            .kinds(kinds.map(Kind::Custom))
+            .limit(WEB_APP_VIDEO_LIMIT),
+    ])
 }
 
 fn chunked<T: Clone>(
@@ -486,7 +492,8 @@ fn chunked<T: Clone>(
         let envelope = base.as_json().len() + r#"["REQ","",]"#.len() + u64::MAX.to_string().len();
         ((max as usize).saturating_sub(envelope) / item_bytes).max(1)
     });
-    match room {
+    let count = limits.max_limit.map(|max| (max as usize).max(1));
+    match room.into_iter().chain(count).min() {
         Some(n) => items.chunks(n).map(<[T]>::to_vec).collect(),
         None => vec![items.to_vec()],
     }
@@ -494,7 +501,11 @@ fn chunked<T: Clone>(
 
 fn requests(query: &Query, limits: &Nip11Limits, now: u64) -> Vec<Vec<Filter>> {
     let capped = |f: Filter| match limits.max_limit {
-        Some(max) => f.limit(max as usize),
+        Some(max) => {
+            let max = max as usize;
+            let limit = f.limit.map_or(max, |l| l.min(max));
+            f.limit(limit)
+        }
         None => f,
     };
     match query {
