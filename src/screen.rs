@@ -300,6 +300,7 @@ pub enum ThumbSource {
         title: String,
         meta: String,
         pill: Option<String>,
+        button: Option<String>,
     },
     AccentButton(String),
     TileBadges {
@@ -944,6 +945,7 @@ impl Shell {
             .watching
             .map(|w| format!("{} watching", compact_sats(w)))
             .unwrap_or_default();
+        let button = (view.size_dp.0 >= WATCH_BUTTON_MIN_DP).then(|| "Watch stream".to_string());
         thumbs.push(Thumb::new(
             featured_thumb(),
             ThumbSource::ImageCard {
@@ -951,14 +953,15 @@ impl Shell {
                 title: s.display_title().to_string(),
                 meta: featured_meta(&view.social.name(&s.host), s.game(), &watching),
                 pill: Some("Live now".to_string()),
+                button: button.clone(),
             },
             Some((featured(), s.id.clone())),
         ));
-        if view.size_dp.0 >= WATCH_BUTTON_MIN_DP {
+        if let Some(label) = button {
             t.custom(featured_watch(), 0.0, h).w(-1.0);
             thumbs.push(Thumb::new(
                 featured_watch(),
-                ThumbSource::AccentButton("Watch stream".to_string()),
+                ThumbSource::AccentButton(label),
                 Some((featured_watch(), s.id.clone())),
             ));
         }

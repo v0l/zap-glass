@@ -14,6 +14,7 @@ pub mod cli;
 pub mod clipboard;
 pub mod complete;
 pub mod config;
+pub mod featured;
 pub mod fetch;
 pub mod gpu;
 pub mod images;
