@@ -967,6 +967,7 @@ impl App {
                     title,
                     meta,
                     pill,
+                    button,
                 } => {
                     let tex = match (url, self.images.as_mut(), r.as_deref_mut()) {
                         (Some(u), Some(store), Some(rend)) => store.texture(rend, u),
@@ -981,7 +982,14 @@ impl App {
                         });
                         let spec = glass_bench::ui::ImageCardSpec { title, meta, image };
                         let skin = glass_bench::Skin::new(theme);
-                        let layout = glass_bench::ui::image_card_layout(rend, &skin, rect, &spec);
+                        let layout = crate::featured::card_layout(
+                            rend,
+                            &skin,
+                            rect,
+                            &spec,
+                            button.as_deref(),
+                            self.ui.scale.width_dp,
+                        );
                         p.push_scale_about(0.0, 0.0, k);
                         glass_bench::ui::image_card(p, &skin, &layout, &spec);
                         if let Some(text) = pill {
@@ -1001,12 +1009,15 @@ impl App {
                 ThumbSource::AccentButton(label) => {
                     if let Some(rend) = r.as_deref_mut() {
                         let skin = glass_bench::Skin::new(theme);
-                        let w = glass_bench::ui::accent_button_width(rend, &skin, label);
-                        let inset = crate::screen::featured_watch_inset(self.ui.scale.width_dp);
-                        let x = rect.right() - inset.0 - w;
-                        let y = rect.bottom() - inset.1 - theme.spacing.button_height;
+                        let at = crate::featured::watch_button_rect(
+                            rend,
+                            &skin,
+                            rect,
+                            label,
+                            self.ui.scale.width_dp,
+                        );
                         p.push_scale_about(0.0, 0.0, k);
-                        glass_bench::ui::accent_button(rend, p, &skin, label, x, y, 0.0);
+                        glass_bench::ui::accent_button(rend, p, &skin, label, at.x, at.y, 0.0);
                         p.pop_transform();
                     }
                 }
