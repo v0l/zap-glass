@@ -16,6 +16,7 @@ pub mod complete;
 pub mod config;
 pub mod fetch;
 pub mod gpu;
+pub mod history;
 pub mod images;
 pub mod live_api;
 pub mod live_cli;
@@ -134,6 +135,10 @@ fn dispatch(cli: Cli) -> Result<()> {
                 anyhow::bail!("no usable adapter");
             }
             Ok(())
+        }
+        Command::History { steps, json } => {
+            let _guard = logging::init(&paths.logs(), "info", false)?;
+            cli::run_history(&steps, json)
         }
         Command::Screens {
             page,
@@ -519,6 +524,7 @@ fn android_main(app: winit::platform::android::activity::AndroidApp) {
         return;
     };
     let paths = Paths::under(&home);
+    let activity = app.clone();
     let event_loop = match winit::event_loop::EventLoop::builder()
         .with_android_app(app)
         .build()
@@ -532,6 +538,9 @@ fn android_main(app: winit::platform::android::activity::AndroidApp) {
         size: None,
         console: false,
     };
+    if let Err(e) = android::keep_activity(&activity) {
+        eprintln!("keeping the activity: {e:#}");
+    }
     if let Err(e) = run_gui(&paths, args, Some(event_loop)) {
         tracing::error!("{e:#}");
     }

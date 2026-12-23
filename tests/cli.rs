@@ -1,5 +1,21 @@
 use std::process::Command;
 
+#[test]
+fn history_prints_each_page_and_when_back_leaves() {
+    let home = tempfile::tempdir().unwrap();
+    let out = Command::new(env!("CARGO_BIN_EXE_zap-glass"))
+        .arg("--home")
+        .arg(home.path())
+        .args(["history", "videos", "back", "back"])
+        .output()
+        .unwrap();
+    assert!(out.status.success());
+    assert_eq!(
+        String::from_utf8_lossy(&out.stdout),
+        "videos -> videos (depth 2)\nback -> home (depth 1)\nback -> home (depth 1), leaves the app\n"
+    );
+}
+
 fn run(args: &[&str]) -> (i32, String, String) {
     let home = tempfile::tempdir().unwrap();
     let out = Command::new(env!("CARGO_BIN_EXE_zap-glass"))

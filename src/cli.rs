@@ -4,9 +4,11 @@ use std::path::PathBuf;
 
 use anyhow::{Context, Result, bail};
 use clap::{Parser, Subcommand};
+use glass_bench::core::input::{Event, KeyName, Mods};
+use glass_bench::widgets::{FixedMeasure, Look};
 use serde::Serialize;
 
-use crate::app::scale_for;
+use crate::app::{App, scale_for};
 use crate::config::{ConfigStore, RedbStore, effective, get_effective, redacted};
 use crate::gpu::{self, AdapterReport};
 use crate::paths::Paths;
@@ -177,6 +179,17 @@ pub enum Command {
             help = "Show the pages as this signed in account"
         )]
         viewer: Option<String>,
+        #[arg(long)]
+        json: bool,
+    },
+    #[command(about = "Walk the page history without a window and print each page")]
+    History {
+        #[arg(
+            required = true,
+            value_name = "STEP",
+            help = "PAGE[:ARG] to open a page, or back to press Back, such as category:music back back"
+        )]
+        steps: Vec<String>,
         #[arg(long)]
         json: bool,
     },
@@ -620,6 +633,57 @@ pub fn screen_pages(wanted: &[String]) -> Result<Vec<(String, crate::screen::Pag
             Ok((spec.clone(), page))
         })
         .collect()
+}
+
+#[derive(Serialize)]
+struct HistoryStep {
+    step: String,
+    page: &'static str,
+    depth: usize,
+    leaves: bool,
+}
+
+pub fn run_history(steps: &[String], json: bool) -> Result<()> {
+    let mut app = App::new(Look::default(), scale_for(390.0, 844.0, 1.0));
+    let mut meas = FixedMeasure::default();
+    let mut out = Vec::new();
+    for step in steps {
+        if step == "back" {
+            for down in [true, false] {
+                let key = Event::Key {
+                    key: KeyName::Escape,
+                    down,
+                    mods: Mods::default(),
+                    repeat: false,
+                };
+                app.frame(&[key], 1.0 / 60.0, &mut meas);
+            }
+        } else {
+            let (name, arg) = match step.split_once(':') {
+                Some((n, a)) => (n, Some(a)),
+                None => (step.as_str(), None),
+            };
+            let page = crate::screen::Page::parse(name, arg)
+                .with_context(|| format!("unknown page {step:?} or a missing argument"))?;
+            app.open(page);
+        }
+        app.frame(&[], 1.0 / 60.0, &mut meas);
+        out.push(HistoryStep {
+            step: step.clone(),
+            page: app.page().name(),
+            depth: app.nav.depth(),
+            leaves: app.take_leave(),
+        });
+    }
+    if json {
+        println!("{}", serde_json::to_string_pretty(&out)?);
+    } else {
+        for s in &out {
+            let leaves = if s.leaves { ", leaves the app" } else { "" };
+            println!("{} -> {} (depth {}){leaves}", s.step, s.page, s.depth);
+        }
+    }
+    Ok(())
 }
 
 fn print_screen(screen: &ScreenOut) {

@@ -88,6 +88,9 @@ impl WindowApp for Shell {
     fn frame(&mut self, r: &mut Renderer, dt: f32, width: f32, height: f32) -> Painter {
         let events = std::mem::take(&mut self.queue);
         self.app.drive(&events, dt, r);
+        if self.app.take_leave() {
+            leave_app();
+        }
         if self.first {
             self.first = false;
             tracing::info!("first frame presented");
@@ -95,6 +98,16 @@ impl WindowApp for Shell {
         self.app.paint(width, height, Some(r))
     }
 }
+
+#[cfg(target_os = "android")]
+fn leave_app() {
+    if let Err(e) = crate::android::move_to_back() {
+        tracing::error!("leaving the app: {e:#}");
+    }
+}
+
+#[cfg(not(target_os = "android"))]
+fn leave_app() {}
 
 pub fn run(mut opts: Options, event_loop: Option<EventLoop<()>>) -> Result<()> {
     let app = app(&mut opts)?;

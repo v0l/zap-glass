@@ -25,6 +25,34 @@ fn glue() -> Result<&'static Glue> {
         .ok_or_else(|| anyhow!("the Android glue was not started by the application class"))
 }
 
+static ACTIVITY: OnceLock<Global<JObject<'static>>> = OnceLock::new();
+
+#[allow(unsafe_code)]
+pub fn keep_activity(app: &winit::platform::android::activity::AndroidApp) -> Result<()> {
+    let raw = app.activity_as_ptr();
+    let activity = with_env(|env| {
+        let local = unsafe { JObject::from_raw(env, raw.cast()) };
+        env.new_global_ref(&local)
+    })?;
+    let _ = ACTIVITY.set(activity);
+    Ok(())
+}
+
+pub fn move_to_back() -> Result<()> {
+    let activity = ACTIVITY.get().context("no activity was kept")?;
+    let moved = with_env(|env| {
+        env.call_method(
+            activity,
+            jni_str!("moveTaskToBack"),
+            jni_sig!("(Z)Z"),
+            &[JValue::Bool(true)],
+        )?
+        .z()
+    })?;
+    tracing::info!(moved, "moved the task to the back");
+    Ok(())
+}
+
 pub fn files_dir() -> Result<std::path::PathBuf> {
     Ok(std::path::PathBuf::from(&glue()?.files))
 }

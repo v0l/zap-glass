@@ -8,13 +8,14 @@ use glass_bench::core::nav::NavStack;
 use glass_bench::core::text_field::Edit;
 use glass_bench::core::text_focus::{KeyboardHint, KeyboardRequest};
 use glass_bench::render::image_out::write_png;
-use glass_bench::widgets::{FrameInfo, Id, Look, Measurer, Query, Responses, Tree, Ui};
+use glass_bench::widgets::{BackKind, FrameInfo, Id, Look, Measurer, Query, Responses, Tree, Ui};
 use glass_bench::{Color, Gpu, Painter, Rect, Renderer, Scale};
 
 use crate::account_screen::{AccountScreen, qr_node};
 use crate::chat::{ChatLog, Scope};
 use crate::chat_net::ChatFeed;
 use crate::chat_screen::{self, ChatIntent, ChatScreen};
+use crate::history;
 use crate::images::ImageStore;
 use crate::loader::{Loader, Need, Setup};
 use crate::lumina::LuminaPlayer;
@@ -50,7 +51,8 @@ pub const STICK_SETTLE_FRAMES: u8 = 8;
 
 pub struct App {
     pub ui: Ui,
-    pub nav: NavStack<u32>,
+    pub nav: NavStack<Page>,
+    leave: bool,
     pub shell: Shell,
     pub view: View,
     pub thumbs: Vec<Thumb>,
@@ -103,7 +105,8 @@ impl App {
         view.theme = look.theme;
         App {
             ui: Ui::new(look, scale),
-            nav: NavStack::new(0),
+            nav: history::start(&page),
+            leave: false,
             shell: Shell::new(page),
             view,
             thumbs: Vec::new(),
@@ -180,8 +183,73 @@ impl App {
     }
 
     pub fn open(&mut self, page: Page) {
+        history::visit(&mut self.nav, &page);
         self.shell.page = page.clone();
         self.view.page = page;
+    }
+
+    pub fn take_leave(&mut self) -> bool {
+        std::mem::take(&mut self.leave)
+    }
+
+    fn show_previous(&mut self) {
+        self.nav.drain_events();
+        let page = self.nav.current().clone();
+        if let Page::Search(term) = &page {
+            self.ui
+                .field_mut(crate::screen::search_field())
+                .set_text(term);
+        }
+        tracing::info!(page = page.name(), depth = self.nav.depth(), "back");
+        self.shell.page = page.clone();
+        self.view.page = page;
+    }
+
+    fn follow_history(&mut self, back: Option<BackKind>) {
+        match back {
+            Some(BackKind::Popped) => return self.show_previous(),
+            Some(BackKind::Exit) => {
+                tracing::info!(page = self.shell.page.name(), "back leaves the app");
+                self.leave = true;
+            }
+            _ => {}
+        }
+        history::visit(&mut self.nav, &self.shell.page);
+    }
+
+    fn take_in_page_back(&mut self, events: Vec<Event>) -> Vec<Event> {
+        let covered = self.ui.text.keyboard_visible()
+            || self.shell.flyout
+            || self.chat.zap.open
+            || self.live.confirm_key;
+        let picker = matches!(self.shell.page, Page::Stream(_)) && self.chat.picker.is_some();
+        let step = self.shell.page == Page::Live && self.live.step.previous() != self.live.step;
+        let theatre = self.watch.as_ref().is_some_and(|w| w.theatre);
+        if covered || !(picker || step || theatre) {
+            return events;
+        }
+        let back = |e: &Event| {
+            matches!(
+                e,
+                Event::Key {
+                    key: KeyName::Escape,
+                    ..
+                }
+            )
+        };
+        if events
+            .iter()
+            .any(|e| back(e) && matches!(e, Event::Key { down: true, .. }))
+        {
+            if picker {
+                self.chat.picker = None;
+            } else if let Some(w) = self.watch.as_mut().filter(|w| w.theatre) {
+                w.theatre = false;
+            } else {
+                self.live.go(self.live.step.previous());
+            }
+        }
+        events.into_iter().filter(|e| !back(e)).collect()
     }
 
     pub fn resize(&mut self, scale: Scale) {
@@ -274,7 +342,8 @@ impl App {
     }
 
     pub fn frame(&mut self, events: &[Event], dt: f32, meas: &mut dyn Measurer) -> FrameInfo {
-        let events = &self.take_suggestion_keys(events);
+        let events = self.take_suggestion_keys(events);
+        let events = &self.take_in_page_back(events);
         let class = self.class();
         self.view.tile_w = self.tile_width_dp();
         self.view.size_dp = (self.ui.scale.width_dp, self.ui.scale.height_dp);
@@ -312,6 +381,7 @@ impl App {
             shell.build(t, (r, q), class, view, &mut pane)
         };
         let info = self.ui.frame(&mut self.nav, events, dt, meas, &mut build);
+        self.follow_history(info.back);
         self.drive_chat();
         if let Some(c) = &self.controller {
             c.pump(&mut self.account);
@@ -594,8 +664,9 @@ impl App {
             w.theatre = !w.theatre;
         }
         if back {
-            self.shell.page = Page::Streams;
-            self.view.page = Page::Streams;
+            if self.nav.pop() {
+                self.show_previous();
+            }
             return;
         }
         let stream = self.view.streams.iter().find(|s| s.id == id);
