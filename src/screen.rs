@@ -184,6 +184,8 @@ pub struct View {
     pub now: u64,
     pub tile_w: f32,
     pub loading: bool,
+    pub failures: Vec<(String, String)>,
+    pub unreachable: bool,
     pub size_dp: (f32, f32),
     pub social: Social,
     pub theme: Theme,
@@ -197,6 +199,8 @@ impl View {
             now,
             tile_w: 0.0,
             loading: false,
+            failures: Vec::new(),
+            unreachable: false,
             size_dp: (0.0, 0.0),
             social: Social::default(),
             theme: Theme::cinema(),
@@ -205,6 +209,72 @@ impl View {
 
     fn sorted(&self, window: u64) -> Sorted {
         sort_streams(&self.streams, self.now, window)
+    }
+
+    pub fn sections(&self) -> Vec<(&'static str, Vec<Stream>)> {
+        let week = || self.sorted(FEED_WINDOW_SECS);
+        match &self.page {
+            Page::Home | Page::Streams => {
+                let live = week().live;
+                let following = self.following(&live);
+                let rest = live
+                    .into_iter()
+                    .filter(|s| !following.iter().any(|f| f.id == s.id))
+                    .collect();
+                vec![("Following", following), ("Live", rest)]
+            }
+            Page::Category(id) => {
+                let Some(c) = category(id) else {
+                    return Vec::new();
+                };
+                let items = week()
+                    .live
+                    .into_iter()
+                    .filter(|s| s.has_any_tag(c.tags))
+                    .collect();
+                vec![("Live now", items)]
+            }
+            Page::Tag(tag) => {
+                let items = week()
+                    .live
+                    .into_iter()
+                    .filter(|s| s.tags.iter().any(|x| x.eq_ignore_ascii_case(tag)))
+                    .collect();
+                vec![("Live", items)]
+            }
+            Page::Search(term) => {
+                let sorted = self.sorted(self.now);
+                let needle = term.to_lowercase();
+                let pick = |v: Vec<Stream>| {
+                    v.into_iter()
+                        .filter(|s| {
+                            s.title.to_lowercase().contains(&needle)
+                                || s.summary.to_lowercase().contains(&needle)
+                                || s.tags.iter().any(|x| x.to_lowercase().contains(&needle))
+                        })
+                        .collect()
+                };
+                vec![
+                    ("Live", pick(sorted.live)),
+                    ("Planned", pick(sorted.planned)),
+                    ("Ended", pick(sorted.ended)),
+                ]
+            }
+            _ => Vec::new(),
+        }
+    }
+
+    pub fn videos(&self, shorts: bool) -> Vec<&crate::browse::Video> {
+        self.social
+            .videos
+            .iter()
+            .filter(|v| v.short == shorts)
+            .collect()
+    }
+
+    pub fn featured(&self) -> Option<Stream> {
+        let live = self.sorted(FEED_WINDOW_SECS).live;
+        pick_featured(&live, &self.social.zaps).cloned()
     }
 
     pub fn following(&self, live: &[Stream]) -> Vec<Stream> {
@@ -552,7 +622,16 @@ impl Shell {
                 avatar_dp: view.theme.avatar_metrics().size,
             };
             let stream = view.streams.iter().find(|s| &s.id == id);
-            crate::stream_page::build(t, &layout, stream, *watch, *chat);
+            let host = stream
+                .map(|s| view.social.name(&s.host))
+                .unwrap_or_default();
+            if stream.is_none() && view.loading {
+                t.col().pad(Space::Md);
+                t.label("Loading stream").dim();
+                t.end();
+            } else {
+                crate::stream_page::build(t, &layout, stream, &host, *watch, *chat);
+            }
             if let Some(s) = stream {
                 thumbs.push(Thumb::new(
                     crate::stream_page::host_avatar(),
@@ -591,6 +670,7 @@ impl Shell {
             .gap(Space::Md)
             .max_w(CONTENT_MAX_DP)
             .align(Align::Stretch);
+        self.relay_notice(t, view);
         match &view.page {
             Page::Home | Page::Streams => self.home(t, class, view, thumbs),
             Page::CategoryIndex => self.category_index(t, class, view, thumbs),
@@ -607,35 +687,23 @@ impl Shell {
     }
 
     fn home(&self, t: &mut Tree, class: SizeClass, view: &View, thumbs: &mut Vec<Thumb>) {
-        let sorted = view.sorted(FEED_WINDOW_SECS);
-        if let Some(f) = pick_featured(&sorted.live, &view.social.zaps) {
-            self.featured(t, class, view, f, thumbs);
+        if let Some(f) = view.featured() {
+            self.featured(t, class, view, &f, thumbs);
         }
         self.chips(t, None);
-        let following = view.following(&sorted.live);
-        let rest: Vec<Stream> = sorted
-            .live
-            .iter()
-            .filter(|s| !following.iter().any(|f| f.id == s.id))
-            .cloned()
-            .collect();
         let mut at = 0;
-        if !following.is_empty() {
+        for (name, items) in view.sections() {
+            if items.is_empty() && name == "Following" {
+                continue;
+            }
             at = self.section(
                 t,
                 class,
                 view,
-                Section::new("Following", &following, at, false),
+                Section::new(name, &items, at, view.loading),
                 thumbs,
             );
         }
-        self.section(
-            t,
-            class,
-            view,
-            Section::new("Live", &rest, at, view.loading),
-            thumbs,
-        );
     }
 
     fn videos_page(
@@ -648,15 +716,12 @@ impl Shell {
     ) {
         t.label(if shorts { "Shorts" } else { "Videos" })
             .text_size(34.0);
-        let items: Vec<&crate::browse::Video> = view
-            .social
-            .videos
-            .iter()
-            .filter(|v| v.short == shorts)
-            .collect();
+        let items = view.videos(shorts);
         if items.is_empty() {
             t.label(if view.loading {
                 "Loading"
+            } else if view.unreachable {
+                "Could not load from any relay"
             } else {
                 "Nothing here yet"
             })
@@ -720,7 +785,9 @@ impl Shell {
                 None,
             ));
             t.label(c.name);
-            let status = if live == 0 {
+            let status = if live == 0 && view.loading {
+                "Loading".to_string()
+            } else if live == 0 {
                 "Nobody live".to_string()
             } else {
                 format!("{watching} watching")
@@ -748,19 +815,15 @@ impl Shell {
         let (live, watching) = category_live_count(&sorted.live, c);
         t.label(c.name).text_size(34.0);
         t.label(&format!("{live} live, {watching} watching")).dim();
-        let items: Vec<Stream> = sorted
-            .live
-            .iter()
-            .filter(|s| s.has_any_tag(c.tags))
-            .cloned()
-            .collect();
-        self.section(
-            t,
-            class,
-            view,
-            Section::new("Live now", &items, 0, view.loading),
-            thumbs,
-        );
+        for (name, items) in view.sections() {
+            self.section(
+                t,
+                class,
+                view,
+                Section::new(name, &items, 0, view.loading),
+                thumbs,
+            );
+        }
     }
 
     fn tag_page(
@@ -771,20 +834,24 @@ impl Shell {
         tag: &str,
         thumbs: &mut Vec<Thumb>,
     ) {
-        let sorted = view.sorted(FEED_WINDOW_SECS);
         t.label(&format!("#{tag}")).text_size(34.0);
-        let items: Vec<Stream> = sorted
-            .live
-            .into_iter()
-            .filter(|s| s.tags.iter().any(|x| x.eq_ignore_ascii_case(tag)))
-            .collect();
-        self.section(
-            t,
-            class,
-            view,
-            Section::new("Live", &items, 0, view.loading),
-            thumbs,
-        );
+        for (name, items) in view.sections() {
+            self.section(
+                t,
+                class,
+                view,
+                Section::new(name, &items, 0, view.loading),
+                thumbs,
+            );
+        }
+    }
+
+    fn relay_notice(&self, t: &mut Tree, view: &View) {
+        for (relay, cause) in &view.failures {
+            t.label(&format!("Could not load from {relay}: {cause}"))
+                .dim()
+                .wrap_lines(3);
+        }
     }
 
     fn search_page(
@@ -795,22 +862,9 @@ impl Shell {
         term: &str,
         thumbs: &mut Vec<Thumb>,
     ) {
-        let sorted = view.sorted(view.now);
-        let needle = term.to_lowercase();
-        let hit = |s: &Stream| {
-            s.title.to_lowercase().contains(&needle)
-                || s.summary.to_lowercase().contains(&needle)
-                || s.tags.iter().any(|x| x.to_lowercase().contains(&needle))
-        };
-        let pick = |v: &[Stream]| v.iter().filter(|s| hit(s)).cloned().collect::<Vec<_>>();
-        let (live, planned, ended) = (
-            pick(&sorted.live),
-            pick(&sorted.planned),
-            pick(&sorted.ended),
-        );
         t.label(&format!("Results for {term}")).text_size(28.0);
         let mut at = 0;
-        for (name, items) in [("Live", live), ("Planned", planned), ("Ended", ended)] {
+        for (name, items) in view.sections() {
             if items.is_empty() {
                 continue;
             }
@@ -823,7 +877,14 @@ impl Shell {
             );
         }
         if at == 0 {
-            t.label("Nothing found").dim();
+            t.label(if view.loading {
+                "Searching"
+            } else if view.unreachable {
+                "Could not load from any relay"
+            } else {
+                "Nothing found"
+            })
+            .dim();
         }
     }
 
@@ -976,6 +1037,8 @@ impl Shell {
         if items.is_empty() {
             t.label(if loading {
                 "Loading streams"
+            } else if view.unreachable {
+                "Could not load from any relay"
             } else {
                 "Nobody is live"
             })

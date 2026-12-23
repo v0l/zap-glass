@@ -1,0 +1,735 @@
+use std::collections::{BTreeMap, BTreeSet};
+use std::sync::mpsc::{Receiver, Sender, channel};
+use std::time::{Duration, Instant};
+
+use anyhow::Result;
+use futures::StreamExt;
+use nostr_sdk::prelude::*;
+use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
+
+use crate::browse::{FOLLOW_LIST_KIND, SHORT_KINDS, Social, VIDEO_KINDS, ZAP_WINDOW_SECS};
+use crate::chat_net::{profile_filter, zap_receipt_filter};
+use crate::fetch::{Nip11Limits, fetch_limits, live_filter, raw, search_filter};
+use crate::model::{
+    FEED_WINDOW_SECS, RawEvent, Stream, category, coordinate as stream_coordinate, streams_from,
+};
+use crate::screen::Page;
+
+#[derive(Clone, Debug)]
+pub struct Setup {
+    pub relays: Vec<String>,
+    pub search_relays: Vec<String>,
+    pub wait: Duration,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Family {
+    Live,
+    Videos,
+    Shorts,
+    Topic,
+    Search,
+    Follows,
+    People,
+    Zaps,
+}
+
+impl Family {
+    pub fn name(self) -> &'static str {
+        match self {
+            Family::Live => "live",
+            Family::Videos => "videos",
+            Family::Shorts => "shorts",
+            Family::Topic => "topic",
+            Family::Search => "search",
+            Family::Follows => "follows",
+            Family::People => "people",
+            Family::Zaps => "zaps",
+        }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Need {
+    Live,
+    Videos,
+    Shorts,
+    Topic(Vec<String>),
+    Search(String),
+}
+
+impl Need {
+    pub fn of(page: &Page) -> Need {
+        match page {
+            Page::Home
+            | Page::Streams
+            | Page::CategoryIndex
+            | Page::Account
+            | Page::Live
+            | Page::Stream(_) => Need::Live,
+            Page::Category(id) => match category(id) {
+                Some(c) => Need::Topic(c.tags.iter().map(|t| t.to_string()).collect()),
+                None => Need::Live,
+            },
+            Page::Tag(t) => Need::Topic(vec![t.clone()]),
+            Page::Search(t) => Need::Search(t.clone()),
+            Page::Videos => Need::Videos,
+            Page::Shorts => Need::Shorts,
+        }
+    }
+
+    pub fn family(&self) -> Family {
+        match self {
+            Need::Live => Family::Live,
+            Need::Videos => Family::Videos,
+            Need::Shorts => Family::Shorts,
+            Need::Topic(_) => Family::Topic,
+            Need::Search(_) => Family::Search,
+        }
+    }
+
+    pub fn key(&self) -> String {
+        match self {
+            Need::Live | Need::Videos | Need::Shorts => String::new(),
+            Need::Topic(tags) => tags.join(","),
+            Need::Search(t) => t.clone(),
+        }
+    }
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Progress {
+    pub key: String,
+    pub generation: u64,
+    pub pending: BTreeSet<String>,
+    pub done: BTreeSet<String>,
+    pub failed: BTreeMap<String, String>,
+}
+
+#[derive(Clone, Debug, Default)]
+pub struct Snapshot {
+    pub streams: Vec<Stream>,
+    pub social: Social,
+    pub families: BTreeMap<Family, Progress>,
+    pub now: u64,
+}
+
+impl Snapshot {
+    pub fn progress(&self, need: &Need) -> Option<&Progress> {
+        self.families
+            .get(&need.family())
+            .filter(|p| p.key == need.key())
+    }
+
+    pub fn loading(&self, need: &Need) -> bool {
+        self.progress(need).is_none_or(|p| !p.pending.is_empty())
+    }
+
+    pub fn failures(&self, need: &Need) -> Vec<(String, String)> {
+        self.progress(need)
+            .map(|p| p.failed.clone().into_iter().collect())
+            .unwrap_or_default()
+    }
+
+    pub fn all_failed(&self, need: &Need) -> bool {
+        self.progress(need)
+            .is_some_and(|p| p.pending.is_empty() && p.done.is_empty() && !p.failed.is_empty())
+    }
+
+    pub fn settled(&self, need: &Need) -> bool {
+        self.progress(need).is_some() && self.families.values().all(|p| p.pending.is_empty())
+    }
+}
+
+#[derive(Clone, Debug)]
+enum Query {
+    Filters(Vec<Filter>),
+    Live(Vec<Option<String>>),
+    Search(String),
+    People(Vec<PublicKey>),
+    Zaps(Vec<String>),
+}
+
+#[derive(Clone, Debug)]
+struct Ask {
+    family: Family,
+    generation: u64,
+    query: Query,
+}
+
+#[derive(Debug)]
+enum Reply {
+    Event(RawEvent),
+    Done,
+    Failed(String),
+}
+
+#[derive(Debug)]
+enum Input {
+    Need(Need),
+    Viewer(Option<String>),
+    Reply {
+        relay: String,
+        family: Family,
+        generation: u64,
+        reply: Reply,
+    },
+}
+
+pub fn unix_now() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0)
+}
+
+pub struct Loader {
+    rt: Option<tokio::runtime::Runtime>,
+    tx: UnboundedSender<Input>,
+    rx: Receiver<Snapshot>,
+    latest: Snapshot,
+    need: Option<Need>,
+    viewer: Option<String>,
+}
+
+impl Loader {
+    pub fn start(setup: Setup) -> Result<Loader> {
+        let rt = tokio::runtime::Builder::new_multi_thread()
+            .worker_threads(2)
+            .enable_all()
+            .build()?;
+        let (tx, inputs) = unbounded_channel();
+        let (out, rx) = channel();
+        tracing::info!(
+            relays = setup.relays.len(),
+            search_relays = setup.search_relays.len(),
+            wait_secs = setup.wait.as_secs(),
+            "loader start"
+        );
+        let hub = Hub {
+            setup,
+            back: tx.clone(),
+            out,
+            tasks: BTreeMap::new(),
+            events: BTreeMap::new(),
+            families: BTreeMap::new(),
+            viewer: None,
+            people: BTreeSet::new(),
+            zapped: BTreeSet::new(),
+            generation: 0,
+        };
+        rt.spawn(hub.run(inputs));
+        Ok(Loader {
+            rt: Some(rt),
+            tx,
+            rx,
+            latest: Snapshot::default(),
+            need: None,
+            viewer: None,
+        })
+    }
+
+    pub fn need(&mut self, need: Need) {
+        if self.need.as_ref() != Some(&need) {
+            self.need = Some(need.clone());
+            let _ = self.tx.send(Input::Need(need));
+        }
+    }
+
+    pub fn set_viewer(&mut self, viewer: Option<String>) {
+        if self.viewer != viewer {
+            self.viewer = viewer.clone();
+            let _ = self.tx.send(Input::Viewer(viewer));
+        }
+    }
+
+    pub fn latest(&self) -> &Snapshot {
+        &self.latest
+    }
+
+    pub fn poll(&mut self) -> Option<&Snapshot> {
+        let newest = self.rx.try_iter().last()?;
+        self.latest = newest;
+        Some(&self.latest)
+    }
+
+    pub fn wait_settled(&mut self, need: &Need) -> &Snapshot {
+        while !self.latest.settled(need) {
+            match self.rx.recv() {
+                Ok(s) => self.latest = s,
+                Err(_) => break,
+            }
+        }
+        &self.latest
+    }
+}
+
+impl Drop for Loader {
+    fn drop(&mut self) {
+        if let Some(rt) = self.rt.take() {
+            rt.shutdown_background();
+        }
+    }
+}
+
+struct Hub {
+    setup: Setup,
+    back: UnboundedSender<Input>,
+    out: Sender<Snapshot>,
+    tasks: BTreeMap<String, UnboundedSender<Ask>>,
+    events: BTreeMap<String, RawEvent>,
+    families: BTreeMap<Family, Progress>,
+    viewer: Option<String>,
+    people: BTreeSet<String>,
+    zapped: BTreeSet<String>,
+    generation: u64,
+}
+
+impl Hub {
+    async fn run(mut self, mut inputs: UnboundedReceiver<Input>) {
+        self.ask(Family::Live, String::new(), Query::Live(vec![None]));
+        while let Some(first) = inputs.recv().await {
+            self.take(first);
+            while let Ok(more) = inputs.try_recv() {
+                self.take(more);
+            }
+            let now = unix_now();
+            let events: Vec<RawEvent> = self.events.values().cloned().collect();
+            let streams = streams_from(&events);
+            let social = Social::from_events(&events, now, self.viewer.as_deref());
+            self.ask_dependents(&streams, &social);
+            let snapshot = Snapshot {
+                streams,
+                social,
+                families: self.families.clone(),
+                now,
+            };
+            if self.out.send(snapshot).is_err() {
+                break;
+            }
+        }
+    }
+
+    fn take(&mut self, input: Input) {
+        match input {
+            Input::Need(need) => {
+                let family = need.family();
+                let key = need.key();
+                if self.families.get(&family).is_some_and(|p| p.key == key) {
+                    return;
+                }
+                let query = match &need {
+                    Need::Live => return,
+                    Need::Videos => video_query(VIDEO_KINDS),
+                    Need::Shorts => video_query(SHORT_KINDS),
+                    Need::Topic(tags) => Query::Live(tags.iter().cloned().map(Some).collect()),
+                    Need::Search(term) => Query::Search(term.clone()),
+                };
+                self.ask(family, key, query);
+            }
+            Input::Viewer(viewer) => {
+                self.viewer = viewer.clone();
+                if let Some(pk) = viewer.as_deref().and_then(|v| PublicKey::parse(v).ok()) {
+                    let filter = Filter::new()
+                        .author(pk)
+                        .kind(Kind::Custom(FOLLOW_LIST_KIND));
+                    self.ask(Family::Follows, pk.to_hex(), Query::Filters(vec![filter]));
+                }
+            }
+            Input::Reply {
+                relay,
+                family,
+                generation,
+                reply,
+            } => {
+                if let Reply::Event(e) = reply {
+                    let held = self.events.entry(address(&e)).or_insert_with(|| e.clone());
+                    if held.created_at < e.created_at {
+                        *held = e;
+                    }
+                    return;
+                }
+                let Some(p) = self
+                    .families
+                    .get_mut(&family)
+                    .filter(|p| p.generation == generation)
+                else {
+                    return;
+                };
+                p.pending.remove(&relay);
+                match reply {
+                    Reply::Failed(cause) => {
+                        p.done.remove(&relay);
+                        p.failed.insert(relay, cause);
+                    }
+                    _ => {
+                        p.failed.remove(&relay);
+                        p.done.insert(relay);
+                    }
+                }
+            }
+        }
+    }
+
+    fn ask(&mut self, family: Family, key: String, query: Query) {
+        self.generation += 1;
+        let generation = self.generation;
+        let relays = match family {
+            Family::Search => self.setup.search_relays.clone(),
+            _ => self.setup.relays.clone(),
+        };
+        self.families.insert(
+            family,
+            Progress {
+                key,
+                generation,
+                pending: relays.iter().cloned().collect(),
+                ..Progress::default()
+            },
+        );
+        for relay in relays {
+            let task = self.tasks.entry(relay.clone()).or_insert_with(|| {
+                let (tx, rx) = unbounded_channel();
+                let link = Link {
+                    url: relay,
+                    wait: self.setup.wait,
+                    back: self.back.clone(),
+                };
+                tokio::spawn(link.run(rx));
+                tx
+            });
+            let _ = task.send(Ask {
+                family,
+                generation,
+                query: query.clone(),
+            });
+        }
+    }
+
+    fn answered(&self, family: Family) -> bool {
+        self.families
+            .get(&family)
+            .is_some_and(|p| !p.done.is_empty() || p.pending.is_empty())
+    }
+
+    fn idle(&self, family: Family) -> bool {
+        self.families
+            .get(&family)
+            .is_none_or(|p| p.pending.is_empty())
+    }
+
+    fn ask_dependents(&mut self, streams: &[Stream], social: &Social) {
+        if !self.answered(Family::Live) {
+            return;
+        }
+        if self.idle(Family::Zaps) {
+            let wanted: BTreeSet<String> = streams.iter().map(stream_coordinate).collect();
+            if !wanted.is_subset(&self.zapped) {
+                self.zapped.extend(wanted);
+                let all: Vec<String> = self.zapped.iter().cloned().collect();
+                self.ask(Family::Zaps, all.len().to_string(), Query::Zaps(all));
+            }
+        }
+        if self.idle(Family::People) {
+            let mut wanted: BTreeSet<String> = streams.iter().map(|s| s.host.clone()).collect();
+            wanted.extend(social.videos.iter().map(|v| v.host.clone()));
+            for s in streams {
+                wanted.extend(
+                    social
+                        .zaps
+                        .rows(&stream_coordinate(s))
+                        .iter()
+                        .filter_map(|r| r.sender.clone()),
+                );
+            }
+            wanted.retain(|k| PublicKey::parse(k).is_ok());
+            if !wanted.is_subset(&self.people) {
+                let new: Vec<PublicKey> = wanted
+                    .difference(&self.people)
+                    .filter_map(|k| PublicKey::parse(k).ok())
+                    .collect();
+                self.people.extend(wanted);
+                self.ask(
+                    Family::People,
+                    self.people.len().to_string(),
+                    Query::People(new),
+                );
+            }
+        }
+    }
+}
+
+fn address(e: &RawEvent) -> String {
+    let kind = Kind::from(e.kind);
+    if !kind.is_addressable() && !kind.is_replaceable() {
+        return e.id.clone();
+    }
+    let d = e
+        .tags
+        .iter()
+        .find(|t| t.len() > 1 && t[0] == "d")
+        .map_or("", |t| t[1].as_str());
+    format!("{}:{}:{d}", e.kind, e.pubkey)
+}
+
+fn video_query(kinds: [u16; 2]) -> Query {
+    Query::Filters(vec![Filter::new().kinds(kinds.map(Kind::Custom))])
+}
+
+fn chunked<T: Clone>(
+    items: &[T],
+    limits: &Nip11Limits,
+    base: &Filter,
+    item_bytes: usize,
+) -> Vec<Vec<T>> {
+    let room = limits.max_message_length.map(|max| {
+        let envelope = base.as_json().len() + r#"["REQ","",]"#.len() + u64::MAX.to_string().len();
+        ((max as usize).saturating_sub(envelope) / item_bytes).max(1)
+    });
+    match room {
+        Some(n) => items.chunks(n).map(<[T]>::to_vec).collect(),
+        None => vec![items.to_vec()],
+    }
+}
+
+fn requests(query: &Query, limits: &Nip11Limits, now: u64) -> Vec<Vec<Filter>> {
+    let capped = |f: Filter| match limits.max_limit {
+        Some(max) => f.limit(max as usize),
+        None => f,
+    };
+    match query {
+        Query::Filters(f) => vec![f.iter().cloned().map(capped).collect()],
+        Query::Live(tags) => vec![
+            tags.iter()
+                .map(|t| {
+                    live_filter(
+                        t.as_deref(),
+                        None,
+                        now.saturating_sub(FEED_WINDOW_SECS),
+                        limits.max_limit,
+                    )
+                })
+                .collect(),
+        ],
+        Query::Search(term) => vec![vec![search_filter(term)]],
+        Query::People(keys) => {
+            let item = keys.first().map_or(1, |k| k.to_hex().len() + 3);
+            chunked(keys, limits, &profile_filter(Vec::new()), item)
+                .into_iter()
+                .map(|c| vec![profile_filter(c)])
+                .collect()
+        }
+        Query::Zaps(coordinates) => {
+            let item = coordinates.iter().map(String::len).max().unwrap_or(1) + 3;
+            let since = Timestamp::from_secs(now.saturating_sub(ZAP_WINDOW_SECS));
+            let base = zap_receipt_filter([]).since(since);
+            chunked(coordinates, limits, &base, item)
+                .into_iter()
+                .map(|c| vec![capped(zap_receipt_filter(c).since(since))])
+                .collect()
+        }
+    }
+}
+
+struct Sub {
+    family: Family,
+    generation: u64,
+    started: Instant,
+    first_ms: Option<u64>,
+    events: usize,
+    ended: bool,
+    timed_out: bool,
+}
+
+struct Link {
+    url: String,
+    wait: Duration,
+    back: UnboundedSender<Input>,
+}
+
+impl Link {
+    fn reply(&self, family: Family, generation: u64, reply: Reply) {
+        let _ = self.back.send(Input::Reply {
+            relay: self.url.clone(),
+            family,
+            generation,
+            reply,
+        });
+    }
+
+    fn fail(&self, family: Family, generation: u64, cause: String) {
+        tracing::warn!(
+            relay = %self.url,
+            subscription = family.name(),
+            error = %cause,
+            "subscription failed"
+        );
+        self.reply(family, generation, Reply::Failed(cause));
+    }
+
+    async fn refuse(&self, mut asks: UnboundedReceiver<Ask>, cause: String) {
+        while let Some(a) = asks.recv().await {
+            self.fail(a.family, a.generation, cause.clone());
+        }
+    }
+
+    async fn run(self, mut asks: UnboundedReceiver<Ask>) {
+        let (url, wait) = (self.url.clone(), self.wait);
+        let limits = tokio::task::spawn_blocking(move || fetch_limits(&url, wait))
+            .await
+            .unwrap_or_default();
+        let client = Client::default();
+        if let Err(e) = client.add_relay(self.url.as_str()).await {
+            return self.refuse(asks, format!("{e}")).await;
+        }
+        let relay = match client.relay(self.url.as_str()).await {
+            Ok(Some(r)) => r,
+            Ok(None) => return self.refuse(asks, "relay not in the pool".into()).await,
+            Err(e) => return self.refuse(asks, format!("{e}")).await,
+        };
+        let mut notes = client.notifications();
+        let started = Instant::now();
+        let mut down = None;
+        match relay.try_connect().timeout(self.wait).await {
+            Ok(()) => tracing::info!(
+                relay = %self.url,
+                ms = started.elapsed().as_millis() as u64,
+                "relay connected"
+            ),
+            Err(e) => {
+                tracing::warn!(relay = %self.url, error = %e, "relay not connected");
+                down = Some(format!("{e}"));
+                relay.connect();
+            }
+        }
+        let mut subs: BTreeMap<SubscriptionId, Sub> = BTreeMap::new();
+        loop {
+            let deadline = subs
+                .values()
+                .filter(|s| !s.ended && !s.timed_out)
+                .map(|s| s.started + self.wait)
+                .min();
+            tokio::select! {
+                ask = asks.recv() => {
+                    let Some(a) = ask else { break };
+                    let old: Vec<SubscriptionId> = subs
+                        .iter()
+                        .filter(|(_, s)| s.family == a.family && a.family != Family::People)
+                        .map(|(id, _)| id.clone())
+                        .collect();
+                    for id in old {
+                        client.unsubscribe(&id).await.ok();
+                        subs.remove(&id);
+                    }
+                    for (i, filters) in requests(&a.query, &limits, unix_now()).into_iter().enumerate() {
+                        let id = SubscriptionId::new(format!("{}-{}-{i}", a.family.name(), a.generation));
+                        subs.insert(id.clone(), Sub {
+                            family: a.family,
+                            generation: a.generation,
+                            started: Instant::now(),
+                            first_ms: None,
+                            events: 0,
+                            ended: false,
+                            timed_out: false,
+                        });
+                        let target = ReqTarget::single(self.url.as_str(), filters);
+                        if let Err(e) = client.subscribe(target).with_id(id).await {
+                            self.fail(a.family, a.generation, format!("{e}"));
+                        }
+                    }
+                    if let Some(cause) = &down
+                        && !relay.status().is_connected()
+                    {
+                        for s in subs.values_mut().filter(|s| s.generation == a.generation) {
+                            s.timed_out = true;
+                        }
+                        self.fail(a.family, a.generation, cause.clone());
+                    }
+                }
+                note = notes.next() => {
+                    let Some(note) = note else { break };
+                    let ClientNotification::Message { message, .. } = note else { continue };
+                    if let Some(id) = self.message(*message, &mut subs) {
+                        client.unsubscribe(&id).await.ok();
+                    }
+                }
+                _ = sleep_until(deadline) => {
+                    let now = Instant::now();
+                    for s in subs.values_mut() {
+                        if !s.ended && !s.timed_out && s.started + self.wait <= now {
+                            s.timed_out = true;
+                            let cause = down.clone().filter(|_| !relay.status().is_connected()).unwrap_or_else(|| {
+                                format!(
+                                    "no end of stored events within {} s, {} read",
+                                    self.wait.as_secs(),
+                                    s.events
+                                )
+                            });
+                            self.fail(s.family, s.generation, cause);
+                        }
+                    }
+                }
+            }
+        }
+        client.shutdown().await;
+    }
+
+    fn message(
+        &self,
+        message: RelayMessage<'_>,
+        subs: &mut BTreeMap<SubscriptionId, Sub>,
+    ) -> Option<SubscriptionId> {
+        match message {
+            RelayMessage::Event {
+                subscription_id,
+                event,
+            } => {
+                let s = subs.get_mut(subscription_id.as_ref())?;
+                s.events += 1;
+                s.first_ms
+                    .get_or_insert(s.started.elapsed().as_millis() as u64);
+                self.reply(s.family, s.generation, Reply::Event(raw(&event)));
+            }
+            RelayMessage::EndOfStoredEvents(id) => {
+                let s = subs.get_mut(id.as_ref())?;
+                if s.ended {
+                    return None;
+                }
+                s.ended = true;
+                tracing::info!(
+                    relay = %self.url,
+                    subscription = s.family.name(),
+                    events = s.events,
+                    first_event_ms = s.first_ms,
+                    stored_end_ms = s.started.elapsed().as_millis() as u64,
+                    "subscription stored events read"
+                );
+                let (family, generation) = (s.family, s.generation);
+                if subs.values().all(|o| o.generation != generation || o.ended) {
+                    self.reply(family, generation, Reply::Done);
+                }
+                if family == Family::People {
+                    return Some(id.into_owned());
+                }
+            }
+            RelayMessage::Closed {
+                subscription_id,
+                message,
+            } => {
+                if let Some(s) = subs.get_mut(subscription_id.as_ref()) {
+                    s.ended = true;
+                    self.fail(s.family, s.generation, format!("closed: {message}"));
+                }
+            }
+            _ => {}
+        }
+        None
+    }
+}
+
+async fn sleep_until(deadline: Option<Instant>) {
+    match deadline {
+        Some(d) => tokio::time::sleep_until(d.into()).await,
+        None => std::future::pending().await,
+    }
+}

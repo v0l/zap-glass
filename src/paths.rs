@@ -9,6 +9,7 @@ pub const HOME_ENV: &str = "ZAP_GLASS_HOME";
 pub struct Paths {
     pub data: PathBuf,
     pub config: PathBuf,
+    pub cache: PathBuf,
 }
 
 impl Paths {
@@ -24,6 +25,7 @@ impl Paths {
         Ok(Paths {
             data: dirs.data_dir().to_path_buf(),
             config: dirs.config_dir().to_path_buf(),
+            cache: dirs.cache_dir().to_path_buf(),
         })
     }
 
@@ -31,7 +33,12 @@ impl Paths {
         Paths {
             data: home.join("data"),
             config: home.join("config"),
+            cache: home.join("cache"),
         }
+    }
+
+    pub fn images(&self) -> PathBuf {
+        self.cache.join("images")
     }
 
     pub fn logs(&self) -> PathBuf {

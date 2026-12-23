@@ -1,5 +1,6 @@
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
+use std::sync::{Arc, Condvar, Mutex};
 use std::time::Duration;
 
 use anyhow::{Context, Result};
@@ -69,10 +70,102 @@ pub fn download(url: &str, timeout: Duration, max_bytes: u64) -> Result<Vec<u8>>
     Ok(bytes)
 }
 
+pub fn fetch_into(dir: &Path, url: &str, timeout: Duration, max_bytes: u64) -> Result<()> {
+    let path = dir.join(file_name(url));
+    if path.exists() {
+        return Ok(());
+    }
+    let bytes = download(url, timeout, max_bytes)?;
+    let part = path.with_extension("part");
+    std::fs::write(&part, bytes).with_context(|| format!("write {}", part.display()))?;
+    std::fs::rename(&part, &path).with_context(|| format!("rename to {}", path.display()))
+}
+
+#[derive(Default)]
+struct Queue {
+    wanted: Vec<String>,
+    taken: BTreeSet<String>,
+    closed: bool,
+}
+
+struct Fetcher {
+    shared: Arc<(Mutex<Queue>, Condvar)>,
+}
+
+impl Fetcher {
+    fn start(dir: PathBuf, timeout: Duration, max_bytes: u64) -> Fetcher {
+        let shared: Arc<(Mutex<Queue>, Condvar)> = Arc::default();
+        let workers = std::thread::available_parallelism().map_or(1, usize::from);
+        if let Err(e) = std::fs::create_dir_all(&dir) {
+            tracing::error!(dir = %dir.display(), error = %e, "image cache directory");
+        }
+        tracing::info!(
+            dir = %dir.display(),
+            workers,
+            source = "available_parallelism",
+            max_bytes,
+            "image fetcher"
+        );
+        for _ in 0..workers {
+            let shared = shared.clone();
+            let dir = dir.clone();
+            std::thread::spawn(move || {
+                while let Some(url) = next(&shared) {
+                    if let Err(e) = fetch_into(&dir, &url, timeout, max_bytes) {
+                        tracing::warn!(url, error = %format!("{e:#}"), "image fetch failed");
+                    }
+                }
+            });
+        }
+        Fetcher { shared }
+    }
+
+    fn clear(&self) {
+        if let Ok(mut q) = self.shared.0.lock() {
+            q.wanted.clear();
+        }
+    }
+
+    fn want(&self, url: &str) {
+        let Ok(mut q) = self.shared.0.lock() else {
+            return;
+        };
+        if !q.taken.contains(url) && !q.wanted.iter().any(|u| u == url) {
+            q.wanted.push(url.to_string());
+            self.shared.1.notify_one();
+        }
+    }
+}
+
+impl Drop for Fetcher {
+    fn drop(&mut self) {
+        if let Ok(mut q) = self.shared.0.lock() {
+            q.closed = true;
+        }
+        self.shared.1.notify_all();
+    }
+}
+
+fn next(shared: &(Mutex<Queue>, Condvar)) -> Option<String> {
+    let mut q = shared.0.lock().ok()?;
+    loop {
+        if q.closed {
+            return None;
+        }
+        if !q.wanted.is_empty() {
+            let url = q.wanted.remove(0);
+            q.taken.insert(url.clone());
+            return Some(url);
+        }
+        q = shared.1.wait(q).ok()?;
+    }
+}
+
 pub struct ImageStore {
     dir: PathBuf,
     cache: TextureCache,
     pending: BTreeMap<u64, ()>,
+    fetcher: Option<Fetcher>,
 }
 
 impl ImageStore {
@@ -87,6 +180,20 @@ impl ImageStore {
             dir: dir.to_path_buf(),
             cache: TextureCache::new(budget),
             pending: BTreeMap::new(),
+            fetcher: None,
+        }
+    }
+
+    pub fn fetching(dir: &Path, r: &Renderer, timeout: Duration) -> ImageStore {
+        let mut store = ImageStore::new(dir, r);
+        let max = max_image_bytes(r.gpu.device.limits().max_texture_dimension_2d);
+        store.fetcher = Some(Fetcher::start(dir.to_path_buf(), timeout, max));
+        store
+    }
+
+    pub fn begin_frame(&self) {
+        if let Some(f) = &self.fetcher {
+            f.clear();
         }
     }
 
@@ -119,7 +226,12 @@ impl ImageStore {
             return None;
         }
         let path = self.dir.join(file_name(url));
-        let bytes = std::fs::read(&path).ok()?;
+        let Ok(bytes) = std::fs::read(&path) else {
+            if let Some(f) = &self.fetcher {
+                f.want(url);
+            }
+            return None;
+        };
         match decode(&bytes, side) {
             Ok(d) => self.cache.insert(r, k, d.w, d.h, &d.rgba),
             Err(e) => {

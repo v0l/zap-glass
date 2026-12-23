@@ -22,6 +22,7 @@ pub mod live_cli;
 pub mod live_screen;
 pub mod live_session;
 pub mod live_stream;
+pub mod loader;
 pub mod logging;
 pub mod lumina;
 pub mod model;
@@ -133,6 +134,34 @@ fn dispatch(cli: Cli) -> Result<()> {
                 anyhow::bail!("no usable adapter");
             }
             Ok(())
+        }
+        Command::Screens {
+            page,
+            relay,
+            viewer,
+            json,
+        } => {
+            let store = cli::open_store(&paths)?;
+            let level = get_effective(&store, "log.level")?;
+            let _guard = logging::init(&paths.logs(), &level, false).ok();
+            let (relays, wait) = cli::relay_settings(&store)?;
+            let search = get_effective(&store, "account.search_relays")?;
+            let search_relays = if relay.is_empty() {
+                config::parse_relay_list("account.search_relays", &search)?
+            } else {
+                relay.clone()
+            };
+            let relays = if relay.is_empty() { relays } else { relay };
+            cli::run_screens(
+                loader::Setup {
+                    relays,
+                    search_relays,
+                    wait,
+                },
+                &page,
+                viewer.as_deref(),
+                json,
+            )
         }
         Command::Images { fixture, dir, max } => {
             let _guard = logging::init(&paths.logs(), "info", false)?;
@@ -447,6 +476,14 @@ pub fn run_gui(
     let secs: u64 = values["auth.signer_timeout_secs"].parse()?;
     let relay_secs: u64 = values["account.relay_timeout_secs"].parse()?;
     let relays = config::parse_relays(&values["account.relays"])?;
+    let loader = loader::Setup {
+        relays: relays.clone(),
+        search_relays: config::parse_relay_list(
+            "account.search_relays",
+            &values["account.search_relays"],
+        )?,
+        wait: std::time::Duration::from_secs(relay_secs),
+    };
     let controller = session::Controller::new(
         auth::Auth::new(vault::platform_store()),
         std::time::Duration::from_secs(secs),
@@ -465,6 +502,8 @@ pub fn run_gui(
             size: args.size,
             frames: args.frames,
             controller: Some(controller),
+            loader: Some(loader),
+            image_cache: paths.images(),
         },
         event_loop,
     )

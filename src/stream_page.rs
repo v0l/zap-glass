@@ -4,7 +4,7 @@ use glass_bench::widgets::{Align, Id, Space, Tree};
 use crate::chat_screen::ChatScreen;
 use crate::model::{Status, Stream};
 use crate::player_state::{Phase, PlayerState};
-use crate::screen::{list, short};
+use crate::screen::list;
 
 pub const CHAT_WIDTH_DP: f32 = 400.0;
 pub const CHAT_WIDTH_WIDE_DP: f32 = 440.0;
@@ -103,6 +103,7 @@ pub fn build(
     t: &mut Tree,
     l: &Layout,
     stream: Option<&Stream>,
+    host: &str,
     watch: Option<&Watch>,
     chat: Option<&ChatScreen>,
 ) {
@@ -137,7 +138,7 @@ pub fn build(
             .gap(Space::Md)
             .pad_xy(Space::None, Space::Sm)
             .align(Align::Stretch);
-        info(t, s, l.avatar_dp);
+        info(t, s, host, l.avatar_dp);
         t.end();
         t.end();
         t.end();
@@ -244,7 +245,7 @@ fn status_text(s: &Stream) -> &'static str {
     }
 }
 
-fn info(t: &mut Tree, s: &Stream, avatar_dp: f32) {
+fn info(t: &mut Tree, s: &Stream, host: &str, avatar_dp: f32) {
     t.label(s.display_title()).text_size(28.0).wrap_lines(3);
     t.row().gap(Space::Sm).align(Align::Center);
     t.badge(status_text(s));
@@ -262,7 +263,7 @@ fn info(t: &mut Tree, s: &Stream, avatar_dp: f32) {
     t.end();
     t.row().gap(Space::Sm).align(Align::Center);
     t.custom(host_avatar(), avatar_dp, avatar_dp);
-    t.label(&short(&s.host)).expand();
+    t.label(host).wrap_lines(1).expand();
     t.button(follow(), "Follow").disabled(true);
     t.end();
     if !s.summary.is_empty() {

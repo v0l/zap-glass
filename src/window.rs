@@ -14,6 +14,24 @@ pub struct Options {
     pub size: Option<(u32, u32)>,
     pub frames: Option<u32>,
     pub controller: Option<crate::session::Controller>,
+    pub loader: Option<crate::loader::Setup>,
+    pub image_cache: std::path::PathBuf,
+}
+
+pub fn app(opts: &mut Options) -> Result<App> {
+    let scale = scale_for(
+        opts.size.map_or(800.0, |s| s.0 as f32),
+        opts.size.map_or(600.0, |s| s.1 as f32),
+        opts.scale_override.unwrap_or(1.0),
+    );
+    let mut app = App::new(look_named(&opts.theme), scale);
+    if let Some(c) = opts.controller.take() {
+        app.attach(c);
+    }
+    if let Some(setup) = opts.loader.take() {
+        app.load(setup, opts.image_cache.clone())?;
+    }
+    Ok(app)
 }
 
 struct Shell {
@@ -60,8 +78,7 @@ impl WindowApp for Shell {
 
     fn frame(&mut self, r: &mut Renderer, dt: f32, width: f32, height: f32) -> Painter {
         let events = std::mem::take(&mut self.queue);
-        self.app.ensure_player(&r.gpu);
-        self.app.frame(&events, dt, r);
+        self.app.drive(&events, dt, r);
         if self.first {
             self.first = false;
             tracing::info!("first frame presented");
@@ -70,16 +87,8 @@ impl WindowApp for Shell {
     }
 }
 
-pub fn run(opts: Options, event_loop: Option<EventLoop<()>>) -> Result<()> {
-    let scale = scale_for(
-        opts.size.map_or(800.0, |s| s.0 as f32),
-        opts.size.map_or(600.0, |s| s.1 as f32),
-        opts.scale_override.unwrap_or(1.0),
-    );
-    let mut app = App::new(look_named(&opts.theme), scale);
-    if let Some(c) = opts.controller {
-        app.attach(c);
-    }
+pub fn run(mut opts: Options, event_loop: Option<EventLoop<()>>) -> Result<()> {
+    let app = app(&mut opts)?;
     let shell = Shell {
         app,
         scale_override: opts.scale_override,

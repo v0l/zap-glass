@@ -16,6 +16,7 @@ use crate::chat::{ChatLog, Scope};
 use crate::chat_net::ChatFeed;
 use crate::chat_screen::{self, ChatIntent, ChatScreen};
 use crate::images::ImageStore;
+use crate::loader::{Loader, Need, Setup};
 use crate::lumina::LuminaPlayer;
 use crate::model::Stream;
 use crate::player_state::Event as PlayEvent;
@@ -62,6 +63,8 @@ pub struct App {
     pub chat_feed: Option<ChatFeed>,
     chat_stream: Option<String>,
     pub player: Option<LuminaPlayer>,
+    pub loader: Option<Loader>,
+    image_cache: Option<(std::path::PathBuf, std::time::Duration)>,
     pub canned: Option<Canned>,
     canned_tex: Option<(glass_bench::render::TextureId, (u32, u32))>,
 }
@@ -112,6 +115,8 @@ impl App {
             chat_feed: None,
             chat_stream: None,
             player: None,
+            loader: None,
+            image_cache: None,
             canned: None,
             canned_tex: None,
         }
@@ -120,6 +125,11 @@ impl App {
     pub fn attach(&mut self, controller: Controller) {
         self.account.session = controller.session_view();
         self.account.store_name = controller.auth().store_name().to_string();
+        if self.account.session.is_some() {
+            self.account
+                .intents
+                .push(crate::account_screen::Intent::Reload);
+        }
         self.controller = Some(controller);
     }
 
@@ -145,14 +155,16 @@ impl App {
         }
     }
 
-    fn viewer_is_live(&self) -> bool {
-        let Some(key) = self
-            .account
+    fn viewer_key(&self) -> Option<String> {
+        self.account
             .session
             .as_ref()
             .and_then(|s| nostr::key::PublicKey::parse(&s.npub).ok())
             .map(|k| k.to_hex())
-        else {
+    }
+
+    fn viewer_is_live(&self) -> bool {
+        let Some(key) = self.viewer_key() else {
             return false;
         };
         self.view
@@ -178,9 +190,58 @@ impl App {
         self.ui.scale.size_class()
     }
 
-    pub fn set_streams(&mut self, streams: Vec<Stream>) {
+    pub fn set_streams(&mut self, mut streams: Vec<Stream>) {
+        let held: std::collections::BTreeMap<(&str, &str), &str> = self
+            .view
+            .streams
+            .iter()
+            .map(|s| ((s.author.as_str(), s.d.as_str()), s.id.as_str()))
+            .collect();
+        for s in &mut streams {
+            if let Some(id) = held.get(&(s.author.as_str(), s.d.as_str())) {
+                s.id = id.to_string();
+            }
+        }
         self.view.streams = streams;
         self.view.loading = false;
+    }
+
+    pub fn load(&mut self, setup: Setup, image_cache: std::path::PathBuf) -> Result<()> {
+        self.image_cache = Some((image_cache, setup.wait));
+        self.loader = Some(Loader::start(setup)?);
+        self.view.loading = true;
+        Ok(())
+    }
+
+    pub fn drive(&mut self, events: &[Event], dt: f32, r: &mut Renderer) -> FrameInfo {
+        self.ensure_player(&r.gpu);
+        if self.images.is_none()
+            && let Some((dir, wait)) = &self.image_cache
+        {
+            self.images = Some(ImageStore::fetching(dir, r, *wait));
+        }
+        self.frame(events, dt, r)
+    }
+
+    fn drive_loader(&mut self) {
+        let viewer = self.viewer_key();
+        let need = Need::of(&self.shell.page);
+        let Some(loader) = self.loader.as_mut() else {
+            return;
+        };
+        loader.set_viewer(viewer);
+        loader.need(need.clone());
+        if let Some(s) = loader.poll().cloned() {
+            self.view.now = s.now;
+            self.set_streams(s.streams);
+            self.set_social(s.social);
+        }
+        if let Some(loader) = &self.loader {
+            let s = loader.latest();
+            self.view.loading = s.loading(&need);
+            self.view.failures = s.failures(&need);
+            self.view.unreachable = s.all_failed(&need);
+        }
     }
 
     pub fn set_social(&mut self, social: crate::browse::Social) {
@@ -207,6 +268,7 @@ impl App {
         let class = self.class();
         self.view.tile_w = self.tile_width_dp();
         self.view.size_dp = (self.ui.scale.width_dp, self.ui.scale.height_dp);
+        self.drive_loader();
         self.follow_stream();
         if let Some(c) = &self.controller {
             c.pump(&mut self.account);
@@ -330,11 +392,16 @@ impl App {
         if id == self.chat_stream {
             return;
         }
+        let found = id
+            .as_ref()
+            .and_then(|id| self.view.streams.iter().find(|s| &s.id == id).cloned());
+        if id.is_some() && found.is_none() && self.chat_stream.is_none() {
+            return;
+        }
         self.chat_feed = None;
         self.chat = ChatScreen::default();
-        self.chat_stream = id.clone();
-        let Some(id) = id else { return };
-        let Some(s) = self.view.streams.iter().find(|s| s.id == id).cloned() else {
+        self.chat_stream = found.as_ref().map(|s| s.id.clone());
+        let (Some(id), Some(s)) = (id, found) else {
             return;
         };
         let relays = self.chat_relays(&s);
@@ -521,12 +588,9 @@ impl App {
             self.view.page = Page::Streams;
             return;
         }
-        let source = self
-            .view
-            .streams
-            .iter()
-            .find(|s| s.id == id)
-            .and_then(|s| s.source().map(str::to_string));
+        let stream = self.view.streams.iter().find(|s| s.id == id);
+        let awaited = stream.is_none() && self.view.loading;
+        let source = stream.and_then(|s| s.source().map(str::to_string));
         let opened = self.watch.as_ref().is_some_and(|w| w.opened);
         if !opened && !self.watch.as_ref().is_some_and(|w| w.canned) {
             if let (Some(p), Some(url)) = (self.player.as_mut(), source) {
@@ -535,7 +599,7 @@ impl App {
                 if let Some(w) = self.watch.as_mut() {
                     w.opened = true;
                 }
-            } else if self.player.is_some() {
+            } else if self.player.is_some() && !awaited {
                 self.send(PlayEvent::Failed(
                     "this stream has no playable address".to_string(),
                 ));
@@ -631,6 +695,9 @@ impl App {
         mut r: Option<&mut Renderer>,
     ) -> Painter {
         let mut p = Painter::new(width_px, height_px);
+        if let Some(images) = &self.images {
+            images.begin_frame();
+        }
         let hole = self.live_hole();
         let full = Rect::new(0.0, 0.0, width_px, height_px);
         let ink = self.ui.look.theme.ink;

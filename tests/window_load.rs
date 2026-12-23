@@ -1,0 +1,523 @@
+mod common;
+
+use std::io::Write;
+use std::path::Path;
+use std::time::{Duration, Instant};
+
+use common::{LocalRelay, have, loopback_only};
+use glass_bench::Renderer;
+use nostr::event::{Event, EventBuilder, FinalizeEvent, IntoEventBuilder, Kind, Tag};
+use nostr::key::Keys;
+use nostr::nips::nip57::ZapRequestData;
+use nostr::types::{RelayUrl, Timestamp};
+use zap_glass::app::{App, STILL_SETTLE_FRAMES};
+use zap_glass::auth::Auth;
+use zap_glass::browse::Social;
+use zap_glass::loader::{Need, Setup, unix_now};
+use zap_glass::screen::{self, PAGE_NAMES, Page, ThumbSource, View};
+use zap_glass::session::Controller;
+use zap_glass::vault::MemoryStore;
+use zap_glass::window;
+
+const DEADLINE: Duration = Duration::from_secs(30);
+const WAIT: Duration = Duration::from_secs(5);
+const WIDE: (u32, u32) = (1280, 800);
+const NARROW: (u32, u32) = (390, 844);
+
+struct World {
+    events: Vec<Event>,
+    viewer: Keys,
+    host: Keys,
+    picture: String,
+}
+
+fn tag(parts: &[&str]) -> Tag {
+    Tag::parse(parts.iter().copied()).unwrap()
+}
+
+fn sign(keys: &Keys, b: EventBuilder, at: u64) -> Event {
+    b.custom_created_at(Timestamp::from_secs(at))
+        .finalize(keys)
+        .unwrap()
+}
+
+fn world(images: &str) -> World {
+    let now = unix_now() - 60;
+    let (viewer, host, other, zapper, maker) = (
+        Keys::generate(),
+        Keys::generate(),
+        Keys::generate(),
+        Keys::generate(),
+        Keys::generate(),
+    );
+    let picture = format!("{images}/face.png");
+    let profile = |k: &Keys, name: &str| {
+        sign(
+            k,
+            EventBuilder::new(
+                Kind::Metadata,
+                format!(r#"{{"display_name":"{name}","picture":"{picture}"}}"#),
+            ),
+            now,
+        )
+    };
+    let stream = |k: &Keys, d: &str, title: &str, topic: &str| {
+        sign(
+            k,
+            EventBuilder::new(Kind::Custom(30311), "").tags([
+                tag(&["d", d]),
+                tag(&["title", title]),
+                tag(&["status", "live"]),
+                tag(&["t", topic]),
+                tag(&["image", "https://127.0.0.1:1/thumb.png"]),
+                tag(&["streaming", "https://127.0.0.1:1/live.m3u8"]),
+                tag(&["current_participants", "7"]),
+            ]),
+            now,
+        )
+    };
+    let video = |kind: u16, title: &str| {
+        sign(
+            &maker,
+            EventBuilder::new(Kind::Custom(kind), "").tags([
+                tag(&["title", title]),
+                tag(&["image", "https://127.0.0.1:1/video.png"]),
+            ]),
+            now,
+        )
+    };
+    let coordinate = format!("30311:{}:radio", host.public_key().to_hex());
+    let request = ZapRequestData::new(
+        host.public_key(),
+        [RelayUrl::parse("ws://127.0.0.1:1").unwrap()],
+    )
+    .message("nice")
+    .amount(21_000)
+    .into_event_builder()
+    .finalize(&zapper)
+    .unwrap();
+    let receipt = EventBuilder::new(Kind::ZapReceipt, "").tags([
+        tag(&["p", &host.public_key().to_hex()]),
+        tag(&["a", &coordinate]),
+        tag(&["description", &serde_json::to_string(&request).unwrap()]),
+    ]);
+    let events = vec![
+        stream(&host, "radio", "Music radio hour", "music"),
+        stream(&other, "art", "Painting live", "art"),
+        profile(&host, "Hosty"),
+        profile(&other, "Otto"),
+        profile(&zapper, "Zed"),
+        profile(&maker, "Maker"),
+        profile(&viewer, "Me"),
+        sign(&zapper, receipt, now),
+        sign(
+            &viewer,
+            EventBuilder::new(Kind::ContactList, "")
+                .tags([tag(&["p", &host.public_key().to_hex()])]),
+            now,
+        ),
+        sign(
+            &zapper,
+            EventBuilder::new(Kind::Custom(1311), "hello").tags([tag(&["a", &coordinate])]),
+            now,
+        ),
+        video(21, "A long video"),
+        video(22, "A short one"),
+    ];
+    World {
+        events,
+        viewer,
+        host,
+        picture,
+    }
+}
+
+struct Images {
+    child: std::process::Child,
+    base: String,
+}
+
+impl Drop for Images {
+    fn drop(&mut self) {
+        let _ = self.child.kill();
+        let _ = self.child.wait();
+    }
+}
+
+fn image_server(dir: &Path) -> Images {
+    let img = image::RgbaImage::from_pixel(48, 48, image::Rgba([200, 90, 40, 255]));
+    img.save(dir.join("face.png")).unwrap();
+    let port = std::net::TcpListener::bind("127.0.0.1:0")
+        .unwrap()
+        .local_addr()
+        .unwrap()
+        .port();
+    let child = std::process::Command::new("python3")
+        .args([
+            "-m",
+            "http.server",
+            &port.to_string(),
+            "--bind",
+            "127.0.0.1",
+        ])
+        .arg("--directory")
+        .arg(dir)
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .spawn()
+        .unwrap();
+    let until = Instant::now() + DEADLINE;
+    while std::net::TcpStream::connect(("127.0.0.1", port)).is_err() {
+        assert!(Instant::now() < until, "image server did not start");
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    Images {
+        child,
+        base: format!("http://127.0.0.1:{port}"),
+    }
+}
+
+struct Window {
+    app: App,
+    r: Renderer,
+    size: (u32, u32),
+    cache: tempfile::TempDir,
+}
+
+impl Window {
+    fn open(relays: Vec<String>, viewer: Option<&Keys>, size: (u32, u32)) -> Window {
+        loopback_only(&relays);
+        let auth = Auth::new(Box::new(MemoryStore::default()));
+        if let Some(k) = viewer {
+            auth.login_local(k).unwrap();
+        }
+        let controller = Controller::new(auth, WAIT, WAIT, relays.clone()).unwrap();
+        let cache = tempfile::tempdir().unwrap();
+        let mut opts = window::Options {
+            theme: "zap_stream".to_string(),
+            scale_override: Some(1.0),
+            software: true,
+            size: Some(size),
+            frames: None,
+            controller: Some(controller),
+            loader: Some(Setup {
+                relays: relays.clone(),
+                search_relays: relays,
+                wait: WAIT,
+            }),
+            image_cache: cache.path().to_path_buf(),
+        };
+        let app = window::app(&mut opts).unwrap();
+        let (gpu, _) = zap_glass::gpu::open(true).unwrap();
+        Window {
+            app,
+            r: Renderer::new(gpu).unwrap(),
+            size,
+            cache,
+        }
+    }
+
+    fn frame(&mut self) {
+        self.app.drive(&[], 1.0 / 60.0, &mut self.r);
+        let p = self
+            .app
+            .paint(self.size.0 as f32, self.size.1 as f32, Some(&mut self.r));
+        self.r.render(&p).unwrap();
+    }
+
+    fn until(&mut self, what: &str, cond: impl Fn(&App) -> bool) {
+        let end = Instant::now() + DEADLINE;
+        loop {
+            self.frame();
+            if cond(&self.app) {
+                break;
+            }
+            assert!(
+                Instant::now() < end,
+                "timed out waiting for {what}, on {:?}, failures {:?}",
+                self.app.page(),
+                self.app.view.failures
+            );
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        for _ in 0..STILL_SETTLE_FRAMES {
+            self.frame();
+        }
+    }
+}
+
+fn shown(app: &App, id: glass_bench::widgets::Id) -> bool {
+    app.ui.tree.find(id).is_some()
+}
+
+fn loaded(app: &App) -> bool {
+    let need = Need::of(app.page());
+    app.loader
+        .as_ref()
+        .is_some_and(|l| l.latest().settled(&need))
+}
+
+fn thumb_urls(app: &App) -> Vec<String> {
+    app.thumbs
+        .iter()
+        .filter_map(|t| match &t.source {
+            ThumbSource::Stream(url)
+            | ThumbSource::Avatar { url, .. }
+            | ThumbSource::ImageCard { url, .. } => url.clone(),
+            _ => None,
+        })
+        .collect()
+}
+
+fn cards(app: &App) -> usize {
+    (0..10).filter(|i| shown(app, screen::card(*i))).count()
+}
+
+fn titles(app: &App) -> Vec<String> {
+    app.view
+        .sections()
+        .into_iter()
+        .flat_map(|(_, s)| s)
+        .map(|s| s.title)
+        .collect()
+}
+
+fn check_page(win: &mut Window, world: &World, name: &str) {
+    let host = world.host.public_key().to_hex();
+    let stream_id = |app: &App| {
+        app.view
+            .streams
+            .iter()
+            .find(|s| s.host == host)
+            .map(|s| s.id.clone())
+            .unwrap()
+    };
+    let arg = match name {
+        "category" => Some("music".to_string()),
+        "tag" => Some("art".to_string()),
+        "search" => Some("radio".to_string()),
+        "stream" => Some(stream_id(&win.app)),
+        _ => None,
+    };
+    let page = Page::parse(name, arg.as_deref()).unwrap();
+    win.app.open(page.clone());
+    win.until(name, loaded);
+    let app = &win.app;
+    assert!(!app.view.loading, "{name}");
+    assert!(app.view.failures.is_empty(), "{:?}", app.view.failures);
+    assert!(app.view.streams.len() == 2, "{name}");
+    match page {
+        Page::Home | Page::Streams => {
+            assert!(cards(app) >= 1, "{name} shows no stream cards");
+            assert!(shown(app, screen::featured()), "{name} has no featured");
+            assert!(titles(app).contains(&"Painting live".to_string()));
+            assert!(thumb_urls(app).iter().any(|u| u.ends_with("/thumb.png")));
+            assert!(thumb_urls(app).contains(&world.picture));
+        }
+        Page::Category(_) | Page::Search(_) => {
+            assert_eq!(titles(app), ["Music radio hour"], "{name}");
+            assert_eq!(cards(app), 1, "{name}");
+        }
+        Page::Tag(_) => {
+            assert_eq!(titles(app), ["Painting live"], "{name}");
+            assert_eq!(cards(app), 1, "{name}");
+        }
+        Page::CategoryIndex => assert!(shown(app, screen::tile(0))),
+        Page::Videos | Page::Shorts => {
+            assert!(shown(app, screen::video_card(0)), "{name} has no videos");
+            assert_eq!(app.view.videos(page == Page::Shorts).len(), 1, "{name}");
+            assert!(thumb_urls(app).iter().any(|u| u.ends_with("/video.png")));
+            assert!(thumb_urls(app).contains(&world.picture));
+        }
+        Page::Stream(_) => {
+            win.until("chat message", |a| !a.chat.log.is_empty());
+            assert!(thumb_urls(&win.app).contains(&world.picture));
+            assert_eq!(win.app.view.social.name(&host), "Hosty");
+        }
+        Page::Account => {
+            win.until("account", |a| !a.account.follows.is_empty());
+            assert_eq!(win.app.account.follows.len(), 1);
+            assert_eq!(win.app.account.profile.picture, world.picture);
+        }
+        Page::Live => assert!(app.live.signed_in),
+    }
+}
+
+fn check_data(app: &App, world: &World) {
+    let host = world.host.public_key().to_hex();
+    let View {
+        page: _,
+        streams,
+        now,
+        tile_w,
+        loading,
+        failures,
+        unreachable,
+        size_dp,
+        social,
+        theme: _,
+    } = app.view.clone();
+    assert_eq!(streams.len(), 2);
+    assert!(now + 60 > unix_now() && tile_w > 0.0 && size_dp.0 > 0.0);
+    assert!(!loading && !unreachable && failures.is_empty());
+    let Social {
+        zaps,
+        people,
+        follows,
+        signed_in,
+        videos,
+    } = social;
+    let coordinate = format!("30311:{host}:radio");
+    assert_eq!(zaps.sats(&coordinate), 21);
+    assert_eq!(zaps.rows(&coordinate).len(), 1);
+    let zapper = zaps.rows(&coordinate)[0].sender.clone().unwrap();
+    assert_eq!(people[&zapper].name, "Zed");
+    assert_eq!(people[&host].name, "Hosty");
+    assert_eq!(follows.into_iter().collect::<Vec<_>>(), [host]);
+    assert!(signed_in);
+    assert_eq!(videos.len(), 2);
+    assert!(videos.iter().all(|v| people.contains_key(&v.host)));
+}
+
+fn relay_with(offset: u16, events: &[Event]) -> (LocalRelay, tempfile::NamedTempFile) {
+    let mut f = tempfile::NamedTempFile::new().unwrap();
+    for e in events {
+        writeln!(
+            f,
+            "{}",
+            serde_json::to_string(&zap_glass::fetch::raw(e)).unwrap()
+        )
+        .unwrap();
+    }
+    (LocalRelay::start_with(offset, Some(f.path())), f)
+}
+
+fn every_page(offset: u16, size: (u32, u32)) {
+    if !have("nak") {
+        eprintln!("skipped: nak is not installed");
+        return;
+    }
+    let dir = tempfile::tempdir().unwrap();
+    let server = image_server(dir.path());
+    let world = world(&server.base);
+    let (relay, _file) = relay_with(offset, &world.events);
+    let mut win = Window::open(vec![relay.url.clone()], Some(&world.viewer), size);
+    win.until("home", |a| loaded(a) && cards(a) > 0);
+    assert!(
+        win.app.view.social.videos.is_empty(),
+        "videos are only loaded when their page opens"
+    );
+    let mut names: Vec<&str> = PAGE_NAMES.to_vec();
+    names.sort_by_key(|n| *n != "home");
+    for name in names {
+        check_page(&mut win, &world, name);
+    }
+    win.app.open(Page::Home);
+    win.until("home again", loaded);
+    check_data(&win.app, &world);
+    if size == WIDE {
+        assert!(shown(&win.app, screen::zap_panel()), "no zapped panel");
+        assert!(shown(&win.app, screen::follow_row(0)), "no following list");
+    }
+    let file = win
+        .cache
+        .path()
+        .join(zap_glass::images::file_name(&world.picture));
+    win.until("avatar in the cache", |_| file.exists());
+    assert!(win.app.images.as_ref().unwrap().bytes() > 0);
+}
+
+#[test]
+fn the_window_shows_relay_data_on_every_page_at_desktop_width() {
+    every_page(21, WIDE);
+}
+
+#[test]
+fn the_window_shows_relay_data_on_every_page_at_phone_width() {
+    every_page(22, NARROW);
+}
+
+#[test]
+fn a_stream_update_keeps_the_open_stream_and_changes_its_card() {
+    if !have("nak") {
+        eprintln!("skipped: nak is not installed");
+        return;
+    }
+    let world = world("http://127.0.0.1:1");
+    let (relay, _file) = relay_with(23, &world.events);
+    let mut win = Window::open(vec![relay.url.clone()], None, WIDE);
+    win.until("home", |a| loaded(a) && cards(a) > 0);
+    let host = world.host.public_key().to_hex();
+    let id = win
+        .app
+        .view
+        .streams
+        .iter()
+        .find(|s| s.host == host)
+        .unwrap()
+        .id
+        .clone();
+    win.app.open(Page::Stream(id.clone()));
+    let update = sign(
+        &world.host,
+        EventBuilder::new(Kind::Custom(30311), "").tags([
+            tag(&["d", "radio"]),
+            tag(&["title", "Music radio, second hour"]),
+            tag(&["status", "live"]),
+            tag(&["streaming", "https://127.0.0.1:1/live.m3u8"]),
+        ]),
+        unix_now(),
+    );
+    let rt = tokio::runtime::Runtime::new().unwrap();
+    let sent = rt
+        .block_on(zap_glass::chat_net::publish(
+            std::slice::from_ref(&relay.url),
+            &update,
+            WAIT,
+        ))
+        .unwrap();
+    assert!(sent.iter().all(|p| p.ok), "{sent:?}");
+    win.until("the new title", |a| {
+        a.view
+            .streams
+            .iter()
+            .any(|s| s.title == "Music radio, second hour")
+    });
+    let s = win
+        .app
+        .view
+        .streams
+        .iter()
+        .find(|s| s.host == host)
+        .unwrap();
+    assert_eq!(s.id, id);
+    assert_eq!(win.app.view.streams.len(), 2);
+}
+
+#[test]
+fn an_empty_relay_ends_in_the_empty_state() {
+    if !have("nak") {
+        eprintln!("skipped: nak is not installed");
+        return;
+    }
+    let relay = LocalRelay::start_with(24, None);
+    let mut win = Window::open(vec![relay.url.clone()], None, NARROW);
+    assert!(win.app.view.loading);
+    win.until("empty home", loaded);
+    assert!(!win.app.view.loading && !win.app.view.unreachable);
+    assert!(win.app.view.failures.is_empty() && win.app.view.streams.is_empty());
+}
+
+#[test]
+fn an_unreachable_relay_is_named_in_the_error_state() {
+    let dead = "ws://127.0.0.1:1".to_string();
+    let mut win = Window::open(vec![dead.clone()], None, NARROW);
+    for page in [Page::Home, Page::Videos, Page::Search("x".to_string())] {
+        win.app.open(page);
+        win.until("error state", loaded);
+        assert!(win.app.view.unreachable && !win.app.view.loading);
+        assert_eq!(win.app.view.failures.len(), 1);
+        assert_eq!(win.app.view.failures[0].0, dead);
+        assert!(!win.app.view.failures[0].1.is_empty());
+    }
+}

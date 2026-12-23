@@ -157,6 +157,29 @@ pub enum Command {
         #[command(subcommand)]
         action: ConfigCommand,
     },
+    #[command(about = "Load from relays as the window does and print what each page would show")]
+    Screens {
+        #[arg(
+            long,
+            value_name = "PAGE[:ARG]",
+            help = "Repeat for several, default every page, such as home, category:music, tag:art, search:radio"
+        )]
+        page: Vec<String>,
+        #[arg(
+            long,
+            value_name = "URL",
+            help = "Repeat for several relays, default the relays settings"
+        )]
+        relay: Vec<String>,
+        #[arg(
+            long,
+            value_name = "NPUB",
+            help = "Show the pages as this signed in account"
+        )]
+        viewer: Option<String>,
+        #[arg(long)]
+        json: bool,
+    },
     #[command(about = "Read a stream's live chat and zaps for a while and print them")]
     Chat {
         #[arg(
@@ -463,6 +486,207 @@ pub fn relay_settings(store: &dyn ConfigStore) -> Result<(Vec<String>, std::time
     Ok((relays, std::time::Duration::from_secs(secs)))
 }
 
+pub const SCREEN_TITLES: usize = 3;
+
+#[derive(Serialize)]
+pub struct SectionOut {
+    pub name: String,
+    pub count: usize,
+    pub first: Vec<String>,
+}
+
+#[derive(Serialize)]
+pub struct ScreenOut {
+    pub page: String,
+    pub sections: Vec<SectionOut>,
+    pub failed: std::collections::BTreeMap<String, String>,
+    pub names: usize,
+    pub pictures: usize,
+    pub images: usize,
+}
+
+fn section_out(name: &str, titles: Vec<String>) -> SectionOut {
+    SectionOut {
+        name: name.to_string(),
+        count: titles.len(),
+        first: titles.into_iter().take(SCREEN_TITLES).collect(),
+    }
+}
+
+pub fn screen_of(
+    page: &crate::screen::Page,
+    snapshot: &crate::loader::Snapshot,
+    signed_in: bool,
+) -> ScreenOut {
+    use crate::screen::{Page, View};
+    let mut view = View::new(page.clone(), snapshot.streams.clone(), snapshot.now);
+    view.social = snapshot.social.clone();
+    let mut hosts: Vec<String> = Vec::new();
+    let mut images: Vec<String> = Vec::new();
+    let mut sections = Vec::new();
+    if matches!(page, Page::Home | Page::Streams)
+        && let Some(f) = view.featured()
+    {
+        sections.push(section_out("Featured", vec![f.display_title().to_string()]));
+        let rows = view.social.zaps.rows(&crate::model::coordinate(&f));
+        sections.push(section_out(
+            "Zapped",
+            rows.iter().map(|r| format!("{} sats", r.sats())).collect(),
+        ));
+    }
+    for (name, items) in view.sections() {
+        hosts.extend(items.iter().map(|s| s.host.clone()));
+        images.extend(items.iter().filter_map(|s| s.image.clone()));
+        let titles = items.iter().map(|s| s.display_title().to_string());
+        sections.push(section_out(name, titles.collect()));
+    }
+    if matches!(page, Page::Videos | Page::Shorts) {
+        let videos = view.videos(*page == Page::Shorts);
+        hosts.extend(videos.iter().map(|v| v.host.clone()));
+        images.extend(videos.iter().filter_map(|v| v.image.clone()));
+        let titles = videos.iter().map(|v| v.title.clone()).collect();
+        sections.push(section_out(page.name(), titles));
+    }
+    if *page == Page::CategoryIndex {
+        let live =
+            crate::model::sort_streams(&view.streams, view.now, crate::model::FEED_WINDOW_SECS)
+                .live;
+        for c in &crate::model::CATEGORIES {
+            let items = live.iter().filter(|s| s.has_any_tag(c.tags));
+            let titles = items.map(|s| s.display_title().to_string()).collect();
+            sections.push(section_out(c.name, titles));
+        }
+    }
+    if let Page::Stream(id) = page {
+        let title = view.streams.iter().find(|s| &s.id == id).map(|s| {
+            hosts.push(s.host.clone());
+            images.extend(s.image.clone());
+            format!("{} by {}", s.display_title(), view.social.name(&s.host))
+        });
+        sections.push(section_out("Stream", title.into_iter().collect()));
+    }
+    if signed_in && *page == Page::Account {
+        let follows = view.social.follows.iter().cloned().collect();
+        sections.push(section_out("Follows", follows));
+    }
+    hosts.sort();
+    hosts.dedup();
+    let need = crate::loader::Need::of(page);
+    ScreenOut {
+        page: page.name().to_string(),
+        sections,
+        failed: snapshot.failures(&need).into_iter().collect(),
+        names: hosts
+            .iter()
+            .filter(|h| view.social.people.contains_key(*h))
+            .count(),
+        pictures: hosts
+            .iter()
+            .filter(|h| view.social.picture(h).is_some())
+            .count(),
+        images: images.len(),
+    }
+}
+
+pub fn screen_pages(wanted: &[String]) -> Result<Vec<(String, crate::screen::Page)>> {
+    use crate::screen::{PAGE_NAMES, Page, sample_arg};
+    let specs: Vec<String> = if wanted.is_empty() {
+        PAGE_NAMES
+            .iter()
+            .filter(|n| !matches!(**n, "stream" | "live"))
+            .map(|n| match (*n, sample_arg(n)) {
+                ("category", _) => "category".to_string(),
+                (n, Some(a)) => format!("{n}:{a}"),
+                (n, None) => n.to_string(),
+            })
+            .chain(
+                sample_arg("category")
+                    .into_iter()
+                    .map(|a| format!("category:{a}")),
+            )
+            .collect()
+    } else {
+        wanted.to_vec()
+    };
+    specs
+        .into_iter()
+        .map(|spec| {
+            let (name, arg) = match spec.split_once(':') {
+                Some((n, a)) => (n, Some(a)),
+                None => (spec.as_str(), None),
+            };
+            let page = Page::parse(name, arg)
+                .with_context(|| format!("unknown page {spec:?} or a missing argument"))?;
+            Ok((spec.clone(), page))
+        })
+        .collect()
+}
+
+fn print_screen(screen: &ScreenOut) {
+    println!(
+        "{}: host names {}, host pictures {}, stream or video images {}",
+        screen.page, screen.names, screen.pictures, screen.images
+    );
+    for s in &screen.sections {
+        println!("  {} ({}): {}", s.name, s.count, s.first.join(" | "));
+    }
+    for (relay, cause) in &screen.failed {
+        println!("  failed {relay}: {cause}");
+    }
+}
+
+pub fn run_screens(
+    setup: crate::loader::Setup,
+    pages: &[String],
+    viewer: Option<&str>,
+    json: bool,
+) -> Result<()> {
+    let everything = pages.is_empty();
+    let pages = screen_pages(pages)?;
+    let viewer = viewer
+        .map(|v| nostr::key::PublicKey::parse(v).map(|k| k.to_hex()))
+        .transpose()
+        .context("the viewer key")?;
+    let mut loader = crate::loader::Loader::start(setup)?;
+    loader.set_viewer(viewer.clone());
+    let mut out = Vec::new();
+    for (spec, page) in pages {
+        let need = crate::loader::Need::of(&page);
+        loader.need(need.clone());
+        let mut screen = screen_of(&page, loader.wait_settled(&need), viewer.is_some());
+        screen.page = spec;
+        if !json {
+            print_screen(&screen);
+        }
+        out.push(screen);
+    }
+    if everything {
+        let snapshot = loader.latest();
+        let mut view = crate::screen::View::new(
+            crate::screen::Page::Home,
+            snapshot.streams.clone(),
+            snapshot.now,
+        );
+        view.social = snapshot.social.clone();
+        if let Some(f) = view.featured() {
+            let page = crate::screen::Page::Stream(f.id.clone());
+            let mut screen = screen_of(&page, snapshot, viewer.is_some());
+            screen.page = format!("stream:{}", f.id);
+            if !json {
+                print_screen(&screen);
+            }
+            out.push(screen);
+        }
+    }
+    if json {
+        println!("{}", serde_json::to_string_pretty(&out)?);
+    }
+    if out.iter().all(|s| s.sections.iter().all(|x| x.count == 0)) {
+        anyhow::bail!("no page has anything to show");
+    }
+    Ok(())
+}
+
 pub fn run_images(
     fixtures: &[std::path::PathBuf],
     dir: &std::path::Path,
@@ -491,17 +715,9 @@ pub fn run_images(
     urls.truncate(max.unwrap_or(usize::MAX));
     let (mut ok, mut failed) = (0, 0);
     for u in &urls {
-        let path = dir.join(crate::images::file_name(u));
-        if path.exists() {
-            ok += 1;
-            continue;
-        }
-        match crate::images::download(u, timeout, crate::images::max_image_bytes(max_texture_side))
-        {
-            Ok(b) => {
-                std::fs::write(&path, b)?;
-                ok += 1;
-            }
+        let max = crate::images::max_image_bytes(max_texture_side);
+        match crate::images::fetch_into(dir, u, timeout, max) {
+            Ok(()) => ok += 1,
             Err(e) => {
                 tracing::warn!(url = %u, error = %format!("{e:#}"), "image fetch failed");
                 failed += 1;

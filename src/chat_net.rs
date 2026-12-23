@@ -32,10 +32,7 @@ pub fn filters(scope: &Scope, viewer: Option<&str>) -> Result<Vec<Filter>> {
             .kind(Kind::Custom(CHAT_KIND))
             .custom_tag(tag('a'), scope.coordinate.clone())
             .limit(WEB_APP_CHAT_LIMIT),
-        Filter::new()
-            .kind(Kind::Custom(ZAP_RECEIPT_KIND))
-            .custom_tag(tag('a'), scope.coordinate.clone())
-            .limit(WEB_APP_CHAT_LIMIT),
+        zap_receipt_filter([scope.coordinate.clone()]).limit(WEB_APP_CHAT_LIMIT),
         Filter::new()
             .authors(people.clone())
             .kind(Kind::Custom(MUTE_KIND)),
@@ -55,6 +52,12 @@ pub fn filters(scope: &Scope, viewer: Option<&str>) -> Result<Vec<Filter>> {
         }
     }
     Ok(out)
+}
+
+pub fn zap_receipt_filter(coordinates: impl IntoIterator<Item = String>) -> Filter {
+    Filter::new()
+        .kind(Kind::Custom(ZAP_RECEIPT_KIND))
+        .custom_tags(tag('a'), coordinates)
 }
 
 pub fn reaction_filter(message_ids: &[String]) -> Filter {
