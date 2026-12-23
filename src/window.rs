@@ -1,6 +1,7 @@
 use anyhow::Result;
 use glass_bench::core::input::Event;
-use glass_bench::core::text_focus::KeyboardRequest;
+use glass_bench::core::text_field::TextState;
+use glass_bench::core::text_focus::{KeyboardHint, KeyboardRequest};
 use glass_bench::winit_run::{self, Ready, WindowApp};
 use glass_bench::{Painter, Renderer};
 use winit::event_loop::EventLoop;
@@ -83,6 +84,10 @@ impl WindowApp for Shell {
 
     fn keyboard_requests(&mut self) -> Vec<KeyboardRequest> {
         self.app.keyboard_requests()
+    }
+
+    fn text_input(&self) -> Option<(KeyboardHint, TextState)> {
+        self.app.text_input()
     }
 
     fn frame(&mut self, r: &mut Renderer, dt: f32, width: f32, height: f32) -> Painter {

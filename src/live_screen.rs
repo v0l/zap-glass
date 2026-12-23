@@ -1,4 +1,5 @@
 use glass_bench::core::SizeClass;
+use glass_bench::core::text_focus::KeyboardHint;
 use glass_bench::ui::qr::QrModules;
 use glass_bench::widgets::{Align, Id, Query, Responses, Role, Space, Tree};
 use zap_stream_api_common::{AccountInfo, PatchEvent};
@@ -823,7 +824,8 @@ impl LiveScreen {
                 self.setup_header(t, step, "Create stream");
                 t.field(title_field(), "Stream title");
                 t.field(summary_field(), "Description");
-                t.field(image_field(), "Cover image URL (optional)");
+                t.field(image_field(), "Cover image URL (optional)")
+                    .keyboard(KeyboardHint::Url);
                 t.label("Recommended size: 1920x1080 (16:9)")
                     .role(Role::Caption);
                 self.notice_line(t);
@@ -852,7 +854,8 @@ impl LiveScreen {
                 t.field(goal_field(), "Existing goal event id");
                 t.label("Or make a new goal").role(Role::Hint);
                 t.field(goal_name_field(), "Goal name");
-                t.field(goal_amount_field(), "Amount in sats");
+                t.field(goal_amount_field(), "Amount in sats")
+                    .keyboard(KeyboardHint::Number);
                 self.notice_line(t);
                 self.nav_row(t, step, "Continue");
             }
@@ -892,7 +895,8 @@ impl LiveScreen {
             t.end();
         }
         t.field(forward_name_field(), "Name");
-        t.field(forward_target_field(), "rtmp://host/app/key");
+        t.field(forward_target_field(), "rtmp://host/app/key")
+            .keyboard(KeyboardHint::Url);
         t.button(forward_add(), "Add destination");
     }
 
@@ -975,7 +979,8 @@ impl LiveScreen {
                 .wrap_lines(2);
             t.button(accept_tos(), "Accept terms");
         }
-        t.field(topup_field(), "Top up in sats");
+        t.field(topup_field(), "Top up in sats")
+            .keyboard(KeyboardHint::Number);
         t.button(topup_go(), "Get invoice");
         if self.topup_qr.is_some() {
             t.label("Pay this Lightning invoice").role(Role::Hint);
@@ -990,7 +995,8 @@ impl LiveScreen {
         t.label("Stream info").role(Role::Title);
         t.field(title_field(), "Stream title");
         t.field(summary_field(), "Description");
-        t.field(image_field(), "Cover image URL");
+        t.field(image_field(), "Cover image URL")
+            .keyboard(KeyboardHint::Url);
         t.field(tags_field(), "Tags, separated by commas");
         t.label("Category").role(Role::Hint);
         self.category_chips(t);

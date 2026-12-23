@@ -1,6 +1,7 @@
 use glass_bench::core::SizeClass;
 use glass_bench::core::input::KeyName;
 use glass_bench::core::scale::MIN_TOUCH_DP;
+use glass_bench::core::text_focus::KeyboardHint;
 use glass_bench::ui::qr::QrModules;
 use glass_bench::widgets::{Align, Id, Responses, Role, Space, Surface, Tree};
 
@@ -598,7 +599,8 @@ impl ChatScreen {
                 .selected(*sats == self.zap.sats);
         }
         t.end();
-        t.field(zap_amount(), "Custom amount in sats");
+        t.field(zap_amount(), "Custom amount in sats")
+            .keyboard(KeyboardHint::Number);
         t.field(zap_comment(), "Comment");
         let pay = format!("Zap {} sats", format_sats(self.zap.sats));
         t.button(zap_pay(), &pay).disabled(!self.signed_in);

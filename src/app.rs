@@ -6,6 +6,7 @@ use glass_bench::core::SizeClass;
 use glass_bench::core::input::{Event, KeyName};
 use glass_bench::core::nav::NavStack;
 use glass_bench::core::text_field::Edit;
+use glass_bench::core::text_field::TextState;
 use glass_bench::core::text_focus::{KeyboardHint, KeyboardRequest};
 use glass_bench::render::image_out::write_png;
 use glass_bench::widgets::{
@@ -262,6 +263,10 @@ impl App {
 
     pub fn keyboard_requests(&mut self) -> Vec<KeyboardRequest> {
         self.ui.text.drain_requests()
+    }
+
+    pub fn text_input(&self) -> Option<(KeyboardHint, TextState)> {
+        self.ui.text_input()
     }
 
     pub fn set_safe_area(&mut self, insets_dp: [f32; 4]) {
@@ -1099,6 +1104,31 @@ impl App {
                 }
             }
             p.pop_clip();
+        }
+    }
+}
+
+#[cfg(test)]
+mod keyboard_tests {
+    use super::*;
+    use crate::account_screen::{bunker_field, nsec_field};
+    use glass_bench::widgets::FixedMeasure;
+
+    #[test]
+    fn the_sign_in_fields_keep_their_keyboard_layout_once_shown() {
+        let scale = scale_for(390.0, 844.0, 1.0);
+        let mut app = App::new(look_named("cinema"), scale);
+        let mut meas = FixedMeasure::default();
+        app.frame(&[], 0.016, &mut meas);
+        app.show(StillView::Login);
+        for _ in 0..3 {
+            app.frame(&[], 0.016, &mut meas);
+        }
+        for (id, hint) in [
+            (bunker_field(), KeyboardHint::Url),
+            (nsec_field(), KeyboardHint::Password),
+        ] {
+            assert_eq!(app.ui.field_mut(id).keyboard(), hint);
         }
     }
 }

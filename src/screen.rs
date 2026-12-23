@@ -3,6 +3,7 @@ use std::collections::BTreeMap;
 use glass_bench::Theme;
 use glass_bench::core::SizeClass;
 use glass_bench::core::scale::MIN_TOUCH_DP;
+use glass_bench::core::text_focus::KeyboardHint;
 use glass_bench::ui::Icon;
 use glass_bench::widgets::{Align, Id, Query, Responses, Space, Tree};
 
@@ -1131,7 +1132,9 @@ impl Shell {
             .flex(SEARCH_FLEX)
             .max_w(view.theme.header_bar_metrics().centre_max_w)
             .align(Align::Center);
-        t.field(search_field(), "Search").expand();
+        t.field(search_field(), "Search")
+            .keyboard(KeyboardHint::Search)
+            .expand();
         t.button(search_go(), "")
             .size(MIN_TOUCH_DP, MIN_TOUCH_DP)
             .surface_none();

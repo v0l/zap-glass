@@ -34,7 +34,10 @@ KOTLINC=${KOTLINC:-$(command -v kotlinc || true)}
 [ -x "$KOTLINC" ] || { echo "kotlinc is needed for the Android glue; set KOTLINC" >&2; exit 1; }
 KOTLIN_HOME=$(dirname "$(dirname "$(readlink -f "$KOTLINC")")")
 mkdir -p "$OUT/classes"
-"$KOTLINC" -nowarn -jvm-target 17 -no-stdlib -cp "$JAR:$KOTLIN_HOME/lib/kotlin-stdlib.jar" -d "$OUT/classes" $(find packaging/android/kotlin -name '*.kt')
+GLASS_BENCH=$(dirname "$(cargo metadata --format-version 1 --filter-platform aarch64-linux-android |
+    grep -o '"manifest_path":"[^"]*/glass_bench/Cargo.toml"' | head -1 | cut -d'"' -f4)")
+[ -d "$GLASS_BENCH/android" ] || { echo "no android sources in glass_bench at $GLASS_BENCH" >&2; exit 1; }
+"$KOTLINC" -nowarn -jvm-target 17 -no-stdlib -cp "$JAR:$KOTLIN_HOME/lib/kotlin-stdlib.jar" -d "$OUT/classes" $(find packaging/android/kotlin "$GLASS_BENCH/android" -name '*.kt')
 mkdir -p "$OUT/dex"
 "$BT/d8" --min-api 26 --lib "$JAR" --output "$OUT/dex" $(find "$OUT/classes" -name '*.class') "$KOTLIN_HOME/lib/kotlin-stdlib.jar"
 (cd "$OUT/dex" && zip -q -0 "$OUT/base.apk" classes.dex)
@@ -51,5 +54,5 @@ else
         --key-pass pass:android --out "$APK" "$OUT/aligned.apk"
 fi
 rm -f "$APK.idsig"
-unzip -l "$APK" | grep -q "lib/$ABI/$LIBNAME" || { echo "APK has no native library" >&2; exit 1; }
+unzip -l "$APK" | grep "lib/$ABI/$LIBNAME" >/dev/null || { echo "APK has no native library" >&2; exit 1; }
 echo "$APK"

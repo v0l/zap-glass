@@ -129,7 +129,7 @@ fn a_tapped_field_asks_for_the_keyboard_takes_text_and_stays_above_it() {
         tap(&mut app, &mut m, at);
         assert_eq!(
             app.keyboard_requests(),
-            vec![KeyboardRequest::Show(KeyboardHint::Text)]
+            vec![KeyboardRequest::Show(KeyboardHint::Url)]
         );
         app.frame(&[Event::Text("abc".into())], 1.0 / 60.0, &mut m);
         assert_eq!(app.ui.field_text(bunker_field()), "abc");

@@ -14,8 +14,14 @@ pub struct LogGuard {
     _file: tracing_appender::non_blocking::WorkerGuard,
 }
 
+const LOOP_NOISE: &str = "winit::platform_impl::ios::app_state=error";
+
+pub fn default_directives(level: &str) -> String {
+    format!("{LOOP_NOISE},{level}")
+}
+
 pub fn filter(level: &str) -> EnvFilter {
-    EnvFilter::try_from_env(LEVEL_ENV).unwrap_or_else(|_| EnvFilter::new(level))
+    EnvFilter::try_from_env(LEVEL_ENV).unwrap_or_else(|_| EnvFilter::new(default_directives(level)))
 }
 
 pub fn init(dir: &Path, level: &str, console: bool) -> Result<LogGuard> {
@@ -114,6 +120,19 @@ pub fn log_startup(s: &Startup) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_per_frame_winit_warning_is_left_out_of_the_log() {
+        let filter = EnvFilter::new(default_directives("info"));
+        let subscriber = tracing_subscriber::registry().with(filter);
+        tracing::subscriber::with_default(subscriber, || {
+            assert!(!tracing::enabled!(
+                target: "winit::platform_impl::ios::app_state",
+                tracing::Level::WARN
+            ));
+            assert!(tracing::enabled!(tracing::Level::INFO));
+        });
+    }
 
     #[test]
     fn tail_returns_the_last_lines_of_the_newest_file() {

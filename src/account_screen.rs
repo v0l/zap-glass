@@ -1,5 +1,6 @@
 use glass_bench::core::SizeClass;
 use glass_bench::core::settings::{Category, Row, SettingsModel};
+use glass_bench::core::text_focus::KeyboardHint;
 use glass_bench::ui::qr::QrModules;
 use glass_bench::widgets::settings::PITCH_DP;
 use glass_bench::widgets::{
@@ -234,7 +235,8 @@ impl AccountScreen {
         t.label("Paste a bunker:// URL from your signer app")
             .role(Role::Hint)
             .wrap_lines(3);
-        t.field(bunker_field(), "bunker://...");
+        t.field(bunker_field(), "bunker://...")
+            .keyboard(KeyboardHint::Url);
         t.button(connect(), "Connect");
         t.end();
         t.col().gap(Space::Sm).align(Align::Center);
@@ -253,7 +255,8 @@ impl AccountScreen {
         ))
         .role(Role::Hint)
         .wrap_lines(3);
-        t.field(nsec_field(), "nsec1...");
+        t.field(nsec_field(), "nsec1...")
+            .keyboard(KeyboardHint::Password);
         t.button(sign_in_key(), "Sign in with key");
         t.button(generate(), "Create a new key");
         t.end();
@@ -290,7 +293,12 @@ impl AccountScreen {
         t.col().pad(Space::Md).gap(Space::Sm).align(Align::Stretch);
         for (i, name) in PROFILE_FIELDS.iter().enumerate() {
             t.label(name).role(Role::Hint);
-            t.field(profile_field(i), name);
+            let hint = if i < 3 {
+                KeyboardHint::Text
+            } else {
+                KeyboardHint::Url
+            };
+            t.field(profile_field(i), name).keyboard(hint);
         }
         t.col().gap(Space::Sm).align(Align::Stretch);
         t.button(save_profile(), "Save profile");
