@@ -12,6 +12,7 @@ zap-glass check --width 390 --height 844 [--json] [--software] [--no-gpu]
 zap-glass still --width 1280 --height 800 --out out/wide.png --software
 zap-glass still --page home|streams|category|tag|search [--arg ID_OR_TERM] --fixture tests/fixtures/live_events.json --images DIR --width 390 --height 844 --out out/home.png --software
 zap-glass events --relay wss://nos.lol [--relay URL] --kind 30311 --limit 100 [--json] [--out FILE]
+zap-glass history category:music back back [--json]
 zap-glass screens [--page home|category:music|tag:art|search:radio|videos] [--relay URL] [--viewer NPUB] [--json]
 zap-glass images --fixture FILE --dir DIR
 zap-glass log -n 40
