@@ -77,6 +77,10 @@ pub const FEATURED_SM_MIN_DP: f32 = 640.0;
 pub const FEATURED_INSET_DP: (f32, f32) = (20.0, 16.0);
 pub const FEATURED_INSET_SM_DP: (f32, f32) = (28.0, 24.0);
 
+fn column_width(view: &View, class: SizeClass, cols: usize) -> f32 {
+    view.tile_w * class.columns() as f32 / cols as f32
+}
+
 pub fn featured_watch_inset(width_dp: f32) -> (f32, f32) {
     if width_dp >= FEATURED_SM_MIN_DP {
         FEATURED_INSET_SM_DP
@@ -734,7 +738,7 @@ impl Shell {
         } else {
             class.columns()
         };
-        let tile_w = view.tile_w * class.columns() as f32 / cols as f32;
+        let tile_w = column_width(view, class, cols);
         t.grid(cols as u32).gap(Space::Md);
         for (i, v) in items.iter().enumerate() {
             t.card(video_card(i)).gap(Space::Sm).align(Align::Stretch);
@@ -773,11 +777,13 @@ impl Shell {
     fn category_index(&self, t: &mut Tree, class: SizeClass, view: &View, thumbs: &mut Vec<Thumb>) {
         let sorted = view.sorted(FEED_WINDOW_SECS);
         t.label("Categories").text_size(28.0);
-        t.grid(class.columns().max(2) as u32).gap(Space::Md);
+        let cols = class.columns().max(2);
+        let tile_w = column_width(view, class, cols);
+        t.grid(cols as u32).gap(Space::Md);
         for (i, c) in CATEGORIES.iter().enumerate() {
             let (live, watching) = category_live_count(&sorted.live, c);
             t.card(tile(i)).gap(Space::Sm).align(Align::Stretch);
-            t.custom(cat_thumb(i), 0.0, (view.tile_w * 1.3).max(120.0))
+            t.custom(cat_thumb(i), 0.0, (tile_w * 1.3).max(120.0))
                 .w(-1.0);
             thumbs.push(Thumb::new(
                 cat_thumb(i),
