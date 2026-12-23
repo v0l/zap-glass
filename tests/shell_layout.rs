@@ -54,6 +54,26 @@ fn rect(app: &App, id: Id) -> Rect {
 }
 
 #[test]
+fn every_control_stays_clear_of_the_system_bars() {
+    let [left, top, right, bottom] = [8.0, 52.0, 8.0, 24.0];
+    for name in PAGE_NAMES {
+        let (w, h) = (412.0, 900.0);
+        let mut app = app_at(name, w, h);
+        app.set_safe_area([left, top, right, bottom]);
+        let mut m = FixedMeasure::default();
+        for _ in 0..4 {
+            app.frame(&[], 1.0 / 60.0, &mut m);
+        }
+        let bar = rect(&app, top_bar());
+        assert!(bar.y >= top, "{name}: top bar at {bar:?}");
+        assert!(bar.x >= left, "{name}: top bar at {bar:?}");
+        let tabs = rect(&app, nav());
+        assert!(tabs.bottom() <= h - bottom, "{name}: nav at {tabs:?}");
+        assert!(tabs.right() <= w - right, "{name}: nav at {tabs:?}");
+    }
+}
+
+#[test]
 fn every_control_is_inside_the_window_and_none_overlap() {
     for name in PAGE_NAMES {
         for (w, h, class) in WIDTHS {

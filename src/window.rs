@@ -54,6 +54,10 @@ impl WindowApp for Shell {
         self.app.resize(scale);
     }
 
+    fn safe_area(&mut self, insets_dp: [f32; 4]) {
+        self.app.set_safe_area(insets_dp);
+    }
+
     fn input(&mut self, event: Event) {
         self.queue.push(event);
     }
@@ -97,4 +101,21 @@ pub fn run(opts: Options, event_loop: Option<EventLoop<()>>) -> Result<()> {
         None => winit_run::run(shell, wopts)?,
     };
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_window_insets_reach_the_layout() {
+        let mut shell = Shell {
+            app: App::new(look_named("zap_stream"), scale_for(412.0, 900.0, 1.0)),
+            scale_override: None,
+            queue: Vec::new(),
+            first: true,
+        };
+        shell.safe_area([0.0, 52.0, 0.0, 24.0]);
+        assert_eq!(shell.app.ui.safe, [0.0, 52.0, 0.0, 24.0]);
+    }
 }

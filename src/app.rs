@@ -62,6 +62,7 @@ pub struct App {
     pub chat_feed: Option<ChatFeed>,
     chat_stream: Option<String>,
     pub player: Option<LuminaPlayer>,
+    player_failed: bool,
     pub canned: Option<Canned>,
     canned_tex: Option<(glass_bench::render::TextureId, (u32, u32))>,
 }
@@ -112,6 +113,7 @@ impl App {
             chat_feed: None,
             chat_stream: None,
             player: None,
+            player_failed: false,
             canned: None,
             canned_tex: None,
         }
@@ -172,6 +174,10 @@ impl App {
 
     pub fn resize(&mut self, scale: Scale) {
         self.ui.scale = scale;
+    }
+
+    pub fn set_safe_area(&mut self, insets_dp: [f32; 4]) {
+        self.ui.safe = insets_dp;
     }
 
     pub fn class(&self) -> SizeClass {
@@ -419,11 +425,10 @@ impl App {
     }
 
     pub fn ensure_player(&mut self, gpu: &Arc<Gpu>) {
-        if self.player.is_none() && matches!(self.shell.page, Page::Stream(_)) {
-            match LuminaPlayer::new(gpu.clone()) {
-                Ok(p) => self.player = Some(p),
-                Err(e) => tracing::error!(reason = %e, "player unavailable"),
-            }
+        if matches!(self.shell.page, Page::Stream(_)) {
+            open_once(&mut self.player, &mut self.player_failed, || {
+                LuminaPlayer::new(gpu.clone())
+            });
         }
     }
 
@@ -890,6 +895,39 @@ impl App {
     }
 }
 
+#[cfg(test)]
+mod player_tests {
+    use super::open_once;
+
+    #[test]
+    fn a_player_that_cannot_open_is_tried_once() {
+        let mut slot: Option<()> = None;
+        let mut failed = false;
+        let mut tries = 0;
+        for _ in 0..5 {
+            open_once(&mut slot, &mut failed, || {
+                tries += 1;
+                Err("no player".to_string())
+            });
+        }
+        assert_eq!(tries, 1);
+    }
+}
+
+fn open_once<P>(slot: &mut Option<P>, failed: &mut bool, open: impl FnOnce() -> Result<P, String>) {
+    if slot.is_some() || *failed {
+        return;
+    }
+    match open() {
+        Ok(p) => *slot = Some(p),
+        Err(e) => {
+            *failed = true;
+            tracing::error!(reason = %e, "player unavailable");
+        }
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
 fn paint_avatar(
     p: &mut Painter,
     theme: glass_bench::Theme,
