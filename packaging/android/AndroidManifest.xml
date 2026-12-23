@@ -20,7 +20,8 @@
             android:name="android.app.NativeActivity"
             android:exported="true"
             android:launchMode="singleTask"
-            android:configChanges="orientation|keyboardHidden|screenSize|screenLayout|smallestScreenSize|uiMode|density">
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
+            android:configChanges="assetsPaths|colorMode|density|fontScale|fontWeightAdjustment|grammaticalGender|keyboard|keyboardHidden|layoutDirection|locale|mcc|mnc|navigation|orientation|screenLayout|screenSize|smallestScreenSize|touchscreen|uiMode">
             <meta-data android:name="android.app.lib_name" android:value="zap_glass"/>
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>

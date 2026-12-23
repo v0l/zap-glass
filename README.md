@@ -34,7 +34,7 @@ Build the APK for the emulator (use the default `arm64-v8a` for a phone):
 ABI=x86_64 packaging/android/build.sh
 ```
 
-It runs cargo-ndk, aapt2 and the debug key and writes `out/android/zap-glass.apk`; `RELEASE=1 KEYSTORE=... KEYSTORE_PASS=...` signs a release. Run it on an API 34 emulator without a window:
+It needs `kotlinc` (set `KOTLINC`), the API 34 platform and, for the manifest link, the newest installed platform (36 or later). It runs cargo-ndk, aapt2 and the debug key and writes `out/android/zap-glass.apk`; `RELEASE=1 KEYSTORE=... KEYSTORE_PASS=...` signs a release. Run it on an API 34 emulator without a window:
 
 ```sh
 emulator -avd <name> -no-window -no-audio -gpu swiftshader_indirect -no-snapshot -read-only -port 5570 &
@@ -43,7 +43,7 @@ adb -s emulator-5570 shell am start -n stream.zap.glass/android.app.NativeActivi
 adb -s emulator-5570 logcat -s zap-glass
 ```
 
-Today the app logs the startup block and `window ready` (class compact, 411 dp), then the emulator's software GPU crashes before the first frame (glass_bench issue 3181). The entry point is `android_main` in `src/lib.rs`.
+The app draws (class compact, 411 dp) and connects to the relays. It does not load live streams yet, has no video player on Android and takes no keyboard input. The entry point is `android_main` in `src/lib.rs`.
 
 ## iOS
 
