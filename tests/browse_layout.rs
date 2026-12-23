@@ -5,7 +5,7 @@ use glass_bench::core::scale::MIN_TOUCH_DP;
 use glass_bench::widgets::FixedMeasure;
 use zap_glass::app::{App, scale_for};
 use zap_glass::model::{RawEvent, streams_from};
-use zap_glass::screen::{PAGE_NAMES, Page, card, featured, nav, sample_arg, top_bar};
+use zap_glass::screen::{PAGE_NAMES, Page, card, cat_thumb, featured, nav, sample_arg, top_bar};
 
 const SIZES: [(f32, f32, SizeClass); 4] = [
     (390.0, 844.0, SizeClass::Compact),
@@ -20,9 +20,12 @@ fn events() -> Vec<RawEvent> {
 }
 
 fn app_at(name: &str, w: f32, h: f32) -> App {
+    app_on(Page::parse(name, sample_arg(name)).unwrap(), w, h)
+}
+
+fn app_on(page: Page, w: f32, h: f32) -> App {
     let events = events();
     let now = events.iter().map(|e| e.created_at).max().unwrap();
-    let page = Page::parse(name, sample_arg(name)).unwrap();
     let mut app = App::with_view(
         zap_glass::theme::app_look(),
         scale_for(w, h, 1.0),
@@ -113,6 +116,18 @@ fn chrome_controls_stay_inside_the_window_and_do_not_overlap() {
                 "{name} top bar at {w}"
             );
             assert!(app_rect(&app, nav()).w > 0.0, "{name} nav at {w}");
+        }
+    }
+}
+
+#[test]
+fn category_tiles_stay_portrait_cards_at_every_size() {
+    for (w, h, _) in SIZES {
+        let app = app_on(Page::CategoryIndex, w, h);
+        for i in 0..2 {
+            let r = app_rect(&app, cat_thumb(i));
+            let ratio = r.h / r.w;
+            assert!((1.1..=1.6).contains(&ratio), "{w}x{h} tile {i}: {r:?}");
         }
     }
 }
