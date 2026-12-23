@@ -21,7 +21,7 @@ pub fn default_directives(level: &str) -> String {
 }
 
 pub fn filter(level: &str) -> EnvFilter {
-    EnvFilter::try_from_env(LEVEL_ENV).unwrap_or_else(|_| EnvFilter::new(default_directives(level)))
+    EnvFilter::try_from_env(LEVEL_ENV).unwrap_or_else(|_| EnvFilter::new(level))
 }
 
 pub fn init(dir: &Path, level: &str, console: bool) -> Result<LogGuard> {
@@ -39,7 +39,7 @@ pub fn init(dir: &Path, level: &str, console: bool) -> Result<LogGuard> {
     let console_layer =
         console.then(|| tracing_subscriber::fmt::layer().with_writer(std::io::stderr));
     let registry = tracing_subscriber::registry()
-        .with(filter(level))
+        .with(filter(&default_directives(level)))
         .with(file_layer);
     #[cfg(target_os = "android")]
     let registry =
