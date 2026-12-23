@@ -755,10 +755,13 @@ impl LiveScreen {
         }
         t.end();
         t.end();
+        t.end();
+    }
+
+    pub fn sheet(&self, t: &mut Tree) {
         if self.confirm_key {
             self.key_dialog(t);
         }
-        t.end();
     }
 
     fn notice_line(&self, t: &mut Tree) {

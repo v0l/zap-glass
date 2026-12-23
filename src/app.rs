@@ -8,7 +8,9 @@ use glass_bench::core::nav::NavStack;
 use glass_bench::core::text_field::Edit;
 use glass_bench::core::text_focus::{KeyboardHint, KeyboardRequest};
 use glass_bench::render::image_out::write_png;
-use glass_bench::widgets::{BackKind, FrameInfo, Id, Look, Measurer, Query, Responses, Tree, Ui};
+use glass_bench::widgets::{
+    BackKind, DrawOp, FrameInfo, Id, Kind, Look, Measurer, Query, Responses, Tree, Ui, replay_ops,
+};
 use glass_bench::{Color, Gpu, Painter, Rect, Renderer, Scale};
 
 use crate::account_screen::{AccountScreen, qr_node};
@@ -802,20 +804,50 @@ impl App {
             None => p.fill(full, 0.0, ink),
         }
         p.snapshot_backdrop();
-        self.ui.paint(&mut p);
-        self.paint_thumbs(&mut p, r.as_deref_mut());
-        self.paint_chat_images(&mut p, r.as_deref_mut());
-        if !self.chat.zap.open {
-            p.push_clip(self.clip_px(stream_page::video_area()));
-            self.paint_video(&mut p, r);
-            p.pop_clip();
-        }
-        self.paint_qr(&mut p);
-        self.paint_zap_qr(&mut p);
+        self.ui.paint_ops();
+        let split = self.scrim_op().unwrap_or(self.ui.ops.len());
+        let factor = self.ui.scale.factor;
+        replay_ops(&self.ui.ops[..split], &self.ui.ops_text, &mut p, factor);
+        self.paint_thumbs(&mut p, r.as_deref_mut(), false);
+        self.paint_chat_images(&mut p, r.as_deref_mut(), false);
+        p.push_clip(self.clip_px(stream_page::video_area()));
+        self.paint_video(&mut p, r.as_deref_mut());
+        p.pop_clip();
+        self.paint_qr(&mut p, false);
+        replay_ops(&self.ui.ops[split..], &self.ui.ops_text, &mut p, factor);
+        self.paint_thumbs(&mut p, r.as_deref_mut(), true);
+        self.paint_chat_images(&mut p, r, true);
+        self.paint_qr(&mut p, true);
         p
     }
 
-    fn paint_chat_images(&mut self, p: &mut Painter, mut r: Option<&mut Renderer>) {
+    fn scrim_op(&self) -> Option<usize> {
+        let dialog = &self.ui.tree.nodes[self.dialog_node()? as usize];
+        let scrim = DrawOp::Rect {
+            rect: Rect::new(0.0, 0.0, self.ui.scale.width_dp, self.ui.scale.height_dp),
+            radius: 0.0,
+            color: self.ui.look.theme.ink.alpha(0.55 * dialog.value),
+        };
+        self.ui.ops.iter().position(|op| *op == scrim)
+    }
+
+    fn dialog_node(&self) -> Option<u32> {
+        let nodes = &self.ui.tree.nodes;
+        nodes
+            .iter()
+            .position(|n| n.kind == Kind::Dialog)
+            .map(|i| i as u32)
+    }
+
+    fn in_dialog(&self, id: Id) -> bool {
+        self.dialog_node()
+            .zip(self.ui.tree.find(id))
+            .is_some_and(|(dialog, node)| {
+                (dialog..self.ui.tree.nodes[dialog as usize].end).contains(&node)
+            })
+    }
+
+    fn paint_chat_images(&mut self, p: &mut Painter, mut r: Option<&mut Renderer>, dialog: bool) {
         let view = self.node_rect(chat_screen::list());
         if view.w <= 0.0 {
             return;
@@ -836,7 +868,7 @@ impl App {
             let rect = self.node_rect(id);
             let top = rect.y.max(view.y);
             let bottom = rect.bottom().min(view.bottom());
-            if rect.w <= 0.0 || bottom <= top {
+            if rect.w <= 0.0 || bottom <= top || self.in_dialog(id) != dialog {
                 continue;
             }
             let tex = match (self.images.as_mut(), r.as_deref_mut()) {
@@ -861,27 +893,24 @@ impl App {
         }
     }
 
-    fn paint_zap_qr(&self, p: &mut Painter) {
-        let chat_screen::ZapState::Invoice { qr: Some(qr), .. } = &self.chat.zap.state else {
-            return;
-        };
-        if !self.chat.zap.open {
-            return;
-        }
-        self.paint_qr_at(p, Some(qr), chat_screen::zap_qr());
-    }
-
-    fn paint_qr(&self, p: &mut Painter) {
+    fn paint_qr(&self, p: &mut Painter, dialog: bool) {
+        let mut shown = Vec::new();
         if self.on_account() && self.account.session.is_none() {
-            self.paint_qr_at(p, self.account.qr.as_ref(), qr_node());
+            shown.push((self.account.qr.as_ref(), qr_node()));
         }
         if self.shell.page == Page::Live {
-            self.paint_qr_at(
-                p,
-                self.live.topup_qr.as_ref(),
-                crate::live_screen::topup_qr(),
-            );
-            self.paint_qr_at(p, self.live.key_qr.as_ref(), crate::live_screen::key_qr());
+            shown.push((self.live.topup_qr.as_ref(), crate::live_screen::topup_qr()));
+            shown.push((self.live.key_qr.as_ref(), crate::live_screen::key_qr()));
+        }
+        if self.chat.zap.open
+            && let chat_screen::ZapState::Invoice { qr, .. } = &self.chat.zap.state
+        {
+            shown.push((qr.as_ref(), chat_screen::zap_qr()));
+        }
+        for (qr, id) in shown {
+            if self.in_dialog(id) == dialog {
+                self.paint_qr_at(p, qr, id);
+            }
         }
     }
 
@@ -914,14 +943,14 @@ impl App {
             .unwrap_or(Rect::new(0.0, 0.0, 0.0, 0.0))
     }
 
-    fn paint_thumbs(&mut self, p: &mut Painter, mut r: Option<&mut Renderer>) {
+    fn paint_thumbs(&mut self, p: &mut Painter, mut r: Option<&mut Renderer>, dialog: bool) {
         let k = self.ui.scale.factor;
         let theme = self.ui.look.theme;
         let view = self.node_rect(list());
         let window = Rect::new(0.0, 0.0, p.size().0, p.size().1);
         let thumbs = self.thumbs.clone();
         for th in thumbs {
-            if th.layer == ThumbLayer::Pinned && self.shell.flyout {
+            if self.in_dialog(th.id) != dialog {
                 continue;
             }
             let rect = self.node_rect(th.id);
@@ -1109,6 +1138,7 @@ pub enum StillView {
     Mention,
     Emoji,
     Zap,
+    Menu,
     Live(crate::live_screen::Step),
 }
 
@@ -1133,6 +1163,10 @@ impl App {
 impl App {
     pub fn show(&mut self, view: StillView) {
         if view == StillView::Home {
+            return;
+        }
+        if view == StillView::Menu {
+            self.shell.flyout = true;
             return;
         }
         if matches!(view, StillView::Chat | StillView::Zap) {

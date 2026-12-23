@@ -1,0 +1,91 @@
+mod support;
+
+use glass_bench::SizeClass;
+use glass_bench::render::{Item, Painter};
+use glass_bench::widgets::{FixedMeasure, Id};
+use support::{VIEWER, app_with};
+use zap_glass::app::{App, StillView};
+use zap_glass::live_screen::Step;
+use zap_glass::screen::{PAGE_NAMES, nav_dialog};
+
+fn settle(app: &mut App) {
+    let mut m = FixedMeasure::default();
+    for _ in 0..4 {
+        app.frame(&[], 1.0 / 60.0, &mut m);
+    }
+}
+
+fn rect_of(app: &App, id: Id) -> Option<[f32; 4]> {
+    let i = app.ui.tree.find(id)?;
+    let r = app.ui.tree.nodes[i as usize].rect;
+    Some([r.x, r.y, r.w, r.h])
+}
+
+fn above_scrim(p: &Painter, w: f32, h: f32) -> Vec<[f32; 4]> {
+    let quads = p.items.iter().filter_map(|i| match i {
+        Item::Quad(q, _) => Some(q),
+        _ => None,
+    });
+    let mut after = quads.skip_while(|q| !(q.rect == [0.0, 0.0, w, h] && q.c0[3] < 0.99));
+    assert!(after.next().is_some(), "no scrim");
+    after.map(|q| q.rect).collect()
+}
+
+fn leaks(app: &mut App, w: f32, h: f32, dialog: Id) -> Vec<[f32; 4]> {
+    let painted = app.paint(w, h, None);
+    let i = app.ui.tree.find(dialog).expect("dialog open") as usize;
+    let end = app.ui.tree.nodes[i].end as usize;
+    let panel = app.ui.tree.nodes[i + 1].rect;
+    let page: Vec<[f32; 4]> = app
+        .thumbs
+        .iter()
+        .filter(|t| {
+            app.ui
+                .tree
+                .find(t.id)
+                .is_some_and(|n| !(i..end).contains(&(n as usize)))
+        })
+        .filter_map(|t| rect_of(app, t.id))
+        .collect();
+    above_scrim(&painted, w, h)
+        .into_iter()
+        .filter(|r| r[0] + r[2] > panel.right() + 1.0 || page.contains(r))
+        .collect()
+}
+
+#[test]
+fn nothing_from_the_page_paints_over_the_open_drawer() {
+    for (w, h) in [(390.0, 844.0), (412.0, 900.0)] {
+        assert!(!SizeClass::of_width_dp(w).side_nav());
+        for name in PAGE_NAMES {
+            let mut app = app_with(name, w, h, Some(VIEWER));
+            app.shell.flyout = true;
+            settle(&mut app);
+            if app.ui.tree.find(nav_dialog()).is_none() {
+                continue;
+            }
+            let over = leaks(&mut app, w, h, nav_dialog());
+            assert!(over.is_empty(), "{name} at {w}: {over:?}");
+        }
+    }
+}
+
+#[test]
+fn nothing_from_the_page_paints_over_the_key_dialog() {
+    let mut app = app_with("home", 390.0, 844.0, Some(VIEWER));
+    app.show(StillView::Live(Step::Dashboard));
+    app.live.confirm_key = true;
+    settle(&mut app);
+    let over = leaks(&mut app, 390.0, 844.0, zap_glass::live_screen::dialog());
+    assert!(over.is_empty(), "{over:?}");
+}
+
+#[test]
+fn nothing_from_the_page_paints_over_the_zap_dialog() {
+    let mut app = app_with("stream", 390.0, 844.0, Some(VIEWER));
+    app.chat.zap.open = true;
+    settle(&mut app);
+    let dialog = zap_glass::chat_screen::zap_dialog();
+    let over = leaks(&mut app, 390.0, 844.0, dialog);
+    assert!(over.is_empty(), "{over:?}");
+}

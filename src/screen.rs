@@ -602,6 +602,9 @@ impl Shell {
         if let (Page::Stream(_), Some(chat)) = (&view.page, pane.chat) {
             chat.sheet(t, class);
         }
+        if view.page == Page::Live {
+            pane.live.sheet(t);
+        }
     }
 
     fn main(

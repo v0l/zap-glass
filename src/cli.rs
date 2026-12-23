@@ -116,7 +116,11 @@ pub enum Command {
         scale: f32,
         #[arg(long)]
         out: PathBuf,
-        #[arg(long, default_value = "home", help = "home, login, account or watch")]
+        #[arg(
+            long,
+            default_value = "home",
+            help = "home, login, account, watch or menu"
+        )]
         view: String,
         #[arg(
             long,
