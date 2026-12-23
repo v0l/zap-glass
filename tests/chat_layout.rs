@@ -55,6 +55,41 @@ fn the_chat_sits_beside_the_video_wide_and_below_it_compact() {
 }
 
 #[test]
+fn every_field_of_the_stream_page_stays_above_a_raised_keyboard() {
+    use glass_bench::core::input::{Event, Point, TouchPhase};
+    use zap_glass::chat_screen::{composer, zap_amount, zap_comment};
+    for (w, h) in [(360.0, 800.0), (390.0, 844.0), (412.0, 900.0)] {
+        for (view, id) in [
+            (StillView::Chat, composer()),
+            (StillView::Zap, zap_amount()),
+            (StillView::Zap, zap_comment()),
+        ] {
+            let mut app = app_at(w, h, view);
+            let mut m = FixedMeasure::default();
+            let r = rect(&app, id);
+            assert!(r.h > 0.0, "{id:?} missing at {w}");
+            for phase in [TouchPhase::Started, TouchPhase::Ended] {
+                let at = Point {
+                    x: r.x + r.w / 2.0,
+                    y: r.y + r.h / 2.0,
+                };
+                app.frame(&[Event::Touch { id: 1, phase, at }], 1.0 / 60.0, &mut m);
+            }
+            let keyboard = h * 0.4;
+            app.set_safe_area([0.0, 0.0, 0.0, keyboard]);
+            for _ in 0..120 {
+                app.frame(&[], 1.0 / 60.0, &mut m);
+            }
+            let r = rect(&app, id);
+            assert!(
+                r.h > 0.0 && r.y >= 0.0 && r.bottom() <= h - keyboard + 0.5,
+                "{id:?} at {r:?} under the keyboard at {w}x{h}"
+            );
+        }
+    }
+}
+
+#[test]
 fn chat_controls_stay_inside_the_window_and_do_not_overlap() {
     for (w, h, _) in SIZES {
         let app = app_at(w, h, StillView::Chat);

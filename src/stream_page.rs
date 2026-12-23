@@ -95,6 +95,7 @@ pub fn host_avatar() -> Id {
 pub struct Layout {
     pub class: SizeClass,
     pub size_dp: (f32, f32),
+    pub keyboard_dp: Option<f32>,
     pub rail_dp: f32,
     pub avatar_dp: f32,
 }
@@ -123,7 +124,9 @@ pub fn build(
         t.end();
         return;
     }
-    let h = video_height(l.class, l.size_dp, l.rail_dp);
+    let typing = l.keyboard_dp.filter(|_| !l.class.side_nav());
+    let room = (l.size_dp.0, l.size_dp.1 - typing.unwrap_or(0.0));
+    let h = video_height(l.class, room, l.rail_dp);
     if side {
         t.row()
             .expand()
@@ -147,16 +150,18 @@ pub fn build(
     } else {
         t.col().expand().align(Align::Stretch);
         video(t, Some(h), w);
-        t.col().pad(Space::Sm).align(Align::Stretch);
-        controls(t, w);
-        t.end();
-        t.scroll(list()).h(COMPACT_TITLE_ROW_DP);
-        t.col().pad_xy(Space::Sm, Space::None).align(Align::Stretch);
-        t.label(s.display_title())
-            .text_size(COMPACT_TITLE_PX)
-            .wrap_lines(2);
-        t.end();
-        t.end();
+        if typing.is_none() {
+            t.col().pad(Space::Sm).align(Align::Stretch);
+            controls(t, w);
+            t.end();
+            t.scroll(list()).h(COMPACT_TITLE_ROW_DP);
+            t.col().pad_xy(Space::Sm, Space::None).align(Align::Stretch);
+            t.label(s.display_title())
+                .text_size(COMPACT_TITLE_PX)
+                .wrap_lines(2);
+            t.end();
+            t.end();
+        }
         t.col().expand().pad(Space::Sm).align(Align::Stretch);
         chat_panel(t, chat, None);
         t.end();

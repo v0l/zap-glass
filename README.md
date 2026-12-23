@@ -43,7 +43,7 @@ adb -s emulator-5570 shell am start -n stream.zap.glass/android.app.NativeActivi
 adb -s emulator-5570 logcat -s zap-glass
 ```
 
-The app draws (class compact, 411 dp) and connects to the relays. It does not load live streams yet, has no video player on Android and takes no keyboard input. The entry point is `android_main` in `src/lib.rs`.
+The app draws (class compact, 411 dp) and connects to the relays. It has no video player on Android. The entry point is `android_main` in `src/lib.rs`.
 
 ## iOS
 

@@ -22,6 +22,11 @@ const CONFIG_CHANGES: [&str; 19] = [
     "uiMode",
 ];
 
+#[test]
+fn the_window_shrinks_for_the_soft_keyboard() {
+    assert!(native_activity().contains("android:windowSoftInputMode=\"adjustResize\""));
+}
+
 fn native_activity() -> &'static str {
     let start = MANIFEST
         .find("android:name=\"android.app.NativeActivity\"")

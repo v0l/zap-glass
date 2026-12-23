@@ -6,7 +6,7 @@ use glass_bench::core::SizeClass;
 use glass_bench::core::input::{Event, KeyName};
 use glass_bench::core::nav::NavStack;
 use glass_bench::core::text_field::Edit;
-use glass_bench::core::text_focus::KeyboardHint;
+use glass_bench::core::text_focus::{KeyboardHint, KeyboardRequest};
 use glass_bench::render::image_out::write_png;
 use glass_bench::widgets::{FrameInfo, Id, Look, Measurer, Query, Responses, Tree, Ui};
 use glass_bench::{Color, Gpu, Painter, Rect, Renderer, Scale};
@@ -188,6 +188,10 @@ impl App {
         self.ui.scale = scale;
     }
 
+    pub fn keyboard_requests(&mut self) -> Vec<KeyboardRequest> {
+        self.ui.text.drain_requests()
+    }
+
     pub fn set_safe_area(&mut self, insets_dp: [f32; 4]) {
         self.ui.safe = insets_dp;
     }
@@ -274,6 +278,7 @@ impl App {
         let class = self.class();
         self.view.tile_w = self.tile_width_dp();
         self.view.size_dp = (self.ui.scale.width_dp, self.ui.scale.height_dp);
+        self.view.keyboard_dp = self.ui.keyboard_raised().then_some(self.ui.safe[3]);
         self.drive_loader();
         self.follow_stream();
         if let Some(c) = &self.controller {
@@ -730,7 +735,9 @@ impl App {
         self.paint_thumbs(&mut p, r.as_deref_mut());
         self.paint_chat_images(&mut p, r.as_deref_mut());
         if !self.chat.zap.open {
+            p.push_clip(self.clip_px(stream_page::video_area()));
             self.paint_video(&mut p, r);
+            p.pop_clip();
         }
         self.paint_qr(&mut p);
         self.paint_zap_qr(&mut p);
@@ -790,15 +797,7 @@ impl App {
         if !self.chat.zap.open {
             return;
         }
-        let r = self.node_rect(chat_screen::zap_qr());
-        if r.w <= 0.0 {
-            return;
-        }
-        let k = self.ui.scale.factor;
-        let side = (r.w * k).min(r.h * k);
-        let shown = qr_size(qr, side, 1.0);
-        let at = (r.x * k + (r.w * k - shown) / 2.0, r.y * k);
-        paint_qr(p, qr, at, side, 1.0);
+        self.paint_qr_at(p, Some(qr), chat_screen::zap_qr());
     }
 
     fn paint_qr(&self, p: &mut Painter) {
@@ -825,7 +824,15 @@ impl App {
         let side = (r.w * k).min(r.h * k);
         let shown = qr_size(qr, side, 1.0);
         let at = (r.x * k + (r.w * k - shown) / 2.0, r.y * k);
+        p.push_clip(self.clip_px(id));
         paint_qr(p, qr, at, side, 1.0);
+        p.pop_clip();
+    }
+
+    fn clip_px(&self, id: Id) -> Rect {
+        let c = self.ui.clip_of(id);
+        let k = self.ui.scale.factor;
+        Rect::new(c.x * k, c.y * k, c.w * k, c.h * k)
     }
 
     fn node_rect(&self, id: Id) -> Rect {

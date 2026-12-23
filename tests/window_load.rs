@@ -354,6 +354,7 @@ fn check_data(app: &App, world: &World) {
         failures,
         unreachable,
         size_dp,
+        keyboard_dp: _,
         social,
         theme: _,
     } = app.view.clone();

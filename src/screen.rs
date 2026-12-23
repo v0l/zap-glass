@@ -186,6 +186,7 @@ pub struct View {
     pub loading: bool,
     pub failures: Vec<(String, String)>,
     pub unreachable: bool,
+    pub keyboard_dp: Option<f32>,
     pub size_dp: (f32, f32),
     pub social: Social,
     pub theme: Theme,
@@ -201,6 +202,7 @@ impl View {
             loading: false,
             failures: Vec::new(),
             unreachable: false,
+            keyboard_dp: None,
             size_dp: (0.0, 0.0),
             social: Social::default(),
             theme: Theme::cinema(),
@@ -618,6 +620,7 @@ impl Shell {
             let layout = crate::stream_page::Layout {
                 class,
                 size_dp: view.size_dp,
+                keyboard_dp: view.keyboard_dp,
                 rail_dp: if class.side_nav() { RAIL_WIDTH_DP } else { 0.0 },
                 avatar_dp: view.theme.avatar_metrics().size,
             };
