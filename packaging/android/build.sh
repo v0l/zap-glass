@@ -10,6 +10,7 @@ BT=$(ls -d "$SDK"/build-tools/* | sort -V | tail -1)
 TARGET_SDK=34
 JAR=$SDK/platforms/android-$TARGET_SDK/android.jar
 [ -f "$JAR" ] || { echo "no $JAR; install it with sdkmanager \"platforms;android-$TARGET_SDK\"" >&2; exit 1; }
+LINK_JAR=$(ls -d "$SDK"/platforms/android-* | sort -V | tail -1)/android.jar
 OUT=${OUT:-$ROOT/out/android}
 LIBNAME=libzap_glass.so
 ABI=${ABI:-arm64-v8a}
@@ -26,7 +27,7 @@ VERSION=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
 IFS=. read -r MAJOR MINOR PATCH <<<"${VERSION%%[-+]*}"
 CODE=${VERSION_CODE:-$((MAJOR * 10000 + MINOR * 100 + PATCH))}
 sed "s/@DEBUGGABLE@/$DEBUGGABLE/" packaging/android/AndroidManifest.xml > "$OUT/AndroidManifest.xml"
-"$BT/aapt2" link -o "$OUT/base.apk" -I "$JAR" --manifest "$OUT/AndroidManifest.xml" \
+"$BT/aapt2" link -o "$OUT/base.apk" -I "$LINK_JAR" --manifest "$OUT/AndroidManifest.xml" \
     --min-sdk-version 26 --target-sdk-version "$TARGET_SDK" --version-code "$CODE" --version-name "$VERSION"
 cp "$LIB" "$OUT/stage/lib/$ABI/"
 KOTLINC=${KOTLINC:-$(command -v kotlinc || true)}
