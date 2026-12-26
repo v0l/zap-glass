@@ -314,6 +314,9 @@ fn dispatch(cli: Cli) -> Result<()> {
                     json,
                 },
         } => {
+            let store = cli::open_store(&paths)?;
+            let level = get_effective(&store, "log.level")?;
+            let _guard = logging::init(&paths.logs(), &level, false)?;
             let text = play::run_check(&play::CheckRequest {
                 url: &url,
                 seconds,
