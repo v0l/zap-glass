@@ -219,8 +219,11 @@ impl PlayerState {
                 }
             }
             Event::Stalled { waited, bound } => {
-                let reopen =
-                    self.wants_play && !matches!(self.phase, Phase::Idle | Phase::Failed { .. });
+                let reopen = self.wants_play
+                    && !matches!(
+                        self.phase,
+                        Phase::Idle | Phase::Ended | Phase::Failed { .. }
+                    );
                 tracing::warn!(
                     phase = self.phase.name(),
                     wants_play = self.wants_play,
@@ -475,7 +478,8 @@ mod tests {
                     waited: Duration::from_secs(9),
                     bound: Duration::from_secs(5),
                 });
-                let recovers = wants_play && !matches!(phase, Phase::Idle | Phase::Failed { .. });
+                let recovers = wants_play
+                    && !matches!(phase, Phase::Idle | Phase::Ended | Phase::Failed { .. });
                 if recovers {
                     assert!(
                         matches!(fx.as_slice(), [Effect::Reopen { .. }]),

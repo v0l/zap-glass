@@ -454,10 +454,12 @@ mod desktop {
             }
             if core.is_eos() && !self.ended {
                 self.ended = true;
+                tracing::info!(host = %self.host, "end of stream");
                 out.push(Event::EndOfStream);
                 return;
             }
             if !self.paused
+                && !self.ended
                 && let Some(bound) = self.bound
             {
                 let waited = self.last_progress.elapsed();

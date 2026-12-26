@@ -22,6 +22,10 @@ fn ready() -> bool {
 }
 
 fn make_hls(dir: &Path, video: bool) {
+    make_playlist(dir, video, true);
+}
+
+fn make_playlist(dir: &Path, video: bool, live: bool) {
     let mut cmd = Command::new("ffmpeg");
     cmd.args(["-loglevel", "error", "-y"]);
     if video {
@@ -53,9 +57,10 @@ fn make_hls(dir: &Path, video: bool) {
         "2",
         "-hls_list_size",
         "0",
-        "-hls_flags",
-        "omit_endlist",
     ]);
+    if live {
+        cmd.args(["-hls_flags", "omit_endlist"]);
+    }
     cmd.arg(dir.join("live.m3u8"));
     assert!(cmd.status().unwrap().success());
 }
@@ -177,6 +182,25 @@ fn a_paused_picture_survives_a_new_graphics_device() {
     p.rebind(Arc::new(glass_bench::Gpu::software().unwrap()))
         .unwrap();
     assert!(p.has_picture());
+}
+
+#[test]
+fn a_finished_recording_stays_ended() {
+    if !ready() {
+        return;
+    }
+    let dir = tempfile::tempdir().unwrap();
+    make_playlist(dir.path(), true, false);
+    let srv = serve(dir.path().to_path_buf(), usize::MAX);
+    let mut p = player();
+    let mut s = PlayerState::default();
+    p.open(&format!("http://127.0.0.1:{}/live.m3u8", srv.port), None);
+    let fx = s.apply(zap_glass::player_state::Event::Open);
+    p.apply(fx);
+    drive(&mut p, &mut s, 60, |s| s.phase == Phase::Ended);
+    assert_eq!(s.phase, Phase::Ended);
+    drive(&mut p, &mut s, 12, |_| false);
+    assert_eq!((s.reopens, &s.phase), (0, &Phase::Ended));
 }
 
 #[test]
