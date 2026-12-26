@@ -5,7 +5,7 @@ use glass_bench::core::SizeClass;
 use glass_bench::core::scale::MIN_TOUCH_DP;
 use glass_bench::core::text_focus::KeyboardHint;
 use glass_bench::ui::Icon;
-use glass_bench::widgets::{Align, Id, Query, Responses, Space, Tree};
+use glass_bench::widgets::{Align, Id, Metrics, Query, Responses, Space, Tree};
 
 use crate::account_screen::AccountScreen;
 use crate::browse::{Social, compact_sats};
@@ -80,6 +80,21 @@ pub const FEATURED_INSET_SM_DP: (f32, f32) = (28.0, 24.0);
 
 fn column_width(view: &View, class: SizeClass, cols: usize) -> f32 {
     view.tile_w * class.columns() as f32 / cols as f32
+}
+
+fn card_pitch(theme: &Theme, tile_h: f32) -> f32 {
+    let m = Metrics::of(theme);
+    let line = m.text_body * m.line;
+    let author = theme.avatar_metrics().size.max(line);
+    tile_h + 2.0 * line + author + 2.0 * m.md + 2.0 * m.sm + m.md
+}
+
+pub fn video_grid(shorts: bool) -> Id {
+    Id::new("video-grid").index(shorts as u32)
+}
+
+pub fn stream_grid(heading: &str) -> Id {
+    Id::new("stream-grid").child(heading)
 }
 
 pub fn featured_watch_inset(width_dp: f32) -> (f32, f32) {
@@ -572,32 +587,32 @@ impl Shell {
         t: &mut Tree,
         input: (&Responses, &Query),
         class: SizeClass,
-        view: &View,
+        view: &mut View,
         pane: &mut Pane,
     ) {
         let (r, q) = input;
         self.apply(r, q);
         self.open_from(r, pane.thumbs);
         pane.thumbs.clear();
-        let mut view = view.clone();
         view.page = self.page.clone();
+        let view = &*view;
         t.col()
             .align_self(Align::Stretch, Align::Stretch)
             .align(Align::Stretch);
-        self.top_bar(t, class, &view, pane);
+        self.top_bar(t, class, view, pane);
         if class.side_nav() {
             self.flyout = false;
             t.row().expand().align(Align::Stretch);
-            self.rail(t, &view, pane.thumbs);
-            self.main(t, input, class, &view, pane);
+            self.rail(t, view, pane.thumbs);
+            self.main(t, input, class, view, pane);
             t.end();
             t.end();
         } else {
-            self.main(t, input, class, &view, pane);
+            self.main(t, input, class, view, pane);
             self.bottom_nav(t, view.page.tab());
             t.end();
             if self.flyout {
-                self.flyout_panel(t, &view, pane.thumbs);
+                self.flyout_panel(t, view, pane.thumbs);
             }
         }
         if let (Page::Stream(_), Some(chat)) = (&view.page, pane.chat) {
@@ -684,13 +699,13 @@ impl Shell {
             .align(Align::Stretch);
         self.relay_notice(t, view);
         match &view.page {
-            Page::Home | Page::Streams => self.home(t, class, view, thumbs),
+            Page::Home | Page::Streams => self.home(t, q, class, view, thumbs),
             Page::CategoryIndex => self.category_index(t, class, view, thumbs),
-            Page::Category(id) => self.category_detail(t, class, view, id, thumbs),
-            Page::Tag(tag) => self.tag_page(t, class, view, tag, thumbs),
-            Page::Search(term) => self.search_page(t, class, view, term, thumbs),
-            Page::Videos => self.videos_page(t, class, view, false, thumbs),
-            Page::Shorts => self.videos_page(t, class, view, true, thumbs),
+            Page::Category(id) => self.category_detail(t, q, class, view, id, thumbs),
+            Page::Tag(tag) => self.tag_page(t, q, class, view, tag, thumbs),
+            Page::Search(term) => self.search_page(t, q, class, view, term, thumbs),
+            Page::Videos => self.videos_page(t, q, class, view, false, thumbs),
+            Page::Shorts => self.videos_page(t, q, class, view, true, thumbs),
             Page::Account | Page::Live | Page::Stream(_) => {}
         }
         t.end();
@@ -698,7 +713,14 @@ impl Shell {
         t.end();
     }
 
-    fn home(&self, t: &mut Tree, class: SizeClass, view: &View, thumbs: &mut Vec<Thumb>) {
+    fn home(
+        &self,
+        t: &mut Tree,
+        q: &Query,
+        class: SizeClass,
+        view: &View,
+        thumbs: &mut Vec<Thumb>,
+    ) {
         if let Some(f) = view.featured() {
             self.featured(t, class, view, &f, thumbs);
         }
@@ -710,6 +732,7 @@ impl Shell {
             }
             at = self.section(
                 t,
+                q,
                 class,
                 view,
                 Section::new(name, &items, at, view.loading),
@@ -721,6 +744,7 @@ impl Shell {
     fn videos_page(
         &self,
         t: &mut Tree,
+        q: &Query,
         class: SizeClass,
         view: &View,
         shorts: bool,
@@ -746,12 +770,15 @@ impl Shell {
         } else {
             class.columns()
         };
-        let tile_w = column_width(view, class, cols);
-        t.grid(cols as u32).gap(Space::Md);
-        for (i, v) in items.iter().enumerate() {
+        let tile_h = (column_width(view, class, cols) / aspect).max(60.0);
+        let grid = video_grid(shorts);
+        let pitch = card_pitch(&view.theme, tile_h);
+        let window = q.grid_window(grid, items.len(), cols, pitch);
+        t.vgrid(grid, items.len(), cols, pitch, window)
+            .gap(Space::Md);
+        for (i, v) in items.iter().enumerate().take(window.1).skip(window.0) {
             t.card(video_card(i)).gap(Space::Sm).align(Align::Stretch);
-            t.custom(video_thumb(i), 0.0, (tile_w / aspect).max(60.0))
-                .w(-1.0);
+            t.custom(video_thumb(i), 0.0, tile_h).w(-1.0);
             thumbs.push(Thumb::new(
                 video_thumb(i),
                 ThumbSource::Stream(v.image.clone()),
@@ -815,6 +842,7 @@ impl Shell {
     fn category_detail(
         &self,
         t: &mut Tree,
+        q: &Query,
         class: SizeClass,
         view: &View,
         id: &str,
@@ -832,6 +860,7 @@ impl Shell {
         for (name, items) in view.sections() {
             self.section(
                 t,
+                q,
                 class,
                 view,
                 Section::new(name, &items, 0, view.loading),
@@ -843,6 +872,7 @@ impl Shell {
     fn tag_page(
         &self,
         t: &mut Tree,
+        q: &Query,
         class: SizeClass,
         view: &View,
         tag: &str,
@@ -852,6 +882,7 @@ impl Shell {
         for (name, items) in view.sections() {
             self.section(
                 t,
+                q,
                 class,
                 view,
                 Section::new(name, &items, 0, view.loading),
@@ -871,6 +902,7 @@ impl Shell {
     fn search_page(
         &self,
         t: &mut Tree,
+        q: &Query,
         class: SizeClass,
         view: &View,
         term: &str,
@@ -884,6 +916,7 @@ impl Shell {
             }
             at = self.section(
                 t,
+                q,
                 class,
                 view,
                 Section::new(name, &items, at, false),
@@ -1038,6 +1071,7 @@ impl Shell {
     fn section(
         &self,
         t: &mut Tree,
+        q: &Query,
         class: SizeClass,
         view: &View,
         sec: Section,
@@ -1061,12 +1095,17 @@ impl Shell {
             .dim();
             return start;
         }
-        t.grid(class.columns() as u32).gap(Space::Md);
-        for (k, s) in items.iter().enumerate() {
+        let cols = class.columns();
+        let tile_h = (view.tile_w / TILE_ASPECT).max(60.0);
+        let grid = stream_grid(heading);
+        let pitch = card_pitch(&view.theme, tile_h);
+        let window = q.grid_window(grid, items.len(), cols, pitch);
+        t.vgrid(grid, items.len(), cols, pitch, window)
+            .gap(Space::Md);
+        for (k, s) in items.iter().enumerate().take(window.1).skip(window.0) {
             let i = start + k;
             t.card(card(i)).gap(Space::Sm).align(Align::Stretch);
             let sats = view.social.zaps.sats(&coordinate(s));
-            let tile_h = (view.tile_w / TILE_ASPECT).max(60.0);
             t.stack().w(-1.0);
             t.custom(thumb(i), 0.0, tile_h).w(-1.0);
             thumbs.push(Thumb::new(

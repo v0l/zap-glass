@@ -279,7 +279,7 @@ impl AccountScreen {
         t.end();
         match self.tab {
             0 => self.profile_tab(t),
-            1 => self.follows_tab(t),
+            1 => self.follows_tab(t, q),
             _ => {
                 let rows = self.settings.row_count();
                 let window = q.window(self.settings.list, rows, PITCH_DP);
@@ -310,15 +310,19 @@ impl AccountScreen {
         t.end();
     }
 
-    fn follows_tab(&self, t: &mut Tree) {
-        t.scroll(follows_list()).expand();
+    fn follows_tab(&self, t: &mut Tree, q: &Query) {
         t.col().pad(Space::Md).gap(Space::Xs).align(Align::Stretch);
         t.label(&format!("Following {}", self.follows.len()))
             .role(Role::Title);
-        for f in &self.follows {
+        t.end();
+        let count = self.follows.len();
+        let window = q.window(follows_list(), count, PITCH_DP);
+        t.vlist(follows_list(), count, PITCH_DP, window)
+            .pad(Space::Md)
+            .expand();
+        for f in &self.follows[window.0..window.1] {
             t.label(f).wrap_lines(1);
         }
-        t.end();
         t.end();
     }
 }

@@ -149,7 +149,7 @@ fn the_following_rail_rows_are_hosts_the_viewer_follows_that_are_live() {
 
 #[test]
 fn zapped_cards_carry_a_badge_with_the_compact_total() {
-    let app = app_with("home", 1280.0, 800.0, None);
+    let app = app_with("home", 1280.0, 20_000.0, None);
     let events = all_events();
     let at = feed_now();
     let social = Social::from_events(&events, at, None);

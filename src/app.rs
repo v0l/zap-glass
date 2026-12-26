@@ -394,7 +394,7 @@ impl App {
             self.ui.field_mut(id).set_text(&text);
         }
         let shell = &mut self.shell;
-        let view = &self.view;
+        let view = &mut self.view;
         let thumbs = &mut self.thumbs;
         let account = &mut self.account;
         let live = &mut self.live;

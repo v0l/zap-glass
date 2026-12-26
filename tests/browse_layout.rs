@@ -179,9 +179,10 @@ fn the_stream_grid_uses_the_web_column_count_on_home() {
 
 #[test]
 fn the_fixture_shows_live_streams_and_the_pages_filter_them() {
-    let all = app_at("home", 1280.0, 800.0);
-    let tagged = app_at("tag", 1280.0, 800.0);
-    let none = app_at("search", 1280.0, 800.0);
+    let tall = |name: &str| app_at(name, 1280.0, 20_000.0);
+    let all = tall("home");
+    let tagged = tall("tag");
+    let none = tall("search");
     let count = |a: &App| (0..400).filter(|i| app_rect(a, card(*i)).w > 0.0).count();
     assert!(count(&all) >= count(&tagged));
     assert!(count(&all) > 4);
