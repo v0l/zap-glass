@@ -738,6 +738,20 @@ impl App {
         self.canned = Some(c);
     }
 
+    fn paint_video_backdrop(&self, p: &mut Painter) {
+        if self.watch.is_none() || self.player.as_ref().is_some_and(|p| p.has_picture()) {
+            return;
+        }
+        let area = self.node_rect(stream_page::video_area());
+        let k = self.ui.scale.factor;
+        if area.w <= 0.0 {
+            return;
+        }
+        let px = Rect::new(area.x * k, area.y * k, area.w * k, area.h * k);
+        let radius = self.ui.look.theme.radii.card * k;
+        p.fill(px, radius, Color::new(0.0, 0.0, 0.0, 1.0));
+    }
+
     fn paint_video(&mut self, p: &mut Painter, r: Option<&mut Renderer>) {
         let Some(w) = &self.watch else { return };
         let area = self.node_rect(stream_page::video_area());
@@ -746,11 +760,6 @@ impl App {
             return;
         }
         let px = Rect::new(area.x * k, area.y * k, area.w * k, area.h * k);
-        let radius = self.ui.look.theme.radii.card * k;
-        let live = self.player.as_ref().is_some_and(|p| p.has_picture());
-        if !live {
-            p.fill(px, radius, Color::new(0.0, 0.0, 0.0, 1.0));
-        }
         let Some(rend) = r else { return };
         if w.canned
             && let Some(c) = &self.canned
@@ -832,6 +841,9 @@ impl App {
             None => p.fill(full, 0.0, ink),
         }
         p.snapshot_backdrop();
+        p.push_clip(self.clip_px(stream_page::video_area()));
+        self.paint_video_backdrop(&mut p);
+        p.pop_clip();
         self.ui.paint_ops();
         let split = self.scrim_op().unwrap_or(self.ui.ops.len());
         let factor = self.ui.scale.factor;
