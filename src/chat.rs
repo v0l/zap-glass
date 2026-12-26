@@ -337,6 +337,7 @@ impl ChatLog {
                 m.iter()
                     .filter(|(_, who)| who.iter().any(|w| !self.is_muted(w)))
                     .map(|(c, who)| (c.clone(), who.iter().filter(|w| !self.is_muted(w)).count()))
+                    .take(WEB_APP_CHAT_LIMIT_ROWS)
                     .collect()
             })
             .unwrap_or_default()

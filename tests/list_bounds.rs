@@ -5,6 +5,7 @@ use std::time::Instant;
 use glass_bench::core::SizeClass;
 use glass_bench::core::input::{Event, Point};
 use glass_bench::core::input::{KeyName, Mods};
+use glass_bench::widgets::tree::BADGE;
 use glass_bench::widgets::{FixedMeasure, Id};
 use support::SIZES;
 use zap_glass::account_screen::{SessionView, follows_list};
@@ -304,6 +305,55 @@ fn chat_events(n: usize, scope: &Scope) -> Vec<RawEvent> {
             sig: String::new(),
         })
         .collect()
+}
+
+fn reaction_events(target: &str, n: usize) -> Vec<RawEvent> {
+    (0..n)
+        .map(|i| RawEvent {
+            id: format!("r{i:063x}"),
+            pubkey: format!("p{i:063x}"),
+            created_at: NOW + 10 + i as u64,
+            kind: 7,
+            tags: vec![vec!["e".into(), target.to_string()]],
+            content: format!(":reaction{i}:"),
+            sig: String::new(),
+        })
+        .collect()
+}
+
+#[test]
+fn chat_builds_no_more_badges_per_message_than_the_web_app_row_limit() {
+    let badges = |n: usize| {
+        let s = stream(0, Status::Live);
+        let scope = Scope::of(&s);
+        let id = s.id.clone();
+        let mut a = App::with_view(
+            zap_glass::theme::app_look(),
+            scale_for(1280.0, 800.0, 1.0),
+            Page::Stream(id),
+            vec![s],
+            NOW,
+        );
+        settle(&mut a, 2);
+        a.chat.log = ChatLog::new(Scope::of(&stream(0, Status::Live)));
+        let messages = chat_events(1, &scope);
+        let target = messages[0].id.clone();
+        a.chat.log.ingest_all(messages.iter());
+        a.chat.log.ingest_all(reaction_events(&target, n).iter());
+        settle(&mut a, 4);
+        a.ui.tree
+            .nodes
+            .iter()
+            .filter(|node| node.flags & BADGE != 0)
+            .filter(|node| a.ui.tree.node_text(node).starts_with(":reaction"))
+            .count()
+    };
+    let small = badges(WEB_APP_CHAT_LIMIT_ROWS / 2);
+    let at_cap = badges(WEB_APP_CHAT_LIMIT_ROWS);
+    let over = badges(WEB_APP_CHAT_LIMIT_ROWS * 10);
+    assert_eq!(small, WEB_APP_CHAT_LIMIT_ROWS / 2);
+    assert_eq!(at_cap, WEB_APP_CHAT_LIMIT_ROWS);
+    assert_eq!(over, WEB_APP_CHAT_LIMIT_ROWS);
 }
 
 #[test]
