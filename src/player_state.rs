@@ -219,7 +219,19 @@ impl PlayerState {
                 }
             }
             Event::Stalled { waited, bound } => {
-                if self.busy() || matches!(self.phase, Phase::Playing) {
+                let reopen = self.wants_play
+                    && !matches!(
+                        self.phase,
+                        Phase::Idle | Phase::Ended | Phase::Failed { .. }
+                    );
+                tracing::warn!(
+                    phase = self.phase.name(),
+                    wants_play = self.wants_play,
+                    frames = self.frames,
+                    reopen,
+                    "stall in phase"
+                );
+                if reopen {
                     let reason = format!(
                         "no new media for {:.1} s, past the {:.1} s playlist bound",
                         waited.as_secs_f64(),
@@ -450,6 +462,36 @@ mod tests {
         let fx = s.apply(Event::Retry);
         assert_eq!(s.phase, Phase::Opening);
         assert_eq!(fx.len(), 1);
+    }
+
+    #[test]
+    fn a_stall_recovers_every_phase_the_user_has_not_paused() {
+        for phase in Phase::samples() {
+            for wants_play in [true, false] {
+                let mut s = PlayerState {
+                    phase: phase.clone(),
+                    frames: 3,
+                    wants_play,
+                    ..PlayerState::default()
+                };
+                let fx = s.apply(Event::Stalled {
+                    waited: Duration::from_secs(9),
+                    bound: Duration::from_secs(5),
+                });
+                let recovers = wants_play
+                    && !matches!(phase, Phase::Idle | Phase::Ended | Phase::Failed { .. });
+                if recovers {
+                    assert!(
+                        matches!(fx.as_slice(), [Effect::Reopen { .. }]),
+                        "{phase:?} stayed frozen"
+                    );
+                    assert_eq!(s.phase, Phase::Opening, "{phase:?}");
+                } else {
+                    assert!(fx.is_empty(), "{phase:?} wants_play={wants_play}: {fx:?}");
+                    assert_eq!(s.phase, phase);
+                }
+            }
+        }
     }
 
     #[test]

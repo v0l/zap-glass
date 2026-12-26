@@ -180,7 +180,8 @@ fn video(t: &mut Tree, h: Option<f32>, w: &Watch) {
             t.custom(video_area(), 0.0, 0.0).size(-1.0, -1.0);
         }
     }
-    if !w.state.shows_picture() || w.state.busy() || matches!(w.state.phase, Phase::Failed { .. }) {
+    let stopped = matches!(w.state.phase, Phase::Failed { .. } | Phase::Ended);
+    if !w.state.shows_picture() || w.state.busy() || stopped {
         t.col()
             .pad(Space::Md)
             .gap(Space::Sm)
@@ -192,7 +193,7 @@ fn video(t: &mut Tree, h: Option<f32>, w: &Watch) {
             t.label("Audio only").text_size(20.0);
         }
         t.label(&w.state.status_line()).wrap_lines(3);
-        if matches!(w.state.phase, Phase::Failed { .. } | Phase::Ended) {
+        if stopped {
             t.button(retry(), "Try again");
         }
         t.end();

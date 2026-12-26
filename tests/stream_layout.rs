@@ -128,6 +128,70 @@ fn a_canned_frame_paints_at_every_size() {
 }
 
 #[test]
+fn a_stopped_stream_offers_a_retry_over_its_last_picture() {
+    use zap_glass::player_state::Phase;
+    use zap_glass::stream_page::retry;
+    for phase in Phase::samples() {
+        let stopped = matches!(phase, Phase::Failed { .. } | Phase::Ended);
+        for (w, h, _) in SIZES {
+            let mut app = app_at(w, h);
+            app.show_canned(Canned::gradient(64, 36));
+            let state = &mut app.watch.as_mut().unwrap().state;
+            state.frames = 3;
+            state.phase = phase.clone();
+            let mut m = FixedMeasure::default();
+            for _ in 0..3 {
+                app.frame(&[], 1.0 / 60.0, &mut m);
+            }
+            let b = rect(&app, retry());
+            assert_eq!(
+                b.w > 0.0 && b.h > 0.0,
+                stopped,
+                "{} at {w}: {b:?}",
+                phase.name()
+            );
+        }
+    }
+}
+
+#[test]
+fn the_video_backdrop_never_covers_the_status_or_the_retry_button() {
+    use glass_bench::render::Item;
+    use zap_glass::player_state::Phase;
+    use zap_glass::stream_page::retry;
+    for phase in Phase::samples() {
+        for (w, h, _) in SIZES {
+            let mut app = app_at(w, h);
+            app.watch.as_mut().unwrap().canned = false;
+            let state = &mut app.watch.as_mut().unwrap().state;
+            state.frames = 0;
+            state.phase = phase.clone();
+            let status = state.status_line();
+            let mut m = FixedMeasure::default();
+            for _ in 0..3 {
+                app.frame(&[], 1.0 / 60.0, &mut m);
+            }
+            let painted = app.paint(w, h, None);
+            let v = rect(&app, video_area());
+            let at = |want: &dyn Fn(&Item) -> bool| painted.items.iter().position(want);
+            let backdrop = at(&|i| {
+                matches!(i, Item::Quad(q, _)
+                    if q.rect == [v.x, v.y, v.w, v.h] && q.c0 == [0.0, 0.0, 0.0, 1.0])
+            })
+            .expect("no backdrop");
+            let text = at(&|i| matches!(i, Item::Text(t) if t.text == status))
+                .unwrap_or_else(|| panic!("{status} not painted at {w}"));
+            assert!(backdrop < text, "{status} is under the backdrop at {w}");
+            if rect(&app, retry()).w > 0.0 {
+                let button = at(&|i| matches!(i, Item::Text(t) if t.text == "Try again"))
+                    .expect("no button text");
+                assert!(backdrop < button, "Try again is under the backdrop at {w}");
+            }
+        }
+    }
+}
+
+#[test]
 fn every_phase_has_a_sample_and_a_layout_at_every_size() {
     use zap_glass::player_state::{PHASE_NAMES, Phase};
     let samples = Phase::samples();

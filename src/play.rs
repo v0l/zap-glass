@@ -46,6 +46,7 @@ pub fn run_check(req: &CheckRequest) -> Result<String> {
         software: req.software,
         pause_for: None,
         prepared: false,
+        switch_audio: None,
     };
     let report = check(req.url, &options).map_err(|e| {
         tracing::error!(host = %host_of(req.url), reason = %strip_query(&e), "play check failed");

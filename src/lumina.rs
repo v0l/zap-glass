@@ -11,6 +11,7 @@ mod desktop {
     use glass_bench::Rect;
     use glass_bench::render::{Gpu, SCENE_FORMAT, VideoLayer};
     use lumina_video_core::audio_output::set_null_output;
+    use lumina_video_core::capabilities::note_opened;
     use lumina_video_core::frame_queue::{AudioThread, VideoTimeline};
     use lumina_video_core::gpu_video::{ColorParams, VideoRenderer, VideoTexture};
     use lumina_video_core::hls_open::live_target_duration_secs;
@@ -107,6 +108,7 @@ mod desktop {
 
     impl LuminaPlayer {
         pub fn new(gpu: Arc<Gpu>) -> Result<Self, String> {
+            note_opened(&gpu.adapter, &gpu.device, &gpu.queue);
             let renderer =
                 VideoRenderer::new(&gpu.device, SCENE_FORMAT).map_err(|e| e.to_string())?;
             Ok(LuminaPlayer {
@@ -138,6 +140,7 @@ mod desktop {
         }
 
         pub fn rebind(&mut self, gpu: Arc<Gpu>) -> Result<(), String> {
+            note_opened(&gpu.adapter, &gpu.device, &gpu.queue);
             let renderer =
                 VideoRenderer::new(&gpu.device, SCENE_FORMAT).map_err(|e| e.to_string())?;
             let frame = self.core.as_mut().and_then(|c| c.poll_frame());
@@ -454,10 +457,12 @@ mod desktop {
             }
             if core.is_eos() && !self.ended {
                 self.ended = true;
+                tracing::info!(host = %self.host, "end of stream");
                 out.push(Event::EndOfStream);
                 return;
             }
             if !self.paused
+                && !self.ended
                 && let Some(bound) = self.bound
             {
                 let waited = self.last_progress.elapsed();
