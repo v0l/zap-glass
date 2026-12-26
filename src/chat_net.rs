@@ -1,6 +1,5 @@
 use std::collections::BTreeSet;
-use std::sync::Arc;
-use std::sync::mpsc::{Receiver, Sender, channel};
+use std::sync::mpsc::{Receiver, channel};
 use std::time::{Duration, Instant};
 
 use anyhow::{Result, anyhow};
@@ -89,7 +88,7 @@ pub struct ChatFeed {
     rt: tokio::runtime::Runtime,
     rx: Receiver<RawEvent>,
     task: Option<JoinHandle<()>>,
-    wake: Arc<crate::wake::WakeSlot>,
+    wake: crate::wake::WakeSlot,
 }
 
 impl ChatFeed {
@@ -104,11 +103,11 @@ impl ChatFeed {
             .enable_all()
             .build()?;
         let (tx, rx) = channel();
-        let wake = crate::wake::WakeSlot::shared();
+        let wake = crate::wake::WakeSlot::new();
         let hook = wake.clone();
         let task = rt.spawn(async move {
-            let notify: crate::wake::Wake = Arc::new(move || hook.wake());
-            if let Err(e) = follow(relays, scope, viewer, tx, notify, None, connect_wait).await {
+            let out = crate::wake::Outbox::new(tx, hook);
+            if let Err(e) = follow(relays, scope, viewer, out, None, connect_wait).await {
                 tracing::error!("chat feed: {e:#}");
             }
         });
@@ -149,8 +148,7 @@ pub async fn follow(
     relays: Vec<String>,
     scope: Scope,
     viewer: Option<String>,
-    tx: Sender<RawEvent>,
-    notify: crate::wake::Wake,
+    tx: crate::wake::Outbox<RawEvent>,
     stop_after: Option<Duration>,
     connect_wait: Duration,
 ) -> Result<ReadReport> {
@@ -241,7 +239,6 @@ pub async fn follow(
                 client.shutdown().await;
                 return Ok(report(started, per_relay, described));
             }
-            notify();
         }
     }
     client.shutdown().await;
@@ -285,8 +282,7 @@ pub async fn read_for(
         relays,
         scope,
         viewer,
-        tx,
-        Arc::new(|| {}),
+        crate::wake::Outbox::new(tx, crate::wake::WakeSlot::new()),
         Some(Duration::from_secs_f64(seconds)),
         connect_wait,
     )

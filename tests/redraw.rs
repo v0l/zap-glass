@@ -59,7 +59,6 @@ fn step(app: &mut App, events: &[Event]) {
 fn a_settled_home_page_asks_for_no_more_frames() {
     let mut a = app(12);
     assert!(!a.needs_redraw());
-    assert_eq!(a.wait_ms(), 0);
     step(&mut a, &[]);
     assert!(!a.needs_redraw());
 }

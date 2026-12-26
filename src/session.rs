@@ -1,6 +1,6 @@
 use std::sync::Arc;
 use std::sync::Mutex;
-use std::sync::mpsc::{Receiver, Sender, channel};
+use std::sync::mpsc::{Receiver, channel};
 use std::time::Duration;
 
 use anyhow::Result;
@@ -47,9 +47,10 @@ pub struct Controller {
     pub(crate) relays: Vec<String>,
     pub(crate) live: Mutex<Option<crate::live_session::LiveLink>>,
     qr: Mutex<Option<JoinHandle<()>>>,
-    tx: Sender<Outcome>,
+    pub(crate) wake: crate::wake::WakeSlot,
+    tx: crate::wake::Outbox<Outcome>,
     rx: Receiver<Outcome>,
-    chat_tx: Sender<Outcome>,
+    chat_tx: crate::wake::Outbox<Outcome>,
     chat_rx: Receiver<Outcome>,
 }
 
@@ -66,6 +67,7 @@ impl Controller {
             .build()?;
         let (tx, rx) = channel();
         let (chat_tx, chat_rx) = channel();
+        let wake = crate::wake::WakeSlot::new();
         Ok(Controller {
             auth: Arc::new(auth),
             rt,
@@ -74,11 +76,16 @@ impl Controller {
             relays,
             live: Mutex::new(None),
             qr: Mutex::new(None),
-            tx,
+            wake: wake.clone(),
+            tx: crate::wake::Outbox::new(tx, wake.clone()),
             rx,
-            chat_tx,
+            chat_tx: crate::wake::Outbox::new(chat_tx, wake),
             chat_rx,
         })
+    }
+
+    pub fn set_wake(&self, wake: crate::wake::Wake) {
+        self.wake.set(wake);
     }
 
     pub fn auth(&self) -> &Auth {
@@ -361,7 +368,7 @@ async fn run_zap(
     comment: String,
     wait: Duration,
     timeout: Duration,
-    tx: &Sender<Outcome>,
+    tx: &crate::wake::Outbox<Outcome>,
     handle: tokio::runtime::Handle,
 ) -> Result<ZapUpdate> {
     let signer = signer?;

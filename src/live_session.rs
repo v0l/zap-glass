@@ -1,6 +1,6 @@
 use std::sync::Arc;
 use std::sync::Mutex;
-use std::sync::mpsc::{Receiver, Sender, channel};
+use std::sync::mpsc::{Receiver, channel};
 use std::time::Duration;
 
 use anyhow::{Result, anyhow};
@@ -31,7 +31,7 @@ pub enum LiveOutcome {
 pub struct LiveLink {
     api: Arc<LiveApi>,
     pub clipboard: Arc<dyn crate::clipboard::ClipboardSink>,
-    tx: Sender<LiveOutcome>,
+    tx: crate::wake::Outbox<LiveOutcome>,
     rx: Mutex<Receiver<LiveOutcome>>,
 }
 
@@ -51,13 +51,13 @@ impl Controller {
             *slot = Some(LiveLink {
                 api: Arc::new(LiveApi::new(api_url, timeout)),
                 clipboard,
-                tx,
+                tx: crate::wake::Outbox::new(tx, self.wake.clone()),
                 rx: Mutex::new(rx),
             });
         }
     }
 
-    fn live_parts(&self) -> Option<(Arc<LiveApi>, Sender<LiveOutcome>)> {
+    fn live_parts(&self) -> Option<(Arc<LiveApi>, crate::wake::Outbox<LiveOutcome>)> {
         let slot = self.live.lock().ok()?;
         let l = slot.as_ref()?;
         Some((l.api.clone(), l.tx.clone()))

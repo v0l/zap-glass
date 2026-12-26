@@ -271,3 +271,65 @@ fn a_source_that_stops_serving_segments_stalls_then_retry_reopens() {
         "retry did not reach the source"
     );
 }
+
+#[test]
+fn a_quality_change_on_a_paused_stream_asks_for_frames_and_draws() {
+    if !ready() {
+        return;
+    }
+    let dir = tempfile::tempdir().unwrap();
+    make_hls(dir.path(), true);
+    let srv = serve(dir.path().to_path_buf(), usize::MAX);
+    let mut p = player();
+    let mut s = PlayerState::default();
+    p.open(&format!("http://127.0.0.1:{}/live.m3u8", srv.port), None);
+    let fx = s.apply(zap_glass::player_state::Event::Open);
+    p.apply(fx);
+    drive(&mut p, &mut s, 20, |s| s.frames > 0);
+    assert!(
+        s.frames > 0 && p.has_picture(),
+        "never played: {:?}",
+        s.phase
+    );
+    let pause = s.apply(zap_glass::player_state::Event::Pause);
+    p.apply(pause);
+    p.set_paused(true);
+    assert_eq!(s.phase, Phase::Paused);
+    let until = Instant::now() + Duration::from_secs(10);
+    while p.needs_tick() && Instant::now() < until {
+        for e in p.tick() {
+            let fx = s.apply(e);
+            p.apply(fx);
+        }
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    assert!(
+        !p.needs_tick(),
+        "a paused picture with nothing happening should rest"
+    );
+    let before = s.frames;
+    let fx = s.apply(zap_glass::player_state::Event::Ladder(vec![
+        zap_glass::player_state::Quality {
+            index: 0,
+            height: Some(180),
+            bitrate: 400_000,
+        },
+    ]));
+    p.apply(fx);
+    let fx = s.apply(zap_glass::player_state::Event::SelectQuality(Some(0)));
+    assert!(
+        matches!(
+            fx.as_slice(),
+            [zap_glass::player_state::Effect::SetQuality(Some(0))]
+        ),
+        "{fx:?}"
+    );
+    p.apply(fx);
+    assert!(
+        p.needs_tick(),
+        "a quality change on a paused stream must ask the window for frames"
+    );
+    drive(&mut p, &mut s, 30, |s| s.frames > before);
+    assert!(s.frames > before, "the new frame never arrived");
+    assert!(p.has_picture());
+}

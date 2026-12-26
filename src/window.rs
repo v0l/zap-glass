@@ -108,16 +108,10 @@ impl WindowApp for Shell {
         self.app.needs_redraw()
     }
 
-    fn wait_ms(&self) -> u64 {
-        self.app.wait_ms()
-    }
-
     fn set_wake(&mut self, wake: crate::wake::Wake) {
         self.app.set_wake(wake);
     }
 }
-
-pub const WAIT_MS: u64 = 33;
 
 #[cfg(target_os = "android")]
 fn leave_app() {

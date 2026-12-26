@@ -91,10 +91,16 @@ struct Queue {
 
 struct Fetcher {
     shared: Arc<(Mutex<Queue>, Condvar)>,
+    wake: crate::wake::WakeSlot,
 }
 
 impl Fetcher {
-    fn start(dir: PathBuf, timeout: Duration, max_bytes: u64) -> Fetcher {
+    fn start(
+        dir: PathBuf,
+        timeout: Duration,
+        max_bytes: u64,
+        wake: crate::wake::WakeSlot,
+    ) -> Fetcher {
         let shared: Arc<(Mutex<Queue>, Condvar)> = Arc::default();
         let workers = std::thread::available_parallelism().map_or(1, usize::from);
         if let Err(e) = std::fs::create_dir_all(&dir) {
@@ -110,6 +116,7 @@ impl Fetcher {
         for _ in 0..workers {
             let shared = shared.clone();
             let dir = dir.clone();
+            let wake = wake.clone();
             std::thread::spawn(move || {
                 while let Some(url) = next(&shared) {
                     if let Err(e) = fetch_into(&dir, &url, timeout, max_bytes) {
@@ -118,10 +125,11 @@ impl Fetcher {
                     if let Ok(mut q) = shared.0.lock() {
                         q.done.insert(url);
                     }
+                    wake.wake();
                 }
             });
         }
-        Fetcher { shared }
+        Fetcher { shared, wake }
     }
 
     fn want(&self, url: &str) {
@@ -191,10 +199,15 @@ impl ImageStore {
     }
 
     pub fn fetching(dir: &Path, r: &Renderer, timeout: Duration) -> ImageStore {
+        let wake = crate::wake::WakeSlot::new();
         let mut store = ImageStore::new(dir, r);
         let max = max_image_bytes(r.gpu.device.limits().max_texture_dimension_2d);
-        store.fetcher = Some(Fetcher::start(dir.to_path_buf(), timeout, max));
+        store.fetcher = Some(Fetcher::start(dir.to_path_buf(), timeout, max, wake));
         store
+    }
+
+    pub fn wake_slot(&self) -> Option<crate::wake::WakeSlot> {
+        self.fetcher.as_ref().map(|f| f.wake.clone())
     }
 
     pub fn begin_frame(&self) {
@@ -253,14 +266,5 @@ impl ImageStore {
 
     pub fn id(&self, t: CachedTexture) -> TextureId {
         t.id
-    }
-
-    pub fn has_pending(&self) -> bool {
-        self.fetcher.as_ref().is_some_and(|f| {
-            f.shared
-                .0
-                .lock()
-                .is_ok_and(|q| !q.wanted.is_empty() || !q.done.is_empty())
-        })
     }
 }

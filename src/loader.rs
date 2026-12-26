@@ -1,6 +1,5 @@
 use std::collections::{BTreeMap, BTreeSet};
-use std::sync::Arc;
-use std::sync::mpsc::{Receiver, Sender, channel};
+use std::sync::mpsc::{Receiver, channel};
 use std::time::{Duration, Instant};
 
 use anyhow::Result;
@@ -193,7 +192,7 @@ pub struct Loader {
     latest: Snapshot,
     need: Option<Need>,
     viewer: Option<String>,
-    wake: Arc<crate::wake::WakeSlot>,
+    wake: crate::wake::WakeSlot,
 }
 
 impl Loader {
@@ -210,13 +209,12 @@ impl Loader {
             wait_secs = setup.wait.as_secs(),
             "loader start"
         );
-        let wake = crate::wake::WakeSlot::shared();
+        let wake = crate::wake::WakeSlot::new();
         let hook = wake.clone();
         let hub = Hub {
             setup,
             back: tx.clone(),
-            out,
-            wake: hook,
+            out: crate::wake::Outbox::new(out, hook),
             tasks: BTreeMap::new(),
             events: BTreeMap::new(),
             families: BTreeMap::new(),
@@ -287,8 +285,7 @@ impl Drop for Loader {
 struct Hub {
     setup: Setup,
     back: UnboundedSender<Input>,
-    out: Sender<Snapshot>,
-    wake: Arc<crate::wake::WakeSlot>,
+    out: crate::wake::Outbox<Snapshot>,
     tasks: BTreeMap<String, UnboundedSender<Ask>>,
     events: BTreeMap<String, RawEvent>,
     families: BTreeMap<Family, Progress>,
@@ -320,7 +317,6 @@ impl Hub {
             if self.out.send(snapshot).is_err() {
                 break;
             }
-            self.wake.wake();
         }
     }
 

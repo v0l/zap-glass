@@ -206,6 +206,17 @@ impl App {
         if let Some(l) = &self.loader {
             l.set_wake(wake.clone());
         }
+        if let Some(i) = &self.images
+            && let Some(slot) = i.wake_slot()
+        {
+            slot.set(wake.clone());
+        }
+        if let Some(p) = &self.player {
+            p.wake_slot().set(wake.clone());
+        }
+        if let Some(c) = &self.controller {
+            c.set_wake(wake.clone());
+        }
         self.wake = Some(wake);
     }
 
@@ -213,17 +224,10 @@ impl App {
         if self.ui.needs_redraw() {
             return true;
         }
-        self.watch.as_ref().is_some_and(|w| w.state.active())
-    }
-
-    pub fn wait_ms(&self) -> u64 {
-        if self.account.qr.is_some() || self.images.as_ref().is_some_and(|i| i.has_pending()) {
-            return crate::window::WAIT_MS;
+        if self.watch.as_ref().is_some_and(|w| w.state.active()) {
+            return true;
         }
-        if self.controller.is_some() && matches!(self.shell.page, Page::Account | Page::Live) {
-            return crate::window::WAIT_MS;
-        }
-        0
+        self.player.as_ref().is_some_and(|p| p.needs_tick())
     }
 
     fn show_previous(&mut self) {
@@ -340,6 +344,11 @@ impl App {
             && let Some((dir, wait)) = &self.image_cache
         {
             self.images = Some(ImageStore::fetching(dir, r, *wait));
+            if let Some(w) = &self.wake
+                && let Some(slot) = self.images.as_ref().and_then(|i| i.wake_slot())
+            {
+                slot.set(w.clone());
+            }
         }
         self.frame(events, dt, r)
     }
@@ -636,9 +645,19 @@ impl App {
 
     pub fn ensure_player(&mut self, gpu: &Arc<Gpu>) {
         if matches!(self.shell.page, Page::Stream(_)) {
-            open_once(&mut self.player, &mut self.player_failed, || {
-                LuminaPlayer::new(gpu.clone())
-            });
+            open_once(
+                &mut self.player,
+                &mut self.player_failed,
+                || match LuminaPlayer::new(gpu.clone()) {
+                    Ok(p) => {
+                        if let Some(w) = &self.wake {
+                            p.wake_slot().set(w.clone());
+                        }
+                        Ok(p)
+                    }
+                    Err(e) => Err(e),
+                },
+            );
         }
     }
 

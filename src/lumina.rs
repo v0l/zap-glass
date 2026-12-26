@@ -92,6 +92,7 @@ mod desktop {
         underruns: u64,
         reported_path: bool,
         probe: Option<Receiver<Probe>>,
+        wake: crate::wake::WakeSlot,
         variants: Vec<Variant>,
         muted: bool,
         volume: u32,
@@ -132,6 +133,7 @@ mod desktop {
                 underruns: 0,
                 reported_path: false,
                 probe: None,
+                wake: crate::wake::WakeSlot::new(),
                 variants: Vec::new(),
                 muted: false,
                 volume: 100,
@@ -220,11 +222,13 @@ mod desktop {
             self.reported_path = false;
             let (tx, rx) = channel();
             let probe_url = url.to_string();
+            let wake = self.wake.clone();
             std::thread::spawn(move || {
                 let _ = tx.send(Probe {
                     variants: fetch_variants(&probe_url),
                     target_duration: live_target_duration_secs(&probe_url),
                 });
+                wake.wake();
             });
             self.probe = Some(rx);
         }
@@ -238,6 +242,10 @@ mod desktop {
                 .iter()
                 .find(|v| v.index == index)
                 .and_then(|v| v.height)
+        }
+
+        pub fn wake_slot(&self) -> crate::wake::WakeSlot {
+            self.wake.clone()
         }
 
         pub fn apply(&mut self, fx: Vec<Effect>) {
@@ -290,6 +298,12 @@ mod desktop {
             if !paused {
                 self.last_progress = Instant::now();
             }
+        }
+
+        pub fn needs_tick(&self) -> bool {
+            self.opening
+                || self.probe.is_some()
+                || (!self.paused && (self.core.is_some() || self.audio.is_some()))
         }
 
         fn start_audio_only(&mut self) -> bool {
@@ -512,6 +526,12 @@ impl LuminaPlayer {
     pub fn open(&mut self, _url: &str, _variant_height: Option<u32>) {}
     pub fn apply(&mut self, _fx: Vec<Effect>) {}
     pub fn set_paused(&mut self, _paused: bool) {}
+    pub fn wake_slot(&self) -> crate::wake::WakeSlot {
+        crate::wake::WakeSlot::new()
+    }
+    pub fn needs_tick(&self) -> bool {
+        false
+    }
     pub fn tick(&mut self) -> Vec<Event> {
         Vec::new()
     }
