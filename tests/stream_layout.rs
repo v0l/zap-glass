@@ -128,6 +128,33 @@ fn a_canned_frame_paints_at_every_size() {
 }
 
 #[test]
+fn a_stopped_stream_offers_a_retry_over_its_last_picture() {
+    use zap_glass::player_state::Phase;
+    use zap_glass::stream_page::retry;
+    for phase in Phase::samples() {
+        let stopped = matches!(phase, Phase::Failed { .. } | Phase::Ended);
+        for (w, h, _) in SIZES {
+            let mut app = app_at(w, h);
+            app.show_canned(Canned::gradient(64, 36));
+            let state = &mut app.watch.as_mut().unwrap().state;
+            state.frames = 3;
+            state.phase = phase.clone();
+            let mut m = FixedMeasure::default();
+            for _ in 0..3 {
+                app.frame(&[], 1.0 / 60.0, &mut m);
+            }
+            let b = rect(&app, retry());
+            assert_eq!(
+                b.w > 0.0 && b.h > 0.0,
+                stopped,
+                "{} at {w}: {b:?}",
+                phase.name()
+            );
+        }
+    }
+}
+
+#[test]
 fn every_phase_has_a_sample_and_a_layout_at_every_size() {
     use zap_glass::player_state::{PHASE_NAMES, Phase};
     let samples = Phase::samples();
