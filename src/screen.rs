@@ -671,6 +671,8 @@ impl Shell {
         }
         if view.page == Page::Account {
             account.avatar_dp = view.theme.avatar_metrics().large_size;
+            let m = Metrics::of(&view.theme);
+            account.follow_pitch_dp = m.text_body * m.line + m.xs;
             account.build(t, r, q, class);
             thumbs.push(
                 Thumb::new(

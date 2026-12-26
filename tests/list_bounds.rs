@@ -234,6 +234,25 @@ fn scrolling_to_the_end_reaches_the_last_item() {
 }
 
 #[test]
+fn follow_rows_stay_one_line_apart() {
+    for (w, h, _) in SIZES {
+        let a = app(Member::Follows, w, h, 100);
+        let tree = &a.ui.tree;
+        let rows: Vec<f32> = tree
+            .nodes
+            .iter()
+            .filter(|n| {
+                let (from, len) = (n.text.0 as usize, n.text.1 as usize);
+                tree.text[from..from + len].starts_with("npub1follow")
+            })
+            .map(|n| n.rect.y)
+            .collect();
+        let pitch = rows[1] - rows[0];
+        assert!(pitch < 32.0, "{pitch} dp between follows at {w}");
+    }
+}
+
+#[test]
 fn the_scroll_position_stays_when_items_arrive() {
     let (w, h, _) = SIZES[0];
     let mut a = app(Member::Shorts, w, h, 200);

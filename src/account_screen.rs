@@ -92,6 +92,7 @@ pub struct AccountScreen {
     pub qr: Option<QrModules>,
     pub profile: Profile,
     pub follows: Vec<String>,
+    pub follow_pitch_dp: f32,
     pub intents: Vec<Intent>,
     pub settings: SettingsScreen,
     pub android_available: bool,
@@ -125,6 +126,7 @@ impl Default for AccountScreen {
             qr: None,
             profile: Profile::default(),
             follows: Vec::new(),
+            follow_pitch_dp: 0.0,
             intents: Vec::new(),
             settings,
             android_available: cfg!(target_os = "android"),
@@ -316,8 +318,9 @@ impl AccountScreen {
             .role(Role::Title);
         t.end();
         let count = self.follows.len();
-        let window = q.window(follows_list(), count, PITCH_DP);
-        t.vlist(follows_list(), count, PITCH_DP, window)
+        let pitch = self.follow_pitch_dp;
+        let window = q.window(follows_list(), count, pitch);
+        t.vlist(follows_list(), count, pitch, window)
             .pad(Space::Md)
             .expand();
         for f in &self.follows[window.0..window.1] {
