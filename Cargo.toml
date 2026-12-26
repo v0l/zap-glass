@@ -64,7 +64,7 @@ keyring = "4"
 arboard = { version = "3", default-features = false, features = ["wayland-data-control"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
-lumina-video-core = { git = "https://github.com/v0l/lumina-video.git", rev = "44d62b88f144912df09fda8cdbb45118f358fd62", default-features = false, features = ["ffmpeg", "device-audio"] }
+lumina-video-core = { git = "https://github.com/v0l/lumina-video.git", rev = "44d62b88f144912df09fda8cdbb45118f358fd62", default-features = false, features = ["ffmpeg", "device-audio", "hwmedia"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 lumina-video-core = { git = "https://github.com/v0l/lumina-video.git", rev = "44d62b88f144912df09fda8cdbb45118f358fd62", default-features = false, features = ["ffmpeg", "device-audio", "hwmedia"] }
