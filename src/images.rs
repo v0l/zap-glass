@@ -85,6 +85,7 @@ pub fn fetch_into(dir: &Path, url: &str, timeout: Duration, max_bytes: u64) -> R
 struct Queue {
     wanted: Vec<String>,
     taken: BTreeSet<String>,
+    done: BTreeSet<String>,
     closed: bool,
 }
 
@@ -114,16 +115,13 @@ impl Fetcher {
                     if let Err(e) = fetch_into(&dir, &url, timeout, max_bytes) {
                         tracing::warn!(url, error = %format!("{e:#}"), "image fetch failed");
                     }
+                    if let Ok(mut q) = shared.0.lock() {
+                        q.done.insert(url);
+                    }
                 }
             });
         }
         Fetcher { shared }
-    }
-
-    fn clear(&self) {
-        if let Ok(mut q) = self.shared.0.lock() {
-            q.wanted.clear();
-        }
     }
 
     fn want(&self, url: &str) {
@@ -200,8 +198,11 @@ impl ImageStore {
     }
 
     pub fn begin_frame(&self) {
-        if let Some(f) = &self.fetcher {
-            f.clear();
+        if let Some(f) = &self.fetcher
+            && let Ok(mut q) = f.shared.0.lock()
+        {
+            q.wanted.clear();
+            q.done.clear();
         }
     }
 
@@ -252,5 +253,14 @@ impl ImageStore {
 
     pub fn id(&self, t: CachedTexture) -> TextureId {
         t.id
+    }
+
+    pub fn has_pending(&self) -> bool {
+        self.fetcher.as_ref().is_some_and(|f| {
+            f.shared
+                .0
+                .lock()
+                .is_ok_and(|q| !q.wanted.is_empty() || !q.done.is_empty())
+        })
     }
 }

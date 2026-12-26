@@ -74,6 +74,7 @@ pub struct App {
     gpu: Option<Weak<Gpu>>,
     pub canned: Option<Canned>,
     canned_tex: Option<(glass_bench::render::TextureId, (u32, u32))>,
+    wake: Option<crate::wake::Wake>,
 }
 
 pub struct Canned {
@@ -129,6 +130,7 @@ impl App {
             gpu: None,
             canned: None,
             canned_tex: None,
+            wake: None,
         }
     }
 
@@ -195,6 +197,33 @@ impl App {
 
     pub fn take_leave(&mut self) -> bool {
         std::mem::take(&mut self.leave)
+    }
+
+    pub fn set_wake(&mut self, wake: crate::wake::Wake) {
+        if let Some(f) = &self.chat_feed {
+            f.set_wake(wake.clone());
+        }
+        if let Some(l) = &self.loader {
+            l.set_wake(wake.clone());
+        }
+        self.wake = Some(wake);
+    }
+
+    pub fn needs_redraw(&self) -> bool {
+        if self.ui.needs_redraw() {
+            return true;
+        }
+        self.watch.as_ref().is_some_and(|w| w.state.active())
+    }
+
+    pub fn wait_ms(&self) -> u64 {
+        if self.account.qr.is_some() || self.images.as_ref().is_some_and(|i| i.has_pending()) {
+            return crate::window::WAIT_MS;
+        }
+        if self.controller.is_some() && matches!(self.shell.page, Page::Account | Page::Live) {
+            return crate::window::WAIT_MS;
+        }
+        0
     }
 
     fn show_previous(&mut self) {
@@ -295,7 +324,11 @@ impl App {
 
     pub fn load(&mut self, setup: Setup, image_cache: std::path::PathBuf) -> Result<()> {
         self.image_cache = Some((image_cache, setup.wait));
-        self.loader = Some(Loader::start(setup)?);
+        let loader = Loader::start(setup)?;
+        if let Some(w) = &self.wake {
+            loader.set_wake(w.clone());
+        }
+        self.loader = Some(loader);
         self.view.loading = true;
         Ok(())
     }
@@ -533,7 +566,12 @@ impl App {
             ..ChatScreen::default()
         };
         match ChatFeed::start(relays, scope, viewer, connect_wait) {
-            Ok(f) => self.chat_feed = Some(f),
+            Ok(f) => {
+                if let Some(w) = &self.wake {
+                    f.set_wake(w.clone());
+                }
+                self.chat_feed = Some(f);
+            }
             Err(e) => tracing::error!("chat feed: {e:#}"),
         }
     }

@@ -199,6 +199,7 @@ impl Window {
             software: true,
             size: Some(size),
             frames: None,
+            seconds: None,
             controller: Some(controller),
             loader: Some(Setup {
                 relays: relays.clone(),

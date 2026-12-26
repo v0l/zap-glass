@@ -38,6 +38,7 @@ pub mod stream_page;
 pub mod theme;
 pub mod tls;
 pub mod vault;
+pub mod wake;
 pub mod window;
 pub mod zap;
 
@@ -114,6 +115,7 @@ fn dispatch(cli: Cli) -> Result<()> {
     let command = cli.command.unwrap_or(Command::Run {
         software: false,
         frames: None,
+        seconds: None,
         width: None,
         height: None,
     });
@@ -436,6 +438,7 @@ fn dispatch(cli: Cli) -> Result<()> {
         Command::Run {
             software,
             frames,
+            seconds,
             width,
             height,
         } => {
@@ -445,6 +448,7 @@ fn dispatch(cli: Cli) -> Result<()> {
                 GuiArgs {
                     software,
                     frames,
+                    seconds,
                     size,
                     console: true,
                 },
@@ -457,6 +461,7 @@ fn dispatch(cli: Cli) -> Result<()> {
 pub struct GuiArgs {
     pub software: bool,
     pub frames: Option<u32>,
+    pub seconds: Option<f32>,
     pub size: Option<(u32, u32)>,
     pub console: bool,
 }
@@ -511,6 +516,7 @@ pub fn run_gui(
             software: args.software,
             size: args.size,
             frames: args.frames,
+            seconds: args.seconds,
             controller: Some(controller),
             loader: Some(loader),
             image_cache: paths.images(),
@@ -540,6 +546,7 @@ fn android_main(app: winit::platform::android::activity::AndroidApp) {
     let args = GuiArgs {
         software: false,
         frames: None,
+        seconds: None,
         size: None,
         console: false,
     };

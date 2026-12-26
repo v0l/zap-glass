@@ -15,6 +15,7 @@ pub struct Options {
     pub software: bool,
     pub size: Option<(u32, u32)>,
     pub frames: Option<u32>,
+    pub seconds: Option<f32>,
     pub controller: Option<crate::session::Controller>,
     pub loader: Option<crate::loader::Setup>,
     pub image_cache: std::path::PathBuf,
@@ -102,7 +103,21 @@ impl WindowApp for Shell {
         }
         self.app.paint(width, height, Some(r))
     }
+
+    fn needs_redraw(&self) -> bool {
+        self.app.needs_redraw()
+    }
+
+    fn wait_ms(&self) -> u64 {
+        self.app.wait_ms()
+    }
+
+    fn set_wake(&mut self, wake: crate::wake::Wake) {
+        self.app.set_wake(wake);
+    }
 }
+
+pub const WAIT_MS: u64 = 33;
 
 #[cfg(target_os = "android")]
 fn leave_app() {
@@ -127,6 +142,7 @@ pub fn run(mut opts: Options, event_loop: Option<EventLoop<()>>) -> Result<()> {
         size: opts.size,
         software: opts.software,
         max_frames: opts.frames,
+        max_seconds: opts.seconds,
     };
     match event_loop {
         Some(el) => winit_run::run_on(el, shell, wopts)?,

@@ -35,6 +35,8 @@ pub enum Command {
         software: bool,
         #[arg(long, help = "Close after this many frames")]
         frames: Option<u32>,
+        #[arg(long, help = "Close after this many seconds")]
+        seconds: Option<f32>,
         #[arg(long, help = "Window width in pixels")]
         width: Option<u32>,
         #[arg(long, help = "Window height in pixels")]

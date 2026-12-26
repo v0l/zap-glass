@@ -158,6 +158,13 @@ impl PlayerState {
         matches!(self.phase, Phase::Opening | Phase::Buffering { .. })
     }
 
+    pub fn active(&self) -> bool {
+        matches!(
+            self.phase,
+            Phase::Opening | Phase::Buffering { .. } | Phase::Playing
+        )
+    }
+
     pub fn apply(&mut self, e: Event) -> Vec<Effect> {
         let mut fx = Vec::new();
         match e {
