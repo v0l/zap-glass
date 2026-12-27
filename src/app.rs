@@ -112,7 +112,7 @@ impl App {
     pub fn with_view(look: Look, scale: Scale, page: Page, streams: Vec<Stream>, now: u64) -> App {
         let mut view = View::new(page.clone(), streams, now);
         view.theme = look.theme;
-        App {
+        let mut app = App {
             ui: Ui::new(look, scale),
             nav: history::start(&page),
             leave: false,
@@ -137,6 +137,16 @@ impl App {
             canned: None,
             canned_tex: None,
             wake: None,
+        };
+        app.show_search_term();
+        app
+    }
+
+    fn show_search_term(&mut self) {
+        if let Page::Search(term) = &self.shell.page {
+            for id in [crate::screen::search_field(), crate::screen::page_search()] {
+                self.ui.field_mut(id).set_text(term);
+            }
         }
     }
 
@@ -246,14 +256,10 @@ impl App {
     fn show_previous(&mut self) {
         self.nav.drain_events();
         let page = self.nav.current().clone();
-        if let Page::Search(term) = &page {
-            self.ui
-                .field_mut(crate::screen::search_field())
-                .set_text(term);
-        }
         tracing::info!(page = page.name(), depth = self.nav.depth(), "back");
         self.shell.page = page.clone();
         self.view.page = page;
+        self.show_search_term();
     }
 
     fn follow_history(&mut self, back: Option<BackKind>) {
@@ -507,6 +513,7 @@ impl App {
         let picture = &self.account.profile.picture;
         self.view.avatar = Some(picture.clone()).filter(|p| !p.is_empty());
         self.view.previewing = self.preview.has_picture();
+        let was = self.view.page.clone();
         let shell = &mut self.shell;
         let view = &mut self.view;
         let thumbs = &mut self.thumbs;
@@ -525,6 +532,9 @@ impl App {
             shell.build(t, (r, q), class, view, &mut pane)
         };
         let info = self.ui.frame(&mut self.nav, events, dt, meas, &mut build);
+        if self.shell.page != was {
+            self.show_search_term();
+        }
         self.follow_history(info.back);
         self.drive_chat();
         if let Some(c) = &self.controller {

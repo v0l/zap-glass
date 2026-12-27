@@ -288,6 +288,91 @@ fn assert_first_content_lines_up(app: &mut App, what: &str, w: f32, h: f32) {
 }
 
 #[test]
+fn tag_and_search_pages_select_no_nav_entry() {
+    for name in ["tag", "search"] {
+        let app = app_at(name, 1280.0, 800.0);
+        for i in 0..NAV_ENTRIES.len() {
+            let node = app.ui.tree.nodes.iter().find(|n| n.id == nav_entry(i));
+            assert_eq!(node.expect("a nav row").value, 0.0, "{name}: row {i}");
+        }
+    }
+}
+
+#[test]
+fn the_two_colours_of_a_page_title_share_a_baseline() {
+    for (name, first, second) in [
+        ("tag", "#", "music"),
+        ("search", "Results for \u{200b}", "radio"),
+    ] {
+        for (w, h) in CHECKED_SIZES {
+            let mut app = app_at(name, w, h);
+            app.paint(w, h, None);
+            let line = |s: &str| {
+                let ops = app.ui.ops.iter().rev().find_map(|op| match op {
+                    DrawOp::Text {
+                        y, s: at, style, ..
+                    } if style.size >= 20.0 => {
+                        let text = &app.ui.ops_text[at.0 as usize..(at.0 + at.1) as usize];
+                        (text == s).then_some((*y, style.size, style.line_height))
+                    }
+                    _ => None,
+                });
+                ops.unwrap_or_else(|| panic!("{name} {w}: no {s:?}"))
+            };
+            assert_eq!(line(first), line(second), "{name} {w}");
+        }
+    }
+}
+
+#[test]
+fn a_search_page_shows_its_term_in_both_search_fields() {
+    let mut app = app_at("search", 390.0, 844.0);
+    let texts = painted_texts(&mut app, 390.0, 844.0);
+    let typed = texts
+        .iter()
+        .filter(|t| t.0 == "radio" && t.3 < 20.0)
+        .count();
+    assert_eq!(typed, 2, "{texts:?}");
+}
+
+#[test]
+fn a_card_keeps_the_space_between_its_host_and_category() {
+    let events: Vec<RawEvent> =
+        serde_json::from_str(include_str!("fixtures/site/category.events.json")).unwrap();
+    let now = events.iter().map(|e| e.created_at).max().unwrap();
+    let mut text = glass_bench::render::TextEngine::new(false);
+    zap_glass::artwork::load_fonts(&mut text);
+    let mut app = App::with_view(
+        zap_glass::theme::app_look(),
+        scale_for(1280.0, 800.0, 1.0),
+        Page::Category("gaming".into()),
+        streams_from(&events),
+        now,
+    );
+    for _ in 0..4 {
+        app.frame(&[], 1.0 / 60.0, &mut text);
+    }
+    app.paint(1280.0, 800.0, None);
+    let (note, style) = app
+        .ui
+        .ops
+        .iter()
+        .find_map(|op| match op {
+            DrawOp::Text { s, style, .. } => {
+                let shown = &app.ui.ops_text[s.0 as usize..(s.0 + s.1) as usize];
+                shown
+                    .contains("in Gaming")
+                    .then(|| (shown.to_string(), *style))
+            }
+            _ => None,
+        })
+        .expect("a card that names its category");
+    let spaced = text.measure(&note, &style).width;
+    let bare = text.measure("in Gaming", &style).width;
+    assert!(spaced > bare + 2.0, "{note:?} {spaced} against {bare}");
+}
+
+#[test]
 fn every_page_title_starts_at_the_content_left_edge() {
     let mut wrong = Vec::new();
     let pages = PAGE_NAMES

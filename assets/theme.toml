@@ -667,6 +667,7 @@ color = "text"
 [parts.page_title_hash]
 family = "Bricolage Grotesque"
 weight = 800
+leading = 1.1
 tracking = -0.015
 color = "primary"
 

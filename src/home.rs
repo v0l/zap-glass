@@ -356,7 +356,9 @@ pub fn cards(t: &mut Tree, q: &Query, view: &View, list: Cards, opens: &mut Vec<
             0
         };
         let zapped = compact_sats(sats);
-        let mut note = game(s).map(|g| format!(" in {g}")).unwrap_or_default();
+        let mut note = game(s)
+            .map(|g| format!("\u{200b} in {g}"))
+            .unwrap_or_default();
         if s.ends > 0 {
             note.push_str(", ");
             note.push_str(&time_ago(s.ends, view.now));
@@ -389,7 +391,12 @@ pub fn video_cards(t: &mut Tree, q: &Query, view: &View, videos: &[&Video], star
     let grid = screen::stream_grid("result videos");
     let window = q.tile_window(grid, videos.len());
     t.tiles(grid, "cards", videos.len(), CARD_MIN_DP, window);
-    for (k, v) in videos.iter().enumerate().take(window.end).skip(window.first) {
+    for (k, v) in videos
+        .iter()
+        .enumerate()
+        .take(window.end)
+        .skip(window.first)
+    {
         let i = start + k;
         t.media_card(&MediaCard {
             id: screen::card(i),

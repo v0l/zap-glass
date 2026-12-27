@@ -165,12 +165,7 @@ impl Shell {
         t.text("section_title_text", "Live now")
             .named("popular.title.1");
         if sorted.live.is_empty() {
-            note(
-                t,
-                view,
-                "Loading streams",
-                "Nobody is live here right now.",
-            );
+            note(t, view, "Loading streams", "Nobody is live here right now.");
         } else {
             let list = Cards {
                 name: "category live",
@@ -307,14 +302,7 @@ impl Shell {
         t.end();
     }
 
-    fn tag_page(
-        &self,
-        t: &mut Tree,
-        q: &Query,
-        view: &View,
-        tag: &str,
-        thumbs: &mut Vec<Thumb>,
-    ) {
+    fn tag_page(&self, t: &mut Tree, q: &Query, view: &View, tag: &str, thumbs: &mut Vec<Thumb>) {
         Heading::fluid(view.size_dp.0, 28.0, 0.04, 44.0, 1.1).row(
             t,
             &[

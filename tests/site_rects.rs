@@ -219,14 +219,29 @@ fn page_matches_fails_when_a_prefix_has_no_keys() {
 
 #[test]
 fn category_tag_and_search_pages_match_the_site() {
-    page_matches("category", "category:gaming", None, &["tabs", "head", "popular", "card"]);
+    page_matches(
+        "category",
+        "category:gaming",
+        None,
+        &["tabs", "head", "popular", "card"],
+    );
     page_matches("tag", "tag:bitcoin", None, &["title", "card"]);
-    page_matches("search", "search:bitcoin", None, &["title", "section", "card"]);
+    page_matches(
+        "search",
+        "search:bitcoin",
+        None,
+        &["title", "section", "card"],
+    );
 }
 
 #[test]
 fn categories_page_matches_the_site() {
-    page_matches("categories", "category", None, &["title", "grid", "category"]);
+    page_matches(
+        "categories",
+        "category",
+        None,
+        &["title", "grid", "category"],
+    );
 }
 
 #[test]

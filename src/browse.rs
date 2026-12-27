@@ -283,13 +283,10 @@ pub fn time_ago(then: u64, now: u64) -> String {
         (MINUTE, "m"),
     ];
     let age = now.saturating_sub(then);
-    UNITS
-        .iter()
-        .find(|(size, _)| age > *size)
-        .map_or_else(
-            || format!("{age}s ago"),
-            |(size, unit)| format!("{}{unit} ago", age / size),
-        )
+    UNITS.iter().find(|(size, _)| age > *size).map_or_else(
+        || format!("{age}s ago"),
+        |(size, unit)| format!("{}{unit} ago", age / size),
+    )
 }
 
 pub fn videos_from(events: &[RawEvent]) -> Vec<Video> {

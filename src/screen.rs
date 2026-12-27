@@ -136,6 +136,9 @@ impl Page {
     }
 
     pub fn nav_index(&self) -> usize {
+        if matches!(self, Page::Tag(_) | Page::Search(_)) {
+            return usize::MAX;
+        }
         match self.dest() {
             Dest::Streams => 0,
             Dest::Videos => 1,
@@ -623,7 +626,10 @@ impl Shell {
             t.end();
             return;
         }
-        if matches!(view.page, Page::Category(_) | Page::Tag(_) | Page::Search(_)) {
+        if matches!(
+            view.page,
+            Page::Category(_) | Page::Tag(_) | Page::Search(_)
+        ) {
             self.content_page(t, q, view, thumbs);
             t.end();
             return;
@@ -724,9 +730,7 @@ impl Shell {
             .part(if small { "page_small" } else { "page" })
             .flex(1.0);
         self.relay_notice(t, view);
-        t.label("Categories")
-            .part("page_title_text")
-            .named("title");
+        t.label("Categories").part("page_title_text").named("title");
         t.grid(1)
             .part("covers")
             .auto_fill(CATEGORY_MIN_DP)
