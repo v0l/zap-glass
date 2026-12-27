@@ -1,8 +1,9 @@
-import { chromium, type Browser } from "playwright-core";
-import { generateSecretKey, getPublicKey } from "nostr-tools/pure";
+import { chromium, type Browser, type Page } from "playwright-core";
+import { finalizeEvent, generateSecretKey, getPublicKey } from "nostr-tools/pure";
+import { decode } from "nostr-tools/nip19";
 import { PAGES, type Spec } from "./site-pages";
 import { BOX, type Box } from "./site-box";
-import { neutralVideos } from "./site-videos";
+import { TITLES, videoEvents } from "./site-videos";
 
 const SIZES = [
   [1280, 800],
@@ -44,13 +45,54 @@ function shownEvents(events: any[], body: string): any[] {
   return [...kept, ...events.filter(e => e.kind === 0 && people.has(e.pubkey))];
 }
 
+const VIDEO_KIND: Record<string, number> = { videos: 21, shorts: 22 };
+
+async function neutralise(page: Page, selectors: string[]): Promise<number> {
+  return page.evaluate(
+    ({ selectors, titles }) =>
+      Math.max(
+        ...selectors.map(q => {
+          const found = [...document.querySelectorAll(q)];
+          found.forEach((el, i) => {
+            const text = q.includes("flex-col-reverse") ? `message ${i + 1}` : q.includes("font-medium") ? titles[i % titles.length] : "author · 1h ago";
+            const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+            let written = false;
+            while (walker.nextNode()) {
+              if (!walker.currentNode.textContent?.trim()) continue;
+              walker.currentNode.textContent = written && text.startsWith("author") ? "" : text;
+              written = true;
+            }
+          });
+          return found.length;
+        }),
+      ),
+    { selectors, titles: TITLES },
+  );
+}
+
+function chatEvents(url: string, count: number) {
+  const address = decode(url.split("/").pop()!);
+  if (address.type !== "naddr") throw new Error(`no stream address in ${url}`);
+  const key = generateSecretKey();
+  const now = Math.floor(Date.now() / 1000);
+  const { kind, identifier } = address.data;
+  const a = `${kind}:${getPublicKey(key)}:${identifier}`;
+  const stream = finalizeEvent(
+    { kind, created_at: now - 3600, content: "", tags: [["d", identifier], ["title", TITLES[0]], ["status", "live"]] },
+    key,
+  );
+  const messages = Array.from({ length: count }, (_, i) =>
+    finalizeEvent({ kind: 1311, created_at: now - 60 * (i + 1), content: `message ${i + 1}`, tags: [["a", a]] }, key),
+  );
+  return [stream, ...messages];
+}
+
 async function measurePage(browser: Browser, out: string, name: string, spec: Spec, url: string) {
   const context = await browser.newContext({ viewport: { width: SIZES[0][0], height: SIZES[0][1] } });
   const page = await context.newPage();
   const who = spec.signedIn ? throwawaySession() : undefined;
   if (who) await page.addInitScript(s => localStorage.setItem("session", s), who.session);
   await page.addInitScript(BOX);
-  await neutralVideos(page);
   const events = new Map<string, any>();
   page.on("websocket", ws =>
     ws.on("framereceived", f => {
@@ -62,6 +104,7 @@ async function measurePage(browser: Browser, out: string, name: string, spec: Sp
   );
   const sizes: Record<string, Record<string, Box>> = {};
   const texts: string[] = [];
+  let neutralised = 0;
   for (const [w, h] of SIZES) {
     await page.setViewportSize({ width: w, height: h });
     await page.goto(url, { waitUntil: "load" });
@@ -72,6 +115,7 @@ async function measurePage(browser: Browser, out: string, name: string, spec: Sp
       await page.locator(c).first().click({ timeout: 5000 }).catch(() => console.log(name, `${w}x${h}`, "no click", c));
       await page.waitForTimeout(1500);
     }
+    if (spec.neutral) neutralised = Math.max(neutralised, await neutralise(page, spec.neutral));
     const boxes = await page.evaluate(
       ({ parts, groups }) => {
         const box = (window as any).siteBox;
@@ -104,7 +148,11 @@ async function measurePage(browser: Browser, out: string, name: string, spec: Sp
   }
   const now = Math.floor(Date.now() / 1000);
   await Bun.write(`${out}/${name}.json`, JSON.stringify({ url, now, viewer: who?.viewer, sizes }, null, 1) + "\n");
-  const shown = shownEvents([...events.values()], texts.join("\n"));
+  const shown = !spec.neutral
+    ? shownEvents([...events.values()], texts.join("\n"))
+    : name in VIDEO_KIND
+      ? videoEvents(VIDEO_KIND[name], neutralised)
+      : chatEvents(url, neutralised);
   if (shown.length) await Bun.write(`${out}/${name}.events.json`, JSON.stringify(shown) + "\n");
   await context.close();
 }
