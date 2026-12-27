@@ -30,6 +30,10 @@ pill_gap = 8.0
 message_gap = 8.0
 toast_max_w = 360.0
 
+[tokens.slider]
+track_h = 4.0
+thumb_d = 10.0
+
 [tokens.header_bar]
 height = 56.0
 pad = 16.0
@@ -791,3 +795,336 @@ color = "text"
 size = 14
 leading = 1.4286
 color = "layer_4"
+
+[parts.stream_page]
+pad = [24, 24]
+gap = [0, 24]
+
+[parts.stream_column]
+gap = [20, 0]
+
+[parts.stream_info]
+gap = [20, 0]
+
+[parts.stream_heading]
+gap = [12, 0]
+
+[parts.stream_player]
+radius = 16
+
+[parts.stream_player_flush]
+radius = 0
+
+[parts.stream_player_title]
+pad = [8, 16]
+color = "text"
+
+[parts.stream_player_title_text]
+size = 18
+weight = 600
+leading = 1.5556
+lines = 2
+
+[parts.stream_bar]
+height = 44
+fill = "layer_0/0.7"
+color = "#eeeeee"
+
+[parts.stream_button]
+hit = 44
+width = 24
+height = 44
+
+[parts."stream_button:focus"]
+outline = "signal"
+outline_width = 2
+
+[parts.stream_button_icon]
+width = 24
+height = 24
+
+[parts.stream_fullscreen]
+hit = 44
+width = 26
+height = 44
+
+[parts."stream_fullscreen:focus"]
+outline = "signal"
+outline_width = 2
+
+[parts.stream_fullscreen_icon]
+width = 26
+height = 24
+
+[parts.stream_rendition_idle]
+width = 24
+height = 44
+
+[parts.stream_pip]
+width = 28
+height = 44
+
+[parts.stream_pip_icon]
+width = 28
+height = 24
+
+[parts.stream_live_edge]
+width = 51.4
+gap = [0, 7]
+pad = [0, 0, 0, 2]
+
+[parts.stream_edge_dot]
+width = 8
+height = 8
+radius = 4
+fill = "#ff0000"
+
+[parts.stream_edge_text]
+size = 14
+weight = 700
+leading = 1
+
+[parts.stream_range]
+pad = [0, 10]
+
+[parts.stream_track]
+height = 4
+radius = 2
+fill = "primary"
+
+[parts.stream_thumb]
+width = 10
+height = 10
+radius = 5
+fill = "#ffffff"
+margin = [0, 0, 0, -5]
+
+[parts.stream_volume]
+width = 100
+hit = 44
+
+[parts.stream_menu]
+pad = [4, 4]
+margin = [0, 8, 4, 0]
+radius = 8
+fill = "layer_2"
+color = "text"
+
+[parts.stream_option]
+hit = 44
+height = 32
+pad = [0, 12]
+radius = 6
+
+[parts."stream_option:focus"]
+outline = "signal"
+outline_width = 2
+
+[parts."stream_option:selected"]
+fill = "layer_3"
+
+[parts.stream_option_text]
+size = 14
+leading = 1.4286
+
+[parts.stream_meta]
+gap = [4, 16]
+
+[parts.stream_status]
+gap = [0, 8]
+
+[parts.stream_status_dot]
+width = 10
+height = 10
+radius = 5
+fill = "primary"
+halo = "primary/0.22"
+halo_width = 4
+
+[parts.stream_status_text]
+size = 14
+weight = 600
+leading = 1.4286
+color = "text"
+
+[parts.stream_watching]
+gap = [0, 6]
+pad = [2, 10]
+radius = 999
+fill = "layer_2"
+color = "primary"
+
+[parts.stream_watching_text]
+size = 14
+weight = 600
+leading = 1.4286
+color = "text"
+tabular = true
+
+[parts.stream_watching_icon]
+width = 14
+height = 14
+
+[parts.stream_clock]
+size = 14
+weight = 400
+leading = 1.4286
+color = "layer_4"
+tabular = true
+
+[parts.stream_title]
+family = "Bricolage Grotesque"
+size = 30
+weight = 800
+leading = 1.25
+tracking = -0.015
+lines = 3
+color = "text"
+
+[parts.stream_owner]
+gap = [0, 16]
+
+[parts.stream_host]
+gap = [0, 12]
+
+[parts.stream_identity]
+gap = [0, 8]
+
+[parts.stream_host_picture]
+width = 44
+height = 44
+radius = 22
+fill = "layer_1"
+
+[parts.stream_host_name]
+size = 18
+weight = 600
+leading = 1.5556
+color = "text"
+
+[parts.stream_actions]
+gap = [0, 8]
+
+[parts.stream_follow]
+hit = 44
+height = 36
+pad = [0, 12]
+gap = [0, 8]
+radius = 999
+fill = "#262626"
+color = "#ffffff"
+
+[parts."stream_follow:focus"]
+outline = "signal"
+outline_width = 2
+
+[parts."stream_follow:hover"]
+alpha = 0.8
+
+[parts.stream_follow_icon]
+width = 20
+height = 20
+
+[parts.stream_follow_text]
+size = 16
+weight = 600
+leading = 1
+
+[parts.stream_share]
+hit = 44
+height = 36
+pad = [0, 12]
+gap = [0, 8]
+radius = 999
+fill = "#262626"
+color = "#ffffff"
+
+[parts."stream_share:focus"]
+outline = "signal"
+outline_width = 2
+
+[parts."stream_share:hover"]
+alpha = 0.8
+
+[parts.stream_share_icon]
+width = 20
+height = 20
+
+[parts.stream_share_text]
+size = 16
+weight = 600
+leading = 1
+
+[parts.stream_zap]
+hit = 44
+height = 32
+pad = [0, 12]
+gap = [0, 8]
+radius = 999
+fill = "primary"
+color = "on_primary"
+
+[parts."stream_zap:focus"]
+outline = "signal"
+outline_width = 2
+
+[parts."stream_zap:hover"]
+alpha = 0.8
+
+[parts.stream_zap_icon]
+width = 16
+height = 16
+
+[parts.stream_zap_text]
+size = 16
+weight = 600
+leading = 1
+
+[parts.stream_about]
+clip = true
+pad = [16, 16]
+gap = [12, 0]
+radius = 16
+fill = "layer_1"
+line = "layer_3"
+line_width = 1
+
+[parts."stream_about:focus"]
+outline = "signal"
+outline_width = 2
+
+[parts.stream_summary_line]
+height = 24
+clip = true
+margin = [0, -24, 0, 0]
+
+[parts.stream_summary]
+size = 16
+leading = 1.5
+color = "text"
+
+[parts.stream_summary_open]
+size = 16
+leading = 1.5
+lines = 40
+color = "text"
+
+[parts.stream_more]
+size = 16
+leading = 1.5
+color = "primary"
+margin = [0, 0, 0, 4]
+
+[parts.stream_tags]
+gap = [8, 8]
+
+[parts.stream_tag]
+pad = [4, 8]
+radius = 8
+fill = "layer_2"
+
+[parts.stream_tag_text]
+size = 14
+weight = 600
+leading = 1.4286
+color = "text"

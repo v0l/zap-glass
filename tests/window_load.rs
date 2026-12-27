@@ -347,7 +347,8 @@ fn check_page(win: &mut Window, world: &World, name: &str) {
         }
         Page::Stream(_) => {
             win.until("chat message", |a| !a.chat.log.is_empty());
-            assert!(thumb_urls(&win.app).contains(&world.picture));
+            let host_row = zap_glass::home::has_side(win.app.view.size_dp.0);
+            assert_eq!(thumb_urls(&win.app).contains(&world.picture), host_row);
             assert_eq!(win.app.view.social.name(&host), "Hosty");
         }
         Page::Account => {

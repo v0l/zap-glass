@@ -92,14 +92,14 @@ fn going_home_drops_the_history() {
 }
 
 #[test]
-fn a_tapped_tab_is_in_the_history_and_the_on_screen_back_returns() {
+fn a_tapped_tab_is_in_the_history_and_back_returns_to_it() {
     let mut app = app_with("home", 1280.0, 800.0, None);
     tap(&mut app, zap_glass::screen::nav_entry(3));
     assert_eq!(app.page(), &Page::CategoryIndex);
     let id = app.view.streams[0].id.clone();
     app.open(Page::Stream(id));
     frames(&mut app, &[]);
-    tap(&mut app, zap_glass::stream_page::back());
+    back(&mut app);
     assert_eq!(app.page(), &Page::CategoryIndex);
     back(&mut app);
     assert_eq!(app.page(), &Page::Home);

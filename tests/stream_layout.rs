@@ -37,6 +37,121 @@ fn rect(app: &App, id: glass_bench::widgets::Id) -> Rect {
     app.ui.responses.get(id).rect
 }
 
+fn tap(app: &mut App, id: glass_bench::widgets::Id) {
+    use glass_bench::core::input::{Button, Event, Point};
+    let r = rect(app, id);
+    assert!(r.w > 0.0, "{id:?} is not on screen");
+    let at = Point {
+        x: r.x + r.w / 2.0,
+        y: r.y + r.h / 2.0,
+    };
+    let button = |down| Event::PointerButton {
+        button: Button::Left,
+        down,
+    };
+    let mut m = FixedMeasure::default();
+    for events in [
+        vec![Event::PointerMoved(at)],
+        vec![button(true)],
+        vec![button(false)],
+        vec![],
+        vec![],
+    ] {
+        app.frame(&events, 1.0 / 60.0, &mut m);
+    }
+}
+
+#[test]
+fn the_quality_button_opens_the_list_and_a_choice_closes_it() {
+    use zap_glass::player_state::Quality;
+    use zap_glass::stream_page::{quality, quality_option};
+    for (w, h, _) in SIZES {
+        let mut app = app_at(w, h);
+        app.watch.as_mut().unwrap().state.qualities = vec![Quality {
+            index: 7,
+            height: Some(720),
+            bitrate: 0,
+        }];
+        app.frame(&[], 1.0 / 60.0, &mut FixedMeasure::default());
+        tap(&mut app, quality());
+        assert!(app.watch.as_ref().unwrap().qualities_open, "{w}");
+        tap(&mut app, quality_option(1));
+        let watch = app.watch.as_ref().unwrap();
+        assert_eq!(watch.state.quality, Some(7), "{w}");
+        assert!(!watch.qualities_open, "{w}");
+    }
+}
+
+#[test]
+fn the_summary_opens_and_closes_on_a_tap() {
+    use zap_glass::stream_page::about;
+    for (w, h, class) in SIZES {
+        if !class.side_nav() {
+            continue;
+        }
+        let mut app = app_at(w, h);
+        let id = app.watch.as_ref().unwrap().id.clone();
+        let s = app.view.streams.iter_mut().find(|s| s.id == id).unwrap();
+        s.summary = "long words ".repeat(30);
+        app.frame(&[], 1.0 / 60.0, &mut FixedMeasure::default());
+        app.frame(&[], 1.0 / 60.0, &mut FixedMeasure::default());
+        let closed = rect(&app, about()).h;
+        tap(&mut app, about());
+        assert!(rect(&app, about()).h > closed, "{w}");
+        tap(&mut app, about());
+        assert!((rect(&app, about()).h - closed).abs() < 0.5, "{w}");
+    }
+}
+
+#[test]
+fn the_controls_hide_over_a_playing_picture_and_return_with_the_pointer() {
+    use glass_bench::core::input::{Event, Point};
+    for (w, h, _) in SIZES {
+        let mut app = app_at(w, h);
+        app.show_canned(Canned::gradient(64, 36));
+        let mut m = FixedMeasure::default();
+        app.frame(&[], 1.0, &mut m);
+        app.frame(&[], 1.5, &mut m);
+        assert!(!app.watch.as_ref().unwrap().controls_shown(), "{w}");
+        let at = Point { x: 10.0, y: 10.0 };
+        app.frame(&[Event::PointerMoved(at)], 0.1, &mut m);
+        assert!(app.watch.as_ref().unwrap().controls_shown(), "{w}");
+    }
+}
+
+#[test]
+fn a_missing_stream_keeps_the_way_home_at_every_size() {
+    use zap_glass::screen::logo;
+    for (w, h, _) in SIZES {
+        let mut app = app_at(w, h);
+        app.open(Page::Stream("gone".to_string()));
+        for _ in 0..3 {
+            app.frame(&[], 1.0 / 60.0, &mut FixedMeasure::default());
+        }
+        assert!(rect(&app, logo()).w > 0.0, "{w}");
+    }
+}
+
+#[test]
+fn the_video_corners_are_rounded_only_beside_the_chat() {
+    use glass_bench::Painter;
+    use zap_glass::preview::round_corners;
+    for (w, h, class) in SIZES {
+        let mut app = app_at(w, h);
+        app.show_canned(Canned::gradient(64, 36));
+        let painted = app.paint(w, h, None);
+        let mut corners = Painter::new(w, h);
+        let ink = app.ui.look.theme.ink;
+        round_corners(&mut corners, rect(&app, video_area()), 16.0, ink);
+        let drawn: Vec<String> = painted.items.iter().map(|i| format!("{i:?}")).collect();
+        let rounded = corners
+            .items
+            .iter()
+            .all(|i| drawn.contains(&format!("{i:?}")));
+        assert_eq!(rounded, class.side_nav(), "{w}");
+    }
+}
+
 #[test]
 fn the_size_class_decides_where_the_chat_goes() {
     for (w, h, class) in SIZES {
@@ -99,7 +214,7 @@ fn nothing_sticks_out_sideways_and_controls_do_not_overlap() {
 }
 
 #[test]
-fn the_full_window_video_takes_what_the_controls_leave() {
+fn the_full_window_video_reaches_the_foot_with_the_controls_over_it() {
     use zap_glass::stream_page::controls_id;
     for (w, h, _) in SIZES {
         let mut app = app_at(w, h);
@@ -110,10 +225,15 @@ fn the_full_window_video_takes_what_the_controls_leave() {
         }
         let v = rect(&app, video_area());
         let c = rect(&app, controls_id());
-        assert!(v.h > 0.0 && c.h > 0.0, "{w}: video {v:?} controls {c:?}");
-        assert!(c.y >= v.bottom() - 0.5, "controls under the video at {w}");
-        assert!(c.bottom() <= h + 0.5, "controls inside the window at {w}");
-        assert!(v.bottom() + c.h <= h + 0.5, "{w}");
+        assert!(
+            (v.bottom() - h).abs() < 0.5,
+            "video reaches the foot at {w}: {v:?}"
+        );
+        assert!((c.h - 44.0).abs() < 0.5, "{w}: {c:?}");
+        assert!(
+            (c.bottom() - v.bottom()).abs() < 0.5,
+            "controls at the foot of the video at {w}: {c:?}"
+        );
     }
 }
 

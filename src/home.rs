@@ -11,7 +11,7 @@ use crate::screen::{
     self, FOLLOWING_ROWS, NAV_ENTRIES, Thumb, ThumbLayer, ThumbSource, View, grouped,
 };
 
-const SIDE_MIN_DP: f32 = 1280.0;
+pub(crate) const SIDE_MIN_DP: f32 = 1280.0;
 const MD_DP: f32 = 768.0;
 pub const SM_DP: f32 = 640.0;
 const PANEL_BESIDE_MIN_DP: f32 = 1100.0;
@@ -422,7 +422,7 @@ fn game_id(s: &Stream) -> Option<&str> {
     })
 }
 
-fn game(s: &Stream) -> Option<&'static str> {
+pub(crate) fn game(s: &Stream) -> Option<&'static str> {
     let id = game_id(s)?.strip_prefix("internal:")?;
     category(id).map(|c| c.name)
 }

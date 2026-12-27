@@ -525,7 +525,11 @@ impl Shell {
             .id(root())
             .align_self(Align::Stretch, Align::Stretch)
             .align(Align::Stretch);
-        home::header(t, view);
+        let watching = matches!(&view.page, Page::Stream(id)
+            if view.streams.iter().any(|s| &s.id == id));
+        if desk || !watching {
+            home::header(t, view);
+        }
         t.row().expand().align(Align::Stretch);
         if desk {
             home::side(t, view, pane.thumbs);
@@ -562,30 +566,14 @@ impl Shell {
         } = pane;
         t.col().expand().align(Align::Stretch);
         if let Page::Stream(id) = &view.page {
-            let layout = crate::stream_page::Layout {
-                class,
-                size_dp: view.size_dp,
-                keyboard_dp: view.keyboard_dp,
-                rail_dp: home::side_width(view),
-                avatar_dp: view.theme.avatar_metrics().size,
-            };
             let stream = view.streams.iter().find(|s| &s.id == id);
-            let host = stream
-                .map(|s| view.social.name(&s.host))
-                .unwrap_or_default();
             if stream.is_none() && view.loading {
                 t.col().pad(Space::Md);
                 t.label("Loading stream").dim();
                 t.end();
             } else {
-                crate::stream_page::build(t, &layout, stream, &host, *watch, *chat);
-            }
-            if let Some(s) = stream {
-                thumbs.push(Thumb::new(
-                    crate::stream_page::host_avatar(),
-                    ThumbSource::avatar(view.social.picture(&s.host)),
-                    None,
-                ));
+                let rail = home::side_width(view);
+                crate::stream_page::build(t, view, rail, stream, *watch, *chat);
             }
             t.end();
             return;

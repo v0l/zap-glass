@@ -1,20 +1,51 @@
-use glass_bench::core::SizeClass;
+use glass_bench::core::flow::Inset;
 use glass_bench::widgets::{Align, Id, Space, Tree};
 
+use crate::browse::compact_sats;
 use crate::chat_screen::ChatScreen;
+use crate::home::{game, has_side};
 use crate::model::{Status, Stream};
-use crate::player_state::{Phase, PlayerState};
-use crate::screen::list;
+use crate::player_state::{Phase, PlayerState, Quality};
+use crate::screen::{View, list};
 
 pub const CHAT_WIDTH_DP: f32 = 400.0;
 pub const CHAT_WIDTH_WIDE_DP: f32 = 440.0;
 pub const TAILWIND_2XL_MIN_DP: f32 = 1536.0;
-pub const COMPACT_TITLE_PX: f32 = 18.0;
-pub const COMPACT_TITLE_ROW_DP: f32 = 56.0;
 pub const VIDEO_ASPECT: f32 = 16.0 / 9.0;
 pub const MAX_XL_VIDEO_MAX_H_30_DVH: f32 = 0.30;
 pub const XL_VIDEO_MAX_H_72_DVH: f32 = 0.72;
 pub const XL_P_6_GAP_6_DP: f32 = 24.0;
+const TITLE_VW: f32 = 0.024;
+const TITLE_MIN_PX: f32 = 22.0;
+const TITLE_MAX_PX: f32 = 34.0;
+const SUMMARY_CUT_CHARS: usize = 100;
+const SUMMARY_CUT_LINES: usize = 3;
+const CONTROLS_IDLE_SECS: f32 = 2.0;
+
+const OVER_LINE: Inset = Inset {
+    left: Some(0.0),
+    top: Some(0.0),
+    right: None,
+    bottom: Some(0.0),
+};
+const OVER_TOP: Inset = Inset {
+    left: Some(0.0),
+    top: Some(0.0),
+    right: Some(0.0),
+    bottom: None,
+};
+const OVER_BOTTOM: Inset = Inset {
+    left: Some(0.0),
+    top: None,
+    right: Some(0.0),
+    bottom: Some(0.0),
+};
+const OVER_CORNER: Inset = Inset {
+    left: None,
+    top: None,
+    right: Some(0.0),
+    bottom: Some(44.0),
+};
 
 pub fn video_area() -> Id {
     Id::new("stream-video")
@@ -31,17 +62,26 @@ pub fn volume() -> Id {
 pub fn quality() -> Id {
     Id::new("stream-quality")
 }
+pub fn quality_option(i: usize) -> Id {
+    Id::new("stream-quality-option").index(i as u32)
+}
 pub fn theatre() -> Id {
     Id::new("stream-theatre")
-}
-pub fn back() -> Id {
-    Id::new("stream-back")
 }
 pub fn retry() -> Id {
     Id::new("stream-retry")
 }
 pub fn follow() -> Id {
     Id::new("stream-follow")
+}
+pub fn share() -> Id {
+    Id::new("stream-share")
+}
+pub fn zap() -> Id {
+    Id::new("stream-zap")
+}
+pub fn about() -> Id {
+    Id::new("stream-about")
 }
 pub fn controls_id() -> Id {
     Id::new("stream-controls")
@@ -55,8 +95,11 @@ pub struct Watch {
     pub id: String,
     pub state: PlayerState,
     pub theatre: bool,
+    pub qualities_open: bool,
+    pub summary_open: bool,
     pub canned: bool,
     pub opened: bool,
+    pub idle_secs: f32,
 }
 
 impl Watch {
@@ -65,9 +108,18 @@ impl Watch {
             id: id.to_string(),
             state: PlayerState::default(),
             theatre: false,
+            qualities_open: false,
+            summary_open: false,
             canned: false,
             opened: false,
+            idle_secs: 0.0,
         }
+    }
+
+    pub fn controls_shown(&self) -> bool {
+        self.state.phase != Phase::Playing
+            || self.qualities_open
+            || self.idle_secs < CONTROLS_IDLE_SECS
     }
 }
 
@@ -79,8 +131,8 @@ pub fn chat_width(width_dp: f32) -> f32 {
     }
 }
 
-pub fn video_height(class: SizeClass, size_dp: (f32, f32), rail_dp: f32) -> f32 {
-    if class.side_nav() {
+pub fn video_height(size_dp: (f32, f32), rail_dp: f32) -> f32 {
+    if has_side(size_dp.0) {
         let w = size_dp.0 - rail_dp - chat_width(size_dp.0) - XL_P_6_GAP_6_DP * 3.0;
         (w / VIDEO_ASPECT).min(size_dp.1 * XL_VIDEO_MAX_H_72_DVH)
     } else {
@@ -88,23 +140,11 @@ pub fn video_height(class: SizeClass, size_dp: (f32, f32), rail_dp: f32) -> f32 
     }
 }
 
-pub fn host_avatar() -> Id {
-    Id::new("host-avatar")
-}
-
-pub struct Layout {
-    pub class: SizeClass,
-    pub size_dp: (f32, f32),
-    pub keyboard_dp: Option<f32>,
-    pub rail_dp: f32,
-    pub avatar_dp: f32,
-}
-
 pub fn build(
     t: &mut Tree,
-    l: &Layout,
+    view: &View,
+    rail_dp: f32,
     stream: Option<&Stream>,
-    host: &str,
     watch: Option<&Watch>,
     chat: Option<&ChatScreen>,
 ) {
@@ -116,51 +156,24 @@ pub fn build(
     };
     let default = Watch::new(&s.id);
     let w = watch.unwrap_or(&default);
-    let side = l.class.side_nav() && !w.theatre;
+    let h = video_height(view.size_dp, rail_dp);
     if w.theatre {
-        t.col().expand().gap(Space::Sm).align(Align::Stretch);
-        video(t, None, w);
-        controls(t, w);
+        t.col().expand().align(Align::Stretch);
+        video(t, None, false, s, w);
         t.end();
-        return;
-    }
-    let typing = l.keyboard_dp.filter(|_| !l.class.side_nav());
-    let h = video_height(l.class, l.size_dp, l.rail_dp);
-    if side {
-        t.row()
-            .expand()
-            .pad(Space::Md)
-            .gap(Space::Md)
-            .align(Align::Stretch);
-        t.col().expand().gap(Space::Sm).align(Align::Stretch);
-        video(t, Some(h), w);
-        controls(t, w);
+    } else if has_side(view.size_dp.0) {
+        t.row().part("stream_page").expand().align(Align::Stretch);
+        t.col().part("stream_column").expand().align(Align::Stretch);
+        video(t, Some(h), true, s, w);
         t.scroll(list()).expand();
-        t.col()
-            .gap(Space::Md)
-            .pad_xy(Space::None, Space::Sm)
-            .align(Align::Stretch);
-        info(t, s, host, l.avatar_dp);
+        info(t, view, s, w);
         t.end();
         t.end();
-        t.end();
-        chat_panel(t, chat, Some(chat_width(l.size_dp.0)));
+        chat_panel(t, chat, Some(chat_width(view.size_dp.0)));
         t.end();
     } else {
         t.col().expand().align(Align::Stretch);
-        video(t, Some(h), w);
-        if typing.is_none() {
-            t.col().pad(Space::Sm).align(Align::Stretch);
-            controls(t, w);
-            t.end();
-            t.scroll(list()).h(COMPACT_TITLE_ROW_DP);
-            t.col().pad_xy(Space::Sm, Space::None).align(Align::Stretch);
-            t.label(s.display_title())
-                .text_size(COMPACT_TITLE_PX)
-                .wrap_lines(2);
-            t.end();
-            t.end();
-        }
+        video(t, Some(h), false, s, w);
         t.col().expand().pad(Space::Sm).align(Align::Stretch);
         chat_panel(t, chat, None);
         t.end();
@@ -168,14 +181,23 @@ pub fn build(
     }
 }
 
-fn video(t: &mut Tree, h: Option<f32>, w: &Watch) {
+fn video(t: &mut Tree, h: Option<f32>, rounded: bool, s: &Stream, w: &Watch) {
     match h {
         Some(h) => {
-            t.stack().align(Align::Stretch);
+            let part = if rounded {
+                "stream_player"
+            } else {
+                "stream_player_flush"
+            };
+            t.stack().part(part).align(Align::Stretch).named("player");
             t.custom(video_area(), 0.0, h).w(-1.0);
         }
         None => {
-            t.stack().expand().align(Align::Stretch);
+            t.stack()
+                .part("stream_player_flush")
+                .expand()
+                .align(Align::Stretch)
+                .named("player");
             t.custom(video_area(), 0.0, 0.0).size(-1.0, -1.0);
         }
     }
@@ -197,90 +219,327 @@ fn video(t: &mut Tree, h: Option<f32>, w: &Watch) {
         }
         t.end();
     }
+    let alpha = if w.controls_shown() { 1.0 } else { 0.0 };
+    t.col()
+        .part("stream_player_title")
+        .inset(OVER_TOP)
+        .alpha(alpha)
+        .named("player.title");
+    t.text("stream_player_title_text", s.display_title())
+        .named("player.title.text");
+    t.end();
+    controls(t, w, alpha);
+    if w.qualities_open && !w.state.qualities.is_empty() {
+        quality_menu(t, &w.state);
+    }
     t.end();
 }
 
-fn controls(t: &mut Tree, w: &Watch) {
+fn icon_control(t: &mut Tree, part: &str, id: Id, i: usize, icon: &str) {
+    t.row()
+        .part(part)
+        .id(id)
+        .focusable()
+        .align(Align::Center)
+        .named(&format!("player.control.{i}"));
+    t.svg(&format!("{part}_icon"), icon);
+    t.end();
+}
+
+fn controls(t: &mut Tree, w: &Watch, alpha: f32) {
     let st = &w.state;
-    t.wrap()
-        .id(controls_id())
-        .gap(Space::Sm)
-        .align(Align::Center);
     let playing = matches!(
         st.phase,
         Phase::Playing | Phase::Buffering { .. } | Phase::Opening
     );
-    t.button(play(), if playing { "Pause" } else { "Play" });
-    t.button(mute(), if st.muted { "Unmute" } else { "Mute" });
-    t.slider(
-        volume(),
-        if st.muted { 0.0 } else { st.volume as f32 },
-        0.0,
-        100.0,
-        1.0,
-    )
-    .w(140.0);
-    if !st.qualities.is_empty() {
-        let mut options = vec!["Auto".to_string()];
-        options.extend(st.qualities.iter().map(|q| q.label()));
-        let selected = st
-            .quality
-            .and_then(|i| st.qualities.iter().position(|q| q.index == i))
-            .map_or(0, |p| p + 1);
-        t.segmented_options(quality(), &options, selected);
-    }
-    t.button(
-        theatre(),
-        if w.theatre {
-            "Exit full window"
+    t.row()
+        .part("stream_bar")
+        .id(controls_id())
+        .inset(OVER_BOTTOM)
+        .alpha(alpha)
+        .align(Align::Stretch)
+        .named("player.bar");
+    icon_control(
+        t,
+        "stream_button",
+        play(),
+        0,
+        if playing { "pause" } else { "play" },
+    );
+    t.row()
+        .part("stream_live_edge")
+        .align(Align::Center)
+        .named("player.control.1");
+    t.stack().part("stream_edge_dot");
+    t.end();
+    t.text("stream_edge_text", "LIVE");
+    t.end();
+    t.row()
+        .part("stream_range")
+        .flex(1.0)
+        .align(Align::Center)
+        .named("player.control.2");
+    t.stack().part("stream_track").flex(1.0);
+    t.end();
+    t.stack().part("stream_thumb");
+    t.end();
+    t.end();
+    icon_control(
+        t,
+        "stream_button",
+        mute(),
+        3,
+        if st.muted {
+            "volume-off"
         } else {
-            "Full window"
+            "volume-high"
         },
     );
-    t.button(back(), "Back");
+    let level = if st.muted { 0.0 } else { st.volume as f32 };
+    t.slider(volume(), level, 0.0, 100.0, 1.0)
+        .part("stream_volume")
+        .named("player.control.4");
+    if st.qualities.is_empty() {
+        t.row()
+            .part("stream_rendition_idle")
+            .align(Align::Center)
+            .named("player.control.5");
+        t.svg("stream_button_icon", "rendition");
+        t.end();
+    } else {
+        icon_control(t, "stream_button", quality(), 5, "rendition");
+    }
+    t.row()
+        .part("stream_pip")
+        .align(Align::Center)
+        .named("player.control.6");
+    t.svg("stream_pip_icon", "pip");
+    t.end();
+    icon_control(
+        t,
+        "stream_fullscreen",
+        theatre(),
+        7,
+        if w.theatre {
+            "fullscreen-exit"
+        } else {
+            "fullscreen"
+        },
+    );
+    t.end();
+}
+
+fn quality_menu(t: &mut Tree, st: &PlayerState) {
+    t.col()
+        .part("stream_menu")
+        .inset(OVER_CORNER)
+        .align(Align::Stretch);
+    let chosen = st
+        .quality
+        .and_then(|i| st.qualities.iter().position(|q| q.index == i))
+        .map_or(0, |p| p + 1);
+    let names = std::iter::once("Auto".to_string()).chain(st.qualities.iter().map(Quality::label));
+    for (i, name) in names.enumerate() {
+        t.row()
+            .part("stream_option")
+            .id(quality_option(i))
+            .focusable()
+            .selected(i == chosen)
+            .align(Align::Center);
+        t.text("stream_option_text", &name);
+        t.end();
+    }
     t.end();
 }
 
 fn status_text(s: &Stream) -> &'static str {
     match s.status {
-        Status::Live => "Live",
+        Status::Live => "Live now",
         Status::Planned => "Planned",
         Status::Ended => "Ended",
         Status::Unknown => "Stream",
     }
 }
 
-fn info(t: &mut Tree, s: &Stream, host: &str, avatar_dp: f32) {
-    t.label(s.display_title()).text_size(28.0).wrap_lines(3);
-    t.row().gap(Space::Sm).align(Align::Center);
-    t.badge(status_text(s));
-    if let Some(n) = s.watching.filter(|_| s.status == Status::Live) {
-        t.label(&format!("{n} watching")).dim();
+fn clock(secs: u64) -> String {
+    format!(
+        "{:02}:{:02}:{:02}",
+        secs / 3600,
+        secs % 3600 / 60,
+        secs % 60
+    )
+}
+
+fn meta(t: &mut Tree, view: &View, s: &Stream) {
+    let live = s.status == Status::Live;
+    let mut item = 0;
+    let mut next = || {
+        item += 1;
+        format!("meta.item.{}", item - 1)
+    };
+    t.row()
+        .part("stream_meta")
+        .align(Align::Center)
+        .named("meta");
+    let name = next();
+    t.row()
+        .part("stream_status")
+        .align(Align::Center)
+        .named(&name);
+    if live {
+        t.stack().part("stream_status_dot");
+        t.end();
     }
-    if s.status == Status::Ended {
-        t.label(if s.recording.is_some() {
-            "Recording available"
-        } else {
-            "No recording"
-        })
-        .dim();
+    t.text("stream_status_text", status_text(s))
+        .named(&format!("{name}.text"));
+    t.end();
+    if let Some(n) = s.watching {
+        let name = next();
+        t.row()
+            .part("stream_watching")
+            .align(Align::Center)
+            .named(&name);
+        t.svg("stream_watching_icon", "user");
+        t.text(
+            "stream_watching_text",
+            &format!("{} watching", compact_sats(n)),
+        )
+        .named(&format!("{name}.text"));
+        t.end();
+    }
+    if live {
+        let started = if s.starts == 0 { view.now } else { s.starts };
+        t.text("stream_clock", &clock(view.now.saturating_sub(started)))
+            .named(&next());
+    }
+    if let Some(name) = game(s) {
+        t.text("stream_clock", name).named(&next());
     }
     t.end();
-    t.row().gap(Space::Sm).align(Align::Center);
-    t.custom(host_avatar(), avatar_dp, avatar_dp);
-    t.label(host).wrap_lines(1).expand();
-    t.button(follow(), "Follow").disabled(true);
+}
+
+fn pill(t: &mut Tree, part: &str, id: Id, name: &str, icon: &str, label: &str) {
+    t.row()
+        .part(part)
+        .id(id)
+        .focusable()
+        .align(Align::Center)
+        .named(name);
+    t.svg(&format!("{part}_icon"), icon);
+    t.text(&format!("{part}_text"), label)
+        .named(&format!("{name}.text"));
     t.end();
+}
+
+fn host_row(t: &mut Tree, view: &View, s: &Stream) {
+    t.row().align(Align::Center);
+    t.row().part("stream_owner").flex(1.0).align(Align::Center);
+    t.row()
+        .part("stream_host")
+        .align(Align::Center)
+        .named("host");
+    t.row().part("stream_identity").align(Align::Center);
+    t.picture("stream_host_picture", view.social.picture(&s.host))
+        .named("host.picture");
+    t.text("stream_host_name", &view.social.name(&s.host))
+        .shrinks()
+        .named("host.name");
+    t.end();
+    if view.signed_in && !view.social.follows.contains(&s.host) {
+        pill(t, "stream_follow", follow(), "follow", "plus", "Follow");
+    }
+    t.end();
+    t.end();
+    t.row().part("stream_actions").align(Align::Center);
+    pill(t, "stream_share", share(), "action.0", "share", "Share");
+    let payable = view
+        .social
+        .people
+        .get(&s.host)
+        .is_some_and(|p| p.lud16.is_some());
+    if payable {
+        pill(t, "stream_zap", zap(), "action.1", "zap-filled", "Zap");
+    }
+    t.end();
+    t.end();
+}
+
+fn summary_head(summary: &str) -> &str {
+    let lines = summary
+        .match_indices('\n')
+        .take(SUMMARY_CUT_LINES)
+        .last()
+        .map_or(summary.len(), |(at, _)| at);
+    let chars = summary
+        .char_indices()
+        .nth(SUMMARY_CUT_CHARS)
+        .map_or(summary.len(), |(at, _)| at);
+    &summary[..lines.min(chars)]
+}
+
+fn about_card(t: &mut Tree, s: &Stream, open: bool) {
+    let tags: Vec<&String> = s.tags.iter().filter(|t| !t.contains(':')).collect();
+    if s.summary.is_empty() && tags.is_empty() {
+        return;
+    }
+    let card = t.col().part("stream_about").named("about");
+    let head = summary_head(&s.summary);
+    let cut = head.len() < s.summary.len();
+    if cut {
+        card.id(about()).focusable();
+    }
     if !s.summary.is_empty() {
-        t.label(&s.summary).wrap_lines(8);
-    }
-    if !s.tags.is_empty() {
-        t.wrap().gap(Space::Xs);
-        for tag in s.tags.iter().take(12) {
-            t.badge(&format!("#{tag}"));
+        t.col().named("about.text");
+        if open && cut {
+            t.text("stream_summary_open", &s.summary)
+                .named("about.text.text");
+            t.text("stream_more", "Hide");
+        } else {
+            let lines: Vec<&str> = head.split('\n').collect();
+            for (i, line) in lines.iter().enumerate() {
+                t.stack().part("stream_summary_line");
+                t.row().inset(OVER_LINE);
+                let text = t.text("stream_summary", line);
+                if i == 0 {
+                    text.named("about.text.text");
+                }
+                if cut && i + 1 == lines.len() {
+                    t.text("stream_more", "...more");
+                }
+                t.end();
+                t.end();
+            }
         }
         t.end();
     }
+    t.wrap().part("stream_tags");
+    for (i, tag) in tags.iter().enumerate() {
+        let name = format!("about.tag.{i}");
+        t.row().part("stream_tag").named(&name);
+        t.text("stream_tag_text", tag)
+            .named(&format!("{name}.text"));
+        t.end();
+    }
+    t.end();
+    t.end();
+}
+
+fn title_px(width_dp: f32) -> f32 {
+    let px = (width_dp * TITLE_VW).clamp(TITLE_MIN_PX, TITLE_MAX_PX);
+    (px * 100.0).round() / 100.0
+}
+
+fn info(t: &mut Tree, view: &View, s: &Stream, w: &Watch) {
+    t.col().part("stream_info").align(Align::Stretch);
+    t.col().part("stream_heading").align(Align::Stretch);
+    meta(t, view, s);
+    t.text("stream_title", s.display_title())
+        .text_size(title_px(view.size_dp.0))
+        .named("title");
+    t.end();
+    host_row(t, view, s);
+    about_card(t, s, w.summary_open);
+    t.end();
 }
 
 fn chat_panel(t: &mut Tree, chat: Option<&ChatScreen>, width: Option<f32>) {
