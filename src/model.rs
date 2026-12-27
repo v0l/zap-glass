@@ -261,6 +261,25 @@ pub fn streams_from(events: &[RawEvent]) -> Vec<Stream> {
         .collect()
 }
 
+pub fn show_titled(events: &mut Vec<RawEvent>, title: &str, now: u64) -> Option<String> {
+    events.retain(|e| e.kind != LIVE_EVENT_KIND || e.created_at <= now);
+    let chosen = events
+        .iter()
+        .filter(|e| e.kind == LIVE_EVENT_KIND && first(e, "title") == Some(title))
+        .max_by_key(|e| e.created_at)?
+        .clone();
+    events.retain(|e| {
+        e.kind != LIVE_EVENT_KIND
+            || e.pubkey != chosen.pubkey
+            || first(e, "d") != first(&chosen, "d")
+            || e.created_at <= chosen.created_at
+    });
+    streams_from(events)
+        .into_iter()
+        .find(|s| s.title == title)
+        .map(|s| s.id)
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Sorted {
     pub live: Vec<Stream>,

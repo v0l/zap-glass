@@ -188,17 +188,11 @@ fn dispatch(cli: Cli) -> Result<()> {
                 screen::Page::parse(&name, arg.as_deref())
                     .with_context(|| format!("unknown page {page:?} or a missing argument"))?
             };
-            let events = cli::read_fixtures(&fixture)?;
+            let mut events = cli::read_fixtures(&fixture)?;
             let now = now.unwrap_or_else(|| events.iter().map(|e| e.created_at).max().unwrap_or(0));
-            if let screen::Page::Stream(title) = &mut page
-                && let Some(id) = model::streams_from(&events)
-                    .iter()
-                    .find(|s| s.title == *title)
-                    .map(|s| s.id.clone())
-            {
-                *title = id;
-            } else if matches!(&page, screen::Page::Stream(_)) {
-                anyhow::bail!("no stream with that title");
+            if let screen::Page::Stream(title) = &mut page {
+                *title = model::show_titled(&mut events, title, now)
+                    .context("no stream with that title")?;
             }
             let boxes = rects::rects_from(
                 &events,

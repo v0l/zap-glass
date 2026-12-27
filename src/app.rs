@@ -444,6 +444,9 @@ impl App {
             self.set_streams(s.streams);
             self.set_social(s.social);
         }
+        if matches!(self.shell.page, Page::Stream(_)) {
+            self.view.now = crate::loader::unix_now();
+        }
         if let Some(loader) = &self.loader {
             let s = loader.latest();
             self.view.loading = s.loading(&need);
@@ -468,6 +471,12 @@ impl App {
     }
 
     pub fn frame(&mut self, events: &[Event], dt: f32, meas: &mut dyn Measurer) -> FrameInfo {
+        if let Some(w) = self.watch.as_mut() {
+            let pointed = events
+                .iter()
+                .any(|e| matches!(e, Event::PointerMoved(_) | Event::PointerButton { .. }));
+            w.idle_secs = if pointed { 0.0 } else { w.idle_secs + dt };
+        }
         let events = self.take_suggestion_keys(events);
         let events = &self.take_in_page_back(events);
         let class = self.class();
@@ -785,19 +794,28 @@ impl App {
                 sends.push(PlayEvent::SetVolume(v));
             }
         }
-        if r.changed(stream_page::quality()) {
-            let i = r.index(stream_page::quality()) as usize;
+        if r.clicked(stream_page::retry()) {
+            sends.push(PlayEvent::Retry);
+        }
+        let theatre = r.clicked(stream_page::theatre());
+        let menu = r.clicked(stream_page::quality());
+        let summary = r.clicked(stream_page::about());
+        let listed = self
+            .watch
+            .as_ref()
+            .map_or(0, |w| w.state.qualities.len() + 1);
+        let chosen = (0..listed).find(|i| r.clicked(stream_page::quality_option(*i)));
+        if let Some(i) = chosen {
             let q = i
                 .checked_sub(1)
                 .and_then(|p| self.watch.as_ref().unwrap().state.qualities.get(p))
                 .map(|q| q.index);
             sends.push(PlayEvent::SelectQuality(q));
         }
-        if r.clicked(stream_page::retry()) {
-            sends.push(PlayEvent::Retry);
+        if r.clicked(stream_page::zap()) {
+            self.chat.zap.open = true;
+            self.chat.zap.state = chat_screen::ZapState::Choose;
         }
-        let theatre = r.clicked(stream_page::theatre());
-        let back = r.clicked(stream_page::back());
         for e in sends {
             let pause = matches!(e, PlayEvent::Pause);
             let play = matches!(e, PlayEvent::Play);
@@ -808,16 +826,10 @@ impl App {
                 p.set_paused(pause);
             }
         }
-        if let Some(w) = self.watch.as_mut()
-            && theatre
-        {
-            w.theatre = !w.theatre;
-        }
-        if back {
-            if self.nav.pop() {
-                self.show_previous();
-            }
-            return;
+        if let Some(w) = self.watch.as_mut() {
+            w.theatre ^= theatre;
+            w.summary_open ^= summary;
+            w.qualities_open = (w.qualities_open ^ menu) && chosen.is_none();
         }
         let stream = self.view.streams.iter().find(|s| s.id == id);
         let awaited = stream.is_none() && self.view.loading;
@@ -868,8 +880,16 @@ impl App {
             return;
         }
         let px = Rect::new(area.x * k, area.y * k, area.w * k, area.h * k);
-        let radius = self.ui.look.theme.radii.card * k;
-        p.fill(px, radius, Color::new(0.0, 0.0, 0.0, 1.0));
+        p.fill(px, self.video_radius() * k, Color::new(0.0, 0.0, 0.0, 1.0));
+    }
+
+    fn video_radius(&self) -> f32 {
+        let theatre = self.watch.as_ref().is_some_and(|w| w.theatre);
+        if theatre || !crate::home::has_side(self.view.size_dp.0) {
+            return 0.0;
+        }
+        let part = self.ui.look.theme.parts.get("stream_player");
+        part.and_then(|p| p.radius).unwrap_or(0.0)
     }
 
     fn paint_video(&mut self, p: &mut Painter, r: Option<&mut Renderer>) {
@@ -880,6 +900,7 @@ impl App {
             return;
         }
         let px = Rect::new(area.x * k, area.y * k, area.w * k, area.h * k);
+        let radius = self.video_radius() * k;
         let Some(rend) = r else { return };
         if w.canned
             && let Some(c) = &self.canned
@@ -902,7 +923,7 @@ impl App {
                     id,
                     size,
                     at,
-                    0.0,
+                    radius,
                     (0.5, 0.5),
                     Color::new(1.0, 1.0, 1.0, 1.0),
                 );
@@ -969,14 +990,14 @@ impl App {
         p.push_clip(self.clip_px(stream_page::video_area()));
         self.paint_video_backdrop(&mut p);
         p.pop_clip();
+        p.push_clip(self.clip_px(stream_page::video_area()));
+        self.paint_video(&mut p, r.as_deref_mut());
+        p.pop_clip();
         self.ui.paint_ops();
         let split = self.ui.dialog_op.unwrap_or(self.ui.ops.len());
         self.replay(&mut p, r.as_deref_mut(), 0..split);
         self.paint_thumbs(&mut p, r.as_deref_mut(), false);
         self.paint_chat_images(&mut p, r.as_deref_mut(), false);
-        p.push_clip(self.clip_px(stream_page::video_area()));
-        self.paint_video(&mut p, r.as_deref_mut());
-        p.pop_clip();
         self.paint_qr(&mut p, false);
         self.replay(&mut p, r.as_deref_mut(), split..self.ui.ops.len());
         self.paint_thumbs(&mut p, r.as_deref_mut(), true);

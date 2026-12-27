@@ -37,7 +37,38 @@ const DISPLAY_FACES: [(f32, &[u8]); 8] = [
     (52.0, asset!("fonts", "Bricolage-52-800", "ttf")),
 ];
 
-const ICONS: [(&str, SvgColor, &[u8]); 11] = [
+const ICONS: [(&str, SvgColor, &[u8]); 22] = [
+    ("play", SvgColor::Mono, asset!("icons", "play", "svg")),
+    ("pause", SvgColor::Mono, asset!("icons", "pause", "svg")),
+    (
+        "volume-off",
+        SvgColor::Mono,
+        asset!("icons", "volume-off", "svg"),
+    ),
+    (
+        "volume-high",
+        SvgColor::Mono,
+        asset!("icons", "volume-high", "svg"),
+    ),
+    (
+        "rendition",
+        SvgColor::Mono,
+        asset!("icons", "rendition", "svg"),
+    ),
+    ("pip", SvgColor::Mono, asset!("icons", "pip", "svg")),
+    (
+        "fullscreen",
+        SvgColor::Mono,
+        asset!("icons", "fullscreen", "svg"),
+    ),
+    (
+        "fullscreen-exit",
+        SvgColor::Mono,
+        asset!("icons", "fullscreen-exit", "svg"),
+    ),
+    ("user", SvgColor::Mono, asset!("icons", "user", "svg")),
+    ("share", SvgColor::Mono, asset!("icons", "share", "svg")),
+    ("plus", SvgColor::Mono, asset!("icons", "plus", "svg")),
     ("logo", SvgColor::Mono, asset!("icons", "logo", "svg")),
     ("flag-us", SvgColor::Own, asset!("icons", "flag-us", "svg")),
     ("signal", SvgColor::Mono, asset!("icons", "signal", "svg")),
