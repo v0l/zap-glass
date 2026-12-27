@@ -15,6 +15,7 @@ mod desktop {
     use lumina_video_core::frame_queue::{AudioThread, VideoTimeline};
     use lumina_video_core::gpu_video::{ColorParams, VideoRenderer, VideoTexture};
     use lumina_video_core::hls_open::live_target_duration_secs;
+    use lumina_video_core::media_backend::REQUEST_DEADLINE;
     use lumina_video_core::media_info::{AspectMode, Variant, fetch_variants, place_video};
     use lumina_video_core::packet_player::stall_bound;
     use lumina_video_core::player::CorePlayer;
@@ -374,6 +375,15 @@ mod desktop {
                 return;
             };
             if !core.check_init_complete() {
+                if self.started.elapsed() >= REQUEST_DEADLINE {
+                    let reason = format!(
+                        "stream did not open within {} s",
+                        REQUEST_DEADLINE.as_secs()
+                    );
+                    tracing::error!(host = %self.host, %reason, "stream open failed");
+                    self.close();
+                    out.push(Event::Failed(reason));
+                }
                 return;
             }
             self.opening = false;
@@ -510,6 +520,33 @@ mod desktop {
     impl Drop for LuminaPlayer {
         fn drop(&mut self) {
             self.close();
+        }
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+
+        #[test]
+        fn an_open_that_never_finishes_fails_at_the_request_deadline() {
+            let server = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+            let url = format!("http://{}/live.m3u8", server.local_addr().unwrap());
+            let (gpu, _) = crate::gpu::open(true).unwrap();
+            let mut player = LuminaPlayer::new(gpu).unwrap();
+            player.set_null_audio(true);
+            player.open(&url, None);
+            assert!(player.tick().is_empty());
+            assert!(player.needs_tick());
+
+            player.started -= REQUEST_DEADLINE;
+            let events = player.tick();
+
+            assert!(
+                events.iter().any(|e| matches!(e, Event::Failed(_))),
+                "{events:?}"
+            );
+            assert!(player.core.is_none());
+            assert!(!player.opening);
         }
     }
 }
