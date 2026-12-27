@@ -6,6 +6,8 @@ export type Spec = {
   groups?: Record<string, [string, Record<string, string>]>;
   neutral?: string[];
   keepLive?: boolean;
+  keepAll?: boolean;
+  plain?: boolean;
   keepZapped?: boolean;
 };
 
@@ -160,6 +162,8 @@ export const PAGES: Record<string, Spec> = {
   tag: { path: "/t/bitcoin", parts: { title: "main h1", "title.hash": "main h1 > span" }, groups: { card: streamCard } },
   search: {
     path: "/search/bitcoin",
+    keepAll: true,
+    plain: true,
     parts: { title: "main h1", "title.term": "main h1 > span", section: "main h2" },
     groups: { card: streamCard },
   },

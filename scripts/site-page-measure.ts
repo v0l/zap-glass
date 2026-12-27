@@ -46,14 +46,32 @@ function latest(events: any[]): any[] {
 
 const address = (e: any) => `${e.kind}:${e.pubkey}:${e.tags.find((t: string[]) => t[0] === "d")?.[1] ?? ""}`;
 
-function shownEvents(seen: any[], body: string, keepLive = false, keepZapped = false): any[] {
-  const events = latest(seen);
+const PICTOGRAPHS = /\p{Extended_Pictographic}\uFE0F?\s*/gu;
+
+const unpictured = (e: any) => ({
+  ...e,
+  tags: e.tags.map((t: string[]) => (t[0] === "title" ? [t[0], t[1].replace(PICTOGRAPHS, "")] : t)),
+});
+
+async function unpicture(page: Page) {
+  await page.evaluate(source => {
+    const pictographs = new RegExp(source, "gu");
+    const walker = document.createTreeWalker(document.querySelector("main")!, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const text = walker.currentNode.textContent!;
+      if (text.search(pictographs) >= 0) walker.currentNode.textContent = text.replace(pictographs, "");
+    }
+  }, PICTOGRAPHS.source);
+}
+
+function shownEvents(seen: any[], body: string, spec: Spec): any[] {
+  const events = latest(seen).map(e => (spec.plain ? unpictured(e) : e));
   const zapped = new Set(events.filter(e => e.kind === 9735).map(e => e.tags.find((t: string[]) => t[0] === "a")?.[1]));
   const text = (e: any) => [e.tags.find((t: string[]) => t[0] === "title")?.[1], e.content].filter(Boolean);
   const counts = new Map<number, number>();
   const kept = events.filter(e => {
     if (e.kind === 0 || !KEPT_KINDS.includes(e.kind)) return false;
-    if ((keepLive && isLive(e)) || (keepZapped && e.kind === 30311 && zapped.has(address(e)))) return true;
+    if ((spec.keepLive && isLive(e)) || (spec.keepZapped && e.kind === 30311 && zapped.has(address(e)))) return true;
     const shown = [1311, 9041, 9735].includes(e.kind) || text(e).some(s => body.includes(s.slice(0, 24)));
     if (!shown || (!UNCAPPED.includes(e.kind) && (counts.get(e.kind) ?? 0) >= PER_KIND)) return false;
     counts.set(e.kind, (counts.get(e.kind) ?? 0) + 1);
@@ -133,6 +151,7 @@ async function measurePage(browser: Browser, out: string, name: string, spec: Sp
       await page.locator(c).first().click({ timeout: 5000 }).catch(() => console.log(name, `${w}x${h}`, "no click", c));
       await page.waitForTimeout(1500);
     }
+    if (spec.plain) await unpicture(page);
     if (spec.neutral) neutralised = Math.max(neutralised, await neutralise(page, spec.neutral));
     const boxes = await page.evaluate(
       ({ parts, groups }) => {
@@ -163,13 +182,14 @@ async function measurePage(browser: Browser, out: string, name: string, spec: Sp
     );
     sizes[`${w}x${h}`] = boxes;
     texts.push(...Object.values(boxes).map((b: any) => b.text ?? ""));
+    if (spec.keepAll) texts.push(await page.locator("main").innerText());
     await page.screenshot({ path: `${out}/shots/${name}-${w}x${h}.png` });
     console.log(name, `${w}x${h}`, Object.keys(boxes).length);
   }
   const now = Math.floor(Date.now() / 1000);
   await Bun.write(`${out}/${name}.json`, JSON.stringify({ url, now, viewer: who?.viewer, sizes }, null, 1) + "\n");
   const shown = !spec.neutral
-    ? shownEvents([...events.values()], texts.join("\n"), spec.keepLive, spec.keepZapped)
+    ? shownEvents([...events.values()], texts.join("\n"), spec)
     : name in VIDEO_KIND
       ? videoEvents(VIDEO_KIND[name], neutralised)
       : chatEvents(url, neutralised);

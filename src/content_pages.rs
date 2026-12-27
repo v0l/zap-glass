@@ -344,7 +344,7 @@ impl Shell {
         Heading::fluid(view.size_dp.0, 24.0, 0.026, 34.0, 1.25).row(
             t,
             &[
-                ("title.rest", "page_title_text", "Results for "),
+                ("title.rest", "page_title_text", "Results for \u{200b}"),
                 ("title.term", "page_title_hash", term),
             ],
         );

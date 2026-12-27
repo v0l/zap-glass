@@ -1,6 +1,6 @@
 {
  "url": "https://zap.stream/search/bitcoin",
- "now": 1798414762,
+ "now": 1798415065,
  "sizes": {
   "1280x800": {
    "title": {
@@ -28,7 +28,7 @@
    "section.0": {
     "rect": [
      240,
-     711.3,
+     735.1,
      1008,
      41.3
     ],
@@ -39,7 +39,7 @@
    "section.1": {
     "rect": [
      240,
-     2812.1,
+     2835.8,
      1008,
      41.3
     ],
@@ -113,7 +113,7 @@
      322.7,
      243
     ],
-    "text": "2 watching\nNoderunners Radio\njukebox",
+    "text": "4 watching\nNoderunners Radio\njukebox",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
@@ -124,7 +124,7 @@
      322.7,
      181.5
     ],
-    "text": "2 watching",
+    "text": "4 watching",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)",
     "bg": "rgb(22, 20, 27)",
@@ -134,10 +134,10 @@
     "rect": [
      592.7,
      159.6,
-     95.3,
+     96.1,
      23.5
     ],
-    "text": "2 watching",
+    "text": "4 watching",
     "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
     "color": "rgb(242, 238, 232)",
     "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
@@ -170,9 +170,9 @@
      925.3,
      149.6,
      322.7,
-     266.7
+     243
     ],
-    "text": "2 watching\n⚡ Lightning Goats ⚡ Live Goat Feeder\nLightningGoats",
+    "text": "2 watching\nLightning Goats Live Goat Feeder\nLightningGoats",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
@@ -206,18 +206,18 @@
     "rect": [
      925.3,
      343.1,
-     322.7,
-     47.5
+     292.4,
+     23.8
     ],
-    "text": "⚡ Lightning Goats ⚡ Live Goat Feeder",
+    "text": "Lightning Goats Live Goat Feeder",
     "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
     "color": "rgb(242, 238, 232)"
    },
    "card.2.host": {
     "rect": [
      925.3,
-     394.6,
-     322.7,
+     370.8,
+     292.4,
      21.8
     ],
     "text": "LightningGoats",
@@ -229,9 +229,9 @@
      240,
      444.3,
      322.7,
-     243
+     266.7
     ],
-    "text": "Live\nBTCRadio - 24/7 Bitcoin Podcasts\nBootstrapBandit",
+    "text": "2 watching\nBlockfill: the weekly highscore chase in the browser\ntwentyonesports",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
@@ -242,7 +242,7 @@
      322.7,
      181.5
     ],
-    "text": "Live",
+    "text": "2 watching",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)",
     "bg": "rgb(22, 20, 27)",
@@ -251,6 +251,65 @@
    "card.3.status": {
     "rect": [
      250,
+     454.3,
+     95.3,
+     23.5
+    ],
+    "text": "2 watching",
+    "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
+    "radius": "6px"
+   },
+   "card.3.title": {
+    "rect": [
+     240,
+     637.8,
+     322.7,
+     47.5
+    ],
+    "text": "Blockfill: the weekly highscore chase in the browser",
+    "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.3.host": {
+    "rect": [
+     240,
+     689.3,
+     322.7,
+     21.8
+    ],
+    "text": "twentyonesports",
+    "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.4": {
+    "rect": [
+     582.7,
+     444.3,
+     322.7,
+     243
+    ],
+    "text": "Live\nBTCRadio - 24/7 Bitcoin Podcasts\nBootstrapBandit",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.4.thumb": {
+    "rect": [
+     582.7,
+     444.3,
+     322.7,
+     181.5
+    ],
+    "text": "Live",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "card.4.status": {
+    "rect": [
+     592.7,
      454.3,
      53.8,
      23.5
@@ -261,9 +320,9 @@
     "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
     "radius": "6px"
    },
-   "card.3.title": {
+   "card.4.title": {
     "rect": [
-     240,
+     582.7,
      637.8,
      294.1,
      23.8
@@ -272,9 +331,9 @@
     "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
     "color": "rgb(242, 238, 232)"
    },
-   "card.3.host": {
+   "card.4.host": {
     "rect": [
-     240,
+     582.7,
      665.6,
      294.1,
      21.8
@@ -283,10 +342,10 @@
     "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
-   "card.4": {
+   "card.5": {
     "rect": [
      240,
-     776.6,
+     800.4,
      322.7,
      266.7
     ],
@@ -294,54 +353,10 @@
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
-   "card.4.thumb": {
-    "rect": [
-     240,
-     776.6,
-     322.7,
-     181.5
-    ],
-    "color": "rgb(242, 238, 232)",
-    "bg": "rgb(22, 20, 27)",
-    "radius": "12px"
-   },
-   "card.4.title": {
-    "rect": [
-     240,
-     970.1,
-     322.7,
-     47.5
-    ],
-    "text": "Bitcoin-Jahresrückblick: Warum 2027 trotzdem gut wird!",
-    "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
-    "color": "rgb(242, 238, 232)"
-   },
-   "card.4.host": {
-    "rect": [
-     240,
-     1021.6,
-     322.7,
-     21.8
-    ],
-    "text": "npub1u9f9utp",
-    "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
-    "color": "rgb(242, 238, 232)"
-   },
-   "card.5": {
-    "rect": [
-     582.7,
-     776.6,
-     322.7,
-     266.8
-    ],
-    "text": "Schlag mich beim größten Bitcoin-Sport-Event 2027!\nnpub1u9f9utp",
-    "font": "\"Instrument Sans\" 16px/24px 400 normal",
-    "color": "rgb(242, 238, 232)"
-   },
    "card.5.thumb": {
     "rect": [
-     582.7,
-     776.6,
+     240,
+     800.4,
      322.7,
      181.5
     ],
@@ -351,19 +366,19 @@
    },
    "card.5.title": {
     "rect": [
-     582.7,
-     970.1,
+     240,
+     993.8,
      322.7,
      47.5
     ],
-    "text": "Schlag mich beim größten Bitcoin-Sport-Event 2027!",
+    "text": "Bitcoin-Jahresrückblick: Warum 2027 trotzdem gut wird!",
     "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
     "color": "rgb(242, 238, 232)"
    },
    "card.5.host": {
     "rect": [
-     582.7,
-     1021.6,
+     240,
+     1045.3,
      322.7,
      21.8
     ],
@@ -373,19 +388,19 @@
    },
    "card.6": {
     "rect": [
-     925.3,
-     776.6,
+     582.7,
+     800.4,
      322.7,
-     266.7
+     266.8
     ],
-    "text": "Le chiavi Bitcoin su un adesivo NFC da 20 centesimi\nAlanbimbati",
+    "text": "Schlag mich beim größten Bitcoin-Sport-Event 2027!\nnpub1u9f9utp",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
    "card.6.thumb": {
     "rect": [
-     925.3,
-     776.6,
+     582.7,
+     800.4,
      322.7,
      181.5
     ],
@@ -395,41 +410,41 @@
    },
    "card.6.title": {
     "rect": [
-     925.3,
-     970.1,
+     582.7,
+     993.9,
      322.7,
      47.5
     ],
-    "text": "Le chiavi Bitcoin su un adesivo NFC da 20 centesimi",
+    "text": "Schlag mich beim größten Bitcoin-Sport-Event 2027!",
     "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
     "color": "rgb(242, 238, 232)"
    },
    "card.6.host": {
     "rect": [
-     925.3,
-     1021.6,
+     582.7,
+     1045.4,
      322.7,
      21.8
     ],
-    "text": "Alanbimbati",
+    "text": "npub1u9f9utp",
     "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
    "card.7": {
     "rect": [
-     240,
-     1071.4,
+     925.3,
+     800.4,
      322.7,
      266.7
     ],
-    "text": "Bitcoin Knots vs Bitcoin Core Summarized (Danger)\nnpub1ze8ulg3",
+    "text": "Le chiavi Bitcoin su un adesivo NFC da 20 centesimi\nAlanbimbati",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
    "card.7.thumb": {
     "rect": [
-     240,
-     1071.4,
+     925.3,
+     800.4,
      322.7,
      181.5
     ],
@@ -439,23 +454,23 @@
    },
    "card.7.title": {
     "rect": [
-     240,
-     1264.8,
+     925.3,
+     993.8,
      322.7,
      47.5
     ],
-    "text": "Bitcoin Knots vs Bitcoin Core Summarized (Danger)",
+    "text": "Le chiavi Bitcoin su un adesivo NFC da 20 centesimi",
     "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
     "color": "rgb(242, 238, 232)"
    },
    "card.7.host": {
     "rect": [
-     240,
-     1316.3,
+     925.3,
+     1045.3,
      322.7,
      21.8
     ],
-    "text": "npub1ze8ulg3",
+    "text": "Alanbimbati",
     "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
     "color": "rgb(242, 238, 232)"
    }
@@ -571,7 +586,7 @@
      283.2,
      220.8
     ],
-    "text": "2 watching\nNoderunners Radio\njukebox",
+    "text": "4 watching\nNoderunners Radio\njukebox",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
@@ -582,7 +597,7 @@
      283.2,
      159.3
     ],
-    "text": "2 watching",
+    "text": "4 watching",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)",
     "bg": "rgb(22, 20, 27)",
@@ -592,10 +607,10 @@
     "rect": [
      553.2,
      160.5,
-     95.3,
+     96.1,
      23.5
     ],
-    "text": "2 watching",
+    "text": "4 watching",
     "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
     "color": "rgb(242, 238, 232)",
     "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
@@ -630,7 +645,7 @@
      283.2,
      244.5
     ],
-    "text": "2 watching\n⚡ Lightning Goats ⚡ Live Goat Feeder\nLightningGoats",
+    "text": "2 watching\nLightning Goats Live Goat Feeder\nLightningGoats",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
@@ -667,7 +682,7 @@
      283.2,
      47.5
     ],
-    "text": "⚡ Lightning Goats ⚡ Live Goat Feeder",
+    "text": "Lightning Goats Live Goat Feeder",
     "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
     "color": "rgb(242, 238, 232)"
    },
@@ -689,7 +704,7 @@
      283.2,
      244.5
     ],
-    "text": "Live\nBTCRadio - 24/7 Bitcoin Podcasts\nBootstrapBandit",
+    "text": "2 watching\nBlockfill: the weekly highscore chase in the browser\ntwentyonesports",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
@@ -700,7 +715,7 @@
      283.2,
      159.3
     ],
-    "text": "Live",
+    "text": "2 watching",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)",
     "bg": "rgb(22, 20, 27)",
@@ -710,10 +725,10 @@
     "rect": [
      1159.6,
      160.5,
-     53.8,
+     95.3,
      23.5
     ],
-    "text": "Live",
+    "text": "2 watching",
     "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
     "color": "rgb(242, 238, 232)",
     "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
@@ -726,7 +741,7 @@
      283.2,
      47.5
     ],
-    "text": "BTCRadio - 24/7 Bitcoin Podcasts",
+    "text": "Blockfill: the weekly highscore chase in the browser",
     "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
     "color": "rgb(242, 238, 232)"
    },
@@ -737,11 +752,70 @@
      283.2,
      21.8
     ],
-    "text": "BootstrapBandit",
+    "text": "twentyonesports",
     "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
    "card.4": {
+    "rect": [
+     1452.8,
+     150.5,
+     283.2,
+     244.5
+    ],
+    "text": "Live\nBTCRadio - 24/7 Bitcoin Podcasts\nBootstrapBandit",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.4.thumb": {
+    "rect": [
+     1452.8,
+     150.5,
+     283.2,
+     159.3
+    ],
+    "text": "Live",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "card.4.status": {
+    "rect": [
+     1462.8,
+     160.5,
+     53.8,
+     23.5
+    ],
+    "text": "Live",
+    "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
+    "radius": "6px"
+   },
+   "card.4.title": {
+    "rect": [
+     1452.8,
+     321.8,
+     283.2,
+     47.5
+    ],
+    "text": "BTCRadio - 24/7 Bitcoin Podcasts",
+    "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.4.host": {
+    "rect": [
+     1452.8,
+     373.3,
+     283.2,
+     21.8
+    ],
+    "text": "BootstrapBandit",
+    "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.5": {
     "rect": [
      240,
      484.3,
@@ -752,53 +826,9 @@
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
-   "card.4.thumb": {
-    "rect": [
-     240,
-     484.3,
-     283.2,
-     159.3
-    ],
-    "color": "rgb(242, 238, 232)",
-    "bg": "rgb(22, 20, 27)",
-    "radius": "12px"
-   },
-   "card.4.title": {
-    "rect": [
-     240,
-     655.6,
-     283.2,
-     47.5
-    ],
-    "text": "Bitcoin-Jahresrückblick: Warum 2027 trotzdem gut wird!",
-    "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
-    "color": "rgb(242, 238, 232)"
-   },
-   "card.4.host": {
-    "rect": [
-     240,
-     707.1,
-     283.2,
-     21.8
-    ],
-    "text": "npub1u9f9utp",
-    "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
-    "color": "rgb(242, 238, 232)"
-   },
-   "card.5": {
-    "rect": [
-     543.2,
-     484.3,
-     283.2,
-     244.5
-    ],
-    "text": "Schlag mich beim größten Bitcoin-Sport-Event 2027!\nnpub1u9f9utp",
-    "font": "\"Instrument Sans\" 16px/24px 400 normal",
-    "color": "rgb(242, 238, 232)"
-   },
    "card.5.thumb": {
     "rect": [
-     543.2,
+     240,
      484.3,
      283.2,
      159.3
@@ -809,18 +839,18 @@
    },
    "card.5.title": {
     "rect": [
-     543.2,
+     240,
      655.6,
      283.2,
      47.5
     ],
-    "text": "Schlag mich beim größten Bitcoin-Sport-Event 2027!",
+    "text": "Bitcoin-Jahresrückblick: Warum 2027 trotzdem gut wird!",
     "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
     "color": "rgb(242, 238, 232)"
    },
    "card.5.host": {
     "rect": [
-     543.2,
+     240,
      707.1,
      283.2,
      21.8
@@ -831,18 +861,18 @@
    },
    "card.6": {
     "rect": [
-     846.4,
+     543.2,
      484.3,
      283.2,
      244.5
     ],
-    "text": "Le chiavi Bitcoin su un adesivo NFC da 20 centesimi\nAlanbimbati",
+    "text": "Schlag mich beim größten Bitcoin-Sport-Event 2027!\nnpub1u9f9utp",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
    "card.6.thumb": {
     "rect": [
-     846.4,
+     543.2,
      484.3,
      283.2,
      159.3
@@ -853,40 +883,40 @@
    },
    "card.6.title": {
     "rect": [
-     846.4,
+     543.2,
      655.6,
      283.2,
      47.5
     ],
-    "text": "Le chiavi Bitcoin su un adesivo NFC da 20 centesimi",
+    "text": "Schlag mich beim größten Bitcoin-Sport-Event 2027!",
     "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
     "color": "rgb(242, 238, 232)"
    },
    "card.6.host": {
     "rect": [
-     846.4,
+     543.2,
      707.1,
      283.2,
      21.8
     ],
-    "text": "Alanbimbati",
+    "text": "npub1u9f9utp",
     "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
    "card.7": {
     "rect": [
-     1149.6,
+     846.4,
      484.3,
      283.2,
      244.5
     ],
-    "text": "Bitcoin Knots vs Bitcoin Core Summarized (Danger)\nnpub1ze8ulg3",
+    "text": "Le chiavi Bitcoin su un adesivo NFC da 20 centesimi\nAlanbimbati",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
    "card.7.thumb": {
     "rect": [
-     1149.6,
+     846.4,
      484.3,
      283.2,
      159.3
@@ -897,23 +927,23 @@
    },
    "card.7.title": {
     "rect": [
-     1149.6,
+     846.4,
      655.6,
      283.2,
      47.5
     ],
-    "text": "Bitcoin Knots vs Bitcoin Core Summarized (Danger)",
+    "text": "Le chiavi Bitcoin su un adesivo NFC da 20 centesimi",
     "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
     "color": "rgb(242, 238, 232)"
    },
    "card.7.host": {
     "rect": [
-     1149.6,
+     846.4,
      707.1,
      283.2,
      21.8
     ],
-    "text": "npub1ze8ulg3",
+    "text": "Alanbimbati",
     "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
     "color": "rgb(242, 238, 232)"
    }
@@ -944,7 +974,7 @@
    "section.0": {
     "rect": [
      16,
-     1430.8,
+     1757.8,
      380,
      41.3
     ],
@@ -955,7 +985,7 @@
    "section.1": {
     "rect": [
      16,
-     8145.3,
+     8472.3,
      380,
      41.3
     ],
@@ -1029,7 +1059,7 @@
      380,
      275.3
     ],
-    "text": "2 watching\nNoderunners Radio\njukebox",
+    "text": "4 watching\nNoderunners Radio\njukebox",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
@@ -1040,7 +1070,7 @@
      380,
      213.8
     ],
-    "text": "2 watching",
+    "text": "4 watching",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)",
     "bg": "rgb(22, 20, 27)",
@@ -1050,10 +1080,10 @@
     "rect": [
      26,
      535,
-     95.3,
+     96.1,
      23.5
     ],
-    "text": "2 watching",
+    "text": "4 watching",
     "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
     "color": "rgb(242, 238, 232)",
     "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
@@ -1088,7 +1118,7 @@
      380,
      275.3
     ],
-    "text": "2 watching\n⚡ Lightning Goats ⚡ Live Goat Feeder\nLightningGoats",
+    "text": "2 watching\nLightning Goats Live Goat Feeder\nLightningGoats",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
@@ -1122,10 +1152,10 @@
     "rect": [
      16,
      1054,
-     326.7,
+     292.4,
      23.8
     ],
-    "text": "⚡ Lightning Goats ⚡ Live Goat Feeder",
+    "text": "Lightning Goats Live Goat Feeder",
     "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
     "color": "rgb(242, 238, 232)"
    },
@@ -1133,7 +1163,7 @@
     "rect": [
      16,
      1081.8,
-     326.7,
+     292.4,
      21.8
     ],
     "text": "LightningGoats",
@@ -1145,9 +1175,9 @@
      16,
      1131.5,
      380,
-     275.3
+     299
     ],
-    "text": "Live\nBTCRadio - 24/7 Bitcoin Podcasts\nBootstrapBandit",
+    "text": "2 watching\nBlockfill: the weekly highscore chase in the browser\ntwentyonesports",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
@@ -1158,7 +1188,7 @@
      380,
      213.8
     ],
-    "text": "Live",
+    "text": "2 watching",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)",
     "bg": "rgb(22, 20, 27)",
@@ -1168,10 +1198,10 @@
     "rect": [
      26,
      1141.5,
-     53.8,
+     95.3,
      23.5
     ],
-    "text": "Live",
+    "text": "2 watching",
     "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
     "color": "rgb(242, 238, 232)",
     "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
@@ -1181,6 +1211,65 @@
     "rect": [
      16,
      1357.3,
+     380,
+     47.5
+    ],
+    "text": "Blockfill: the weekly highscore chase in the browser",
+    "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.3.host": {
+    "rect": [
+     16,
+     1408.8,
+     380,
+     21.8
+    ],
+    "text": "twentyonesports",
+    "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.4": {
+    "rect": [
+     16,
+     1458.5,
+     380,
+     275.3
+    ],
+    "text": "Live\nBTCRadio - 24/7 Bitcoin Podcasts\nBootstrapBandit",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.4.thumb": {
+    "rect": [
+     16,
+     1458.5,
+     380,
+     213.8
+    ],
+    "text": "Live",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "card.4.status": {
+    "rect": [
+     26,
+     1468.5,
+     53.8,
+     23.5
+    ],
+    "text": "Live",
+    "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
+    "radius": "6px"
+   },
+   "card.4.title": {
+    "rect": [
+     16,
+     1684.3,
      294.1,
      23.8
     ],
@@ -1188,58 +1277,14 @@
     "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
     "color": "rgb(242, 238, 232)"
    },
-   "card.3.host": {
+   "card.4.host": {
     "rect": [
      16,
-     1385,
+     1712,
      294.1,
      21.8
     ],
     "text": "BootstrapBandit",
-    "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
-    "color": "rgb(242, 238, 232)"
-   },
-   "card.4": {
-    "rect": [
-     16,
-     1496,
-     380,
-     299
-    ],
-    "text": "Bitcoin-Jahresrückblick: Warum 2027 trotzdem gut wird!\nnpub1u9f9utp",
-    "font": "\"Instrument Sans\" 16px/24px 400 normal",
-    "color": "rgb(242, 238, 232)"
-   },
-   "card.4.thumb": {
-    "rect": [
-     16,
-     1496,
-     380,
-     213.8
-    ],
-    "color": "rgb(242, 238, 232)",
-    "bg": "rgb(22, 20, 27)",
-    "radius": "12px"
-   },
-   "card.4.title": {
-    "rect": [
-     16,
-     1721.8,
-     380,
-     47.5
-    ],
-    "text": "Bitcoin-Jahresrückblick: Warum 2027 trotzdem gut wird!",
-    "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
-    "color": "rgb(242, 238, 232)"
-   },
-   "card.4.host": {
-    "rect": [
-     16,
-     1773.3,
-     380,
-     21.8
-    ],
-    "text": "npub1u9f9utp",
     "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
@@ -1250,7 +1295,7 @@
      380,
      299
     ],
-    "text": "Schlag mich beim größten Bitcoin-Sport-Event 2027!\nnpub1u9f9utp",
+    "text": "Bitcoin-Jahresrückblick: Warum 2027 trotzdem gut wird!\nnpub1u9f9utp",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
@@ -1272,7 +1317,7 @@
      380,
      47.5
     ],
-    "text": "Schlag mich beim größten Bitcoin-Sport-Event 2027!",
+    "text": "Bitcoin-Jahresrückblick: Warum 2027 trotzdem gut wird!",
     "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
     "color": "rgb(242, 238, 232)"
    },
@@ -1294,7 +1339,7 @@
      380,
      299
     ],
-    "text": "Le chiavi Bitcoin su un adesivo NFC da 20 centesimi\nAlanbimbati",
+    "text": "Schlag mich beim größten Bitcoin-Sport-Event 2027!\nnpub1u9f9utp",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
@@ -1316,7 +1361,7 @@
      380,
      47.5
     ],
-    "text": "Le chiavi Bitcoin su un adesivo NFC da 20 centesimi",
+    "text": "Schlag mich beim größten Bitcoin-Sport-Event 2027!",
     "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
     "color": "rgb(242, 238, 232)"
    },
@@ -1327,7 +1372,7 @@
      380,
      21.8
     ],
-    "text": "Alanbimbati",
+    "text": "npub1u9f9utp",
     "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
@@ -1338,7 +1383,7 @@
      380,
      299
     ],
-    "text": "Bitcoin Knots vs Bitcoin Core Summarized (Danger)\nnpub1ze8ulg3",
+    "text": "Le chiavi Bitcoin su un adesivo NFC da 20 centesimi\nAlanbimbati",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
@@ -1360,7 +1405,7 @@
      380,
      47.5
     ],
-    "text": "Bitcoin Knots vs Bitcoin Core Summarized (Danger)",
+    "text": "Le chiavi Bitcoin su un adesivo NFC da 20 centesimi",
     "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
     "color": "rgb(242, 238, 232)"
    },
@@ -1371,7 +1416,7 @@
      380,
      21.8
     ],
-    "text": "npub1ze8ulg3",
+    "text": "Alanbimbati",
     "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
     "color": "rgb(242, 238, 232)"
    }
@@ -1402,7 +1447,7 @@
    "section.0": {
     "rect": [
      16,
-     1381.3,
+     1695.9,
      358,
      41.3
     ],
@@ -1413,7 +1458,7 @@
    "section.1": {
     "rect": [
      16,
-     7835.9,
+     8150.5,
      358,
      41.3
     ],
@@ -1487,7 +1532,7 @@
      358,
      262.9
     ],
-    "text": "2 watching\nNoderunners Radio\njukebox",
+    "text": "4 watching\nNoderunners Radio\njukebox",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
@@ -1498,7 +1543,7 @@
      358,
      201.4
     ],
-    "text": "2 watching",
+    "text": "4 watching",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)",
     "bg": "rgb(22, 20, 27)",
@@ -1508,10 +1553,10 @@
     "rect": [
      26,
      522.6,
-     95.3,
+     96.1,
      23.5
     ],
-    "text": "2 watching",
+    "text": "4 watching",
     "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
     "color": "rgb(242, 238, 232)",
     "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
@@ -1546,7 +1591,7 @@
      358,
      262.9
     ],
-    "text": "2 watching\n⚡ Lightning Goats ⚡ Live Goat Feeder\nLightningGoats",
+    "text": "2 watching\nLightning Goats Live Goat Feeder\nLightningGoats",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
@@ -1580,10 +1625,10 @@
     "rect": [
      16,
      1016.9,
-     326.7,
+     292.4,
      23.8
     ],
-    "text": "⚡ Lightning Goats ⚡ Live Goat Feeder",
+    "text": "Lightning Goats Live Goat Feeder",
     "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
     "color": "rgb(242, 238, 232)"
    },
@@ -1591,7 +1636,7 @@
     "rect": [
      16,
      1044.6,
-     326.7,
+     292.4,
      21.8
     ],
     "text": "LightningGoats",
@@ -1603,9 +1648,9 @@
      16,
      1094.4,
      358,
-     262.9
+     286.6
     ],
-    "text": "Live\nBTCRadio - 24/7 Bitcoin Podcasts\nBootstrapBandit",
+    "text": "2 watching\nBlockfill: the weekly highscore chase in the browser\ntwentyonesports",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
@@ -1616,7 +1661,7 @@
      358,
      201.4
     ],
-    "text": "Live",
+    "text": "2 watching",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)",
     "bg": "rgb(22, 20, 27)",
@@ -1626,10 +1671,10 @@
     "rect": [
      26,
      1104.4,
-     53.8,
+     95.3,
      23.5
     ],
-    "text": "Live",
+    "text": "2 watching",
     "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
     "color": "rgb(242, 238, 232)",
     "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
@@ -1639,6 +1684,65 @@
     "rect": [
      16,
      1307.8,
+     358,
+     47.5
+    ],
+    "text": "Blockfill: the weekly highscore chase in the browser",
+    "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.3.host": {
+    "rect": [
+     16,
+     1359.3,
+     358,
+     21.8
+    ],
+    "text": "twentyonesports",
+    "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.4": {
+    "rect": [
+     16,
+     1409,
+     358,
+     262.9
+    ],
+    "text": "Live\nBTCRadio - 24/7 Bitcoin Podcasts\nBootstrapBandit",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.4.thumb": {
+    "rect": [
+     16,
+     1409,
+     358,
+     201.4
+    ],
+    "text": "Live",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "card.4.status": {
+    "rect": [
+     26,
+     1419,
+     53.8,
+     23.5
+    ],
+    "text": "Live",
+    "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
+    "radius": "6px"
+   },
+   "card.4.title": {
+    "rect": [
+     16,
+     1622.4,
      294.1,
      23.8
     ],
@@ -1646,58 +1750,14 @@
     "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
     "color": "rgb(242, 238, 232)"
    },
-   "card.3.host": {
+   "card.4.host": {
     "rect": [
      16,
-     1335.5,
+     1650.1,
      294.1,
      21.8
     ],
     "text": "BootstrapBandit",
-    "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
-    "color": "rgb(242, 238, 232)"
-   },
-   "card.4": {
-    "rect": [
-     16,
-     1446.5,
-     358,
-     286.6
-    ],
-    "text": "Bitcoin-Jahresrückblick: Warum 2027 trotzdem gut wird!\nnpub1u9f9utp",
-    "font": "\"Instrument Sans\" 16px/24px 400 normal",
-    "color": "rgb(242, 238, 232)"
-   },
-   "card.4.thumb": {
-    "rect": [
-     16,
-     1446.5,
-     358,
-     201.4
-    ],
-    "color": "rgb(242, 238, 232)",
-    "bg": "rgb(22, 20, 27)",
-    "radius": "12px"
-   },
-   "card.4.title": {
-    "rect": [
-     16,
-     1659.9,
-     358,
-     47.5
-    ],
-    "text": "Bitcoin-Jahresrückblick: Warum 2027 trotzdem gut wird!",
-    "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
-    "color": "rgb(242, 238, 232)"
-   },
-   "card.4.host": {
-    "rect": [
-     16,
-     1711.4,
-     358,
-     21.8
-    ],
-    "text": "npub1u9f9utp",
     "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
@@ -1708,7 +1768,7 @@
      358,
      286.6
     ],
-    "text": "Schlag mich beim größten Bitcoin-Sport-Event 2027!\nnpub1u9f9utp",
+    "text": "Bitcoin-Jahresrückblick: Warum 2027 trotzdem gut wird!\nnpub1u9f9utp",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
@@ -1730,7 +1790,7 @@
      358,
      47.5
     ],
-    "text": "Schlag mich beim größten Bitcoin-Sport-Event 2027!",
+    "text": "Bitcoin-Jahresrückblick: Warum 2027 trotzdem gut wird!",
     "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
     "color": "rgb(242, 238, 232)"
    },
@@ -1752,7 +1812,7 @@
      358,
      286.6
     ],
-    "text": "Le chiavi Bitcoin su un adesivo NFC da 20 centesimi\nAlanbimbati",
+    "text": "Schlag mich beim größten Bitcoin-Sport-Event 2027!\nnpub1u9f9utp",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
@@ -1774,7 +1834,7 @@
      358,
      47.5
     ],
-    "text": "Le chiavi Bitcoin su un adesivo NFC da 20 centesimi",
+    "text": "Schlag mich beim größten Bitcoin-Sport-Event 2027!",
     "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
     "color": "rgb(242, 238, 232)"
    },
@@ -1785,7 +1845,7 @@
      358,
      21.8
     ],
-    "text": "Alanbimbati",
+    "text": "npub1u9f9utp",
     "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
@@ -1796,7 +1856,7 @@
      358,
      286.6
     ],
-    "text": "Bitcoin Knots vs Bitcoin Core Summarized (Danger)\nnpub1ze8ulg3",
+    "text": "Le chiavi Bitcoin su un adesivo NFC da 20 centesimi\nAlanbimbati",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
@@ -1818,7 +1878,7 @@
      358,
      47.5
     ],
-    "text": "Bitcoin Knots vs Bitcoin Core Summarized (Danger)",
+    "text": "Le chiavi Bitcoin su un adesivo NFC da 20 centesimi",
     "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
     "color": "rgb(242, 238, 232)"
    },
@@ -1829,7 +1889,7 @@
      358,
      21.8
     ],
-    "text": "npub1ze8ulg3",
+    "text": "Alanbimbati",
     "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
     "color": "rgb(242, 238, 232)"
    }
