@@ -191,6 +191,10 @@ impl App {
             .any(|s| s.host == key && s.status == crate::model::Status::Live)
     }
 
+    pub fn preview_opens(&self) -> usize {
+        self.preview.opens()
+    }
+
     pub fn page(&self) -> &Page {
         &self.shell.page
     }

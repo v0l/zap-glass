@@ -11,6 +11,7 @@ use crate::player_state::{Effect, Event};
 pub struct Preview {
     url: Option<String>,
     player: Option<LuminaPlayer>,
+    opens: usize,
 }
 
 pub fn wanted(url: Option<&str>, home: bool, reduced_motion: bool) -> Option<&str> {
@@ -22,8 +23,21 @@ impl Preview {
         self.url.as_deref()
     }
 
+    pub fn opens(&self) -> usize {
+        self.opens
+    }
+
     pub fn follow(&mut self, url: Option<&str>, gpu: &Arc<Gpu>, wake: Option<&crate::wake::Wake>) {
         if self.url.as_deref() != url {
+            if let Some(old) = self.url.take() {
+                tracing::info!(
+                    host = %host_of(&old),
+                    reason = "url changed",
+                    after = url.map(host_of).as_deref().unwrap_or("none"),
+                    opens = self.opens,
+                    "hero preview closed"
+                );
+            }
             self.url = url.map(str::to_string);
             self.player = None;
             let Some(url) = url else {
@@ -34,7 +48,13 @@ impl Preview {
                     if let Some(w) = wake {
                         p.wake_slot().set(w.clone());
                     }
-                    tracing::info!(host = %host_of(url), "hero preview");
+                    self.opens += 1;
+                    tracing::info!(
+                        host = %host_of(url),
+                        source = %crate::play::redacted_source(url),
+                        opens = self.opens,
+                        "hero preview"
+                    );
                     p.set_fill(true);
                     p.set_null_audio(true);
                     p.apply(vec![Effect::ApplyAudio {
@@ -48,27 +68,41 @@ impl Preview {
             }
             return;
         }
-        let Some(p) = self.player.as_mut() else {
-            return;
-        };
-        for event in p.tick() {
+        let host = self.host();
+        let events = self.player.as_mut().map(|p| p.tick()).unwrap_or_default();
+        for event in events {
             match event {
                 Event::Failed(reason) => {
-                    tracing::warn!(%reason, "hero preview stopped");
+                    tracing::warn!(reason = %reason, %host, "hero preview stopped");
                     self.player = None;
                     return;
                 }
                 Event::Opened { video: false, .. } => {
+                    tracing::info!(%host, reason = "no video", "hero preview stopped");
                     self.player = None;
                     return;
+                }
+                Event::Opened { video: true, .. } => {
+                    tracing::info!(%host, "hero preview opened");
                 }
                 _ => {}
             }
         }
     }
 
+    fn host(&self) -> String {
+        self.url.as_deref().map(host_of).unwrap_or_default()
+    }
+
     pub fn rebind(&mut self) {
-        self.url = None;
+        if let Some(old) = self.url.take() {
+            tracing::info!(
+                host = %host_of(&old),
+                reason = "new graphics device",
+                opens = self.opens,
+                "hero preview closed"
+            );
+        }
         self.player = None;
     }
 
