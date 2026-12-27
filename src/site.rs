@@ -5,6 +5,7 @@ use glass_bench::{Color, Rect};
 use crate::browse::compact_sats;
 use crate::model::{CATEGORIES, FEED_WINDOW_SECS, Stream, coordinate};
 use crate::screen::{self, NAV_ENTRIES, View, grouped};
+use crate::site_paint::COVERS;
 
 pub const LAYER_0: u32 = 0x0d0c0f;
 pub const LAYER_1: u32 = 0x16141b;
@@ -105,6 +106,10 @@ pub enum Paint {
         radius: f32,
         back: Color,
     },
+    Cover {
+        name: &'static str,
+        radius: f32,
+    },
     Gradient {
         stops: [u32; 3],
         radius: f32,
@@ -157,6 +162,7 @@ pub struct State {
     pub here: Option<usize>,
     pub hovered: Id,
     pub focused: Option<Id>,
+    pub typing: bool,
 }
 
 pub fn styled(els: &[El], state: State) -> Vec<El> {
@@ -211,6 +217,12 @@ pub fn styled(els: &[El], state: State) -> Vec<El> {
             && let Paint::Text { style, .. } = &mut el.paint
         {
             style.color = hex(TEXT);
+        }
+        if let Paint::Frame { line, .. } = &mut el.paint
+            && el.name == "header.search"
+            && state.typing
+        {
+            *line = hex(SIGNAL);
         }
         if let Paint::Fill { color, .. } = &mut el.paint {
             let watch = el.name == "hero.watch"
@@ -850,12 +862,14 @@ fn hero(ty: &mut Type, out: &mut Out, view: &View, area: &Area, y: f32, s: &Stre
             Rect::new(px0, ry, pw, rh),
             Paint::None,
         );
-        out.fill(
-            format!("zaps.row.{i}.rule"),
-            Rect::new(px0, ry + rh - 1.0, pw, 1.0),
-            LAYER_3,
-            0.0,
-        );
+        if ry + rh < panel.bottom() - 2.0 {
+            out.fill(
+                format!("zaps.row.{i}.rule"),
+                Rect::new(px0, ry + rh - 1.0, pw, 1.0),
+                LAYER_3,
+                0.0,
+            );
+        }
         out.text(
             format!("zaps.row.{i}.who"),
             Rect::new(tx, ry + 11.0, pw - 36.0 - 12.0 - sw, 24.0),
@@ -1108,6 +1122,23 @@ fn internal_game(s: &Stream) -> Option<&'static str> {
     CATEGORIES.iter().find(|c| c.id == id).map(|c| c.name)
 }
 
+const HEADING_DP: f32 = 41.3;
+
+fn heading(out: &mut Out, section: usize, area: &Area, y: f32, text: &str) {
+    let name = format!("section.{section}");
+    out.push(
+        name.clone(),
+        Rect::new(area.x, y, area.w, HEADING_DP),
+        Paint::None,
+    );
+    out.text(
+        format!("{name}.text"),
+        Rect::new(area.x, y + 16.0, area.w, 25.3),
+        text,
+        Type::display(22.0, 25.3, 700, TEXT, -0.015),
+    );
+}
+
 fn popular(
     ty: &mut Type,
     out: &mut Out,
@@ -1136,12 +1167,7 @@ fn popular(
     games.sort_by(|a, b| b.2.cmp(&a.2).then(b.1.cmp(&a.1)));
     games.truncate(8);
     let mut y = y + 24.0;
-    out.text(
-        format!("section.{section}"),
-        Rect::new(area.x, y, area.w, 41.3),
-        "Popular categories",
-        Type::display(22.0, 25.3, 700, TEXT, -0.015),
-    );
+    heading(out, section, area, y, "Popular categories");
     y += 16.0 + 25.3 + 24.0;
     let least = 150.0f32.min(area.w * 0.45);
     let cols = (((area.w + 16.0) / (least + 16.0)).floor() as usize).max(1);
@@ -1174,6 +1200,10 @@ fn popular(
             format!("category.{i}.cover"),
             Rect::new(x, top, w, cover_h),
             match category {
+                Some(c) if COVERS.iter().any(|cover| cover.0 == c.id) => Paint::Cover {
+                    name: c.id,
+                    radius: 12.0,
+                },
                 Some(c) => Paint::Gradient {
                     stops: c.gradient,
                     radius: 12.0,
@@ -1240,7 +1270,8 @@ fn home(
         view_h: height,
     };
     let mut y = HEADER_DP + py;
-    for (i, (relay, cause)) in view.failures.iter().enumerate() {
+    let nothing = view.featured().is_none() && view.sections().iter().all(|s| s.1.is_empty());
+    for (i, (relay, cause)) in view.failures.iter().filter(|_| nothing).enumerate() {
         out.text(
             format!("notice.{i}"),
             Rect::new(area.x, y, area.w, 20.0),
@@ -1267,12 +1298,7 @@ fn home(
             if section > 0 {
                 y += 24.0;
             }
-            out.text(
-                format!("section.{section}"),
-                Rect::new(area.x, y, area.w, 41.3),
-                name,
-                Type::display(22.0, 25.3, 700, TEXT, -0.015),
-            );
+            heading(out, section, &area, y, name);
             y += 25.3 + 16.0 + 24.0;
         }
         y = grid(ty, out, view, &area, y, items, start);
@@ -1360,7 +1386,9 @@ impl Reported {
                 out.bg = Some(rgb(*fill));
                 out.radius = Some(*radius);
             }
-            Paint::Image { radius, .. } | Paint::Gradient { radius, .. } => {
+            Paint::Image { radius, .. }
+            | Paint::Cover { radius, .. }
+            | Paint::Gradient { radius, .. } => {
                 out.radius = Some(*radius);
             }
             Paint::Icon { color, .. } => out.color = Some(rgb(*color)),

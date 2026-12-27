@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use glass_bench::{Color, Painter, Rect, Renderer, TextStyle};
+use glass_bench::{Color, Painter, Rect, Renderer, TextStyle, TextureId};
 use glass_bench_svg::{SvgCache, SvgColor, SvgFit, SvgImage, plan, tint_for};
 
 use crate::images::ImageStore;
@@ -29,9 +29,38 @@ pub const ICONS: [(&str, SvgColor, &[u8]); 11] = icons![
     ("clapperboard", Mono),
 ];
 
+pub const COVERS: [(&str, &[u8]); 5] = [
+    ("irl", include_bytes!("../assets/covers/irl.jpg")),
+    ("gaming", include_bytes!("../assets/covers/gaming.jpg")),
+    ("music", include_bytes!("../assets/covers/music.jpg")),
+    ("talk", include_bytes!("../assets/covers/talk.jpg")),
+    ("art", include_bytes!("../assets/covers/art.jpg")),
+];
+
 pub struct Icons {
     images: HashMap<&'static str, SvgImage>,
     cache: SvgCache,
+    covers: HashMap<&'static str, (TextureId, (u32, u32))>,
+}
+
+impl Icons {
+    fn cover(&mut self, r: &mut Renderer, name: &'static str) -> Option<(TextureId, (u32, u32))> {
+        if let Some(t) = self.covers.get(name) {
+            return Some(*t);
+        }
+        let bytes = COVERS.iter().find(|c| c.0 == name)?.1;
+        let picture = match image::load_from_memory(bytes) {
+            Ok(p) => p.into_rgba8(),
+            Err(e) => {
+                tracing::error!("cover {name}: {e}");
+                return None;
+            }
+        };
+        let size = picture.dimensions();
+        let tex = r.create_texture(size.0, size.1, &picture);
+        self.covers.insert(name, (tex, size));
+        Some((tex, size))
+    }
 }
 
 impl Default for Icons {
@@ -48,6 +77,7 @@ impl Default for Icons {
         Icons {
             images,
             cache: SvgCache::new(ICON_BUDGET_BYTES),
+            covers: HashMap::new(),
         }
     }
 }
@@ -107,6 +137,15 @@ impl Canvas<'_> {
                 p.push_clip(scaled(Rect::new(r.x, r.y, *width, r.h), k));
                 p.fill(area, radius * k, *color);
                 p.pop_clip();
+            }
+            Paint::Cover { name, radius } => {
+                let cover = match self.renderer.as_deref_mut() {
+                    Some(rend) => self.icons.cover(rend, name),
+                    None => None,
+                };
+                if let Some((tex, size)) = cover {
+                    p.image_cover(tex, size, area, radius * k, (0.5, 0.5), Color::WHITE);
+                }
             }
             Paint::Gradient { stops, radius } => {
                 let [a, b, c] = stops.map(Color::hex);

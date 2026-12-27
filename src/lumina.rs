@@ -27,6 +27,7 @@ mod desktop {
         renderer: VideoRenderer,
         texture: Option<VideoTexture>,
         area: Rect,
+        fill: bool,
     }
 
     pub struct Layer {
@@ -48,7 +49,12 @@ mod desktop {
                 return;
             }
             let (w, h) = tex.dimensions();
-            let (rect, crop) = place_video(w, h, 1.0, s.area.w, s.area.h, AspectMode::Fit);
+            let mode = if s.fill {
+                AspectMode::Fill
+            } else {
+                AspectMode::Fit
+            };
+            let (rect, crop) = place_video(w, h, 1.0, s.area.w, s.area.h, mode);
             s.renderer.set_color_params(
                 &self.gpu.queue,
                 ColorParams {
@@ -118,6 +124,7 @@ mod desktop {
                     renderer,
                     texture: None,
                     area: Rect::new(0.0, 0.0, 0.0, 0.0),
+                    fill: false,
                 })),
                 core: None,
                 audio: None,
@@ -175,6 +182,12 @@ mod desktop {
         pub fn set_area(&self, area: Rect) {
             if let Ok(mut s) = self.shared.lock() {
                 s.area = area;
+            }
+        }
+
+        pub fn set_fill(&self, fill: bool) {
+            if let Ok(mut s) = self.shared.lock() {
+                s.fill = fill;
             }
         }
 
@@ -516,6 +529,8 @@ impl LuminaPlayer {
         unreachable!()
     }
     pub fn set_area(&self, _area: glass_bench::Rect) {}
+    pub fn set_fill(&self, _fill: bool) {}
+    pub fn set_null_audio(&mut self, _on: bool) {}
     pub fn has_picture(&self) -> bool {
         false
     }

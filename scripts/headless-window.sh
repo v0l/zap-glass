@@ -11,7 +11,7 @@ sway_pid=$!
 sleep 2
 $E WAYLAND_DISPLAY=wayland-1 VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/50_mesa.json "$B" --home "$rt/home" run --software >"$rt/app.log" 2>&1 &
 app=$!
-sleep 6
+sleep "${WAIT_S:-6}"
 $E WAYLAND_DISPLAY=wayland-1 grim "$OUT/${NAME:-window}.png"
 kill $app
 sleep 1

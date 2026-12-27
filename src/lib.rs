@@ -30,6 +30,7 @@ pub mod model;
 pub mod paths;
 pub mod play;
 pub mod player_state;
+pub mod preview;
 pub mod screen;
 pub mod session;
 pub mod signer;

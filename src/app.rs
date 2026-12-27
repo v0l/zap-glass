@@ -24,6 +24,7 @@ use crate::loader::{Loader, Need, Setup};
 use crate::lumina::LuminaPlayer;
 use crate::model::Stream;
 use crate::player_state::Event as PlayEvent;
+use crate::preview::{self, Preview};
 use crate::screen::{Page, Pane, Shell, Thumb, ThumbLayer, ThumbSource, View, list};
 use crate::session::{ChatContext, Controller};
 use crate::site::{self, SIDE_DP, has_side};
@@ -60,6 +61,7 @@ pub struct App {
     leave: bool,
     keyed: bool,
     icons: Icons,
+    preview: Preview,
     pub shell: Shell,
     pub view: View,
     pub thumbs: Vec<Thumb>,
@@ -118,6 +120,7 @@ impl App {
             leave: false,
             keyed: false,
             icons: Icons::default(),
+            preview: Preview::default(),
             shell: Shell::new(page),
             view,
             thumbs: Vec::new(),
@@ -231,6 +234,9 @@ impl App {
             return true;
         }
         if self.watch.as_ref().is_some_and(|w| w.state.active()) {
+            return true;
+        }
+        if self.preview.needs_tick() {
             return true;
         }
         self.player.as_ref().is_some_and(|p| p.needs_tick())
@@ -366,7 +372,36 @@ impl App {
                 slot.set(w.clone());
             }
         }
-        self.frame(events, dt, r)
+        let info = self.frame(events, dt, r);
+        self.follow_preview(&r.gpu);
+        info
+    }
+
+    fn follow_preview(&mut self, gpu: &Arc<Gpu>) {
+        let featured = self.view.featured().and_then(|s| s.streaming);
+        let home = matches!(self.shell.page, Page::Home | Page::Streams);
+        let url = preview::wanted(featured.as_deref(), home, self.ui.reduced);
+        self.preview.follow(url, gpu, self.wake.as_ref());
+    }
+
+    fn hero_px(&self) -> Option<(Rect, Rect)> {
+        if !self.preview.has_picture() || !matches!(self.view.page, Page::Home | Page::Streams) {
+            return None;
+        }
+        let hero = self.view.site.home.iter().find(|e| e.name == "hero")?.rect;
+        let k = self.ui.scale.factor;
+        let safe = self.ui.safe;
+        let x = ((hero.x + safe[0]) * k).round();
+        let y = ((hero.y + safe[1] - self.ui.offset(list())) * k).round();
+        let card = Rect::new(x, y, (hero.w * k).round(), (hero.h * k).round());
+        let seen = card.intersect(&self.clip_px(list()).intersect(&self.node_px(list()))?)?;
+        Some((card, seen))
+    }
+
+    fn node_px(&self, id: Id) -> Rect {
+        let c = self.node_rect(id);
+        let k = self.ui.scale.factor;
+        Rect::new(c.x * k, c.y * k, c.w * k, c.h * k)
     }
 
     fn adopt_gpu(&mut self, r: &Renderer) {
@@ -380,6 +415,7 @@ impl App {
         }
         self.canned_tex = None;
         self.icons = Icons::default();
+        self.preview.rebind();
         self.player_failed = false;
         if let Some(p) = self.player.as_mut()
             && let Err(e) = p.rebind(r.gpu.clone())
@@ -912,7 +948,12 @@ impl App {
         if let Some(images) = &self.images {
             images.begin_frame();
         }
-        let hole = self.live_hole();
+        let hero = self.hero_px();
+        let hole = self.live_hole().or(hero.map(|h| h.1));
+        if let Some(rend) = r.as_deref_mut() {
+            let card = hero.map_or(Rect::new(0.0, 0.0, 0.0, 0.0), |h| h.0);
+            self.preview.present(rend, card);
+        }
         let full = Rect::new(0.0, 0.0, width_px, height_px);
         let ink = self.ui.look.theme.ink;
         match hole {
@@ -964,6 +1005,7 @@ impl App {
             here: Some(self.view.page.nav_index()),
             hovered: self.ui.hovered(),
             focused: self.ui.focus().filter(|_| self.keyed),
+            typing: self.ui.focus() == Some(crate::screen::search_field()),
         }
     }
 
@@ -1009,7 +1051,16 @@ impl App {
         let view = self.node_rect(list());
         let scroll = self.ui.offset(list());
         let (left, top) = self.safe_origin();
-        self.paint_els(p, r.as_deref_mut(), &site.home, (left, scroll + top), view);
+        let mut home = site.home.clone();
+        if let Some((card, _)) = self.hero_px() {
+            for el in home.iter_mut().filter(|e| e.name == "hero") {
+                el.paint = site::Paint::None;
+            }
+            p.push_clip(self.node_px(list()));
+            preview::round_corners(p, card, preview::RADIUS_DP * self.ui.scale.factor);
+            p.pop_clip();
+        }
+        self.paint_els(p, r.as_deref_mut(), &home, (left, scroll + top), view);
         let strip = self.node_rect(crate::screen::tabs_scroll());
         let across = self.ui.offset(crate::screen::tabs_scroll());
         let clip = view

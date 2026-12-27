@@ -40,8 +40,36 @@ fn whole(b: [f64; 4]) -> [i64; 4] {
     b.map(|v| v.round() as i64)
 }
 
+fn corner(css: &str) -> Option<f64> {
+    let px: f64 = css.strip_suffix("px")?.parse().ok()?;
+    (px < 1000.0).then_some(px)
+}
+
 #[test]
-fn text_fonts_colours_and_radii_match_the_site() {
+fn corner_radii_match_the_site() {
+    let site = site();
+    let now = site["now"].as_u64().unwrap();
+    let mut wrong = Vec::new();
+    let mut checked = 0;
+    for (w, h) in SIZES {
+        let size = format!("{w}x{h}");
+        for (name, got) in app(w, h, now) {
+            let want = site["sizes"][&size][&name]["radius"].as_str();
+            let (Some(want), Some(radius)) = (want.and_then(corner), got["radius"].as_f64()) else {
+                continue;
+            };
+            checked += 1;
+            if (want - radius).abs() >= 0.5 {
+                wrong.push(format!("{size} {name}: radius {radius} site {want}"));
+            }
+        }
+    }
+    assert!(checked > 100, "only {checked} radii compared");
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+#[test]
+fn text_fonts_and_colours_match_the_site() {
     let site = site();
     let now = site["now"].as_u64().unwrap();
     let mut wrong = Vec::new();
@@ -98,6 +126,14 @@ fn rgb(css: &str) -> Option<String> {
         .filter_map(|n| n.parse().ok())
         .collect();
     Some(format!("#{:02x}{:02x}{:02x}", v[0], v[1], v[2]))
+}
+
+#[test]
+fn a_section_heading_is_drawn_below_its_top_padding() {
+    let site = site();
+    let ours = app(1280, 800, site["now"].as_u64().unwrap());
+    let y = |name: &str| ours[name]["rect"][1].as_f64().unwrap();
+    assert!((y("section.0.text") - y("section.0") - 16.0).abs() < 0.5);
 }
 
 #[test]

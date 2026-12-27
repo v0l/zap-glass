@@ -6,7 +6,41 @@ use support::app_with;
 use zap_glass::app::App;
 use zap_glass::screen::{
     Page, card, chip, drawer_close, featured_watch, hamburger, logo, nav_dialog, nav_entry,
+    search_field,
 };
+use zap_glass::site::{Paint, SIGNAL, State, layout, styled};
+
+#[test]
+fn a_failed_relay_adds_nothing_to_a_home_page_that_has_streams() {
+    let mut app = app_with("home", 1280.0, 800.0, None);
+    app.view.failures = vec![("wss://relay.example.com".to_string(), "timeout".to_string())];
+    let notices = |app: &App| {
+        let inputs = app.site_inputs();
+        let site = layout(&app.view, &inputs, &mut FixedMeasure::default());
+        site.home
+            .iter()
+            .filter(|e| e.name.starts_with("notice."))
+            .count()
+    };
+    assert_eq!(notices(&app), 0);
+    app.view.streams.clear();
+    assert_eq!(notices(&app), 1);
+}
+
+#[test]
+fn the_search_box_takes_the_signal_border_while_typing() {
+    let mut app = app_with("home", 1280.0, 800.0, None);
+    tap(&mut app, search_field());
+    assert_eq!(app.ui.focus(), Some(search_field()));
+    let state = State {
+        typing: true,
+        ..State::default()
+    };
+    let header = styled(&app.view.site.header, state);
+    let search = header.iter().find(|e| e.name == "header.search").unwrap();
+    let signal = glass_bench::Color::hex(SIGNAL);
+    assert!(matches!(&search.paint, Paint::Frame { line, .. } if *line == signal));
+}
 
 fn step(app: &mut App, events: &[Event]) {
     app.frame(events, 1.0 / 60.0, &mut FixedMeasure::default());
