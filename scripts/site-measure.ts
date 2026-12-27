@@ -230,6 +230,7 @@ const collect = (v: any) => {
 collect(JSON.parse(seeded ?? "{}"));
 await page.waitForTimeout(15000);
 const measured: Record<string, Record<string, Box>> = {};
+const shown = [...events.values()];
 const now = Math.floor(Date.now() / 1000);
 for (const [w, h] of sizes) {
   await page.setViewportSize({ width: w, height: h });
@@ -250,7 +251,7 @@ for (const [w, h] of sizes) {
   console.log(w, h, Object.keys(boxes).length);
 }
 await Bun.write(`${out}/site_boxes.json`, JSON.stringify({ now, sizes: measured }, null, 1) + "\n");
-await Bun.write(`${out}/site_events.json`, JSON.stringify(await profiles(wanted([...events.values()]))) + "\n");
+await Bun.write(`${out}/site_events.json`, JSON.stringify(await profiles(wanted(shown))) + "\n");
 
 const symbols = ["signal", "play-circle", "film", "grid", "search", "hamburger", "x", "zap-filled", "clapperboard"];
 const spriteHref = await page.locator("#root div.sticky svg use").first().getAttribute("href");
