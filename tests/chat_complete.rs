@@ -14,11 +14,11 @@ use zap_glass::stream_page::chat;
 
 mod common;
 
+use common::need;
+
 #[test]
 fn the_chat_command_prints_what_a_typed_prefix_would_offer() {
-    if !common::have("nak") {
-        return;
-    }
+    need("nak");
     let relay = common::LocalRelay::start_with(83, None);
     common::loopback_only(std::slice::from_ref(&relay.url));
     let host = Keys::generate();

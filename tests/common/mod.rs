@@ -14,13 +14,22 @@ pub fn loopback_only(urls: &[String]) {
     }
 }
 
-pub fn have(tool: &str) -> bool {
-    Command::new("sh")
+#[allow(dead_code)]
+pub fn need(tool: &str) {
+    let found = Command::new("sh")
         .args(["-c", &format!("command -v {tool}")])
         .stdout(Stdio::null())
         .status()
-        .map(|s| s.success())
-        .unwrap_or(false)
+        .is_ok_and(|s| s.success());
+    assert!(found, "this test needs `{tool}` on PATH");
+}
+
+#[allow(dead_code)]
+pub fn need_file(path: &str, what: &str) {
+    assert!(
+        std::path::Path::new(path).exists(),
+        "this test needs {what} at {path}"
+    );
 }
 
 pub struct LocalRelay {

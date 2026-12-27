@@ -1,3 +1,7 @@
+mod common;
+
+use common::need_file;
+
 use std::process::Command;
 
 use zap_glass::screen::{PAGE_NAMES, sample_arg};
@@ -34,9 +38,7 @@ fn still(page: &str, w: &str, h: &str, out: &std::path::Path) -> (i32, String) {
 
 #[test]
 fn every_page_renders_a_still_at_phone_and_desktop_size() {
-    if !std::path::Path::new(SOFTWARE_ICD).exists() {
-        return;
-    }
+    need_file(SOFTWARE_ICD, "a software Vulkan driver");
     let dir = tempfile::tempdir().unwrap();
     for page in PAGE_NAMES {
         for (w, h) in [("390", "844"), ("1280", "800")] {

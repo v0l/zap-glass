@@ -1,3 +1,7 @@
+mod common;
+
+use common::need_file;
+
 use std::sync::Arc;
 
 use glass_bench::{Gpu, Renderer};
@@ -117,9 +121,7 @@ fn area(app: &App, id: glass_bench::widgets::Id) -> glass_bench::Rect {
 
 #[test]
 fn a_custom_emoji_keeps_the_whole_image_and_no_corner_radius_in_a_message_and_a_suggestion() {
-    if !std::path::Path::new(SOFTWARE_ICD).exists() {
-        return;
-    }
+    need_file(SOFTWARE_ICD, "a software Vulkan driver");
     let mut f = fixture(390.0, 844.0, ":so");
     assert_eq!(f.app.chat.emoji_overlays().len(), 1);
     assert_eq!(f.app.chat.suggestion_overlays().len(), 1);
@@ -170,9 +172,7 @@ fn a_custom_emoji_keeps_the_whole_image_and_no_corner_radius_in_a_message_and_a_
 
 #[test]
 fn a_chat_avatar_keeps_its_round_crop_in_a_message_and_a_suggestion() {
-    if !std::path::Path::new(SOFTWARE_ICD).exists() {
-        return;
-    }
+    need_file(SOFTWARE_ICD, "a software Vulkan driver");
     let mut f = fixture(1280.0, 800.0, "hi @ad");
     assert_eq!(f.app.chat.avatar_overlays().len(), 1, "avatar overlay");
     assert_eq!(f.app.chat.suggestion_overlays().len(), 1, "person row");
@@ -216,9 +216,7 @@ fn a_chat_avatar_keeps_its_round_crop_in_a_message_and_a_suggestion() {
 
 #[test]
 fn chat_images_paint_at_phone_and_desktop_widths() {
-    if !std::path::Path::new(SOFTWARE_ICD).exists() {
-        return;
-    }
+    need_file(SOFTWARE_ICD, "a software Vulkan driver");
     for (w, h) in [(390.0, 844.0), (1280.0, 800.0)] {
         let mut f = fixture(w, h, ":so");
         f.app.frame(&[], 1.0 / 60.0, &mut f.r);

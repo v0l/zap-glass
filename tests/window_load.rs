@@ -1,10 +1,12 @@
 mod common;
 
+use common::need;
+
 use std::io::Write;
 use std::path::Path;
 use std::time::{Duration, Instant};
 
-use common::{LocalRelay, have, loopback_only};
+use common::{LocalRelay, loopback_only};
 use glass_bench::Renderer;
 use nostr::event::{Event, EventBuilder, FinalizeEvent, IntoEventBuilder, Kind, Tag};
 use nostr::key::Keys;
@@ -70,7 +72,7 @@ fn world(images: &str) -> World {
                 tag(&["status", "live"]),
                 tag(&["t", topic]),
                 tag(&["image", "https://127.0.0.1:1/thumb.png"]),
-                tag(&["streaming", "https://127.0.0.1:1/live.m3u8"]),
+                tag(&["streaming", "https://stream.invalid/live.m3u8"]),
                 tag(&["current_participants", "7"]),
             ]),
             now,
@@ -259,12 +261,19 @@ fn loaded(app: &App) -> bool {
 }
 
 fn thumb_urls(app: &App) -> Vec<String> {
+    let tree = &app.ui.tree;
+    let pictures = tree
+        .nodes
+        .iter()
+        .filter(|n| n.kind == glass_bench::widgets::Kind::Picture)
+        .map(|n| tree.node_text(n).to_string());
     app.thumbs
         .iter()
         .filter_map(|t| match &t.source {
             ThumbSource::Stream(url) | ThumbSource::Avatar { url, .. } => url.clone(),
             _ => None,
         })
+        .chain(pictures)
         .collect()
 }
 
@@ -311,7 +320,15 @@ fn check_page(win: &mut Window, world: &World, name: &str) {
             assert!(shown(app, screen::featured()), "{name} has no featured");
             assert!(titles(app).contains(&"Painting live".to_string()));
             assert!(thumb_urls(app).iter().any(|u| u.ends_with("/thumb.png")));
-            assert!(thumb_urls(app).contains(&world.picture));
+            if zap_glass::home::has_side(app.view.size_dp.0) {
+                assert!(thumb_urls(app).contains(&world.picture));
+            } else {
+                win.app.shell.flyout = true;
+                win.until("drawer", |a| shown(a, screen::follow_row(0)));
+                assert!(thumb_urls(&win.app).contains(&world.picture));
+                win.app.shell.flyout = false;
+                win.until("drawer closed", |a| !shown(a, screen::drawer_close()));
+            }
         }
         Page::Category(_) | Page::Search(_) => {
             assert_eq!(titles(app), ["Music radio hour"], "{name}");
@@ -396,10 +413,7 @@ fn relay_with(offset: u16, events: &[Event]) -> (LocalRelay, tempfile::NamedTemp
 }
 
 fn every_page(offset: u16, size: (u32, u32)) {
-    if !have("nak") {
-        eprintln!("skipped: nak is not installed");
-        return;
-    }
+    need("nak");
     let dir = tempfile::tempdir().unwrap();
     let server = image_server(dir.path());
     let world = world(&server.base);
@@ -442,10 +456,7 @@ fn the_window_shows_relay_data_on_every_page_at_phone_width() {
 
 #[test]
 fn a_stream_update_keeps_the_open_stream_and_changes_its_card() {
-    if !have("nak") {
-        eprintln!("skipped: nak is not installed");
-        return;
-    }
+    need("nak");
     let world = world("http://127.0.0.1:1");
     let (relay, _file) = relay_with(23, &world.events);
     let mut win = Window::open(vec![relay.url.clone()], None, WIDE);
@@ -467,7 +478,7 @@ fn a_stream_update_keeps_the_open_stream_and_changes_its_card() {
             tag(&["d", "radio"]),
             tag(&["title", "Music radio, second hour"]),
             tag(&["status", "live"]),
-            tag(&["streaming", "https://127.0.0.1:1/live.m3u8"]),
+            tag(&["streaming", "https://stream.invalid/live.m3u8"]),
         ]),
         unix_now(),
     );
@@ -499,10 +510,7 @@ fn a_stream_update_keeps_the_open_stream_and_changes_its_card() {
 
 #[test]
 fn an_empty_relay_ends_in_the_empty_state() {
-    if !have("nak") {
-        eprintln!("skipped: nak is not installed");
-        return;
-    }
+    need("nak");
     let relay = LocalRelay::start_with(24, None);
     let mut win = Window::open(vec![relay.url.clone()], None, NARROW);
     assert!(win.app.view.loading);

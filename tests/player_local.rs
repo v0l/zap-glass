@@ -1,5 +1,9 @@
 #![cfg(target_os = "linux")]
 
+mod common;
+
+use common::{need, need_file};
+
 use std::io::{Read, Write};
 use std::net::TcpListener;
 use std::path::{Path, PathBuf};
@@ -13,12 +17,9 @@ use zap_glass::player_state::{Phase, PlayerState};
 
 const SOFTWARE_ICD: &str = "/usr/share/vulkan/icd.d/lvp_icd.json";
 
-fn ready() -> bool {
-    Path::new(SOFTWARE_ICD).exists()
-        && Command::new("ffmpeg")
-            .arg("-version")
-            .output()
-            .is_ok_and(|o| o.status.success())
+fn need_player_tools() {
+    need_file(SOFTWARE_ICD, "a software Vulkan driver");
+    need("ffmpeg");
 }
 
 fn make_hls(dir: &Path, video: bool) {
@@ -165,9 +166,7 @@ fn drive(
 
 #[test]
 fn a_paused_picture_survives_a_new_graphics_device() {
-    if !ready() {
-        return;
-    }
+    need_player_tools();
     let dir = tempfile::tempdir().unwrap();
     make_hls(dir.path(), true);
     let srv = serve(dir.path().to_path_buf(), usize::MAX);
@@ -186,9 +185,7 @@ fn a_paused_picture_survives_a_new_graphics_device() {
 
 #[test]
 fn a_finished_recording_stays_ended() {
-    if !ready() {
-        return;
-    }
+    need_player_tools();
     let dir = tempfile::tempdir().unwrap();
     make_playlist(dir.path(), true, false);
     let srv = serve(dir.path().to_path_buf(), usize::MAX);
@@ -205,9 +202,7 @@ fn a_finished_recording_stays_ended() {
 
 #[test]
 fn a_source_with_no_video_track_is_the_audio_only_state() {
-    if !ready() {
-        return;
-    }
+    need_player_tools();
     let dir = tempfile::tempdir().unwrap();
     make_hls(dir.path(), false);
     let srv = serve(dir.path().to_path_buf(), usize::MAX);
@@ -226,9 +221,7 @@ fn a_source_with_no_video_track_is_the_audio_only_state() {
 
 #[test]
 fn a_source_that_stops_serving_segments_stalls_then_retry_reopens() {
-    if !ready() {
-        return;
-    }
+    need_player_tools();
     let dir = tempfile::tempdir().unwrap();
     make_hls(dir.path(), true);
     let srv = serve(dir.path().to_path_buf(), 2);
@@ -274,9 +267,7 @@ fn a_source_that_stops_serving_segments_stalls_then_retry_reopens() {
 
 #[test]
 fn a_quality_change_on_a_paused_stream_asks_for_frames_and_draws() {
-    if !ready() {
-        return;
-    }
+    need_player_tools();
     let dir = tempfile::tempdir().unwrap();
     make_hls(dir.path(), true);
     let srv = serve(dir.path().to_path_buf(), usize::MAX);

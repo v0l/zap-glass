@@ -19,7 +19,9 @@ use zap_glass::session::Controller;
 use zap_glass::vault::MemoryStore;
 
 mod common;
-use common::{LocalRelay, have};
+
+use common::LocalRelay;
+use common::{need, need_file};
 
 const SOFTWARE_ICD: &str = "/usr/share/vulkan/icd.d/lvp_icd.json";
 const SIZES: [(u32, u32, u16); 3] = [(1280, 800, 71), (390, 844, 72), (1920, 1080, 73)];
@@ -385,9 +387,9 @@ fn walk(w: u32, h: u32, offset: u16, out: &std::path::Path) {
 
 #[test]
 fn walk_send_react_and_zap_against_a_local_relay_and_lnurl_stub() {
-    if !std::path::Path::new(SOFTWARE_ICD).exists() || !have("nak") || !have("python3") {
-        return;
-    }
+    need_file(SOFTWARE_ICD, "a software Vulkan driver");
+    need("nak");
+    need("python3");
     let out = match std::env::var("ZAP_GLASS_WALK_DIR") {
         Ok(d) => std::path::PathBuf::from(d),
         Err(_) => tempfile::tempdir().unwrap().keep(),

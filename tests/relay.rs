@@ -22,17 +22,10 @@ use zap_glass::session::Controller;
 use zap_glass::signer::{FakeSigner, Signer};
 use zap_glass::vault::MemoryStore;
 
-fn have(tool: &str) -> bool {
-    Command::new("sh")
-        .args(["-c", &format!("command -v {tool}")])
-        .stdout(Stdio::null())
-        .status()
-        .map(|s| s.success())
-        .unwrap_or(false)
-}
-
 mod common;
+
 use common::loopback_only;
+use common::need;
 
 struct LocalRelay {
     child: Child,
@@ -107,10 +100,7 @@ fn the_relay_setting_rejects_garbage() {
 
 #[test]
 fn profile_then_edit_then_follows_round_trip_through_a_local_relay() {
-    if !have("nak") {
-        eprintln!("skipped: nak is not installed");
-        return;
-    }
+    need("nak");
     let relay = LocalRelay::start(0);
     let urls = vec![relay.url.clone()];
     loopback_only(&urls);
@@ -187,10 +177,7 @@ fn profile_then_edit_then_follows_round_trip_through_a_local_relay() {
 
 #[test]
 fn the_qr_flow_logs_in_when_a_signer_connects_and_is_cancelled_on_leaving() {
-    if !have("nak") {
-        eprintln!("skipped: nak is not installed");
-        return;
-    }
+    need("nak");
     let relay = LocalRelay::start(400);
     let urls = vec![relay.url.clone()];
     loopback_only(&urls);

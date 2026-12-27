@@ -1,3 +1,7 @@
+mod common;
+
+use common::need_file;
+
 use std::path::Path;
 use std::sync::Arc;
 
@@ -59,9 +63,7 @@ fn changed(a: &[u8], b: &[u8]) -> usize {
 
 #[test]
 fn pictures_stay_after_the_renderer_is_replaced() {
-    if !Path::new(SOFTWARE_ICD).exists() {
-        return;
-    }
+    need_file(SOFTWARE_ICD, "a software Vulkan driver");
     let cache = tempfile::tempdir().unwrap();
     let mut r = renderer();
     let mut app = app(Page::Home);
@@ -79,9 +81,7 @@ fn pictures_stay_after_the_renderer_is_replaced() {
 
 #[test]
 fn a_still_video_stays_after_the_renderer_is_replaced() {
-    if !Path::new(SOFTWARE_ICD).exists() {
-        return;
-    }
+    need_file(SOFTWARE_ICD, "a software Vulkan driver");
     let mut r = renderer();
     let mut app = app(Page::Stream(SAMPLE_STREAM_ID.to_string()));
     settle(&mut app, &mut r);

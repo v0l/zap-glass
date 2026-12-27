@@ -8,7 +8,7 @@ use zap_glass::home::has_side;
 use zap_glass::live_screen::STEPS;
 use zap_glass::model::{RawEvent, streams_from};
 use zap_glass::screen::{
-    NAV_ENTRIES, PAGE_NAMES, Page, card, hamburger, list, nav_entry, root, sample_arg,
+    NAV_ENTRIES, PAGE_NAMES, Page, card, hamburger, list, nav_entry, sample_arg,
 };
 
 const HEADER_DP: f32 = 56.0;
@@ -56,6 +56,19 @@ fn rect(app: &App, id: Id) -> Rect {
     app.ui.responses.get(id).rect
 }
 
+fn visible_rect(app: &App, i: usize) -> Option<Rect> {
+    let nodes = &app.ui.tree.nodes;
+    let mut seen = nodes[i].rect;
+    let mut p = nodes[i].parent as usize;
+    while p < nodes.len() {
+        if nodes[p].kind == Kind::Scroll || nodes[p].kind == Kind::VList {
+            seen = seen.intersect(&nodes[p].rect)?;
+        }
+        p = nodes[p].parent as usize;
+    }
+    (seen.w > 0.0 && seen.h > 0.0).then_some(seen)
+}
+
 #[test]
 fn every_control_stays_clear_of_the_system_bars() {
     let [left, top, right, bottom] = [8.0, 52.0, 8.0, 24.0];
@@ -67,10 +80,20 @@ fn every_control_stays_clear_of_the_system_bars() {
         for _ in 0..4 {
             app.frame(&[], 1.0 / 60.0, &mut m);
         }
-        let all = app.ui.tree.nodes[app.ui.tree.find(root()).unwrap() as usize].rect;
-        assert!(all.x >= left && all.y >= top, "{name}: {all:?}");
-        assert!(all.right() <= w - right, "{name}: {all:?}");
-        assert!(all.bottom() <= h - bottom, "{name}: {all:?}");
+        let safe = Rect::new(left, top, w - left - right, h - top - bottom);
+        let mut seen = 0;
+        for (i, n) in app.ui.tree.nodes.iter().enumerate().skip(1) {
+            let Some(r) = visible_rect(&app, i) else {
+                continue;
+            };
+            seen += 1;
+            assert!(
+                outside(r, safe, 0.5).is_none(),
+                "{name} {:?}#{i} {r:?} outside {safe:?}",
+                n.kind
+            );
+        }
+        assert!(seen > 3, "{name}: {seen}");
     }
 }
 
@@ -179,10 +202,23 @@ fn assert_title_lines_up(app: &mut App, title: &str, what: &str, w: f32, h: f32)
         .filter(|(t, x, y, _)| t == title && inside(*x, *y))
         .max_by(|a, b| a.3.total_cmp(&b.3))
         .unwrap_or_else(|| panic!("{what} {w}: no title {title:?} painted in {texts:?}"));
+    let content = content_left(app, &texts, Some((title, *title_y)), inside);
+    assert!(
+        (title_x - content).abs() < 0.5,
+        "{what} {w}x{h}: title at {title_x}, content at {content}"
+    );
+}
+
+fn content_left(
+    app: &App,
+    texts: &[(String, f32, f32, f32)],
+    title: Option<(&str, f32)>,
+    inside: impl Fn(f32, f32) -> bool,
+) -> f32 {
     let video = zap_glass::stream_page::video_area();
-    let content = texts
+    texts
         .iter()
-        .filter(|(t, x, y, _)| !(t == title && y == title_y) && inside(*x, *y))
+        .filter(|(t, x, y, _)| title != Some((t.as_str(), *y)) && inside(*x, *y))
         .map(|(_, x, _, _)| *x)
         .chain(
             app.ui
@@ -198,11 +234,32 @@ fn assert_title_lines_up(app: &mut App, title: &str, what: &str, w: f32, h: f32)
                 .filter(|n| n.rect.w > 0.0 && inside(n.rect.x, n.rect.y))
                 .map(|n| n.rect.x),
         )
-        .fold(f32::INFINITY, f32::min);
+        .fold(f32::INFINITY, f32::min)
+}
+
+fn assert_first_content_lines_up(app: &mut App, what: &str, w: f32, h: f32) {
+    let texts = painted_texts(app, w, h);
+    let left = if has_side(w) { SIDE_DP } else { 0.0 };
+    let inside = |x: f32, y: f32| x >= left && x < w && y >= HEADER_DP && y < h;
+    let first = rect(app, zap_glass::screen::featured());
+    let edge = left + if w < 640.0 { 16.0 } else { 32.0 };
     assert!(
-        (title_x - content).abs() < 0.5,
-        "{what} {w}x{h}: title at {title_x}, content at {content}"
+        (first.x - edge).abs() < 0.5,
+        "{what} {w}: first content {first:?}, edge {edge}"
     );
+    let content = content_left(app, &texts, None, inside);
+    assert!(
+        (content - first.x).abs() < 0.5,
+        "{what} {w}: content at {content}, first content at {}",
+        first.x
+    );
+    for id in [zap_glass::screen::chip(0), card(0)] {
+        let r = rect(app, id);
+        assert!(
+            r.w <= 0.0 || (r.x - first.x).abs() < 0.5,
+            "{what} {w}: {r:?} against {first:?}"
+        );
+    }
 }
 
 #[test]
@@ -210,12 +267,20 @@ fn every_page_title_starts_at_the_content_left_edge() {
     let mut wrong = Vec::new();
     let pages = PAGE_NAMES
         .iter()
-        .filter(|name| !matches!(**name, "home" | "streams"))
         .map(|name| (*name, sample_arg(name)))
         .chain([("category", None)]);
     for (name, arg) in pages {
         for (w, h) in CHECKED_SIZES {
             let mut app = app_at(name, w, h);
+            if matches!(name, "home" | "streams") {
+                let checked = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                    assert_first_content_lines_up(&mut app, name, w, h)
+                }));
+                if checked.is_err() {
+                    wrong.push(format!("{name} {w}"));
+                }
+                continue;
+            }
             let title = if name == "category" && arg.is_none() {
                 app.open(Page::CategoryIndex);
                 app.frame(&[], 1.0 / 60.0, &mut FixedMeasure::default());

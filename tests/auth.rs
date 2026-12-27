@@ -1,3 +1,7 @@
+mod common;
+
+use common::need;
+
 use std::io::Write;
 use std::process::{Command, Stdio};
 use std::sync::{Arc, Mutex};
@@ -232,17 +236,9 @@ fn cli(home: &std::path::Path, args: &[&str], stdin: Option<&str>) -> (i32, Stri
     )
 }
 
-fn have(tool: &str) -> bool {
-    Command::new("sh")
-        .args(["-c", &format!("command -v {tool}")])
-        .stdout(Stdio::null())
-        .status()
-        .map(|s| s.success())
-        .unwrap_or(false)
-}
-
-fn private_keyring_available() -> bool {
-    have("dbus-run-session") && have("gnome-keyring-daemon")
+fn private_keyring_available() {
+    need("dbus-run-session");
+    need("gnome-keyring-daemon");
 }
 
 #[test]
@@ -303,10 +299,7 @@ fn walk(dir: &std::path::Path) -> Vec<std::path::PathBuf> {
 
 #[test]
 fn login_status_logout_through_a_private_secret_service() {
-    if !private_keyring_available() {
-        eprintln!("skipped: dbus-run-session or gnome-keyring-daemon missing");
-        return;
-    }
+    private_keyring_available();
     let (_, nsec, hex) = canary();
     let home = tempfile::tempdir().unwrap();
     let script = concat!(env!("CARGO_MANIFEST_DIR"), "/scripts/private-keyring.sh");
@@ -340,10 +333,7 @@ fn login_status_logout_through_a_private_secret_service() {
 
 #[test]
 fn nip46_login_against_a_local_nak_bunker_signs_an_event() {
-    if !have("nak") {
-        eprintln!("skipped: nak is not installed");
-        return;
-    }
+    need("nak");
     let port = 19500 + (std::process::id() % 400) as u16;
     let relay_url = format!("ws://127.0.0.1:{port}");
     let mut relay = Command::new("nak")

@@ -1,9 +1,11 @@
 mod common;
 
+use common::need;
+
 use std::io::Write;
 use std::time::Duration;
 
-use common::{LocalRelay, have, loopback_only};
+use common::{LocalRelay, loopback_only};
 use zap_glass::config::{SETTINGS_LIST, parse_relays};
 use zap_glass::model::{LIVE_EVENT_KIND, RawEvent};
 
@@ -25,10 +27,7 @@ fn write_jsonl(events: &[RawEvent]) -> tempfile::NamedTempFile {
 
 #[test]
 fn the_browse_fetch_reads_the_recorded_events_back_from_a_local_relay() {
-    if !have("nak") {
-        eprintln!("skipped: nak is not installed");
-        return;
-    }
+    need("nak");
     let events = fixture_events();
     let jsonl = write_jsonl(&events);
     let relay = LocalRelay::start_with(0, Some(jsonl.path()));
@@ -48,10 +47,7 @@ fn the_browse_fetch_reads_the_recorded_events_back_from_a_local_relay() {
 
 #[test]
 fn the_relay_cap_of_500_is_the_relay_query_limit_and_the_count_is_exact() {
-    if !have("nak") {
-        eprintln!("skipped: nak is not installed");
-        return;
-    }
+    need("nak");
     let events = fixture_events();
     let jsonl = write_jsonl(&events);
     let relay = LocalRelay::start_with(3, Some(jsonl.path()));
@@ -101,10 +97,7 @@ fn search_asks_the_configured_nip50_relays_with_the_web_app_filter() {
 
 #[test]
 fn search_sends_the_filter_to_a_local_relay() {
-    if !have("nak") {
-        eprintln!("skipped: nak is not installed");
-        return;
-    }
+    need("nak");
     let events = fixture_events();
     let jsonl = write_jsonl(&events);
     let relay = LocalRelay::start_with(4, Some(jsonl.path()));
