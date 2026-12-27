@@ -3,7 +3,7 @@ mod support;
 use glass_bench::Rect;
 use glass_bench::check::{Labelled, overlapping_pairs, tap_target_ok};
 use glass_bench::core::scale::MIN_TOUCH_DP;
-use glass_bench::widgets::Id;
+use glass_bench::widgets::{FixedMeasure, Id};
 use support::{SIZES, VIEWER, all_events, app_with, feed_now};
 use zap_glass::app::App;
 use zap_glass::browse::{Social, Zaps, compact_sats};
@@ -168,18 +168,29 @@ fn zapped_cards_carry_a_badge_with_the_compact_total() {
         .filter(|n| tree.part_of(n) == Some("tag_sats"))
         .count();
     assert_eq!(badges, zapped);
+    let statuses = tree
+        .nodes
+        .iter()
+        .filter(|n| tree.part_of(n) == Some("tag"))
+        .count();
+    assert!(statuses >= zapped);
     assert_eq!(compact_sats(12_400), "12K");
 }
 
 #[test]
-fn videos_and_shorts_have_nav_entries_on_every_size_class() {
+fn videos_and_shorts_have_nav_entries_with_icons_on_every_size_class() {
     let names: Vec<&str> = NAV_ENTRIES.iter().map(|e| e.0).collect();
     assert!(names.contains(&"Videos") && names.contains(&"Shorts"));
     for (w, h, _) in SIZES {
-        let app = app_with("home", w, h, None);
+        let mut app = app_with("home", w, h, None);
         if has_side(w) {
             for (i, entry) in NAV_ENTRIES.iter().enumerate() {
                 assert!(shown(&app, nav_entry(i)), "{} missing at {w}", entry.0);
+                assert!(
+                    support::icon_painted(&mut app, w, h, nav_entry(i)),
+                    "{} icon missing at {w}",
+                    entry.0
+                );
             }
         } else {
             assert!(shown(&app, hamburger()), "no hamburger at {w}");
@@ -277,22 +288,22 @@ fn every_page_stays_inside_the_window_with_no_overlap_and_touchable_controls_sig
             let app = app_with(name, w, h, Some(VIEWER));
             let factor = app.ui.scale.factor;
             let mut controls = Vec::new();
-            let strip = app.ui.tree.find(zap_glass::screen::tabs_scroll());
-            let strip = strip.map(|i| i as usize + 1..app.ui.tree.nodes[i as usize].end as usize);
             for (i, n) in app.ui.tree.nodes.iter().enumerate() {
-                if n.rect.w <= 0.0 || strip.as_ref().is_some_and(|s| s.contains(&i)) {
+                if n.rect.w <= 0.0 {
                     continue;
                 }
+                let Some(seen) = support::shown_rect(&app, i) else {
+                    continue;
+                };
                 assert!(
-                    n.rect.x >= -0.5 && n.rect.right() <= w + 0.5,
+                    seen.x >= -0.5 && seen.right() <= w + 0.5,
                     "{name} {:?}#{i} {:?} sideways at {w}",
                     n.kind,
                     n.rect
                 );
                 if n.focusable() {
                     assert!(
-                        app.ui.tree.part_of(n).is_some()
-                            || tap_target_ok(n.rect, factor, MIN_TOUCH_DP),
+                        tap_target_ok(app.ui.hit_rect(i), factor, MIN_TOUCH_DP),
                         "{name} {:?} {:?} at {w}",
                         n.kind,
                         n.rect
@@ -303,7 +314,7 @@ fn every_page_stays_inside_the_window_with_no_overlap_and_touchable_controls_sig
                     let lr = rect(&app, list());
                     let cut = lr.w > 0.0 && n.rect.y < lr.bottom() && n.rect.bottom() > lr.bottom();
                     if in_view && !is_card && !cut {
-                        controls.push(Labelled::new(format!("{:?}#{i}", n.kind), n.rect));
+                        controls.push(Labelled::new(format!("{:?}#{i}", n.kind), seen));
                     }
                 }
             }
@@ -326,6 +337,11 @@ fn the_featured_title_sits_over_the_image_above_the_bottom_inset() {
         let title = find("hero_title");
         assert!(title.y >= find("hero").y && title.bottom() <= find("hero").bottom());
         assert!(title.w <= f.w);
+        let picture = find("hero_picture");
+        assert!(
+            picture.h >= f.h - 0.5 && picture.w >= f.w - 0.5,
+            "{w}: {picture:?} {f:?}"
+        );
         if w >= 640.0 {
             let watch = find("hero_button");
             assert_eq!(find("hero").right() - watch.right(), 28.0, "{w}");
@@ -347,5 +363,69 @@ fn the_header_has_a_login_button_signed_out_and_none_signed_in() {
         assert!(s.w > 0.0 && s.right() <= b.x + 0.5, "{w}: {s:?} {b:?}");
         let inn = app_with("home", w, h, Some(VIEWER));
         assert!(!shown(&inn, zap_glass::screen::login_button()), "{w}");
+    }
+}
+
+#[test]
+fn the_zap_badge_is_painted_on_the_thumbnail_not_in_a_row_below() {
+    let app = app_with("home", 390.0, 844.0, None);
+    let tree = &app.ui.tree;
+    let mut seen = 0;
+    for (i, n) in tree.nodes.iter().enumerate() {
+        if tree.part_of(n) != Some("tag_sats") {
+            continue;
+        }
+        let mut card = i;
+        while tree.part_of(&tree.nodes[card]) != Some("card") {
+            card = tree.nodes[card].parent as usize;
+        }
+        let media = tree.nodes[card..tree.nodes[card].end as usize]
+            .iter()
+            .find(|n| tree.part_of(n) == Some("card_media"))
+            .unwrap()
+            .rect;
+        assert!(
+            n.rect.y >= media.y && n.rect.bottom() <= media.bottom(),
+            "{:?} {media:?}",
+            n.rect
+        );
+        seen += 1;
+    }
+    assert!(seen > 0);
+}
+
+#[test]
+fn the_scrolling_list_ends_inside_the_window_above_the_bottom_inset() {
+    for (w, h, _) in SIZES {
+        let mut app = app_with("home", w, h, None);
+        app.set_safe_area([0.0, 0.0, 0.0, 24.0]);
+        for _ in 0..3 {
+            app.frame(&[], 1.0 / 60.0, &mut FixedMeasure::default());
+        }
+        let lr = rect(&app, list());
+        assert!(lr.h > 0.0 && lr.bottom() <= h - 24.0 + 0.5, "{w}: {lr:?}");
+    }
+}
+
+#[test]
+fn the_featured_words_are_inset_20_and_16_below_640_and_28_and_24_from_640() {
+    for (w, h, _) in SIZES {
+        let app = app_with("home", w, h, None);
+        let tree = &app.ui.tree;
+        let part = |name: &str| {
+            let found = tree.nodes.iter().find(|n| tree.part_of(n) == Some(name));
+            found.unwrap().rect
+        };
+        let (hero, meta) = (part("hero"), part("hero_meta"));
+        let (x, y) = if w < 640.0 {
+            (20.0, 16.0)
+        } else {
+            (28.0, 24.0)
+        };
+        assert!((meta.x - hero.x - x).abs() < 0.5, "{w}: {meta:?} {hero:?}");
+        assert!(
+            (hero.bottom() - meta.bottom() - y).abs() < 0.5,
+            "{w}: {meta:?} {hero:?}"
+        );
     }
 }

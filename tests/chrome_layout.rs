@@ -1,15 +1,17 @@
 use std::sync::Arc;
 
 use glass_bench::core::input::{Button, Event, Point};
+use glass_bench::core::scale::MIN_TOUCH_DP;
 use glass_bench::widgets::Id;
 use glass_bench::{Gpu, Rect, Renderer};
 use zap_glass::account_screen::account_avatar;
 use zap_glass::app::{App, STILL_NPUB, StillView, scale_for, still};
 use zap_glass::model::{RawEvent, Status, streams_from};
-use zap_glass::screen::{Page, go_live, header_profile, login_button, logo, search_field};
+use zap_glass::screen::{Page, go_live, header_profile, login_button, logo};
 use zap_glass::theme::{app_look, app_theme};
 
 const HEADER_DP: f32 = 56.0;
+const BAR_PAD_DP: f32 = 16.0;
 
 const SIZES: [(u32, u32); 4] = [(390, 844), (412, 900), (1280, 800), (1920, 1080)];
 
@@ -72,32 +74,51 @@ fn accent() -> [u8; 3] {
 }
 
 #[test]
-fn the_header_keeps_its_controls_apart_inside_the_window_over_its_rule() {
+fn the_header_spans_the_window_with_its_rule_and_keeps_its_slots_apart() {
     let mut r = renderer();
     for size in SIZES {
         for view in [StillView::Home, StillView::Account] {
             let s = shot(&mut r, Page::Home, view, None, size);
-            let right = if view == StillView::Home {
-                vec![s.rect(login_button())]
-            } else {
-                vec![s.rect(go_live()), s.rect(header_profile())]
+            let w = size.0 as f32;
+            let tree = &s.app.ui.tree;
+            let part = |name: &str| {
+                let found = tree.nodes.iter().find(|n| tree.part_of(n) == Some(name));
+                found.unwrap().rect
             };
-            let search = s.rect(search_field());
-            assert!(s.rect(logo()).right() <= search.x + 16.0, "{size:?}");
-            let mut edge = search.right() - 16.0;
-            for c in right {
+            assert_eq!(
+                part("app_bar"),
+                Rect::new(0.0, 0.0, w, HEADER_DP),
+                "{size:?}"
+            );
+            let target = |id| s.app.ui.hit_rect(tree.find(id).unwrap() as usize);
+            let right = if view == StillView::Home {
+                vec![login_button()]
+            } else {
+                vec![go_live(), header_profile()]
+            };
+            let search = part("search");
+            assert!(search.w >= 80.0 && search.w <= 460.0, "{size:?} {search:?}");
+            assert!(s.rect(logo()).right() <= search.x, "{size:?}");
+            let mut edge = search.right() + MIN_TOUCH_DP;
+            let mut drawn = 0.0;
+            for id in right {
+                let (c, hit) = (s.rect(id), target(id));
                 assert!(
-                    c.x >= edge && c.right() <= size.0 as f32 - 15.5,
+                    c.x >= edge && c.right() <= w - BAR_PAD_DP + 0.5,
                     "{size:?} {c:?}"
                 );
+                assert!(
+                    hit.w >= MIN_TOUCH_DP && hit.h >= MIN_TOUCH_DP,
+                    "{size:?} {hit:?}"
+                );
                 edge = c.right();
+                drawn = c.right();
             }
-            assert!((edge - (size.0 as f32 - 16.0)).abs() < 0.5, "{size:?}");
+            assert!((drawn - (w - BAR_PAD_DP)).abs() < 0.5, "{size:?}");
             let y = HEADER_DP - 1.0;
-            assert!(
-                !near(s.at(2.0, y), s.at(2.0, y - 2.0)),
-                "no rule at {size:?}"
-            );
+            let above = s.at(2.0, y - 2.0);
+            assert!(!near(s.at(2.0, y), above), "no rule at {size:?}");
+            assert!(near(s.at(2.0, y), s.at(w - 2.0, y)), "{size:?}");
         }
     }
 }

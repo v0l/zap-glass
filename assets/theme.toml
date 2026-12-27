@@ -132,6 +132,7 @@ fill = "layer_0"
 gap = [0, 12]
 
 [parts.home_link]
+hit = 44
 gap = [0, 8]
 radius = 4
 
@@ -176,6 +177,7 @@ leading = 1.25
 color = "text"
 
 [parts.avatar]
+hit = 44
 width = 32
 height = 32
 radius = 16
@@ -187,6 +189,7 @@ outline_width = 2
 outline_offset = 2
 
 [parts.menu_button]
+hit = 44
 width = 36
 height = 36
 radius = 8
@@ -205,6 +208,7 @@ width = 20
 height = 20
 
 [parts.close_button]
+hit = 44
 width = 40
 height = 40
 radius = 12
@@ -221,6 +225,7 @@ width = 16
 height = 16
 
 [parts.button]
+hit = 44
 pad = [8, 12]
 gap = [0, 8]
 radius = 12
@@ -241,6 +246,7 @@ weight = 600
 leading = 1
 
 [parts.button_small]
+hit = 44
 pad = [6, 12]
 gap = [0, 8]
 radius = 12
@@ -261,6 +267,7 @@ weight = 600
 leading = 1
 
 [parts.button_outline]
+hit = 44
 height = 32
 pad = [0, 12]
 gap = [0, 8]
@@ -301,11 +308,13 @@ outline = "signal"
 outline_width = 1
 
 [parts.search_field]
+hit = 44
 height = 24
 size = 16
 color = "text"
 
 [parts.search_icon]
+hit = 44
 width = 16
 height = 16
 color = "layer_4"
@@ -333,6 +342,7 @@ gap = [28, 0]
 gap = [2, 0]
 
 [parts.nav_item]
+hit = 44
 pad = [8, 10]
 gap = [0, 12]
 radius = 8
@@ -369,6 +379,7 @@ color = "layer_4"
 margin = [0, 10, 6, 10]
 
 [parts.person_row]
+hit = 44
 pad = [6, 10]
 gap = [0, 10]
 radius = 8
@@ -427,6 +438,7 @@ size = 16
 color = "layer_4"
 
 [parts.hero]
+hit = 44
 radius = 16
 
 [parts."hero:focus"]
@@ -488,6 +500,7 @@ size = 16
 color = "layer_5"
 
 [parts.hero_button]
+hit = 44
 pad = [10, 16]
 radius = 12
 fill = "primary"
@@ -506,6 +519,7 @@ size = 16
 weight = 600
 
 [parts.stat_panel]
+hit = 44
 radius = 16
 fill = "layer_1"
 line = "layer_3"
@@ -513,6 +527,7 @@ line_width = 1
 clip = true
 
 [parts.stat_panel_short]
+hit = 44
 radius = 16
 fill = "layer_1"
 line = "layer_3"
@@ -595,6 +610,7 @@ clip = true
 gap = [0, 24]
 
 [parts.tab]
+hit = 44
 pad = [0, 0, 12, 0]
 line_edges = [0, 0, 2, 0]
 color = "layer_4"
@@ -629,6 +645,7 @@ color = "text"
 gap = [28, 20]
 
 [parts.card]
+hit = 44
 gap = [12, 0]
 radius = 12
 
@@ -717,6 +734,7 @@ height = 12
 gap = 16
 
 [parts.cover_card]
+hit = 44
 gap = [8, 0]
 
 [parts."cover_card:focus"]

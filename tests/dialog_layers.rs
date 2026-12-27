@@ -2,7 +2,7 @@ mod support;
 
 use glass_bench::SizeClass;
 use glass_bench::render::{Item, Painter};
-use glass_bench::widgets::{FixedMeasure, Id};
+use glass_bench::widgets::{FixedMeasure, Id, Kind};
 use support::{VIEWER, app_with};
 use zap_glass::app::{App, StillView};
 use zap_glass::live_screen::Step;
@@ -77,9 +77,24 @@ fn nothing_from_the_page_paints_over_the_open_drawer() {
                 .iter()
                 .rposition(|r| *r == [0.0, 0.0, panel.w, panel.h])
                 .expect("drawer painted");
+            let tree = &app.ui.tree;
+            let dialog = tree.find(nav_dialog()).unwrap() as usize;
+            let inside = dialog..tree.nodes[dialog].end as usize;
+            let page: Vec<[f32; 4]> = tree
+                .nodes
+                .iter()
+                .enumerate()
+                .filter(|(i, n)| !inside.contains(i) && n.kind == Kind::Picture)
+                .map(|(_, n)| [n.rect.x, n.rect.y, n.rect.w, n.rect.h])
+                .chain(app.thumbs.iter().filter_map(|t| {
+                    let n = tree.find(t.id)? as usize;
+                    let r = tree.nodes[n].rect;
+                    (!inside.contains(&n)).then_some([r.x, r.y, r.w, r.h])
+                }))
+                .collect();
             let over: Vec<_> = quads[at..]
                 .iter()
-                .filter(|r| r[0] + r[2] > panel.w + 1.0)
+                .filter(|r| r[0] + r[2] > panel.w + 1.0 || page.contains(r))
                 .collect();
             assert!(over.is_empty(), "{name} at {w}: {over:?}");
         }

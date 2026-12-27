@@ -1,3 +1,5 @@
+mod support;
+
 use glass_bench::Rect;
 use glass_bench::check::{Labelled, outside, overlapping_pairs, tap_target_ok};
 use glass_bench::core::SizeClass;
@@ -61,18 +63,15 @@ fn nothing_sticks_out_sideways_on_any_page_at_any_size() {
     for name in PAGE_NAMES {
         for (w, h, class) in SIZES {
             let app = app_at(name, w, h);
-            let strip = app.ui.tree.find(zap_glass::screen::tabs_scroll());
-            let strip = strip.map(|i| i as usize..app.ui.tree.nodes[i as usize].end as usize);
             for (i, n) in app.ui.tree.nodes.iter().enumerate() {
-                if n.rect.w <= 0.0
-                    || strip
-                        .as_ref()
-                        .is_some_and(|s| s.contains(&i) && s.start != i)
-                {
+                if n.rect.w <= 0.0 {
                     continue;
                 }
+                let Some(seen) = support::shown_rect(&app, i) else {
+                    continue;
+                };
                 assert!(
-                    n.rect.x >= -0.5 && n.rect.right() <= w + 0.5,
+                    seen.x >= -0.5 && seen.right() <= w + 0.5,
                     "{name} {:?}#{i} {:?} sideways at {w} ({})",
                     n.kind,
                     n.rect,
@@ -98,10 +97,9 @@ fn chrome_controls_stay_inside_the_window_and_do_not_overlap() {
                     && in_view
                     && !cards.contains(&n.id)
                     && n.id != featured()
-                    && n.id != zap_glass::screen::featured_watch()
-                    && !(0..8).any(|k| n.id == zap_glass::screen::chip(k) && n.rect.right() > w)
+                    && let Some(seen) = support::shown_rect(&app, i)
                 {
-                    controls.push(Labelled::new(format!("{:?}#{i}", n.kind), n.rect));
+                    controls.push(Labelled::new(format!("{:?}#{i}", n.kind), seen));
                 }
             }
             for c in &controls {
@@ -122,8 +120,16 @@ fn chrome_controls_stay_inside_the_window_and_do_not_overlap() {
                 overlapping_pairs(&visible, 0.5).is_empty(),
                 "{name} overlap at {w}"
             );
-            let login = app_rect(&app, zap_glass::screen::login_button());
-            assert!(outside(login, window, 0.5).is_none(), "{name} login at {w}");
+            let tree = &app.ui.tree;
+            let part = |name: &str| {
+                let found = tree.nodes.iter().find(|n| tree.part_of(n) == Some(name));
+                found.map(|n| n.rect)
+            };
+            let bar = part("app_bar").unwrap();
+            assert!(outside(bar, window, 0.5).is_none(), "{name} top bar at {w}");
+            let nav =
+                part("side").is_some() || app_rect(&app, zap_glass::screen::hamburger()).w > 0.0;
+            assert!(nav, "{name} nav at {w}");
         }
     }
 }
@@ -151,15 +157,11 @@ fn every_tap_target_is_at_least_the_minimum_touch_size_on_every_page() {
             let app = app_at(name, w, h);
             let factor = app.ui.scale.factor;
             let mut seen = 0;
-            for n in &app.ui.tree.nodes {
-                let site = app.ui.tree.part_of(n).is_some();
+            for (i, n) in app.ui.tree.nodes.iter().enumerate() {
                 if n.focusable() && n.rect.w > 0.0 {
                     seen += 1;
-                    if site {
-                        continue;
-                    }
                     assert!(
-                        tap_target_ok(n.rect, factor, MIN_TOUCH_DP),
+                        tap_target_ok(app.ui.hit_rect(i), factor, MIN_TOUCH_DP),
                         "{name} {:?} {:?} at {w}",
                         n.kind,
                         n.rect

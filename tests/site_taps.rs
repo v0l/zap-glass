@@ -6,8 +6,8 @@ use glass_bench::widgets::{DrawOp, FixedMeasure, Id};
 use support::app_with;
 use zap_glass::app::App;
 use zap_glass::screen::{
-    Page, card, chip, drawer_close, featured_watch, hamburger, logo, nav_dialog, nav_entry,
-    search_field,
+    Page, card, chip, drawer_close, featured_watch, hamburger, login_button, logo, nav_dialog,
+    nav_entry, search_field,
 };
 
 #[test]
@@ -92,4 +92,39 @@ fn the_phone_drawer_opens_navigates_and_closes() {
     tap(&mut app, nav_entry(2));
     assert_eq!(app.page(), &Page::Shorts);
     assert!(app.ui.tree.find(nav_dialog()).is_none());
+}
+
+#[test]
+fn a_tap_just_outside_a_small_phone_control_still_works() {
+    let mut app = app_with("home", 390.0, 844.0, None);
+    for (id, height) in [(hamburger(), 36.0), (login_button(), 26.0)] {
+        let r = app.ui.tree.nodes[app.ui.tree.find(id).unwrap() as usize].rect;
+        assert_eq!(r.h, height);
+        let (x, _) = r.center();
+        let y = r.bottom() + 3.0;
+        for e in [
+            Event::PointerMoved(Point { x, y }),
+            button(true),
+            button(false),
+        ] {
+            step(&mut app, &[e]);
+        }
+        for _ in 0..3 {
+            step(&mut app, &[]);
+        }
+        if id == hamburger() {
+            assert!(app.shell.flyout);
+            tap(&mut app, drawer_close());
+            assert!(!app.shell.flyout);
+        } else {
+            assert_eq!(app.page(), &Page::Account);
+        }
+    }
+}
+
+fn button(down: bool) -> Event {
+    Event::PointerButton {
+        button: Button::Left,
+        down,
+    }
 }

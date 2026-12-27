@@ -8,7 +8,7 @@ use zap_glass::home::has_side;
 use zap_glass::live_screen::STEPS;
 use zap_glass::model::{RawEvent, streams_from};
 use zap_glass::screen::{
-    NAV_ENTRIES, PAGE_NAMES, Page, card, hamburger, list, login_button, nav_entry, root, sample_arg,
+    NAV_ENTRIES, PAGE_NAMES, Page, card, hamburger, list, nav_entry, root, sample_arg,
 };
 
 const HEADER_DP: f32 = 56.0;
@@ -83,19 +83,19 @@ fn every_control_is_inside_the_window_and_none_overlap() {
             let mut cards: Vec<_> = (0..400).map(card).collect();
             cards.push(zap_glass::screen::featured());
             let mut controls = Vec::new();
-            let strip = app.ui.tree.find(zap_glass::screen::tabs_scroll());
-            let strip = strip.map(|i| i as usize + 1..app.ui.tree.nodes[i as usize].end as usize);
             for (i, n) in app.ui.tree.nodes.iter().enumerate() {
-                if strip.as_ref().is_some_and(|s| s.contains(&i)) {
-                    continue;
-                }
                 let visible = n.rect.y >= 0.0 && n.rect.bottom() <= h;
                 let scroll = app.ui.responses.get(list()).rect;
                 let clipped =
                     scroll.w > 0.0 && n.rect.y >= scroll.y && n.rect.bottom() > scroll.bottom();
-                if n.focusable() && n.rect.w > 0.0 && visible && !clipped && !cards.contains(&n.id)
+                if n.focusable()
+                    && n.rect.w > 0.0
+                    && visible
+                    && !clipped
+                    && !cards.contains(&n.id)
+                    && let Some(seen) = support::shown_rect(&app, i)
                 {
-                    controls.push(Labelled::new(format!("{:?}#{i}", n.kind), n.rect));
+                    controls.push(Labelled::new(format!("{:?}#{i}", n.kind), seen));
                 }
             }
             for c in &controls {
@@ -277,7 +277,15 @@ fn regions_do_not_overlap_and_stay_inside_the_window() {
         for (w, h, _) in WIDTHS {
             let app = app_at(name, w, h);
             let window = Rect::new(0.0, 0.0, w, h);
-            let mut regions = vec![Labelled::new("login", rect(&app, login_button()))];
+            let tree = &app.ui.tree;
+            let part = |name: &str| {
+                let found = tree.nodes.iter().find(|n| tree.part_of(n) == Some(name));
+                found.map(|n| n.rect)
+            };
+            let mut regions = vec![Labelled::new("top bar", part("app_bar").unwrap())];
+            if let Some(side) = part("side") {
+                regions.push(Labelled::new("nav", side));
+            }
             if name != "account" && name != "live" {
                 regions.push(Labelled::new("list", rect(&app, list())));
             }
@@ -308,15 +316,11 @@ fn every_tap_target_is_at_least_the_minimum_touch_size() {
             let app = app_at(name, w, h);
             let factor = app.ui.scale.factor;
             let mut seen = 0;
-            for n in &app.ui.tree.nodes {
-                let site = app.ui.tree.part_of(n).is_some();
+            for (i, n) in app.ui.tree.nodes.iter().enumerate() {
                 if n.focusable() && n.rect.w > 0.0 {
                     seen += 1;
-                    if site {
-                        continue;
-                    }
                     assert!(
-                        tap_target_ok(n.rect, factor, MIN_TOUCH_DP),
+                        tap_target_ok(app.ui.hit_rect(i), factor, MIN_TOUCH_DP),
                         "{name} {:?} {:?} at {w}",
                         n.kind,
                         n.rect
@@ -330,17 +334,88 @@ fn every_tap_target_is_at_least_the_minimum_touch_size() {
 
 #[test]
 fn the_card_grid_uses_the_web_column_count() {
-    for (w, h, _) in WIDTHS {
+    let measured_on_the_site = [1, 2, 3, 3, 5, 5];
+    for ((w, h, _), columns) in WIDTHS.into_iter().zip(measured_on_the_site) {
         let app = app_at("home", w, h);
-        let main = if has_side(w) { w - SIDE_DP } else { w };
-        let pad = if w < 640.0 { 16.0 } else { 32.0 };
-        let room = main.min(1560.0) - pad * 2.0;
-        let cols = (((room + 20.0) / (268.0f32.min(room) + 20.0)).floor() as usize).max(1);
         let first = rect(&app, card(0));
         let mut row = 1;
         while (rect(&app, card(row)).y - first.y).abs() < 0.5 {
             row += 1;
         }
-        assert_eq!(row, cols, "{w}");
+        assert_eq!(row, columns, "{w}");
+    }
+}
+
+mod support;
+
+#[test]
+fn every_nav_entry_has_an_icon_that_paints() {
+    for (w, h, _) in WIDTHS {
+        if !has_side(w) {
+            continue;
+        }
+        let mut app = app_at("home", w, h);
+        for (i, entry) in zap_glass::screen::NAV_ENTRIES.iter().enumerate() {
+            let entry_id = zap_glass::screen::nav_entry(i);
+            assert!(rect(&app, entry_id).w > 0.0, "{} row {w}", entry.0);
+            assert!(
+                support::icon_painted(&mut app, w, h, entry_id),
+                "{} icon paints nothing at {w}",
+                entry.0
+            );
+        }
+    }
+}
+
+#[test]
+fn compact_has_no_bottom_nav_and_wide_has_a_side_rail() {
+    for name in PAGE_NAMES {
+        for (w, h, _) in WIDTHS {
+            let app = app_at(name, w, h);
+            let tree = &app.ui.tree;
+            let rail = tree.nodes.iter().find(|n| tree.part_of(n) == Some("side"));
+            if has_side(w) {
+                let n = rail.unwrap().rect;
+                assert_eq!(n.x, 0.0, "{name} {w}");
+                assert_eq!(n.y, HEADER_DP, "{name} {w}");
+                assert_eq!(n.bottom(), h, "{name} {w}");
+                assert!(n.w < w / 2.0, "{name} {w}");
+            } else {
+                assert!(rail.is_none(), "{name} {w}");
+                assert!(
+                    rect(&app, zap_glass::screen::hamburger()).w > 0.0,
+                    "{name} {w}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn hit_areas_overlap_only_between_neighbours_closer_than_the_touch_size() {
+    for name in PAGE_NAMES {
+        for (w, h, _) in WIDTHS {
+            let app = app_at(name, w, h);
+            let nodes = &app.ui.tree.nodes;
+            let controls: Vec<usize> = (0..nodes.len())
+                .filter(|i| nodes[*i].focusable() && nodes[*i].rect.w > 0.0)
+                .collect();
+            for (k, &a) in controls.iter().enumerate() {
+                for &b in &controls[k + 1..] {
+                    let nested = b < nodes[a].end as usize;
+                    let (x, y) = (app.ui.hit_rect(a), app.ui.hit_rect(b));
+                    if nested || x.intersect(&y).is_none() {
+                        continue;
+                    }
+                    let (p, q) = (nodes[a].rect, nodes[b].rect);
+                    let ((px, py), (qx, qy)) = (p.center(), q.center());
+                    let beside = p.right() <= q.x || q.right() <= p.x;
+                    let stacked = p.bottom() <= q.y || q.bottom() <= p.y;
+                    let close = (!beside || (px - qx).abs() < MIN_TOUCH_DP)
+                        && (!stacked || (py - qy).abs() < MIN_TOUCH_DP);
+                    assert!(close, "{name} {w}: {p:?} {q:?} {x:?} {y:?}");
+                }
+            }
+        }
     }
 }
