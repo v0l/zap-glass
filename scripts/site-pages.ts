@@ -4,6 +4,7 @@ export type Spec = {
   clicks?: string[];
   parts?: Record<string, string>;
   groups?: Record<string, [string, Record<string, string>]>;
+  neutral?: string[];
 };
 
 const videoCard: [string, Record<string, string>] = [
@@ -31,6 +32,7 @@ const videoList: Omit<Spec, "path"> = {
   clicks: ["main button:has-text('All')"],
   parts: { title: "main h2", filter: "main h2 + div > button" },
   groups: { card: videoCard },
+  neutral: ["main span.font-medium a", "main span.text-layer-4"],
 };
 
 const modal = "div.fixed.inset-0 > div.relative";
@@ -348,6 +350,7 @@ export const PAGES: Record<string, Spec> = {
       "chat.message": "div.flex-col-reverse > div",
       "chat.composer": "div.w-screen div.border-t",
     },
+    neutral: ["div.flex-col-reverse > div"],
   },
   tos: { path: "/tos", ...prose },
   privacy: { path: "/privacy", ...prose },
