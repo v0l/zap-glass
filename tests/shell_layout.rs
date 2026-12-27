@@ -281,6 +281,11 @@ fn every_page_title_starts_at_the_content_left_edge() {
                 }
                 continue;
             }
+            if name == "stream" && !has_side(w) {
+                let v = rect(&app, zap_glass::stream_page::video_area());
+                assert_eq!((v.x, v.y), (0.0, 0.0), "{name} {w}");
+                continue;
+            }
             let title = if name == "category" && arg.is_none() {
                 app.open(Page::CategoryIndex);
                 app.frame(&[], 1.0 / 60.0, &mut FixedMeasure::default());
@@ -331,7 +336,8 @@ fn the_rail_is_there_from_1280_and_the_drawer_button_below_it() {
             let entry = rect(&app, nav_entry(0));
             let menu = rect(&app, hamburger());
             assert_eq!(entry.w > 0.0, has_side(w), "{name} {w}");
-            assert_eq!(menu.w > 0.0, !has_side(w), "{name} {w}");
+            let headerless = name == "stream" && !has_side(w);
+            assert_eq!(menu.w > 0.0, !has_side(w) && !headerless, "{name} {w}");
         }
     }
 }
@@ -347,11 +353,21 @@ fn regions_do_not_overlap_and_stay_inside_the_window() {
                 let found = tree.nodes.iter().find(|n| tree.part_of(n) == Some(name));
                 found.map(|n| n.rect)
             };
-            let mut regions = vec![Labelled::new("top bar", part("app_bar").unwrap())];
+            let bar = part("app_bar");
+            assert_eq!(
+                bar.is_none(),
+                name == "stream" && !has_side(w),
+                "{name} top bar at {w}"
+            );
+            let mut regions: Vec<_> = bar
+                .map(|b| Labelled::new("top bar", b))
+                .into_iter()
+                .collect();
             if let Some(side) = part("side") {
                 regions.push(Labelled::new("nav", side));
             }
-            if name != "account" && name != "live" {
+            let phone_stream = name == "stream" && !has_side(w);
+            if name != "account" && name != "live" && !phone_stream {
                 regions.push(Labelled::new("list", rect(&app, list())));
             }
             assert!(
@@ -445,6 +461,10 @@ fn compact_has_no_bottom_nav_and_wide_has_a_side_rail() {
                 assert_eq!(n.y, HEADER_DP, "{name} {w}");
                 assert_eq!(n.bottom(), h, "{name} {w}");
                 assert!(n.w < w / 2.0, "{name} {w}");
+            } else if name == "stream" {
+                assert!(rail.is_none(), "{name} {w}");
+                let v = rect(&app, zap_glass::stream_page::video_area());
+                assert_eq!((v.x, v.y, v.w), (0.0, 0.0, w), "{name} {w}");
             } else {
                 assert!(rail.is_none(), "{name} {w}");
                 assert!(

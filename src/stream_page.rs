@@ -22,6 +22,12 @@ const SUMMARY_CUT_CHARS: usize = 100;
 const SUMMARY_CUT_LINES: usize = 3;
 const CONTROLS_IDLE_SECS: f32 = 2.0;
 
+const OVER_LINE: Inset = Inset {
+    left: Some(0.0),
+    top: Some(0.0),
+    right: None,
+    bottom: Some(0.0),
+};
 const OVER_TOP: Inset = Inset {
     left: Some(0.0),
     top: Some(0.0),
@@ -293,7 +299,16 @@ fn controls(t: &mut Tree, w: &Watch, alpha: f32) {
     t.slider(volume(), level, 0.0, 100.0, 1.0)
         .part("stream_volume")
         .named("player.control.4");
-    icon_control(t, "stream_button", quality(), 5, "rendition");
+    if st.qualities.is_empty() {
+        t.row()
+            .part("stream_rendition_idle")
+            .align(Align::Center)
+            .named("player.control.5");
+        t.svg("stream_button_icon", "rendition");
+        t.end();
+    } else {
+        icon_control(t, "stream_button", quality(), 5, "rendition");
+    }
     t.row()
         .part("stream_pip")
         .align(Align::Center)
@@ -482,14 +497,16 @@ fn about_card(t: &mut Tree, s: &Stream, open: bool) {
         } else {
             let lines: Vec<&str> = head.split('\n').collect();
             for (i, line) in lines.iter().enumerate() {
-                t.row();
-                let text = t.text("stream_summary", line).shrinks();
+                t.stack().part("stream_summary_line");
+                t.row().inset(OVER_LINE);
+                let text = t.text("stream_summary", line);
                 if i == 0 {
                     text.named("about.text.text");
                 }
                 if cut && i + 1 == lines.len() {
-                    t.text("stream_more", "\u{a0}...more");
+                    t.text("stream_more", "...more");
                 }
+                t.end();
                 t.end();
             }
         }

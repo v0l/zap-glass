@@ -30,6 +30,10 @@ pill_gap = 8.0
 message_gap = 8.0
 toast_max_w = 360.0
 
+[tokens.slider]
+track_h = 4.0
+thumb_d = 10.0
+
 [tokens.header_bar]
 height = 56.0
 pad = 16.0
@@ -834,6 +838,10 @@ outline_width = 2
 width = 26
 height = 24
 
+[parts.stream_rendition_idle]
+width = 24
+height = 44
+
 [parts.stream_pip]
 width = 28
 height = 44
@@ -1055,6 +1063,7 @@ weight = 600
 leading = 1
 
 [parts.stream_about]
+clip = true
 pad = [16, 16]
 gap = [12, 0]
 radius = 16
@@ -1065,6 +1074,11 @@ line_width = 1
 [parts."stream_about:focus"]
 outline = "signal"
 outline_width = 2
+
+[parts.stream_summary_line]
+height = 24
+clip = true
+margin = [0, -24, 0, 0]
 
 [parts.stream_summary]
 size = 16
@@ -1081,6 +1095,7 @@ color = "text"
 size = 16
 leading = 1.5
 color = "primary"
+margin = [0, 0, 0, 4]
 
 [parts.stream_tags]
 gap = [8, 8]

@@ -125,6 +125,10 @@ fn chrome_controls_stay_inside_the_window_and_do_not_overlap() {
                 let found = tree.nodes.iter().find(|n| tree.part_of(n) == Some(name));
                 found.map(|n| n.rect)
             };
+            if name == "stream" && !has_side(w) {
+                assert!(part("app_bar").is_none(), "{name} top bar at {w}");
+                continue;
+            }
             let bar = part("app_bar").unwrap();
             assert!(outside(bar, window, 0.5).is_none(), "{name} top bar at {w}");
             let nav =
