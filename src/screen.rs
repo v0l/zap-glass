@@ -1,10 +1,9 @@
 use std::collections::BTreeMap;
+use std::sync::Arc;
 
 use glass_bench::Theme;
 use glass_bench::core::SizeClass;
-use glass_bench::core::scale::MIN_TOUCH_DP;
 use glass_bench::core::text_focus::KeyboardHint;
-use glass_bench::ui::Icon;
 use glass_bench::widgets::{Align, Id, Metrics, Query, Responses, Space, Tree};
 
 use crate::account_screen::AccountScreen;
@@ -13,6 +12,7 @@ use crate::model::{
     CATEGORIES, FEED_WINDOW_SECS, Sorted, Status, Stream, category, category_live_count,
     coordinate, pick_featured, sort_streams,
 };
+use crate::site::{El, HEADER_DP, Paint, Site, has_side};
 use glass_bench::ui::BadgeMark as Mark;
 
 pub const PAGE_NAMES: [&str; 10] = [
@@ -20,15 +20,6 @@ pub const PAGE_NAMES: [&str; 10] = [
 ];
 pub const SAMPLE_STREAM_ID: &str =
     "12903c1c23ffd5bff499cf4287d034e2b7539dd27ea428d189be7b7c354dc451";
-pub const LIVE_TAB: usize = 2;
-pub const ACCOUNT_TAB: usize = 3;
-pub const SEARCH_FLEX: f32 = 100.0;
-pub const TAB_NAMES: [&str; 4] = ["Streams", "Categories", "Go live", "You"];
-
-pub fn tab_marks() -> [Icon; 4] {
-    [Dest::Streams, Dest::Categories, Dest::Live, Dest::Account].map(Dest::icon)
-}
-
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Dest {
     Streams,
@@ -39,44 +30,13 @@ pub enum Dest {
     Account,
 }
 
-impl Dest {
-    pub fn icon(self) -> Icon {
-        match self {
-            Dest::Streams => Icon::Signal,
-            Dest::Videos => Icon::PlayCircle,
-            Dest::Shorts => Icon::Film,
-            Dest::Categories => Icon::Grid,
-            Dest::Live => crate::theme::live_icon(),
-            Dest::Account => crate::theme::user_icon(),
-        }
-    }
-}
-
-pub const NAV_ENTRIES: [(&str, Dest); 6] = [
-    ("Streams", Dest::Streams),
-    ("Videos", Dest::Videos),
-    ("Shorts", Dest::Shorts),
-    ("Categories", Dest::Categories),
-    ("Go live", Dest::Live),
-    ("You", Dest::Account),
+pub const NAV_ENTRIES: [(&str, Dest, &str); 4] = [
+    ("Streams", Dest::Streams, "signal"),
+    ("Videos", Dest::Videos, "play-circle"),
+    ("Shorts", Dest::Shorts, "film"),
+    ("Categories", Dest::Categories, "grid"),
 ];
-pub const FLYOUT_ENTRIES: usize = 4;
-pub const FLYOUT_WIDTH_DP: f32 = 280.0;
-pub const ZAP_PANEL_WIDTH_DP: f32 = 340.0;
-pub const ZAP_PANEL_BESIDE_MIN_DP: f32 = 1100.0;
-pub const ZAP_PANEL_STACKED_MAX_DP: f32 = 340.0;
-pub const ZAP_PANEL_ROWS: usize = 12;
-pub const ZAP_ROW_DP: f32 = 52.0;
-pub const ZAP_PANEL_HEADER_DP: f32 = 96.0;
-pub const WATCH_BUTTON_MIN_DP: f32 = 640.0;
-pub const WORDMARK_MIN_DP: f32 = 768.0;
 pub const FOLLOWING_ROWS: usize = 10;
-pub const NAV_ICON_DP: f32 = 24.0;
-pub const LOGO_DP: (f32, f32) = (44.0, 32.0);
-pub const ZAP_BADGE_ICON_DP: f32 = 18.0;
-pub const FEATURED_SM_MIN_DP: f32 = 640.0;
-pub const FEATURED_INSET_DP: (f32, f32) = (20.0, 16.0);
-pub const FEATURED_INSET_SM_DP: (f32, f32) = (28.0, 24.0);
 
 fn column_width(view: &View, class: SizeClass, cols: usize) -> f32 {
     view.tile_w * class.columns() as f32 / cols as f32
@@ -97,22 +57,9 @@ pub fn stream_grid(heading: &str) -> Id {
     Id::new("stream-grid").child(heading)
 }
 
-pub fn featured_watch_inset(width_dp: f32) -> (f32, f32) {
-    if width_dp >= FEATURED_SM_MIN_DP {
-        FEATURED_INSET_SM_DP
-    } else {
-        FEATURED_INSET_DP
-    }
-}
 pub const SHORT_ASPECT: f32 = 9.0 / 16.0;
-pub const NAV_ROW_DP: f32 = 44.0;
-pub const RAIL_CHROME_DP: f32 = 120.0;
-pub const RAIL_WIDTH_DP: f32 = 208.0;
 pub const CONTENT_MAX_DP: f32 = 1560.0;
 pub const TILE_ASPECT: f32 = 16.0 / 9.0;
-pub const FEATURED_MAX_DP: f32 = 620.0;
-pub const FEATURED_ASPECT: f32 = 16.0 / 9.0;
-pub const FEATURED_ASPECT_COMPACT: f32 = 4.0 / 3.0;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Page {
@@ -165,15 +112,6 @@ impl Page {
         })
     }
 
-    pub fn tab(&self) -> usize {
-        match self {
-            Page::CategoryIndex | Page::Category(_) => 1,
-            Page::Account => ACCOUNT_TAB,
-            Page::Live => LIVE_TAB,
-            _ => 0,
-        }
-    }
-
     pub fn dest(&self) -> Dest {
         match self {
             Page::CategoryIndex | Page::Category(_) => Dest::Categories,
@@ -195,6 +133,16 @@ impl Page {
             Dest::Account => Page::Account,
         }
     }
+
+    pub fn nav_index(&self) -> usize {
+        match self.dest() {
+            Dest::Streams => 0,
+            Dest::Videos => 1,
+            Dest::Shorts => 2,
+            Dest::Categories => 3,
+            Dest::Live | Dest::Account => usize::MAX,
+        }
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -210,6 +158,9 @@ pub struct View {
     pub size_dp: (f32, f32),
     pub social: Social,
     pub theme: Theme,
+    pub site: Arc<Site>,
+    pub avatar: Option<String>,
+    pub signed_in: bool,
 }
 
 impl View {
@@ -226,10 +177,13 @@ impl View {
             size_dp: (0.0, 0.0),
             social: Social::default(),
             theme: Theme::cinema(),
+            site: Arc::default(),
+            avatar: None,
+            signed_in: false,
         }
     }
 
-    fn sorted(&self, window: u64) -> Sorted {
+    pub fn sorted(&self, window: u64) -> Sorted {
         sort_streams(&self.streams, self.now, window)
     }
 
@@ -313,14 +267,6 @@ impl View {
 #[derive(Clone, Debug, PartialEq)]
 pub enum ThumbSource {
     Stream(Option<String>),
-    ImageCard {
-        url: Option<String>,
-        title: String,
-        meta: String,
-        pill: Option<String>,
-        button: Option<String>,
-    },
-    AccentButton(String),
     TileBadges {
         left: Option<crate::badge::Tagged>,
         right: Option<crate::badge::Tagged>,
@@ -330,14 +276,13 @@ pub enum ThumbSource {
         url: Option<String>,
         ringed: bool,
     },
-    Icon(Icon, bool),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ThumbLayer {
     List,
     Pinned,
-    Flyout,
+    Site,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -376,16 +321,9 @@ impl ThumbSource {
 pub fn go_live() -> Id {
     Id::new("go-live")
 }
-pub fn go_live_icon() -> Id {
-    Id::new("go-live-icon")
-}
 pub fn header_profile() -> Id {
     Id::new("header-profile")
 }
-pub fn header_avatar() -> Id {
-    Id::new("header-avatar")
-}
-
 pub fn video_card(i: usize) -> Id {
     Id::new("video-card").index(i as u32)
 }
@@ -404,48 +342,50 @@ pub fn logo() -> Id {
 pub fn nav_dialog() -> Id {
     Id::new("nav-dialog")
 }
+pub fn drawer_panel() -> Id {
+    Id::new("drawer-panel")
+}
+pub fn drawer_close() -> Id {
+    Id::new("drawer-close")
+}
+pub fn root() -> Id {
+    Id::new("shell-root")
+}
+pub fn home_body() -> Id {
+    Id::new("home-body")
+}
+pub fn tabs_scroll() -> Id {
+    Id::new("tabs-scroll")
+}
+pub fn tabs_body() -> Id {
+    Id::new("tabs-body")
+}
 pub fn nav_entry(i: usize) -> Id {
     Id::new("nav-entry").index(i as u32)
 }
-pub fn nav_icon(i: usize) -> Id {
-    Id::new("nav-icon").index(i as u32)
-}
 pub fn follow_row(i: usize) -> Id {
-    Id::new("follow-row").index(i as u32)
-}
-pub fn follow_avatar(i: usize) -> Id {
-    Id::new("follow-avatar").index(i as u32)
+    Id::new("follow").index(i as u32)
 }
 pub fn card_avatar(i: usize) -> Id {
     Id::new("card-avatar").index(i as u32)
 }
 pub fn zap_badge_icon(i: usize) -> Id {
-    Id::new("zap-badge-icon").index(i as u32)
+    Id::new("zap-badge").index(i as u32)
 }
 pub fn featured_watch() -> Id {
     Id::new("featured-watch")
 }
 pub fn login_button() -> Id {
-    Id::new("login-button")
+    Id::new("login")
 }
 pub fn zap_panel() -> Id {
     Id::new("zap-panel")
-}
-pub fn zap_panel_icon() -> Id {
-    Id::new("zap-panel-icon")
-}
-
-pub fn top_bar() -> Id {
-    Id::new("top-bar")
 }
 pub fn search_field() -> Id {
     Id::new("search-field")
 }
 pub fn search_go() -> Id {
     Id::new("search-go")
-}
-pub fn menu() -> Id {
-    Id::new("menu")
 }
 pub fn list() -> Id {
     Id::new("list")
@@ -538,27 +478,17 @@ impl Shell {
         if r.clicked(hamburger()) {
             self.flyout = !self.flyout;
         }
-        if r.cancelled(nav_dialog()) {
+        if r.cancelled(nav_dialog()) || r.clicked(drawer_close()) {
             self.flyout = false;
         }
-        for (i, (_, dest)) in NAV_ENTRIES.iter().enumerate() {
+        for (i, (_, dest, _)) in NAV_ENTRIES.iter().enumerate() {
             if r.clicked(nav_entry(i)) {
                 self.page = Page::of(*dest);
                 self.flyout = false;
             }
         }
-        if r.clicked(tab(0)) || (r.changed(nav()) && r.index(nav()) == 0) {
-            self.page = Page::Streams;
-        }
-        if r.clicked(tab(1)) || (r.changed(nav()) && r.index(nav()) == 1) {
-            self.page = Page::CategoryIndex;
-        }
-        if r.clicked(tab(LIVE_TAB)) || (r.changed(nav()) && r.index(nav()) == LIVE_TAB as u32) {
-            self.page = Page::Live;
-        }
-        if r.clicked(tab(ACCOUNT_TAB)) || (r.changed(nav()) && r.index(nav()) == ACCOUNT_TAB as u32)
-        {
-            self.page = Page::Account;
+        if r.clicked(logo()) {
+            self.page = Page::Home;
         }
         for (i, c) in CATEGORIES.iter().enumerate() {
             if r.clicked(chip(i + 1)) || r.clicked(tile(i)) {
@@ -574,7 +504,7 @@ impl Shell {
         if r.clicked(go_live()) {
             self.page = Page::Live;
         }
-        if r.clicked(search_go()) || r.clicked(menu()) {
+        if r.clicked(search_go()) || r.activated(search_field()) {
             let text = q.field_text(search_field()).trim().to_string();
             if !text.is_empty() {
                 self.page = Page::Search(text);
@@ -596,24 +526,27 @@ impl Shell {
         pane.thumbs.clear();
         view.page = self.page.clone();
         let view = &*view;
-        t.col()
+        let (width, height) = view.size_dp;
+        if has_side(width) {
+            self.flyout = false;
+        }
+        let main_x = view.site.main_x;
+        t.stack()
+            .id(root())
             .align_self(Align::Stretch, Align::Stretch)
             .align(Align::Stretch);
-        self.top_bar(t, class, view, pane);
-        if class.side_nav() {
-            self.flyout = false;
-            t.row().expand().align(Align::Stretch);
-            self.rail(t, view, pane.thumbs);
-            self.main(t, input, class, view, pane);
-            t.end();
-            t.end();
-        } else {
-            self.main(t, input, class, view, pane);
-            self.bottom_nav(t, view.page.tab());
-            t.end();
-            if self.flyout {
-                self.flyout_panel(t, view, pane.thumbs);
-            }
+        t.col()
+            .at(main_x, HEADER_DP)
+            .w((width - main_x).max(0.0))
+            .h((height - HEADER_DP).max(0.0))
+            .align(Align::Stretch);
+        self.main(t, input, class, view, pane);
+        t.end();
+        self.chrome(t, view, &view.site.side, pane.thumbs);
+        self.chrome(t, view, &view.site.header, pane.thumbs);
+        t.end();
+        if self.flyout {
+            self.drawer(t, view, pane.thumbs);
         }
         if let (Page::Stream(_), Some(chat)) = (&view.page, pane.chat) {
             chat.sheet(t, class);
@@ -645,7 +578,7 @@ impl Shell {
                 class,
                 size_dp: view.size_dp,
                 keyboard_dp: view.keyboard_dp,
-                rail_dp: if class.side_nav() { RAIL_WIDTH_DP } else { 0.0 },
+                rail_dp: view.site.main_x,
                 avatar_dp: view.theme.avatar_metrics().size,
             };
             let stream = view.streams.iter().find(|s| &s.id == id);
@@ -693,6 +626,11 @@ impl Shell {
             t.end();
             return;
         }
+        if matches!(view.page, Page::Home | Page::Streams) {
+            self.home_body(t, q, view, thumbs);
+            t.end();
+            return;
+        }
         t.scroll(list()).expand();
         t.col()
             .pad(Space::Md)
@@ -701,7 +639,7 @@ impl Shell {
             .align(Align::Stretch);
         self.relay_notice(t, view);
         match &view.page {
-            Page::Home | Page::Streams => self.home(t, q, class, view, thumbs),
+            Page::Home | Page::Streams => {}
             Page::CategoryIndex => self.category_index(t, class, view, thumbs),
             Page::Category(id) => self.category_detail(t, q, class, view, id, thumbs),
             Page::Tag(tag) => self.tag_page(t, q, class, view, tag, thumbs),
@@ -713,34 +651,6 @@ impl Shell {
         t.end();
         t.end();
         t.end();
-    }
-
-    fn home(
-        &self,
-        t: &mut Tree,
-        q: &Query,
-        class: SizeClass,
-        view: &View,
-        thumbs: &mut Vec<Thumb>,
-    ) {
-        if let Some(f) = view.featured() {
-            self.featured(t, class, view, &f, thumbs);
-        }
-        self.chips(t, None);
-        let mut at = 0;
-        for (name, items) in view.sections() {
-            if items.is_empty() && name == "Following" {
-                continue;
-            }
-            at = self.section(
-                t,
-                q,
-                class,
-                view,
-                Section::new(name, &items, at, view.loading),
-                thumbs,
-            );
-        }
     }
 
     fn videos_page(
@@ -946,130 +856,6 @@ impl Shell {
         t.end();
     }
 
-    fn featured(
-        &self,
-        t: &mut Tree,
-        class: SizeClass,
-        view: &View,
-        s: &Stream,
-        thumbs: &mut Vec<Thumb>,
-    ) {
-        let coordinate = coordinate(s);
-        let rows = view.social.zaps.rows(&coordinate);
-        let beside = !rows.is_empty() && view.size_dp.0 >= ZAP_PANEL_BESIDE_MIN_DP;
-        let aspect = if matches!(class, SizeClass::Compact) {
-            FEATURED_ASPECT_COMPACT
-        } else {
-            FEATURED_ASPECT
-        };
-        let full = if view.tile_w > 0.0 {
-            view.tile_w * class.columns() as f32
-        } else {
-            300.0
-        };
-        let width = if beside {
-            (full - ZAP_PANEL_WIDTH_DP).max(120.0)
-        } else {
-            full
-        };
-        let h = (width / aspect).min(FEATURED_MAX_DP);
-        if beside {
-            t.row().gap(Space::Md).align(Align::Start);
-        } else {
-            t.col().gap(Space::Md).align(Align::Stretch);
-        }
-        let card = t.stack().id(featured()).focusable();
-        if beside {
-            card.flex(1.0);
-        }
-        t.custom(featured_thumb(), 0.0, h).w(-1.0);
-        let watching = s
-            .watching
-            .map(|w| format!("{} watching", compact_sats(w)))
-            .unwrap_or_default();
-        let button = (view.size_dp.0 >= WATCH_BUTTON_MIN_DP).then(|| "Watch stream".to_string());
-        thumbs.push(Thumb::new(
-            featured_thumb(),
-            ThumbSource::ImageCard {
-                url: s.image.clone(),
-                title: s.display_title().to_string(),
-                meta: featured_meta(&view.social.name(&s.host), s.game(), &watching),
-                pill: Some("Live now".to_string()),
-                button: button.clone(),
-            },
-            Some((featured(), s.id.clone())),
-        ));
-        if let Some(label) = button {
-            t.custom(featured_watch(), 0.0, h).w(-1.0);
-            thumbs.push(Thumb::new(
-                featured_watch(),
-                ThumbSource::AccentButton(label),
-                Some((featured_watch(), s.id.clone())),
-            ));
-        }
-        t.end();
-        if !rows.is_empty() {
-            let panel_h = if beside { h } else { ZAP_PANEL_STACKED_MAX_DP };
-            self.zapped_panel(t, view, &coordinate, panel_h, beside, thumbs);
-        }
-        t.end();
-    }
-
-    fn zapped_panel(
-        &self,
-        t: &mut Tree,
-        view: &View,
-        coordinate: &str,
-        height: f32,
-        beside: bool,
-        thumbs: &mut Vec<Thumb>,
-    ) {
-        let rows = view.social.zaps.rows(coordinate);
-        let fit = ((height - ZAP_PANEL_HEADER_DP) / ZAP_ROW_DP).max(0.0) as usize;
-        let shown = rows.len().min(ZAP_PANEL_ROWS).min(fit.max(1));
-        let p = t
-            .panel()
-            .id(zap_panel())
-            .gap(Space::Xs)
-            .align(Align::Stretch);
-        if beside {
-            p.w(ZAP_PANEL_WIDTH_DP).h(height);
-        } else {
-            p.max_h(height);
-        }
-        t.row().gap(Space::Sm).align(Align::Center);
-        t.custom(zap_panel_icon(), ZAP_BADGE_ICON_DP, ZAP_BADGE_ICON_DP);
-        thumbs.push(Thumb::new(
-            zap_panel_icon(),
-            ThumbSource::Icon(Icon::Zap, true),
-            None,
-        ));
-        t.label("Zapped in the last 24 hours")
-            .dim()
-            .wrap_lines(1)
-            .expand();
-        t.end();
-        t.label(&format!(
-            "{} sats",
-            grouped(view.social.zaps.sats(coordinate))
-        ))
-        .text_size(28.0);
-        for z in rows.iter().take(shown) {
-            t.row().gap(Space::Sm).align(Align::Center);
-            let who = match &z.sender {
-                Some(s) => view.social.name(s),
-                None => "Anon".to_string(),
-            };
-            t.label(&who).wrap_lines(1).expand();
-            t.label(&grouped(z.sats())).dim();
-            t.end();
-            if !z.message.is_empty() {
-                t.label(&z.message).dim().wrap_lines(1);
-            }
-        }
-        t.end();
-    }
-
     fn section(
         &self,
         t: &mut Tree,
@@ -1135,197 +921,108 @@ impl Shell {
         start + items.len()
     }
 
-    fn top_bar(&self, t: &mut Tree, class: SizeClass, view: &View, pane: &mut Pane) {
-        let signed_in = view.social.signed_in || pane.account.session.is_some();
-        let picture = Some(pane.account.profile.picture.as_str()).filter(|p| !p.is_empty());
-        let thumbs = &mut *pane.thumbs;
-        let avatar = view.theme.avatar_metrics().size;
-        let wide = view.size_dp.0 >= WORDMARK_MIN_DP;
-        t.header_bar(top_bar());
-        t.row().gap(Space::Sm).align(Align::Center);
-        if !class.side_nav() {
-            t.button(hamburger(), "")
-                .size(MIN_TOUCH_DP, MIN_TOUCH_DP)
-                .surface_none();
-            thumbs.push(
-                Thumb::new(hamburger(), ThumbSource::Icon(Icon::Hamburger, false), None)
-                    .layer(ThumbLayer::Pinned),
-            );
+    fn chrome(&self, t: &mut Tree, view: &View, els: &[El], thumbs: &mut Vec<Thumb>) {
+        for el in els {
+            if el.name == "header.search.input" {
+                let md = Metrics::of(&view.theme).md;
+                t.field(search_field(), "Search")
+                    .keyboard(KeyboardHint::Search)
+                    .surface_none()
+                    .text_size(16.0)
+                    .at(el.rect.x - md, el.rect.y - 9.0)
+                    .w(el.rect.w + md + 8.0)
+                    .h(el.rect.h + 18.0);
+                continue;
+            }
+            let here = el.id == Some(nav_entry(view.page.nav_index()));
+            place(t, el, (0.0, 0.0), here, thumbs);
         }
-        t.custom(logo(), LOGO_DP.0, LOGO_DP.1);
-        thumbs.push(
-            Thumb::new(
-                logo(),
-                ThumbSource::Icon(crate::theme::logo_icon(), true),
-                None,
-            )
-            .layer(ThumbLayer::Pinned),
-        );
-        if wide {
-            t.label("zap.stream")
-                .text_size(view.theme.header_bar_metrics().title_size);
+    }
+
+    fn home_body(&self, t: &mut Tree, q: &Query, view: &View, thumbs: &mut Vec<Thumb>) {
+        let site = &view.site;
+        let origin = (site.main_x, HEADER_DP);
+        let width = (view.size_dp.0 - site.main_x).max(0.0);
+        let height = view.size_dp.1;
+        let offset = q.offset(list());
+        let near = |el: &El| {
+            let y = el.rect.y - HEADER_DP - offset;
+            y < height * 1.5 && y + el.rect.h > -height * 0.5
+        };
+        t.scroll(list()).expand();
+        t.stack()
+            .id(home_body())
+            .w(width)
+            .h(site.home_height)
+            .align_self(Align::Start, Align::Start);
+        for clickable in [false, true] {
+            for el in &site.home {
+                if el.click == clickable && near(el) {
+                    place(t, el, origin, false, thumbs);
+                }
+            }
+        }
+        let strip = site.tabs_rect;
+        t.scroll_x(tabs_scroll())
+            .at(strip.x - origin.0, strip.y - origin.1)
+            .w(strip.w)
+            .h(strip.h);
+        t.stack()
+            .id(tabs_body())
+            .w(site.tabs_width.max(strip.w))
+            .h(strip.h);
+        for el in &site.tabs {
+            place(t, el, (strip.x, strip.y), false, thumbs);
         }
         t.end();
-        if wide {
-            t.spacer();
-        }
-        t.row()
-            .flex(SEARCH_FLEX)
-            .max_w(view.theme.header_bar_metrics().centre_max_w)
-            .align(Align::Center);
-        t.field(search_field(), "Search")
-            .keyboard(KeyboardHint::Search)
-            .expand();
-        t.button(search_go(), "")
-            .size(MIN_TOUCH_DP, MIN_TOUCH_DP)
-            .surface_none();
-        thumbs.push(
-            Thumb::new(
-                search_go(),
-                ThumbSource::Icon(crate::theme::search_icon(), false),
-                None,
-            )
-            .layer(ThumbLayer::Pinned),
-        );
         t.end();
-        if wide {
-            t.spacer();
-        }
-        t.row().gap(Space::Sm).align(Align::Center);
-        if signed_in {
-            t.list_row(go_live())
-                .min_h(MIN_TOUCH_DP)
-                .min_w(MIN_TOUCH_DP)
-                .gap(Space::Sm);
-            let mark = view.theme.segmented.mark_size;
-            t.custom(go_live_icon(), mark, mark);
-            thumbs.push(
-                Thumb::new(
-                    go_live_icon(),
-                    ThumbSource::Icon(Dest::Live.icon(), false),
-                    None,
-                )
-                .layer(ThumbLayer::Pinned),
-            );
-            if wide {
-                t.label("Go live");
+        t.end();
+        t.end();
+    }
+
+    fn drawer(&self, t: &mut Tree, view: &View, thumbs: &mut Vec<Thumb>) {
+        t.dialog(nav_dialog()).dismissable().scrim(0.0);
+        if let Some(panel) = view.site.drawer.first() {
+            t.stack()
+                .id(drawer_panel())
+                .at(0.0, 0.0)
+                .w(panel.rect.w)
+                .h(panel.rect.h);
+            for el in &view.site.drawer {
+                place(t, el, (0.0, 0.0), false, thumbs);
             }
             t.end();
-            t.stack();
-            t.button(header_profile(), "")
-                .size(MIN_TOUCH_DP, MIN_TOUCH_DP)
-                .surface_none();
-            t.custom(header_avatar(), avatar, avatar)
-                .align_self(Align::Center, Align::Center);
-            t.end();
-            thumbs.push(
-                Thumb::new(header_avatar(), ThumbSource::avatar(picture), None)
-                    .layer(ThumbLayer::Pinned),
-            );
-        } else {
-            t.button(login_button(), "Login");
         }
         t.end();
-        t.end();
     }
+}
 
-    fn bottom_nav(&self, t: &mut Tree, selected: usize) {
-        t.floating_bar();
-        t.segmented(nav(), &TAB_NAMES.join("\n"), selected)
-            .marks(&tab_marks())
-            .expand();
-        t.end();
+fn place(t: &mut Tree, el: &El, origin: (f32, f32), focus_first: bool, thumbs: &mut Vec<Thumb>) {
+    if let Paint::Image { url: Some(url), .. } = &el.paint {
+        thumbs.push(
+            Thumb::new(el.node_id(), ThumbSource::Stream(Some(url.clone())), None)
+                .layer(ThumbLayer::Site),
+        );
     }
-
-    fn nav_entries(
-        &self,
-        t: &mut Tree,
-        view: &View,
-        count: usize,
-        layer: ThumbLayer,
-        thumbs: &mut Vec<Thumb>,
-    ) {
-        let here = view.page.dest();
-        for (i, (name, dest)) in NAV_ENTRIES.iter().enumerate().take(count) {
-            let row = t
-                .list_row(nav_entry(i))
-                .min_h(NAV_ROW_DP)
-                .gap(Space::Sm)
-                .selected(*dest == here);
-            if *dest == here && layer == ThumbLayer::Pinned {
-                row.default_focus();
-            }
-            t.custom(nav_icon(i), NAV_ICON_DP, NAV_ICON_DP);
-            let source = ThumbSource::Icon(dest.icon(), *dest == here);
-            thumbs.push(Thumb::new(nav_icon(i), source, None).layer(layer));
-            t.label(name).wrap_lines(1).expand();
-            t.end();
+    let Some(id) = el.id else {
+        return;
+    };
+    if let Some(stream) = &el.open {
+        thumbs.push(
+            Thumb::new(id, ThumbSource::Stream(None), Some((id, stream.clone())))
+                .layer(ThumbLayer::Site),
+        );
+    }
+    let mut node = t
+        .custom(id, 0.0, 0.0)
+        .at(el.rect.x - origin.0, el.rect.y - origin.1)
+        .w(el.rect.w)
+        .h(el.rect.h);
+    if el.click {
+        node = node.focusable();
+        if focus_first {
+            node.default_focus();
         }
-    }
-
-    fn following_list(
-        &self,
-        t: &mut Tree,
-        view: &View,
-        room_dp: f32,
-        layer: ThumbLayer,
-        thumbs: &mut Vec<Thumb>,
-    ) {
-        let sorted = view.sorted(FEED_WINDOW_SECS);
-        let rows = ((room_dp - NAV_ROW_DP) / NAV_ROW_DP).max(0.0) as usize;
-        let following = view.following(&sorted.live);
-        if following.is_empty() || rows == 0 {
-            return;
-        }
-        t.row().pad_xy(Space::Md, Space::Sm);
-        t.label("Following").dim();
-        t.end();
-        for (i, s) in following.iter().take(FOLLOWING_ROWS.min(rows)).enumerate() {
-            t.list_row(follow_row(i)).min_h(NAV_ROW_DP).gap(Space::Sm);
-            let side = view.theme.avatar_metrics().small_size;
-            t.custom(follow_avatar(i), side, side);
-            thumbs.push(
-                Thumb::new(
-                    follow_avatar(i),
-                    ThumbSource::avatar(view.social.picture(&s.host)),
-                    Some((follow_row(i), s.id.clone())),
-                )
-                .layer(layer),
-            );
-            t.label(&view.social.name(&s.host)).wrap_lines(1).expand();
-            t.dot();
-            t.end();
-        }
-    }
-
-    fn rail(&self, t: &mut Tree, view: &View, thumbs: &mut Vec<Thumb>) {
-        t.col()
-            .id(nav())
-            .w(RAIL_WIDTH_DP)
-            .pad(Space::Sm)
-            .gap(Space::Xs)
-            .align(Align::Stretch);
-        self.nav_entries(t, view, NAV_ENTRIES.len(), ThumbLayer::Pinned, thumbs);
-        let used = NAV_ENTRIES.len() as f32 * NAV_ROW_DP
-            + RAIL_CHROME_DP
-            + view.theme.header_bar_metrics().height;
-        self.following_list(t, view, view.size_dp.1 - used, ThumbLayer::Pinned, thumbs);
-        t.end();
-    }
-
-    fn flyout_panel(&self, t: &mut Tree, view: &View, thumbs: &mut Vec<Thumb>) {
-        t.dialog(nav_dialog()).dismissable();
-        t.panel()
-            .w(FLYOUT_WIDTH_DP.min(view.size_dp.0))
-            .h(view.size_dp.1)
-            .gap(Space::Xs)
-            .align_self(Align::Start, Align::Start)
-            .align(Align::Stretch);
-        self.nav_entries(t, view, FLYOUT_ENTRIES, ThumbLayer::Flyout, thumbs);
-        let used = FLYOUT_ENTRIES as f32 * NAV_ROW_DP + RAIL_CHROME_DP;
-        self.following_list(t, view, view.size_dp.1 - used, ThumbLayer::Flyout, thumbs);
-        t.end();
-        t.end();
     }
 }
 

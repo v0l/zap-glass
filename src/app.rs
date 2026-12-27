@@ -26,6 +26,8 @@ use crate::model::Stream;
 use crate::player_state::Event as PlayEvent;
 use crate::screen::{Page, Pane, Shell, Thumb, ThumbLayer, ThumbSource, View, list};
 use crate::session::{ChatContext, Controller};
+use crate::site::{self, SIDE_DP, has_side};
+use crate::site_paint::{Canvas, Icons};
 use crate::stream_page::{self, Watch};
 use glass_bench::ui::qr::{QrModules, paint_qr, qr_size};
 
@@ -56,6 +58,8 @@ pub struct App {
     pub ui: Ui,
     pub nav: NavStack<Page>,
     leave: bool,
+    keyed: bool,
+    icons: Icons,
     pub shell: Shell,
     pub view: View,
     pub thumbs: Vec<Thumb>,
@@ -112,6 +116,8 @@ impl App {
             ui: Ui::new(look, scale),
             nav: history::start(&page),
             leave: false,
+            keyed: false,
+            icons: Icons::default(),
             shell: Shell::new(page),
             view,
             thumbs: Vec::new(),
@@ -348,6 +354,7 @@ impl App {
 
     pub fn drive(&mut self, events: &[Event], dt: f32, r: &mut Renderer) -> FrameInfo {
         self.adopt_gpu(r);
+        site::load_fonts(&mut r.text);
         self.ensure_player(&r.gpu);
         if self.images.is_none()
             && let Some((dir, wait)) = &self.image_cache
@@ -372,6 +379,7 @@ impl App {
             images.rebind(r);
         }
         self.canned_tex = None;
+        self.icons = Icons::default();
         self.player_failed = false;
         if let Some(p) = self.player.as_mut()
             && let Err(e) = p.rebind(r.gpu.clone())
@@ -410,11 +418,7 @@ impl App {
     pub fn tile_width_dp(&self) -> f32 {
         let class = self.class();
         let w = self.ui.scale.width_dp;
-        let rail = if class.side_nav() {
-            crate::screen::RAIL_WIDTH_DP
-        } else {
-            0.0
-        };
+        let rail = if has_side(w) { SIDE_DP } else { 0.0 };
         let content = (w - rail).min(crate::screen::CONTENT_MAX_DP);
         let pad = 2.0 * 16.0;
         let gap = 12.0;
@@ -422,12 +426,32 @@ impl App {
         ((content - pad - gap * (cols - 1.0)) / cols).max(60.0)
     }
 
+    pub fn site_inputs(&self) -> site::Inputs {
+        let picture = Some(self.account.profile.picture.clone()).filter(|p| !p.is_empty());
+        site::Inputs {
+            size: self.view.size_dp,
+            signed_in: self.view.signed_in,
+            avatar: picture,
+        }
+    }
+
     pub fn frame(&mut self, events: &[Event], dt: f32, meas: &mut dyn Measurer) -> FrameInfo {
+        for e in events {
+            match e {
+                Event::Key { .. } => self.keyed = true,
+                Event::PointerButton { .. } | Event::Touch { .. } => self.keyed = false,
+                _ => {}
+            }
+        }
         let events = self.take_suggestion_keys(events);
         let events = &self.take_in_page_back(events);
         let class = self.class();
         self.view.tile_w = self.tile_width_dp();
-        self.view.size_dp = (self.ui.scale.width_dp, self.ui.scale.height_dp);
+        let safe = self.ui.safe;
+        self.view.size_dp = (
+            (self.ui.scale.width_dp - safe[0] - safe[2]).max(0.0),
+            (self.ui.scale.height_dp - safe[1] - safe[3]).max(0.0),
+        );
         self.view.keyboard_dp = self.ui.keyboard_raised().then_some(self.ui.safe[3]);
         self.drive_loader();
         self.follow_stream();
@@ -444,6 +468,10 @@ impl App {
         for (id, text) in std::mem::take(&mut self.live.fill) {
             self.ui.field_mut(id).set_text(&text);
         }
+        self.view.signed_in = self.view.social.signed_in || self.account.session.is_some();
+        self.view.page = self.shell.page.clone();
+        let inputs = self.site_inputs();
+        self.view.site = Arc::new(site::layout(&self.view, &inputs, meas));
         let shell = &mut self.shell;
         let view = &mut self.view;
         let thumbs = &mut self.thumbs;
@@ -907,6 +935,7 @@ impl App {
             None => p.fill(full, 0.0, ink),
         }
         p.snapshot_backdrop();
+        self.paint_chrome(&mut p, r.as_deref_mut());
         p.push_clip(self.clip_px(stream_page::video_area()));
         self.paint_video_backdrop(&mut p);
         p.pop_clip();
@@ -915,6 +944,7 @@ impl App {
         let factor = self.ui.scale.factor;
         replay_ops(&self.ui.ops[..split], &self.ui.ops_text, &mut p, factor);
         self.paint_thumbs(&mut p, r.as_deref_mut(), false);
+        self.paint_home(&mut p, r.as_deref_mut());
         self.paint_chat_images(&mut p, r.as_deref_mut(), false);
         p.push_clip(self.clip_px(stream_page::video_area()));
         self.paint_video(&mut p, r.as_deref_mut());
@@ -922,9 +952,80 @@ impl App {
         self.paint_qr(&mut p, false);
         replay_ops(&self.ui.ops[split..], &self.ui.ops_text, &mut p, factor);
         self.paint_thumbs(&mut p, r.as_deref_mut(), true);
-        self.paint_chat_images(&mut p, r, true);
+        self.paint_chat_images(&mut p, r.as_deref_mut(), true);
+        let r_drawer = r;
         self.paint_qr(&mut p, true);
+        self.paint_drawer(&mut p, r_drawer);
         p
+    }
+
+    fn nav_state(&self) -> site::State {
+        site::State {
+            here: Some(self.view.page.nav_index()),
+            hovered: self.ui.hovered(),
+            focused: self.ui.focus().filter(|_| self.keyed),
+        }
+    }
+
+    fn paint_els(
+        &mut self,
+        p: &mut Painter,
+        r: Option<&mut Renderer>,
+        els: &[site::El],
+        offset: (f32, f32),
+        clip: Rect,
+    ) {
+        let lit = site::styled(els, self.nav_state());
+        Canvas {
+            icons: &mut self.icons,
+            images: self.images.as_mut(),
+            renderer: r,
+            k: self.ui.scale.factor,
+        }
+        .paint(p, &lit, offset, clip);
+    }
+
+    fn window_dp(&self) -> Rect {
+        Rect::new(0.0, 0.0, self.ui.scale.width_dp, self.ui.scale.height_dp)
+    }
+
+    fn safe_origin(&self) -> (f32, f32) {
+        (-self.ui.safe[0], -self.ui.safe[1])
+    }
+
+    fn paint_chrome(&mut self, p: &mut Painter, mut r: Option<&mut Renderer>) {
+        let site = self.view.site.clone();
+        let window = self.window_dp();
+        let origin = self.safe_origin();
+        self.paint_els(p, r.as_deref_mut(), &site.side, origin, window);
+        self.paint_els(p, r, &site.header, origin, window);
+    }
+
+    fn paint_home(&mut self, p: &mut Painter, mut r: Option<&mut Renderer>) {
+        if !matches!(self.view.page, Page::Home | Page::Streams) {
+            return;
+        }
+        let site = self.view.site.clone();
+        let view = self.node_rect(list());
+        let scroll = self.ui.offset(list());
+        let (left, top) = self.safe_origin();
+        self.paint_els(p, r.as_deref_mut(), &site.home, (left, scroll + top), view);
+        let strip = self.node_rect(crate::screen::tabs_scroll());
+        let across = self.ui.offset(crate::screen::tabs_scroll());
+        let clip = view
+            .intersect(&strip)
+            .unwrap_or(Rect::new(0.0, 0.0, 0.0, 0.0));
+        self.paint_els(p, r, &site.tabs, (across + left, scroll + top), clip);
+    }
+
+    fn paint_drawer(&mut self, p: &mut Painter, r: Option<&mut Renderer>) {
+        if !self.shell.flyout {
+            return;
+        }
+        let site = self.view.site.clone();
+        let window = self.window_dp();
+        let origin = self.safe_origin();
+        self.paint_els(p, r, &site.drawer, origin, window);
     }
 
     fn scrim_op(&self) -> Option<usize> {
@@ -1056,13 +1157,13 @@ impl App {
         let window = Rect::new(0.0, 0.0, p.size().0, p.size().1);
         let thumbs = self.thumbs.clone();
         for th in thumbs {
-            if self.in_dialog(th.id) != dialog {
+            if self.in_dialog(th.id) != dialog || th.layer == ThumbLayer::Site {
                 continue;
             }
             let rect = self.node_rect(th.id);
             let clip = match th.layer {
-                ThumbLayer::List => view,
-                ThumbLayer::Pinned | ThumbLayer::Flyout => {
+                ThumbLayer::List | ThumbLayer::Site => view,
+                ThumbLayer::Pinned => {
                     Rect::new(window.x / k, window.y / k, window.w / k, window.h / k)
                 }
             };
@@ -1075,10 +1176,6 @@ impl App {
             let radius = theme.radii.card * k;
             p.push_clip(Rect::new(clip.x * k, clip.y * k, clip.w * k, clip.h * k));
             match &th.source {
-                ThumbSource::Icon(which, lit) => {
-                    let color = if *lit { theme.accent } else { theme.paper };
-                    glass_bench::ui::icon_fit(p, area, *which, color);
-                }
                 ThumbSource::Avatar { url, ringed } => {
                     let tex = match (url, self.images.as_mut(), r.as_deref_mut()) {
                         (Some(u), Some(store), Some(rend)) => {
@@ -1096,65 +1193,6 @@ impl App {
                 }
                 ThumbSource::Category(g) => {
                     p.gradient(area, radius, Color::hex(g[0]), Color::hex(g[2]), 135.0);
-                }
-                ThumbSource::ImageCard {
-                    url,
-                    title,
-                    meta,
-                    pill,
-                    button,
-                } => {
-                    let tex = match (url, self.images.as_mut(), r.as_deref_mut()) {
-                        (Some(u), Some(store), Some(rend)) => store.texture(rend, u),
-                        _ => None,
-                    };
-                    if let Some(rend) = r.as_deref_mut() {
-                        let image = tex.map(|t| glass_bench::ui::CardImage {
-                            tex: t.id,
-                            size: t.size,
-                            fade: 1.0,
-                            accent: theme.accent,
-                        });
-                        let spec = glass_bench::ui::ImageCardSpec { title, meta, image };
-                        let skin = glass_bench::Skin::new(theme);
-                        let layout = crate::featured::card_layout(
-                            rend,
-                            &skin,
-                            rect,
-                            &spec,
-                            button.as_deref(),
-                            self.ui.scale.width_dp,
-                        );
-                        p.push_scale_about(0.0, 0.0, k);
-                        glass_bench::ui::image_card(p, &skin, &layout, &spec);
-                        if let Some(text) = pill {
-                            crate::badge::paint_live_now(
-                                rend,
-                                p,
-                                &theme,
-                                layout.title.x,
-                                layout.title.y,
-                                layout.title.w,
-                                text,
-                            );
-                        }
-                        p.pop_transform();
-                    }
-                }
-                ThumbSource::AccentButton(label) => {
-                    if let Some(rend) = r.as_deref_mut() {
-                        let skin = glass_bench::Skin::new(theme);
-                        let at = crate::featured::watch_button_rect(
-                            rend,
-                            &skin,
-                            rect,
-                            label,
-                            self.ui.scale.width_dp,
-                        );
-                        p.push_scale_about(0.0, 0.0, k);
-                        glass_bench::ui::accent_button(rend, p, &skin, label, at.x, at.y, 0.0);
-                        p.pop_transform();
-                    }
                 }
                 ThumbSource::TileBadges { left, right } => {
                     if let Some(rend) = r.as_deref_mut() {
@@ -1478,6 +1516,7 @@ pub fn play_live(r: &mut Renderer, app: &mut App, w: u32, h: u32, secs: f64) -> 
 
 pub fn write_still(gpu: Arc<Gpu>, req: StillRequest) -> Result<()> {
     let mut r = Renderer::new(gpu)?;
+    site::load_fonts(&mut r.text);
     let scale = scale_for(req.width as f32, req.height as f32, req.factor);
     let mut app = App::with_view(look_named(req.theme), scale, req.page, req.streams, req.now);
     app.set_social(req.social);

@@ -166,6 +166,17 @@ pub enum Command {
         action: ConfigCommand,
     },
     #[command(about = "Load from relays as the window does and print what each page would show")]
+    #[command(about = "Print the boxes of the frame and home page at one size")]
+    Rects {
+        #[arg(long)]
+        width: u32,
+        #[arg(long)]
+        height: u32,
+        #[arg(long, value_name = "FILE", help = "JSON array of recorded events")]
+        fixture: Vec<PathBuf>,
+        #[arg(long, help = "Clock for the feed window, default the newest event")]
+        now: Option<u64>,
+    },
     Screens {
         #[arg(
             long,

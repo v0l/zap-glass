@@ -1,6 +1,6 @@
 # zap-glass
 
-A zap.stream client built only from glass_bench parts. This slice is the shell: one screen (top bar, scrolling grid of placeholder stream cards, bottom nav on narrow windows, side rail on wide ones), logging, a headless CLI and a config store.
+A zap.stream client built only from glass_bench parts. The frame and home page are laid out to match the web app at every width, and `zap-glass rects --width W --height H --fixture FILE` prints their boxes as JSON. `scripts/site-measure.ts` records the site the tests compare against.
 
 ## Build and run
 

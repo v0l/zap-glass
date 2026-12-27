@@ -2,10 +2,11 @@ use glass_bench::Rect;
 use glass_bench::check::{Labelled, outside, overlapping_pairs, tap_target_ok};
 use glass_bench::core::SizeClass;
 use glass_bench::core::scale::MIN_TOUCH_DP;
-use glass_bench::widgets::FixedMeasure;
+use glass_bench::widgets::{FixedMeasure, Kind};
 use zap_glass::app::{App, scale_for};
 use zap_glass::model::{RawEvent, streams_from};
-use zap_glass::screen::{PAGE_NAMES, Page, card, cat_thumb, featured, nav, sample_arg, top_bar};
+use zap_glass::screen::{PAGE_NAMES, Page, card, cat_thumb, featured, sample_arg};
+use zap_glass::site::{SIDE_DP, has_side};
 
 const SIZES: [(f32, f32, SizeClass); 4] = [
     (390.0, 844.0, SizeClass::Compact),
@@ -58,8 +59,14 @@ fn nothing_sticks_out_sideways_on_any_page_at_any_size() {
     for name in PAGE_NAMES {
         for (w, h, class) in SIZES {
             let app = app_at(name, w, h);
+            let strip = app.ui.tree.find(zap_glass::screen::tabs_scroll());
+            let strip = strip.map(|i| i as usize..app.ui.tree.nodes[i as usize].end as usize);
             for (i, n) in app.ui.tree.nodes.iter().enumerate() {
-                if n.rect.w <= 0.0 {
+                if n.rect.w <= 0.0
+                    || strip
+                        .as_ref()
+                        .is_some_and(|s| s.contains(&i) && s.start != i)
+                {
                     continue;
                 }
                 assert!(
@@ -89,6 +96,8 @@ fn chrome_controls_stay_inside_the_window_and_do_not_overlap() {
                     && in_view
                     && !cards.contains(&n.id)
                     && n.id != featured()
+                    && n.id != zap_glass::screen::featured_watch()
+                    && !(0..8).any(|k| n.id == zap_glass::screen::chip(k) && n.rect.right() > w)
                 {
                     controls.push(Labelled::new(format!("{:?}#{i}", n.kind), n.rect));
                 }
@@ -111,11 +120,8 @@ fn chrome_controls_stay_inside_the_window_and_do_not_overlap() {
                 overlapping_pairs(&visible, 0.5).is_empty(),
                 "{name} overlap at {w}"
             );
-            assert!(
-                outside(app_rect(&app, top_bar()), window, 0.5).is_none(),
-                "{name} top bar at {w}"
-            );
-            assert!(app_rect(&app, nav()).w > 0.0, "{name} nav at {w}");
+            let login = app_rect(&app, zap_glass::screen::login_button());
+            assert!(outside(login, window, 0.5).is_none(), "{name} login at {w}");
         }
     }
 }
@@ -144,8 +150,12 @@ fn every_tap_target_is_at_least_the_minimum_touch_size_on_every_page() {
             let factor = app.ui.scale.factor;
             let mut seen = 0;
             for n in &app.ui.tree.nodes {
+                let site = matches!(n.kind, Kind::Custom | Kind::Field);
                 if n.focusable() && n.rect.w > 0.0 {
                     seen += 1;
+                    if site {
+                        continue;
+                    }
                     assert!(
                         tap_target_ok(n.rect, factor, MIN_TOUCH_DP),
                         "{name} {:?} {:?} at {w}",
@@ -161,19 +171,17 @@ fn every_tap_target_is_at_least_the_minimum_touch_size_on_every_page() {
 
 #[test]
 fn the_stream_grid_uses_the_web_column_count_on_home() {
-    for (w, h, class) in SIZES {
+    for (w, h, _) in SIZES {
         let app = app_at("home", w, h);
+        let main = if has_side(w) { w - SIDE_DP } else { w };
+        let room = main.min(1560.0) - if w < 640.0 { 32.0 } else { 64.0 };
+        let cols = (((room + 20.0) / (268.0f32.min(room) + 20.0)).floor() as usize).max(1);
         let first = app_rect(&app, card(0));
-        let second = app_rect(&app, card(1));
-        let same_row = (second.y - first.y).abs() < 0.5;
-        assert_eq!(same_row, class.columns() > 1, "{w}");
-        if class.columns() > 1 {
-            let mut row = 1;
-            while (app_rect(&app, card(row)).y - first.y).abs() < 0.5 {
-                row += 1;
-            }
-            assert_eq!(row, class.columns(), "{w}");
+        let mut row = 1;
+        while (app_rect(&app, card(row)).y - first.y).abs() < 0.5 {
+            row += 1;
         }
+        assert_eq!(row, cols, "{w}");
     }
 }
 

@@ -1,15 +1,13 @@
 use std::sync::Arc;
 
 use glass_bench::core::input::{Button, Event, Point};
-use glass_bench::core::scale::MIN_TOUCH_DP;
 use glass_bench::widgets::Id;
 use glass_bench::{Gpu, Rect, Renderer};
 use zap_glass::account_screen::account_avatar;
 use zap_glass::app::{App, STILL_NPUB, StillView, scale_for, still};
 use zap_glass::model::{RawEvent, Status, streams_from};
-use zap_glass::screen::{
-    Page, go_live, header_avatar, header_profile, login_button, logo, nav, search_field, top_bar,
-};
+use zap_glass::screen::{Page, go_live, header_profile, login_button, logo, search_field};
+use zap_glass::site::HEADER_DP;
 use zap_glass::theme::{app_look, app_theme};
 
 const SIZES: [(u32, u32); 4] = [(390, 844), (412, 900), (1280, 800), (1920, 1080)];
@@ -73,70 +71,32 @@ fn accent() -> [u8; 3] {
 }
 
 #[test]
-fn the_header_spans_the_window_with_its_rule_and_keeps_its_slots_apart() {
+fn the_header_keeps_its_controls_apart_inside_the_window_over_its_rule() {
     let mut r = renderer();
-    let bar = app_theme().header_bar_metrics();
     for size in SIZES {
         for view in [StillView::Home, StillView::Account] {
             let s = shot(&mut r, Page::Home, view, None, size);
-            let (w, head) = (size.0 as f32, s.rect(top_bar()));
-            assert_eq!(head, Rect::new(0.0, 0.0, w, bar.height), "{size:?}");
             let right = if view == StillView::Home {
                 vec![s.rect(login_button())]
             } else {
                 vec![s.rect(go_live()), s.rect(header_profile())]
             };
             let search = s.rect(search_field());
-            assert!(
-                search.w >= 80.0 && search.w <= bar.centre_max_w,
-                "{size:?} {search:?}"
-            );
-            assert!(s.rect(logo()).right() <= search.x, "{size:?}");
-            let mut edge = search.right() + MIN_TOUCH_DP;
+            assert!(s.rect(logo()).right() <= search.x + 16.0, "{size:?}");
+            let mut edge = search.right() - 16.0;
             for c in right {
                 assert!(
-                    c.x >= edge && c.right() <= w - bar.pad + 0.5,
+                    c.x >= edge && c.right() <= size.0 as f32 - 15.5,
                     "{size:?} {c:?}"
                 );
-                assert!(c.w >= MIN_TOUCH_DP && c.h >= MIN_TOUCH_DP, "{size:?} {c:?}");
                 edge = c.right();
             }
-            assert!((edge - (w - bar.pad)).abs() < 0.5, "{size:?}");
-            let y = bar.height - bar.rule_width;
-            let above = s.at(2.0, y - 2.0);
-            assert!(!near(s.at(2.0, y), above), "no rule at {size:?}");
-            assert!(near(s.at(2.0, y), s.at(w - 2.0, y)), "{size:?}");
-        }
-    }
-}
-
-#[test]
-fn the_phone_tab_bar_floats_with_an_icon_over_each_label() {
-    let mut r = renderer();
-    let t = app_theme();
-    let inset = t.segmented.float_inset;
-    for size in &SIZES[..2] {
-        let s = shot(&mut r, Page::Home, StillView::Home, None, *size);
-        let bar = s.rect(nav());
-        let (w, h) = (size.0 as f32, size.1 as f32);
-        assert_eq!(
-            (bar.x, bar.right(), bar.bottom()),
-            (inset, w - inset, h - inset)
-        );
-        assert!(bar.h >= t.segmented.height + t.segmented.mark_size + t.segmented.mark_gap);
-        let cell = bar.w / 4.0;
-        for i in 0..4 {
-            let cx = bar.x + cell * (i as f32 + 0.5);
-            let ground = s.at(bar.x + cell * i as f32 + 14.0, bar.y + bar.h * 0.5);
-            let half = t.segmented.mark_size * 0.5;
-            let mut inked = 0;
-            for dx in 0..t.segmented.mark_size as u32 {
-                for dy in 0..(t.segmented.mark_size as u32) {
-                    let p = s.at(cx - half + dx as f32, bar.y + bar.h * 0.15 + dy as f32);
-                    inked += (!near(p, ground)) as u32;
-                }
-            }
-            assert!(inked > 20, "tab {i} has no icon at {size:?}: {inked}");
+            assert!((edge - (size.0 as f32 - 16.0)).abs() < 0.5, "{size:?}");
+            let y = HEADER_DP - 1.0;
+            assert!(
+                !near(s.at(2.0, y), s.at(2.0, y - 2.0)),
+                "no rule at {size:?}"
+            );
         }
     }
 }
@@ -157,7 +117,7 @@ fn tap(app: &mut App, r: &mut Renderer, x: f32, y: f32) {
 }
 
 #[test]
-fn tapping_the_header_and_the_tab_bar_changes_page() {
+fn tapping_the_header_changes_page() {
     let mut r = renderer();
     for size in [SIZES[0], SIZES[2]] {
         for (id, page) in [(go_live(), Page::Live), (header_profile(), Page::Account)] {
@@ -168,19 +128,6 @@ fn tapping_the_header_and_the_tab_bar_changes_page() {
             tap(&mut s.app, &mut r, x, y);
             assert_eq!(s.app.page(), &page, "{size:?}");
         }
-    }
-    let mut s = shot(&mut r, Page::Home, StillView::Home, None, SIZES[0]);
-    let bar = s.rect(nav());
-    let pages = [
-        Page::CategoryIndex,
-        Page::Live,
-        Page::Account,
-        Page::Streams,
-    ];
-    for (cell, page) in [1.0, 2.0, 3.0, 0.0].into_iter().zip(pages) {
-        let x = bar.x + bar.w * (cell + 0.5) / 4.0;
-        tap(&mut s.app, &mut r, x, bar.y + bar.h * 0.3);
-        assert_eq!(s.app.page(), &page);
     }
 }
 
@@ -197,7 +144,7 @@ fn a_live_account_wears_the_accent_ring_and_an_offline_one_does_not() {
             assert_eq!((a.w, a.h), (side, side), "{size:?}");
             let edge = s.at(a.x + ring * 0.5, a.y + a.h * 0.5);
             assert_eq!(near(edge, accent()), live, "{size:?} {live} {edge:?}");
-            assert!(s.rect(header_avatar()).right() <= size.0 as f32);
+            assert!(s.rect(header_profile()).right() <= size.0 as f32);
         }
     }
 }

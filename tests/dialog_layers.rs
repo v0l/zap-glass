@@ -61,10 +61,25 @@ fn nothing_from_the_page_paints_over_the_open_drawer() {
             let mut app = app_with(name, w, h, Some(VIEWER));
             app.shell.flyout = true;
             settle(&mut app);
-            if app.ui.tree.find(nav_dialog()).is_none() {
-                continue;
-            }
-            let over = leaks(&mut app, w, h, nav_dialog());
+            assert!(app.ui.tree.find(nav_dialog()).is_some(), "{name} at {w}");
+            let panel = app.view.site.drawer[0].rect;
+            let painted = app.paint(w, h, None);
+            let quads: Vec<[f32; 4]> = painted
+                .items
+                .iter()
+                .filter_map(|i| match i {
+                    Item::Quad(q, _) => Some(q.rect),
+                    _ => None,
+                })
+                .collect();
+            let at = quads
+                .iter()
+                .rposition(|r| *r == [0.0, 0.0, panel.w, panel.h])
+                .expect("drawer painted");
+            let over: Vec<_> = quads[at..]
+                .iter()
+                .filter(|r| r[0] + r[2] > panel.w + 1.0)
+                .collect();
             assert!(over.is_empty(), "{name} at {w}: {over:?}");
         }
     }

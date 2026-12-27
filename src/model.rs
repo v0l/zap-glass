@@ -108,6 +108,28 @@ pub struct Stream {
     pub recording: Option<String>,
 }
 
+const HOST_TAG_AUTHORS: [&str; 5] = [
+    "cf45a6ba1363ad7ed213a078e710d24115ae721c9b47bd1ebf4458eaefb4c2a5",
+    "81ee947168db2f909895dbd4f71534f4040035575f58156e9a3802d1dd467e1d",
+    "f6a25b87f7e7bec9a691e37851b1b57a7b49fa00bb431280303002a3ebca4891",
+    "85df822a86599ffbe8143db1e1e1bf2d162fa60fc685c65515963e67cfd7499f",
+    "d3495bbc01ac822936ee78943d0db59768278cf834f63d6a356f85823f7121ff",
+];
+
+fn web_playable(url: &str) -> bool {
+    let Ok(u) = nostr::types::url::Url::parse(url) else {
+        return false;
+    };
+    let host = u.host_str().unwrap_or_default();
+    if matches!(host, "localhost" | "127.0.0.1" | "[::1]") {
+        return false;
+    }
+    u.path().contains(".m3u8")
+        || u.scheme() == "moq"
+        || host.ends_with("youtube.com")
+        || host == "youtu.be"
+}
+
 fn first<'a>(e: &'a RawEvent, name: &str) -> Option<&'a str> {
     e.tags
         .iter()
@@ -136,7 +158,12 @@ impl Stream {
         let host = e
             .tags
             .iter()
-            .find(|t| t.len() > 3 && t[0] == "p" && t[3].eq_ignore_ascii_case("host"))
+            .find(|t| {
+                t.len() > 3
+                    && t[0] == "p"
+                    && t[3].eq_ignore_ascii_case("host")
+                    && HOST_TAG_AUTHORS.contains(&e.pubkey.as_str())
+            })
             .map(|t| t[1].clone())
             .unwrap_or_else(|| e.pubkey.clone());
         let status = match first(e, "status") {
@@ -146,9 +173,7 @@ impl Stream {
             _ => Status::Unknown,
         };
         let playable = e.tags.iter().any(|t| {
-            t.len() > 1
-                && (t[0] == "streaming" || t[0] == "recording")
-                && (t[1].starts_with("https://") || t[1].starts_with("http://"))
+            t.len() > 1 && (t[0] == "streaming" || t[0] == "recording") && web_playable(&t[1])
         });
         let tags = e
             .tags
@@ -275,6 +300,7 @@ pub fn coordinate(s: &Stream) -> String {
 
 pub fn pick_featured<'a>(live: &'a [Stream], zaps: &crate::browse::Zaps) -> Option<&'a Stream> {
     live.iter()
+        .rev()
         .filter(|s| s.status == Status::Live && !s.content_warning)
         .max_by_key(|s| (zaps.sats(&coordinate(s)), s.watching.unwrap_or(0)))
 }
@@ -328,8 +354,10 @@ mod tests {
     }
 
     #[test]
-    fn host_comes_from_the_host_p_tag() {
-        let e = ev("a", 1, &[&["d", "1"], &["p", "someone", "", "Host"]]);
+    fn host_comes_from_the_host_p_tag_of_a_known_service_only() {
+        let mut e = ev("a", 1, &[&["d", "1"], &["p", "someone", "", "Host"]]);
+        assert_eq!(Stream::from_event(&e).unwrap().host, "pk");
+        e.pubkey = HOST_TAG_AUTHORS[0].to_string();
         assert_eq!(Stream::from_event(&e).unwrap().host, "someone");
     }
 

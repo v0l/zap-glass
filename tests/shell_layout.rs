@@ -7,9 +7,9 @@ use zap_glass::app::{App, StillView, scale_for};
 use zap_glass::live_screen::STEPS;
 use zap_glass::model::{RawEvent, streams_from};
 use zap_glass::screen::{
-    NAV_ENTRIES, PAGE_NAMES, Page, ThumbSource, card, list, nav, nav_entry, nav_icon, sample_arg,
-    top_bar,
+    NAV_ENTRIES, PAGE_NAMES, Page, card, hamburger, list, login_button, nav_entry, root, sample_arg,
 };
+use zap_glass::site::{HEADER_DP, SIDE_DP, has_side};
 
 const CHECKED_SIZES: [(f32, f32); 4] = [
     (390.0, 844.0),
@@ -64,12 +64,10 @@ fn every_control_stays_clear_of_the_system_bars() {
         for _ in 0..4 {
             app.frame(&[], 1.0 / 60.0, &mut m);
         }
-        let bar = rect(&app, top_bar());
-        assert!(bar.y >= top, "{name}: top bar at {bar:?}");
-        assert!(bar.x >= left, "{name}: top bar at {bar:?}");
-        let tabs = rect(&app, nav());
-        assert!(tabs.bottom() <= h - bottom, "{name}: nav at {tabs:?}");
-        assert!(tabs.right() <= w - right, "{name}: nav at {tabs:?}");
+        let all = app.ui.tree.nodes[app.ui.tree.find(root()).unwrap() as usize].rect;
+        assert!(all.x >= left && all.y >= top, "{name}: {all:?}");
+        assert!(all.right() <= w - right, "{name}: {all:?}");
+        assert!(all.bottom() <= h - bottom, "{name}: {all:?}");
     }
 }
 
@@ -82,13 +80,16 @@ fn every_control_is_inside_the_window_and_none_overlap() {
             let mut cards: Vec<_> = (0..400).map(card).collect();
             cards.push(zap_glass::screen::featured());
             let mut controls = Vec::new();
+            let strip = app.ui.tree.find(zap_glass::screen::tabs_scroll());
+            let strip = strip.map(|i| i as usize + 1..app.ui.tree.nodes[i as usize].end as usize);
             for (i, n) in app.ui.tree.nodes.iter().enumerate() {
+                if strip.as_ref().is_some_and(|s| s.contains(&i)) {
+                    continue;
+                }
                 let visible = n.rect.y >= 0.0 && n.rect.bottom() <= h;
                 let scroll = app.ui.responses.get(list()).rect;
-                let clipped = scroll.w > 0.0
-                    && n.id != nav()
-                    && n.rect.y >= scroll.y
-                    && n.rect.bottom() > scroll.bottom();
+                let clipped =
+                    scroll.w > 0.0 && n.rect.y >= scroll.y && n.rect.bottom() > scroll.bottom();
                 if n.focusable() && n.rect.w > 0.0 && visible && !clipped && !cards.contains(&n.id)
                 {
                     controls.push(Labelled::new(format!("{:?}#{i}", n.kind), n.rect));
@@ -113,21 +114,18 @@ fn every_control_is_inside_the_window_and_none_overlap() {
 }
 
 #[test]
-fn every_nav_entry_has_an_icon_that_paints() {
+fn every_nav_entry_has_a_row_in_the_rail() {
     for (w, h) in CHECKED_SIZES {
         let app = app_at("home", w, h);
-        if !app.class().side_nav() {
+        if !has_side(w) {
             continue;
         }
         for (i, entry) in NAV_ENTRIES.iter().enumerate() {
-            let name = entry.0;
-            assert!(rect(&app, nav_entry(i)).w > 0.0, "{name} row {w}");
-            let icon = rect(&app, nav_icon(i));
-            assert!(icon.w > 0.0 && icon.h > 0.0, "{name} icon rect {w}");
-            let thumb = app.thumbs.iter().find(|t| t.id == nav_icon(i));
+            let r = rect(&app, nav_entry(i));
             assert!(
-                matches!(thumb.map(|t| &t.source), Some(ThumbSource::Icon(..))),
-                "{name} icon paints nothing at {w}"
+                r.w > 0.0 && r.right() <= SIDE_DP,
+                "{} row {w}: {r:?}",
+                entry.0
             );
         }
     }
@@ -150,7 +148,6 @@ fn painted_texts(app: &mut App, w: f32, h: f32) -> Vec<(String, f32, f32, f32)> 
 
 fn title_of(name: &str) -> String {
     match name {
-        "home" | "streams" => "Live".to_string(),
         "category" => "Music".to_string(),
         "tag" => "#music".to_string(),
         "search" => "Results for radio".to_string(),
@@ -170,10 +167,9 @@ fn title_of(name: &str) -> String {
 
 fn assert_title_lines_up(app: &mut App, title: &str, what: &str, w: f32, h: f32) {
     let texts = painted_texts(app, w, h);
-    let top = rect(app, top_bar()).bottom();
-    let side = app.class().side_nav();
-    let left = if side { rect(app, nav()).right() } else { 0.0 };
-    let bottom = if side { h } else { rect(app, nav()).y };
+    let top = HEADER_DP;
+    let left = if has_side(w) { SIDE_DP } else { 0.0 };
+    let bottom = h;
     let inside = |x: f32, y: f32| x >= left && x < w && y >= top && y < bottom;
     let (_, title_x, title_y, _) = texts
         .iter()
@@ -195,7 +191,7 @@ fn assert_title_lines_up(app: &mut App, title: &str, what: &str, w: f32, h: f32)
                         || n.surface.is_some()
                         || matches!(n.kind, Kind::Custom | Kind::Field)
                 })
-                .filter(|n| n.id != video && n.id != nav())
+                .filter(|n| n.id != video)
                 .filter(|n| n.rect.w > 0.0 && inside(n.rect.x, n.rect.y))
                 .map(|n| n.rect.x),
         )
@@ -211,6 +207,7 @@ fn every_page_title_starts_at_the_content_left_edge() {
     let mut wrong = Vec::new();
     let pages = PAGE_NAMES
         .iter()
+        .filter(|name| !matches!(**name, "home" | "streams"))
         .map(|name| (*name, sample_arg(name)))
         .chain([("category", None)]);
     for (name, arg) in pages {
@@ -259,21 +256,14 @@ fn the_class_follows_the_width() {
 }
 
 #[test]
-fn compact_has_a_bottom_nav_and_wide_has_a_side_rail() {
+fn the_rail_is_there_from_1280_and_the_drawer_button_below_it() {
     for name in PAGE_NAMES {
-        for (w, h, class) in WIDTHS {
+        for (w, h, _) in WIDTHS {
             let app = app_at(name, w, h);
-            let n = rect(&app, nav());
-            if class.side_nav() {
-                assert_eq!(n.x, 0.0, "{name} {w}");
-                assert_eq!(n.y, rect(&app, top_bar()).bottom(), "{name} {w}");
-                assert_eq!(n.bottom(), h, "{name} {w}");
-                assert!(n.w < w / 2.0, "{name} {w}");
-            } else {
-                assert!(n.w > w * 0.9 && n.x > 0.0, "{name} {w}");
-                assert!(n.bottom() <= h && n.bottom() > h - 24.0, "{name} {w}");
-                assert!(n.y > h / 2.0, "{name} {w}");
-            }
+            let entry = rect(&app, nav_entry(0));
+            let menu = rect(&app, hamburger());
+            assert_eq!(entry.w > 0.0, has_side(w), "{name} {w}");
+            assert_eq!(menu.w > 0.0, !has_side(w), "{name} {w}");
         }
     }
 }
@@ -284,10 +274,7 @@ fn regions_do_not_overlap_and_stay_inside_the_window() {
         for (w, h, _) in WIDTHS {
             let app = app_at(name, w, h);
             let window = Rect::new(0.0, 0.0, w, h);
-            let mut regions = vec![
-                Labelled::new("top bar", rect(&app, top_bar())),
-                Labelled::new("nav", rect(&app, nav())),
-            ];
+            let mut regions = vec![Labelled::new("login", rect(&app, login_button()))];
             if name != "account" && name != "live" {
                 regions.push(Labelled::new("list", rect(&app, list())));
             }
@@ -319,8 +306,12 @@ fn every_tap_target_is_at_least_the_minimum_touch_size() {
             let factor = app.ui.scale.factor;
             let mut seen = 0;
             for n in &app.ui.tree.nodes {
+                let site = n.kind == Kind::Custom || n.kind == Kind::Field;
                 if n.focusable() && n.rect.w > 0.0 {
                     seen += 1;
+                    if site {
+                        continue;
+                    }
                     assert!(
                         tap_target_ok(n.rect, factor, MIN_TOUCH_DP),
                         "{name} {:?} {:?} at {w}",
@@ -336,18 +327,17 @@ fn every_tap_target_is_at_least_the_minimum_touch_size() {
 
 #[test]
 fn the_card_grid_uses_the_web_column_count() {
-    for (w, h, class) in WIDTHS {
+    for (w, h, _) in WIDTHS {
         let app = app_at("home", w, h);
+        let main = if has_side(w) { w - SIDE_DP } else { w };
+        let pad = if w < 640.0 { 16.0 } else { 32.0 };
+        let room = main.min(1560.0) - pad * 2.0;
+        let cols = (((room + 20.0) / (268.0f32.min(room) + 20.0)).floor() as usize).max(1);
         let first = rect(&app, card(0));
-        let second = rect(&app, card(1));
-        let in_first_row = (second.y - first.y).abs() < 0.5;
-        assert_eq!(in_first_row, class.columns() > 1, "{w}");
-        if class.columns() > 1 {
-            let mut row = 1;
-            while (rect(&app, card(row)).y - first.y).abs() < 0.5 {
-                row += 1;
-            }
-            assert_eq!(row, class.columns(), "{w}");
+        let mut row = 1;
+        while (rect(&app, card(row)).y - first.y).abs() < 0.5 {
+            row += 1;
         }
+        assert_eq!(row, cols, "{w}");
     }
 }

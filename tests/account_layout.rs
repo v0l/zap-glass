@@ -67,7 +67,7 @@ fn the_login_qr_is_clipped_to_the_scrolled_page() {
     let mut app = app_at(w, h, StillView::Login);
     app.show_qr("nostrconnect://example");
     let mut m = FixedMeasure::default();
-    app.set_safe_area([0.0, 0.0, 0.0, 300.0]);
+    app.set_safe_area([0.0, 0.0, 0.0, 360.0]);
     for _ in 0..4 {
         app.frame(&[], 1.0 / 60.0, &mut m);
     }

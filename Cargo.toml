@@ -15,6 +15,10 @@ crate-type = ["rlib", "cdylib"]
 name = "zap-glass"
 path = "src/main.rs"
 
+[patch."https://github.com/v0l/glass_bench"]
+glass_bench = { path = "../glass_bench-3770/crates/glass_bench" }
+glass_bench_svg = { path = "../glass_bench-3770/crates/svg" }
+
 [lints.rust]
 unsafe_code = "deny"
 
@@ -27,6 +31,7 @@ hwmedia = ["lumina-video-core/hwmedia"]
 
 [dependencies]
 glass_bench = { git = "https://github.com/v0l/glass_bench", rev = "6a79a9f80a86035c9b9b1c50db9bc2673f8e7b6d", features = ["bundled-fonts", "kit", "winit", "check", "toml"] }
+glass_bench_svg = { git = "https://github.com/v0l/glass_bench", rev = "6a79a9f80a86035c9b9b1c50db9bc2673f8e7b6d" }
 wgpu = { version = "30", default-features = false, features = ["std", "parking_lot", "wgsl", "vulkan", "metal", "dx12"] }
 winit = { version = "0.30", default-features = false, features = ["rwh_06", "x11", "wayland", "wayland-dlopen"] }
 pollster = "0.4"

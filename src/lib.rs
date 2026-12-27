@@ -14,7 +14,6 @@ pub mod cli;
 pub mod clipboard;
 pub mod complete;
 pub mod config;
-pub mod featured;
 pub mod fetch;
 pub mod gpu;
 pub mod history;
@@ -34,6 +33,8 @@ pub mod player_state;
 pub mod screen;
 pub mod session;
 pub mod signer;
+pub mod site;
+pub mod site_paint;
 pub mod stream_page;
 pub mod theme;
 pub mod tls;
@@ -142,6 +143,18 @@ fn dispatch(cli: Cli) -> Result<()> {
         Command::History { steps, json } => {
             let _guard = logging::init(&paths.logs(), "info", false)?;
             cli::run_history(&steps, json)
+        }
+        Command::Rects {
+            width,
+            height,
+            fixture,
+            now,
+        } => {
+            let events = cli::read_fixtures(&fixture)?;
+            let now = now.unwrap_or_else(|| events.iter().map(|e| e.created_at).max().unwrap_or(0));
+            let boxes = site::rects_from(&events, now, (width as f32, height as f32));
+            println!("{}", serde_json::to_string_pretty(&boxes)?);
+            Ok(())
         }
         Command::Screens {
             page,

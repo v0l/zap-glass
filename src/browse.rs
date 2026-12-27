@@ -86,7 +86,17 @@ pub fn people_from(events: &[RawEvent]) -> BTreeMap<String, Person> {
     }
     latest
         .into_iter()
-        .filter_map(|(k, e)| parse_person(e).map(|p| (k.to_string(), p)))
+        .filter_map(|(k, e)| {
+            let mut person = parse_person(e)?;
+            let handle = nostr::nips::nip01::Metadata::from_json(&e.content)
+                .ok()
+                .and_then(|m| m.name)
+                .filter(|n| !n.trim().is_empty());
+            if let Some(handle) = handle {
+                person.name = handle;
+            }
+            Some((k.to_string(), person))
+        })
         .collect()
 }
 

@@ -14,7 +14,6 @@ use crate::zap::WEB_APP_SATS_PRESETS;
 
 pub const ZAP_SHEET_MAX_DP: f32 = 420.0;
 pub const SHEET_MARGIN_DP: f32 = 16.0;
-pub const BOTTOM_NAV_CLEARANCE_DP: f32 = 80.0;
 pub const EMOJI_DP: f32 = 20.0;
 pub const EMOJI_ONLY_DP: f32 = 40.0;
 pub const QR_SIDE_DP: f32 = 220.0;
@@ -542,14 +541,8 @@ impl ChatScreen {
         if !self.zap.open {
             return;
         }
-        let _ = class;
         let w = (t.width - SHEET_MARGIN_DP * 2.0).clamp(0.0, ZAP_SHEET_MAX_DP);
-        let nav = if class.side_nav() {
-            0.0
-        } else {
-            BOTTOM_NAV_CLEARANCE_DP
-        };
-        let h = (t.height - SHEET_MARGIN_DP * 2.0 - nav).max(0.0);
+        let h = (t.height - SHEET_MARGIN_DP * 2.0).max(0.0);
         t.dialog(zap_dialog()).dismissable();
         t.panel()
             .w(w)

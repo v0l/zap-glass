@@ -125,8 +125,7 @@ pub fn build(
         return;
     }
     let typing = l.keyboard_dp.filter(|_| !l.class.side_nav());
-    let room = (l.size_dp.0, l.size_dp.1 - typing.unwrap_or(0.0));
-    let h = video_height(l.class, room, l.rail_dp);
+    let h = video_height(l.class, l.size_dp, l.rail_dp);
     if side {
         t.row()
             .expand()

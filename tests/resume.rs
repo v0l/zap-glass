@@ -41,7 +41,7 @@ fn cache_pictures(app: &App, dir: &Path) {
     assert!(!app.thumbs.is_empty());
     for t in &app.thumbs {
         let url = match &t.source {
-            ThumbSource::Stream(url) | ThumbSource::ImageCard { url, .. } => url.as_ref(),
+            ThumbSource::Stream(url) => url.as_ref(),
             ThumbSource::Avatar { url, .. } => url.as_ref(),
             _ => None,
         };

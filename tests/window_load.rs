@@ -262,9 +262,7 @@ fn thumb_urls(app: &App) -> Vec<String> {
     app.thumbs
         .iter()
         .filter_map(|t| match &t.source {
-            ThumbSource::Stream(url)
-            | ThumbSource::Avatar { url, .. }
-            | ThumbSource::ImageCard { url, .. } => url.clone(),
+            ThumbSource::Stream(url) | ThumbSource::Avatar { url, .. } => url.clone(),
             _ => None,
         })
         .collect()
@@ -358,6 +356,9 @@ fn check_data(app: &App, world: &World) {
         keyboard_dp: _,
         social,
         theme: _,
+        site: _,
+        avatar: _,
+        signed_in: _,
     } = app.view.clone();
     assert_eq!(streams.len(), 2);
     assert!(now + 60 > unix_now() && tile_w > 0.0 && size_dp.0 > 0.0);

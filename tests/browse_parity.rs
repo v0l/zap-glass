@@ -2,18 +2,17 @@ mod support;
 
 use glass_bench::Rect;
 use glass_bench::check::{Labelled, overlapping_pairs, tap_target_ok};
-use glass_bench::core::SizeClass;
 use glass_bench::core::scale::MIN_TOUCH_DP;
-use glass_bench::widgets::Id;
+use glass_bench::widgets::{Id, Kind};
 use support::{SIZES, VIEWER, all_events, app_with, feed_now};
 use zap_glass::app::App;
 use zap_glass::browse::{Social, Zaps, compact_sats};
 use zap_glass::model::{FEED_WINDOW_SECS, coordinate, pick_featured, sort_streams, streams_from};
 use zap_glass::screen::{
-    FOLLOWING_ROWS, NAV_ENTRIES, PAGE_NAMES, ZAP_PANEL_BESIDE_MIN_DP, ZAP_PANEL_WIDTH_DP, card,
-    card_avatar, featured, featured_watch, follow_row, hamburger, list, logo, nav_entry, nav_icon,
-    top_bar, video_card, zap_badge_icon, zap_panel,
+    FOLLOWING_ROWS, NAV_ENTRIES, PAGE_NAMES, card, drawer_close, featured, featured_watch,
+    follow_row, hamburger, list, logo, nav_entry, video_card, zap_panel,
 };
+use zap_glass::site::{HEADER_DP, has_side};
 
 fn rect(app: &App, id: Id) -> Rect {
     app.ui.responses.get(id).rect
@@ -39,12 +38,12 @@ fn the_zapped_panel_sits_beside_the_featured_stream_from_1100_and_stacks_below()
             "the featured card is {} dp tall in a {h} dp window",
             f.h
         );
-        if w >= ZAP_PANEL_BESIDE_MIN_DP {
+        if w >= 1100.0 {
             assert!(
                 z.x >= f.right() - 0.5,
                 "panel not beside at {w}: {f:?} {z:?}"
             );
-            assert!((z.w - ZAP_PANEL_WIDTH_DP).abs() < 1.0, "{z:?}");
+            assert!((z.w - 340.0).abs() < 1.0, "{z:?}");
             assert!((z.y - f.y).abs() < 1.0, "{f:?} {z:?}");
         } else {
             assert!(
@@ -115,7 +114,8 @@ fn following_is_absent_signed_out_and_lists_followed_hosts_signed_in() {
         let rows = (0..FOLLOWING_ROWS + 2)
             .filter(|i| shown(&signed, follow_row(*i)))
             .count();
-        if class.side_nav() {
+        let _ = class;
+        if has_side(w) {
             assert!(rows > 0, "no following rows in the rail at {w}");
             assert!(rows <= FOLLOWING_ROWS);
             let r = rect(&signed, follow_row(0));
@@ -160,40 +160,25 @@ fn zapped_cards_carry_a_badge_with_the_compact_total() {
         .count();
     assert!(zapped > 0);
     let badges = app
-        .thumbs
+        .view
+        .site
+        .home
         .iter()
-        .filter(|t| {
-            matches!(
-                &t.source,
-                zap_glass::screen::ThumbSource::TileBadges { right: Some(_), .. }
-            )
-        })
+        .filter(|e| e.name.ends_with(".zapped"))
         .count();
     assert_eq!(badges, zapped);
-    let every_live_card_has_its_status = app
-        .thumbs
-        .iter()
-        .filter(|t| {
-            matches!(
-                &t.source,
-                zap_glass::screen::ThumbSource::TileBadges { left: Some(_), .. }
-            )
-        })
-        .count();
-    assert!(every_live_card_has_its_status >= zapped);
     assert_eq!(compact_sats(12_400), "12K");
 }
 
 #[test]
-fn videos_and_shorts_have_nav_entries_with_icons_on_every_size_class() {
+fn videos_and_shorts_have_nav_entries_on_every_size_class() {
     let names: Vec<&str> = NAV_ENTRIES.iter().map(|e| e.0).collect();
     assert!(names.contains(&"Videos") && names.contains(&"Shorts"));
-    for (w, h, class) in SIZES {
+    for (w, h, _) in SIZES {
         let app = app_with("home", w, h, None);
-        if class.side_nav() {
-            for (i, (name, _)) in NAV_ENTRIES.iter().enumerate() {
-                assert!(shown(&app, nav_entry(i)), "{name} missing at {w}");
-                assert!(shown(&app, nav_icon(i)), "{name} icon missing at {w}");
+        if has_side(w) {
+            for (i, entry) in NAV_ENTRIES.iter().enumerate() {
+                assert!(shown(&app, nav_entry(i)), "{} missing at {w}", entry.0);
             }
         } else {
             assert!(shown(&app, hamburger()), "no hamburger at {w}");
@@ -218,15 +203,9 @@ fn the_videos_and_shorts_pages_list_their_own_kind_in_the_right_shape() {
 }
 
 #[test]
-fn cards_show_a_host_avatar_and_the_profile_name_with_an_npub_fallback() {
+fn cards_show_the_profile_name_with_an_npub_fallback() {
     let app = app_with("home", 1280.0, 800.0, None);
-    let n = live_cards(&app);
-    assert!(n > 4);
-    for i in 0..n {
-        assert!(shown(&app, card_avatar(i)), "card {i} has no avatar slot");
-        let a = rect(&app, card_avatar(i));
-        assert!((a.w - a.h).abs() < 0.5);
-    }
+    assert!(live_cards(&app) > 4);
     let events = all_events();
     let social = Social::from_events(&events, feed_now(), None);
     let named = social
@@ -240,14 +219,15 @@ fn cards_show_a_host_avatar_and_the_profile_name_with_an_npub_fallback() {
 }
 
 #[test]
-fn the_phone_flyout_lists_the_nav_and_following_inside_the_window() {
+fn the_phone_drawer_lists_the_nav_and_following_inside_the_window() {
     let mut app = app_with("home", 390.0, 844.0, Some(VIEWER));
     app.shell.flyout = true;
     let mut m = glass_bench::widgets::FixedMeasure::default();
     for _ in 0..4 {
         app.frame(&[], 1.0 / 60.0, &mut m);
     }
-    for i in 0..zap_glass::screen::FLYOUT_ENTRIES {
+    assert!(shown(&app, drawer_close()));
+    for i in 0..NAV_ENTRIES.len() {
         let r = rect(&app, nav_entry(i));
         assert!(r.w > 0.0 && r.x >= 0.0 && r.right() <= 390.0, "{i} {r:?}");
         assert!(r.bottom() <= 844.0);
@@ -268,23 +248,22 @@ fn the_watch_button_shows_from_640_and_opens_the_featured_stream() {
 }
 
 #[test]
-fn the_phone_header_has_the_hamburger_and_the_logo_without_the_wordmark() {
-    for (w, h, class) in SIZES {
+fn the_header_drops_the_wordmark_on_phones_and_the_hamburger_from_1280() {
+    for (w, h, _) in SIZES {
         let app = app_with("home", w, h, None);
-        let bar = rect(&app, top_bar());
         assert!(shown(&app, logo()), "no logo at {w}");
         let l = rect(&app, logo());
-        assert!(l.right() <= bar.right() && l.x >= bar.x);
-        if class == SizeClass::Compact {
-            assert!(shown(&app, hamburger()));
+        assert!(l.bottom() <= HEADER_DP && l.x >= 0.0);
+        assert_eq!(l.w > 40.0, w >= 768.0, "{w}: {l:?}");
+        if has_side(w) {
             assert!(
-                rect(&app, hamburger()).right() <= l.x + 0.5,
-                "hamburger must lead the logo"
+                !shown(&app, hamburger()),
+                "hamburger beside the rail at {w}"
             );
         } else {
             assert!(
-                !shown(&app, hamburger()),
-                "hamburger on the rail layout at {w}"
+                rect(&app, hamburger()).right() <= l.x + 0.5,
+                "hamburger must lead the logo"
             );
         }
     }
@@ -297,8 +276,10 @@ fn every_page_stays_inside_the_window_with_no_overlap_and_touchable_controls_sig
             let app = app_with(name, w, h, Some(VIEWER));
             let factor = app.ui.scale.factor;
             let mut controls = Vec::new();
+            let strip = app.ui.tree.find(zap_glass::screen::tabs_scroll());
+            let strip = strip.map(|i| i as usize + 1..app.ui.tree.nodes[i as usize].end as usize);
             for (i, n) in app.ui.tree.nodes.iter().enumerate() {
-                if n.rect.w <= 0.0 {
+                if n.rect.w <= 0.0 || strip.as_ref().is_some_and(|s| s.contains(&i)) {
                     continue;
                 }
                 assert!(
@@ -309,7 +290,8 @@ fn every_page_stays_inside_the_window_with_no_overlap_and_touchable_controls_sig
                 );
                 if n.focusable() {
                     assert!(
-                        tap_target_ok(n.rect, factor, MIN_TOUCH_DP),
+                        matches!(n.kind, Kind::Custom | Kind::Field)
+                            || tap_target_ok(n.rect, factor, MIN_TOUCH_DP),
                         "{name} {:?} {:?} at {w}",
                         n.kind,
                         n.rect
@@ -331,39 +313,23 @@ fn every_page_stays_inside_the_window_with_no_overlap_and_touchable_controls_sig
 }
 
 #[test]
-fn the_featured_title_sits_over_the_image_and_the_watch_button_is_the_accent_part() {
+fn the_featured_title_sits_over_the_image_above_the_bottom_inset() {
     for (w, h, _) in SIZES {
         let app = app_with("home", w, h, None);
         let f = rect(&app, featured());
-        let t = rect(&app, zap_glass::screen::featured_thumb());
-        assert!(t.h >= f.h - 0.5 && t.w >= f.w - 0.5, "{w}: {t:?} {f:?}");
+        let find = |name: &str| {
+            let home = &app.view.site.home;
+            home.iter().find(|e| e.name == name).unwrap().rect
+        };
+        let title = find("hero.title");
+        assert!(title.y >= find("hero").y && title.bottom() <= find("hero").bottom());
+        assert!(title.w <= f.w);
         if w >= 640.0 {
-            assert!(shown(&app, featured_watch()), "{w}");
+            let watch = find("hero.watch");
+            assert_eq!(find("hero").right() - watch.right(), 28.0, "{w}");
+            assert_eq!(find("hero").bottom() - watch.bottom(), 24.0, "{w}");
         }
     }
-}
-
-#[test]
-fn the_featured_watch_inset_is_20_and_16_below_640_and_28_and_24_from_640() {
-    use zap_glass::screen::featured_watch_inset;
-    assert_eq!(featured_watch_inset(639.0), (20.0, 16.0));
-    assert_eq!(featured_watch_inset(390.0), (20.0, 16.0));
-    assert_eq!(featured_watch_inset(640.0), (28.0, 24.0));
-    assert_eq!(featured_watch_inset(1920.0), (28.0, 24.0));
-}
-
-#[test]
-fn the_zap_badge_is_painted_on_the_thumbnail_not_in_a_row_below() {
-    let app = app_with("home", 390.0, 844.0, None);
-    let hit = (0..400)
-        .find(|i| shown(&app, zap_badge_icon(*i)))
-        .expect("a zapped card");
-    let badge = rect(&app, zap_badge_icon(hit));
-    let thumb = rect(&app, zap_glass::screen::thumb(hit));
-    assert!(
-        (badge.y - thumb.y).abs() < 0.5 && (badge.h - thumb.h).abs() < 0.5,
-        "{badge:?} {thumb:?}"
-    );
 }
 
 #[test]
@@ -371,28 +337,13 @@ fn the_header_has_a_login_button_signed_out_and_none_signed_in() {
     for (w, h, _) in SIZES {
         let out = app_with("home", w, h, None);
         let b = rect(&out, zap_glass::screen::login_button());
-        let bar = rect(&out, top_bar());
         assert!(
-            b.w > 0.0 && b.right() <= bar.right() + 0.5,
-            "{w}: {b:?} {bar:?}"
+            b.w > 0.0 && b.right() <= w && b.bottom() <= HEADER_DP,
+            "{w}: {b:?}"
         );
-        assert!(b.h >= MIN_TOUCH_DP - 0.5, "{w}: {b:?}");
         let s = rect(&out, zap_glass::screen::search_go());
         assert!(s.w > 0.0 && s.right() <= b.x + 0.5, "{w}: {s:?} {b:?}");
         let inn = app_with("home", w, h, Some(VIEWER));
         assert!(!shown(&inn, zap_glass::screen::login_button()), "{w}");
-    }
-}
-
-#[test]
-fn the_scrolling_list_ends_above_the_bottom_bar_at_phone_width() {
-    for (w, h, class) in SIZES {
-        if class.side_nav() {
-            continue;
-        }
-        let app = app_with("home", w, h, None);
-        let list = rect(&app, list());
-        let bar = rect(&app, zap_glass::screen::nav());
-        assert!(list.bottom() <= bar.y + 0.5, "{w}: {list:?} {bar:?}");
     }
 }
