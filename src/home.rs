@@ -13,7 +13,7 @@ use crate::screen::{
 
 const SIDE_MIN_DP: f32 = 1280.0;
 const MD_DP: f32 = 768.0;
-const SM_DP: f32 = 640.0;
+pub const SM_DP: f32 = 640.0;
 const PANEL_BESIDE_MIN_DP: f32 = 1100.0;
 const CARD_MIN_DP: f32 = 268.0;
 const COVER_MIN_DP: f32 = 150.0;

@@ -3,6 +3,7 @@ use glass_bench::core::SizeClass;
 use glass_bench::widgets::{Align, Id, Metrics, Query, Responses, Space, Tree};
 
 use crate::account_screen::AccountScreen;
+use crate::artwork::{COVER, has_cover};
 use crate::browse::{Social, compact_sats};
 use crate::home;
 use crate::model::{
@@ -10,6 +11,7 @@ use crate::model::{
     coordinate, pick_featured, sort_streams,
 };
 use glass_bench::ui::BadgeMark as Mark;
+use glass_bench::widgets::components::{CoverCard, Tag};
 
 pub const PAGE_NAMES: [&str; 10] = [
     "home", "category", "tag", "search", "streams", "account", "stream", "live", "videos", "shorts",
@@ -56,6 +58,8 @@ pub fn stream_grid(heading: &str) -> Id {
 pub const SHORT_ASPECT: f32 = 9.0 / 16.0;
 pub const CONTENT_MAX_DP: f32 = 1560.0;
 pub const TILE_ASPECT: f32 = 16.0 / 9.0;
+const CATEGORY_MIN_DP: f32 = 160.0;
+const CATEGORY_MIN_SHARE: f32 = 0.45;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Page {
@@ -401,9 +405,6 @@ pub fn thumb(i: usize) -> Id {
 pub fn tile(i: usize) -> Id {
     Id::new("cat-tile").index(i as u32)
 }
-pub fn cat_thumb(i: usize) -> Id {
-    Id::new("cat-thumb").index(i as u32)
-}
 pub fn featured() -> Id {
     Id::new("featured")
 }
@@ -618,6 +619,11 @@ impl Shell {
             t.end();
             return;
         }
+        if view.page == Page::CategoryIndex {
+            self.category_index(t, view);
+            t.end();
+            return;
+        }
         t.scroll(list()).expand();
         t.col()
             .pad(Space::Md)
@@ -626,8 +632,7 @@ impl Shell {
             .align(Align::Stretch);
         self.relay_notice(t, view);
         match &view.page {
-            Page::Home | Page::Streams => {}
-            Page::CategoryIndex => self.category_index(t, class, view, thumbs),
+            Page::Home | Page::Streams | Page::CategoryIndex => {}
             Page::Category(id) => self.category_detail(t, q, class, view, id, thumbs),
             Page::Tag(tag) => self.tag_page(t, q, class, view, tag, thumbs),
             Page::Search(term) => self.search_page(t, q, class, view, term, thumbs),
@@ -708,33 +713,56 @@ impl Shell {
         t.end();
     }
 
-    fn category_index(&self, t: &mut Tree, class: SizeClass, view: &View, thumbs: &mut Vec<Thumb>) {
+    fn category_index(&self, t: &mut Tree, view: &View) {
         let sorted = view.sorted(FEED_WINDOW_SECS);
-        t.label("Categories").text_size(28.0);
-        let cols = class.columns().max(2);
-        let tile_w = column_width(view, class, cols);
-        t.grid(cols as u32).gap(Space::Md);
+        let small = view.size_dp.0 < home::SM_DP;
+        t.scroll(list()).part("page_scroll").expand();
+        t.row();
+        t.col()
+            .part(if small { "page_small" } else { "page" })
+            .flex(1.0);
+        self.relay_notice(t, view);
+        t.label("Categories")
+            .part("page_title_text")
+            .named("title");
+        t.grid(1)
+            .part("covers")
+            .auto_fill(CATEGORY_MIN_DP)
+            .least_share(CATEGORY_MIN_SHARE)
+            .named("grid");
         for (i, c) in CATEGORIES.iter().enumerate() {
-            let (live, watching) = category_live_count(&sorted.live, c);
-            t.card(tile(i)).gap(Space::Sm).align(Align::Stretch);
-            t.custom(cat_thumb(i), 0.0, (tile_w * 1.3).max(120.0))
-                .w(-1.0);
-            thumbs.push(Thumb::new(
-                cat_thumb(i),
-                ThumbSource::Category(c.gradient),
-                None,
-            ));
-            t.label(c.name);
-            let status = if live == 0 && view.loading {
-                "Loading".to_string()
-            } else if live == 0 {
-                "Nobody live".to_string()
+            let (count, watching) = category_live_count(&sorted.live, c);
+            let cover = if has_cover(c.id) {
+                "cover_plain".to_string()
             } else {
-                format!("{watching} watching")
+                format!("cover_{}", c.id)
             };
-            t.label(&status).dim();
-            t.end();
+            let picture = has_cover(c.id).then(|| format!("{COVER}{}", c.id));
+            let badge = format!("{count} live");
+            let note = if count == 0 {
+                "Nobody live".to_string()
+            } else if watching > 0 {
+                format!("{} watching", compact_sats(watching))
+            } else {
+                "Live now".to_string()
+            };
+            t.cover_card(&CoverCard {
+                id: Some(tile(i)),
+                name: &format!("category.{i}"),
+                cover: &cover,
+                picture: picture.as_deref(),
+                badge: Tag {
+                    part: if count > 0 { "tag" } else { "tag_none" },
+                    icon: None,
+                    text: if count > 0 { &badge } else { "" },
+                },
+                title: c.name,
+                note: &note,
+            });
         }
+        t.end();
+        t.end();
+        t.end();
         t.end();
     }
 

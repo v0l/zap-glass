@@ -170,6 +170,11 @@ fn page_matches_fails_when_a_prefix_has_no_keys() {
 }
 
 #[test]
+fn categories_page_matches_the_site() {
+    page_matches("categories", "category", None, &["title", "grid", "category"]);
+}
+
+#[test]
 fn corner_radii_match_the_site() {
     let site = site();
     let now = site["now"].as_u64().unwrap();

@@ -8,7 +8,7 @@ use glass_bench::widgets::FixedMeasure;
 use zap_glass::app::{App, scale_for};
 use zap_glass::home::has_side;
 use zap_glass::model::{RawEvent, streams_from};
-use zap_glass::screen::{PAGE_NAMES, Page, card, cat_thumb, featured, sample_arg};
+use zap_glass::screen::{PAGE_NAMES, Page, card, featured, sample_arg, tile};
 
 const SIDE_DP: f32 = 208.0;
 
@@ -139,7 +139,8 @@ fn category_tiles_stay_portrait_cards_at_every_size() {
     for (w, h, _) in SIZES {
         let app = app_on(Page::CategoryIndex, w, h);
         for i in 0..2 {
-            let r = app_rect(&app, cat_thumb(i));
+            let card = app.ui.tree.find(tile(i)).expect("category card");
+            let r = app.ui.tree.nodes[app.ui.tree.nodes[card as usize].first as usize].rect;
             let ratio = r.h / r.w;
             assert!((1.1..=1.6).contains(&ratio), "{w}x{h} tile {i}: {r:?}");
         }

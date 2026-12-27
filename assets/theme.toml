@@ -411,6 +411,16 @@ fill = "primary"
 [parts.page_scroll]
 clip = true
 
+[parts.page]
+max_width = 1560
+pad = [28, 32]
+gap = [32, 0]
+
+[parts.page_small]
+max_width = 1560
+pad = 16
+gap = [32, 0]
+
 [parts.home]
 max_width = 1560
 pad = [28, 32]
@@ -629,6 +639,14 @@ outline_width = 2
 [parts.tab_text]
 size = 16
 weight = 500
+
+[parts.page_title_text]
+family = "Bricolage Grotesque"
+size = 32
+weight = 800
+leading = 1.1
+tracking = -0.015
+color = "text"
 
 [parts.section_title]
 pad = [16, 0, 0, 0]
