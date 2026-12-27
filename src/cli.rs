@@ -176,6 +176,16 @@ pub enum Command {
         fixture: Vec<PathBuf>,
         #[arg(long, help = "Clock for the feed window, default the newest event")]
         now: Option<u64>,
+        #[arg(long, default_value = "home", help = "Page name with optional :ARG")]
+        page: String,
+        #[arg(long, value_name = "HEX", help = "Public key of the signed in viewer")]
+        viewer: Option<String>,
+        #[arg(
+            long,
+            value_name = "NAME",
+            help = "login, menu, chat, zap, emoji, account or watch"
+        )]
+        view: Option<String>,
     },
     Screens {
         #[arg(

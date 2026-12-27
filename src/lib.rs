@@ -113,6 +113,29 @@ pub fn run_captured(args: Vec<String>, stdin: &str) -> String {
     text
 }
 
+fn still_view(name: &str) -> Result<app::StillView> {
+    Ok(match name {
+        "home" => app::StillView::Home,
+        "login" => app::StillView::Login,
+        "account" => app::StillView::Account,
+        "watch" => app::StillView::Watch,
+        "chat" => app::StillView::Chat,
+        "chat-mention" => app::StillView::Mention,
+        "chat-emoji" => app::StillView::Emoji,
+        "zap" => app::StillView::Zap,
+        "menu" => app::StillView::Menu,
+        other => match other
+            .strip_prefix("live-")
+            .and_then(live_screen::Step::parse)
+        {
+            Some(step) => app::StillView::Live(step),
+            None => anyhow::bail!(
+                "unknown view {other:?}, use home, login, account, watch, chat, chat-mention, chat-emoji, zap, menu or live-<step>"
+            ),
+        },
+    })
+}
+
 fn dispatch(cli: Cli) -> Result<()> {
     let paths = Paths::resolve(cli.home.as_deref())?;
     let command = cli.command.unwrap_or(Command::Run {
@@ -151,10 +174,40 @@ fn dispatch(cli: Cli) -> Result<()> {
             height,
             fixture,
             now,
+            page,
+            viewer,
+            view,
         } => {
+            let view = match view.as_deref() {
+                Some(name) => Some(still_view(name)?),
+                None => None,
+            };
+            let mut page: screen::Page = {
+                let name = page.split(':').next().unwrap_or("home").to_string();
+                let arg = page.split_once(':').map(|p| p.1.to_string());
+                screen::Page::parse(&name, arg.as_deref())
+                    .with_context(|| format!("unknown page {page:?} or a missing argument"))?
+            };
             let events = cli::read_fixtures(&fixture)?;
             let now = now.unwrap_or_else(|| events.iter().map(|e| e.created_at).max().unwrap_or(0));
-            let boxes = rects::rects_from(&events, now, (width as f32, height as f32));
+            if let screen::Page::Stream(title) = &mut page
+                && let Some(id) = model::streams_from(&events)
+                    .iter()
+                    .find(|s| s.title == *title)
+                    .map(|s| s.id.clone())
+            {
+                *title = id;
+            } else if matches!(&page, screen::Page::Stream(_)) {
+                anyhow::bail!("no stream with that title");
+            }
+            let boxes = rects::rects_from(
+                &events,
+                now,
+                (width as f32, height as f32),
+                page,
+                viewer.as_deref(),
+                view,
+            );
             println!("{}", serde_json::to_string_pretty(&boxes)?);
             Ok(())
         }
@@ -244,26 +297,7 @@ fn dispatch(cli: Cli) -> Result<()> {
             core,
             software,
         } => {
-            let view = match view.as_str() {
-                "home" => app::StillView::Home,
-                "login" => app::StillView::Login,
-                "account" => app::StillView::Account,
-                "watch" => app::StillView::Watch,
-                "chat" => app::StillView::Chat,
-                "chat-mention" => app::StillView::Mention,
-                "chat-emoji" => app::StillView::Emoji,
-                "zap" => app::StillView::Zap,
-                "menu" => app::StillView::Menu,
-                other => match other
-                    .strip_prefix("live-")
-                    .and_then(live_screen::Step::parse)
-                {
-                    Some(step) => app::StillView::Live(step),
-                    None => anyhow::bail!(
-                        "unknown view {other:?}, use home, login, account, watch, chat, chat-mention, chat-emoji, zap, menu or live-<step>"
-                    ),
-                },
-            };
+            let view = still_view(view.as_str())?;
             let store = cli::open_store(&paths)?;
             let theme = get_effective(&store, "ui.theme")?;
             let level = get_effective(&store, "log.level")?;

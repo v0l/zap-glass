@@ -105,3 +105,21 @@ fn log_of_an_empty_home_is_empty_and_ok() {
     assert_eq!(code, 0);
     assert!(out.is_empty());
 }
+
+#[test]
+fn rects_takes_a_page_with_an_argument() {
+    let (code, out, err) = run(&[
+        "rects",
+        "--fixture",
+        "tests/fixtures/site/tag.events.json",
+        "--width",
+        "1280",
+        "--height",
+        "800",
+        "--page",
+        "tag:bitcoin",
+    ]);
+    assert_eq!(code, 0, "{err}");
+    let v: serde_json::Value = serde_json::from_str(&out).unwrap();
+    assert!(v.as_object().is_some_and(|o| o.contains_key("bar")));
+}

@@ -14,19 +14,23 @@ fn site() -> Value {
 }
 
 fn app(w: u32, h: u32, now: u64) -> BTreeMap<String, Value> {
+    run_rects(&fixture("site_events.json"), &[], w, h, now)
+}
+
+fn run_rects(events: &str, extra: &[&str], w: u32, h: u32, now: u64) -> BTreeMap<String, Value> {
     let home = tempfile::tempdir().unwrap();
     let o = Command::new(env!("CARGO_BIN_EXE_zap-glass"))
         .arg("--home")
         .arg(home.path())
-        .args(["rects", "--fixture", &fixture("site_events.json")])
+        .args(["rects", "--fixture", events])
         .args(["--width", &w.to_string(), "--height", &h.to_string()])
         .args(["--now", &now.to_string()])
+        .args(extra)
         .output()
         .unwrap();
     assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
     serde_json::from_slice(&o.stdout).unwrap()
 }
-
 fn browser_fallback_text(boxes: &Value, name: &str) -> bool {
     let title = name
         .strip_suffix(".host")
@@ -45,6 +49,126 @@ fn corner(css: &str) -> Option<f64> {
     (px < 1000.0).then_some(px)
 }
 
+fn rect_matches(size: &str, name: &str, got: &Value, want: &Value, site: &Value) -> Option<String> {
+    let want: [f64; 4] = serde_json::from_value(want["rect"].clone()).unwrap();
+    let got: [f64; 4] = serde_json::from_value(got["rect"].clone()).unwrap();
+    let off = got
+        .iter()
+        .zip(want)
+        .enumerate()
+        .filter(|(i, _)| *i != 2 || !browser_fallback_text(&site["sizes"][size], name))
+        .any(|(_, (g, s))| (g - s).abs() >= 1.0);
+    off.then(|| format!("{size} {name}: app {:?} site {:?}", whole(got), whole(want)))
+}
+
+fn radius_matches(size: &str, name: &str, got: &Value, want: &Value) -> Option<String> {
+    let want = corner(want["radius"].as_str()?)?;
+    let radius = got["radius"].as_f64()?;
+    ((want - radius).abs() >= 0.5).then(|| format!("{size} {name}: radius {radius} site {want}"))
+}
+
+fn text_matches(size: &str, name: &str, got: &Value, want: &Value) -> Vec<String> {
+    let mut wrong = Vec::new();
+    let Some(text) = got["text"].as_str() else {
+        return wrong;
+    };
+    let owner = name.strip_suffix(".text").unwrap_or(name);
+    if name.ends_with(".rest") || name.ends_with(".dot") || owner == "header.wordmark" {
+        return wrong;
+    }
+    if let Some(shown) = want["text"].as_str()
+        && !shown.contains('\n')
+        && !shown.starts_with(text)
+        && !text.starts_with(shown)
+        && !owner.ends_with(".host")
+    {
+        wrong.push(format!("{size} {name}: text {text:?} site {shown:?}"));
+    }
+    let Some(font) = want["font"].as_str() else {
+        return wrong;
+    };
+    let family = got["family"].as_str().unwrap_or_default();
+    let display = font.starts_with("\"Bricolage");
+    let px = format!(" {}px/", got["size"].as_f64().unwrap_or_default());
+    let weight = format!(" {} ", got["weight"]);
+    let size_ok = font.contains(&px) || font.contains(" 46.08px/");
+    if family.starts_with("Bricolage") != display || !size_ok || !font.contains(&weight) {
+        wrong.push(format!("{size} {name}: {family} {px}{weight}site {font}"));
+    }
+    let colour = rgb(want["color"].as_str().unwrap_or_default());
+    if got["color"].as_str() != colour.as_deref() {
+        wrong.push(format!(
+            "{size} {name}: colour {} site {colour:?}",
+            got["color"]
+        ));
+    }
+    wrong
+}
+
+fn page_matches(name: &str, page: &str, view: Option<&str>, prefixes: &[&str]) {
+    let dir = format!("{}/tests/fixtures/site", env!("CARGO_MANIFEST_DIR"));
+    let site: Value =
+        serde_json::from_str(&std::fs::read_to_string(format!("{dir}/{name}.json")).unwrap())
+            .unwrap();
+    let now = site["now"].as_u64().unwrap();
+    let events_path = format!("{dir}/{name}.events.json");
+    let tmp = tempfile::tempdir().unwrap();
+    let empty = tmp.path().join("events.json");
+    let events_file = if std::path::Path::new(&events_path).exists() {
+        events_path.clone()
+    } else {
+        std::fs::write(&empty, "[]").unwrap();
+        empty.to_string_lossy().into_owned()
+    };
+    let mut wrong = Vec::new();
+    let mut checked = 0;
+    for (w, h) in SIZES {
+        let size = format!("{w}x{h}");
+        let mut extra = vec!["--page", page];
+        if let Some(view) = view {
+            extra.extend(["--view", view]);
+        }
+        if let Some(viewer) = site["viewer"].as_str() {
+            extra.extend(["--viewer", viewer]);
+        }
+        let ours = run_rects(&events_file, &extra, w, h, now);
+        for (key, want) in site["sizes"][&size].as_object().unwrap() {
+            if !prefixes
+                .iter()
+                .any(|p| key == p || key.starts_with(&format!("{p}.")))
+            {
+                continue;
+            }
+            checked += 1;
+            let Some(got) = ours.get(key) else {
+                wrong.push(format!("{size} {key}: missing"));
+                continue;
+            };
+            if let Some(e) = rect_matches(&size, key, got, want, &site) {
+                wrong.push(e);
+            }
+            if let Some(e) = radius_matches(&size, key, got, want) {
+                wrong.push(e);
+            }
+            wrong.extend(text_matches(&size, key, got, want));
+            for (name, text_node) in &ours {
+                let owner = name.strip_suffix(".text").unwrap_or(name);
+                if owner == key && name != key {
+                    wrong.extend(text_matches(&size, name, text_node, want));
+                }
+            }
+        }
+    }
+    assert!(checked > 0, "no keys/list keys compared for {name}");
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+#[test]
+#[should_panic]
+fn page_matches_fails_when_a_prefix_has_no_keys() {
+    page_matches("not-found", "home", None, &["code"]);
+}
+
 #[test]
 fn corner_radii_match_the_site() {
     let site = site();
@@ -54,13 +178,15 @@ fn corner_radii_match_the_site() {
     for (w, h) in SIZES {
         let size = format!("{w}x{h}");
         for (name, got) in app(w, h, now) {
-            let want = site["sizes"][&size][&name]["radius"].as_str();
-            let (Some(want), Some(radius)) = (want.and_then(corner), got["radius"].as_f64()) else {
+            let want = &site["sizes"][&size][&name];
+            if corner(want["radius"].as_str().unwrap_or_default()).is_none()
+                || got["radius"].as_f64().is_none()
+            {
                 continue;
-            };
+            }
             checked += 1;
-            if (want - radius).abs() >= 0.5 {
-                wrong.push(format!("{size} {name}: radius {radius} site {want}"));
+            if let Some(e) = radius_matches(&size, &name, &got, want) {
+                wrong.push(e);
             }
         }
     }
@@ -77,42 +203,11 @@ fn text_fonts_and_colours_match_the_site() {
         let size = format!("{w}x{h}");
         let ours = app(w, h, now);
         for (name, got) in &ours {
-            let Some(text) = got["text"].as_str() else {
-                continue;
-            };
             let owner = name.strip_suffix(".text").unwrap_or(name);
             let Some(want) = site["sizes"][&size].get(owner) else {
                 continue;
             };
-            if name.ends_with(".rest") || name.ends_with(".dot") || owner == "header.wordmark" {
-                continue;
-            }
-            if let Some(shown) = want["text"].as_str()
-                && !shown.contains('\n')
-                && !shown.starts_with(text)
-                && !text.starts_with(shown)
-                && !owner.ends_with(".host")
-            {
-                wrong.push(format!("{size} {name}: text {text:?} site {shown:?}"));
-            }
-            let Some(font) = want["font"].as_str() else {
-                continue;
-            };
-            let family = got["family"].as_str().unwrap_or_default();
-            let display = font.starts_with("\"Bricolage");
-            let px = format!(" {}px/", got["size"].as_f64().unwrap_or_default());
-            let weight = format!(" {} ", got["weight"]);
-            let size_ok = font.contains(&px) || font.contains(" 46.08px/");
-            if family.starts_with("Bricolage") != display || !size_ok || !font.contains(&weight) {
-                wrong.push(format!("{size} {name}: {family} {px}{weight}site {font}"));
-            }
-            let colour = rgb(want["color"].as_str().unwrap_or_default());
-            if got["color"].as_str() != colour.as_deref() {
-                wrong.push(format!(
-                    "{size} {name}: colour {} site {colour:?}",
-                    got["color"]
-                ));
-            }
+            wrong.extend(text_matches(&size, name, got, want));
         }
     }
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
@@ -154,21 +249,9 @@ fn every_measured_box_of_the_site_is_drawn_at_the_same_place_at_all_four_sizes()
             match ours.get(name) {
                 None => wrong.push(format!("{size} {name}: missing, site {:?}", whole(want))),
                 Some(got) => {
-                    let got: [f64; 4] = serde_json::from_value(got["rect"].clone()).unwrap();
-                    let off = got
-                        .iter()
-                        .zip(want)
-                        .enumerate()
-                        .filter(|(i, _)| {
-                            *i != 2 || !browser_fallback_text(&site["sizes"][&size], name)
-                        })
-                        .any(|(_, (g, s))| (g - s).abs() >= 1.0);
-                    if off {
-                        wrong.push(format!(
-                            "{size} {name}: app {:?} site {:?}",
-                            whole(got),
-                            whole(want)
-                        ));
+                    let want = &site["sizes"][&size][name];
+                    if let Some(e) = rect_matches(&size, name, got, want, &site) {
+                        wrong.push(e);
                     }
                 }
             }
