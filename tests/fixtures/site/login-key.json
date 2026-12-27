@@ -1,0 +1,342 @@
+{
+ "url": "https://zap.stream/",
+ "now": 1798387809,
+ "sizes": {
+  "1280x800": {
+   "dialog": {
+    "rect": [
+     420,
+     235.5,
+     440,
+     328.9
+    ],
+    "text": "Log in with private key\n\nYour key is stored in this browser. A signer extension keeps it safer.\n\nPrivate key\nLog In",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(32, 29, 38)"
+   },
+   "dialog.close": {
+    "rect": [
+     813,
+     252.5,
+     30,
+     30
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "3.35544e+07px"
+   },
+   "dialog.title": {
+    "rect": [
+     445,
+     312.5,
+     390,
+     29.9
+    ],
+    "text": "Log in with private key",
+    "font": "\"Bricolage Grotesque\" 26px/29.9px 700 -0.39px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "dialog.text": {
+    "rect": [
+     445,
+     348.4,
+     390,
+     45
+    ],
+    "text": "Your key is stored in this browser. A signer extension keeps it safer.",
+    "font": "\"Instrument Sans\" 15px/22.5px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "dialog.label": {
+    "rect": [
+     445,
+     413.4,
+     390,
+     20
+    ],
+    "text": "Private key",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "dialog.input": {
+    "rect": [
+     445,
+     439.4,
+     390,
+     40
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "dialog.button": {
+    "rect": [
+     445,
+     499.4,
+     390,
+     40
+    ],
+    "text": "Log In",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   }
+  },
+  "1920x1080": {
+   "dialog": {
+    "rect": [
+     740,
+     375.5,
+     440,
+     328.9
+    ],
+    "text": "Log in with private key\n\nYour key is stored in this browser. A signer extension keeps it safer.\n\nPrivate key\nLog In",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(32, 29, 38)"
+   },
+   "dialog.close": {
+    "rect": [
+     1133,
+     392.5,
+     30,
+     30
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "3.35544e+07px"
+   },
+   "dialog.title": {
+    "rect": [
+     765,
+     452.5,
+     390,
+     29.9
+    ],
+    "text": "Log in with private key",
+    "font": "\"Bricolage Grotesque\" 26px/29.9px 700 -0.39px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "dialog.text": {
+    "rect": [
+     765,
+     488.4,
+     390,
+     45
+    ],
+    "text": "Your key is stored in this browser. A signer extension keeps it safer.",
+    "font": "\"Instrument Sans\" 15px/22.5px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "dialog.label": {
+    "rect": [
+     765,
+     553.4,
+     390,
+     20
+    ],
+    "text": "Private key",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "dialog.input": {
+    "rect": [
+     765,
+     579.4,
+     390,
+     40
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "dialog.button": {
+    "rect": [
+     765,
+     639.4,
+     390,
+     40
+    ],
+    "text": "Log In",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   }
+  },
+  "412x900": {
+   "dialog": {
+    "rect": [
+     0,
+     571.1,
+     412,
+     328.9
+    ],
+    "text": "Log in with private key\n\nYour key is stored in this browser. A signer extension keeps it safer.\n\nPrivate key\nLog In",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px 16px 0px 0px",
+    "border": "1,1,1,1 rgb(32, 29, 38)"
+   },
+   "dialog.close": {
+    "rect": [
+     365,
+     588.1,
+     30,
+     30
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "3.35544e+07px"
+   },
+   "dialog.title": {
+    "rect": [
+     25,
+     648.1,
+     362,
+     29.9
+    ],
+    "text": "Log in with private key",
+    "font": "\"Bricolage Grotesque\" 26px/29.9px 700 -0.39px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "dialog.text": {
+    "rect": [
+     25,
+     684,
+     362,
+     45
+    ],
+    "text": "Your key is stored in this browser. A signer extension keeps it safer.",
+    "font": "\"Instrument Sans\" 15px/22.5px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "dialog.label": {
+    "rect": [
+     25,
+     749,
+     362,
+     20
+    ],
+    "text": "Private key",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "dialog.input": {
+    "rect": [
+     25,
+     775,
+     362,
+     40
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "dialog.button": {
+    "rect": [
+     25,
+     835,
+     362,
+     40
+    ],
+    "text": "Log In",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   }
+  },
+  "390x844": {
+   "dialog": {
+    "rect": [
+     0,
+     515.1,
+     390,
+     328.9
+    ],
+    "text": "Log in with private key\n\nYour key is stored in this browser. A signer extension keeps it safer.\n\nPrivate key\nLog In",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px 16px 0px 0px",
+    "border": "1,1,1,1 rgb(32, 29, 38)"
+   },
+   "dialog.close": {
+    "rect": [
+     343,
+     532.1,
+     30,
+     30
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "3.35544e+07px"
+   },
+   "dialog.title": {
+    "rect": [
+     25,
+     592.1,
+     340,
+     29.9
+    ],
+    "text": "Log in with private key",
+    "font": "\"Bricolage Grotesque\" 26px/29.9px 700 -0.39px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "dialog.text": {
+    "rect": [
+     25,
+     628,
+     340,
+     45
+    ],
+    "text": "Your key is stored in this browser. A signer extension keeps it safer.",
+    "font": "\"Instrument Sans\" 15px/22.5px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "dialog.label": {
+    "rect": [
+     25,
+     693,
+     340,
+     20
+    ],
+    "text": "Private key",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "dialog.input": {
+    "rect": [
+     25,
+     719,
+     340,
+     40
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "dialog.button": {
+    "rect": [
+     25,
+     779,
+     340,
+     40
+    ],
+    "text": "Log In",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   }
+  }
+ }
+}

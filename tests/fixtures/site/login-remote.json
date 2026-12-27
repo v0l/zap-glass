@@ -1,0 +1,422 @@
+{
+ "url": "https://zap.stream/",
+ "now": 1798387860,
+ "sizes": {
+  "1280x800": {
+   "dialog": {
+    "rect": [
+     420,
+     106,
+     440,
+     587.9
+    ],
+    "text": "Log in with a remote signer\n\nApprove the connection in your signer app (NIP-46).\n\nBunker URL\nConnect\n\nOr scan this with your signer app\n\nnostrconnect://a58...61&name=zap.stream",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(32, 29, 38)"
+   },
+   "dialog.close": {
+    "rect": [
+     813,
+     123,
+     30,
+     30
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "3.35544e+07px"
+   },
+   "dialog.title": {
+    "rect": [
+     445,
+     183,
+     390,
+     29.9
+    ],
+    "text": "Log in with a remote signer",
+    "font": "\"Bricolage Grotesque\" 26px/29.9px 700 -0.39px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "dialog.text.0": {
+    "rect": [
+     445,
+     218.9,
+     390,
+     22.5
+    ],
+    "text": "Approve the connection in your signer app (NIP-46).",
+    "font": "\"Instrument Sans\" 15px/22.5px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "dialog.text.1": {
+    "rect": [
+     536,
+     405.4,
+     207.9,
+     20
+    ],
+    "text": "Or scan this with your signer app",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "dialog.label": {
+    "rect": [
+     445,
+     261.4,
+     390,
+     20
+    ],
+    "text": "Bunker URL",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "dialog.input": {
+    "rect": [
+     445,
+     293.4,
+     390,
+     40
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "dialog.button": {
+    "rect": [
+     445,
+     345.4,
+     390,
+     40
+    ],
+    "text": "Connect",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   },
+   "dialog.qr": {
+    "rect": [
+     540,
+     437.4,
+     200,
+     200
+    ],
+    "color": "rgb(242, 238, 232)"
+   }
+  },
+  "1920x1080": {
+   "dialog": {
+    "rect": [
+     740,
+     246,
+     440,
+     587.9
+    ],
+    "text": "Log in with a remote signer\n\nApprove the connection in your signer app (NIP-46).\n\nBunker URL\nConnect\n\nOr scan this with your signer app\n\nnostrconnect://236...b7&name=zap.stream",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(32, 29, 38)"
+   },
+   "dialog.close": {
+    "rect": [
+     1133,
+     263,
+     30,
+     30
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "3.35544e+07px"
+   },
+   "dialog.title": {
+    "rect": [
+     765,
+     323,
+     390,
+     29.9
+    ],
+    "text": "Log in with a remote signer",
+    "font": "\"Bricolage Grotesque\" 26px/29.9px 700 -0.39px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "dialog.text.0": {
+    "rect": [
+     765,
+     358.9,
+     390,
+     22.5
+    ],
+    "text": "Approve the connection in your signer app (NIP-46).",
+    "font": "\"Instrument Sans\" 15px/22.5px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "dialog.text.1": {
+    "rect": [
+     856,
+     545.4,
+     207.9,
+     20
+    ],
+    "text": "Or scan this with your signer app",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "dialog.label": {
+    "rect": [
+     765,
+     401.4,
+     390,
+     20
+    ],
+    "text": "Bunker URL",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "dialog.input": {
+    "rect": [
+     765,
+     433.4,
+     390,
+     40
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "dialog.button": {
+    "rect": [
+     765,
+     485.4,
+     390,
+     40
+    ],
+    "text": "Connect",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   },
+   "dialog.qr": {
+    "rect": [
+     860,
+     577.4,
+     200,
+     200
+    ],
+    "color": "rgb(242, 238, 232)"
+   }
+  },
+  "412x900": {
+   "dialog": {
+    "rect": [
+     0,
+     312.1,
+     412,
+     587.9
+    ],
+    "text": "Log in with a remote signer\n\nApprove the connection in your signer app (NIP-46).\n\nBunker URL\nConnect\n\nOr scan this with your signer app\n\nnostrconnect://d6d...83&name=zap.stream",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px 16px 0px 0px",
+    "border": "1,1,1,1 rgb(32, 29, 38)"
+   },
+   "dialog.close": {
+    "rect": [
+     365,
+     329.1,
+     30,
+     30
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "3.35544e+07px"
+   },
+   "dialog.title": {
+    "rect": [
+     25,
+     389.1,
+     362,
+     29.9
+    ],
+    "text": "Log in with a remote signer",
+    "font": "\"Bricolage Grotesque\" 26px/29.9px 700 -0.39px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "dialog.text.0": {
+    "rect": [
+     25,
+     425,
+     362,
+     22.5
+    ],
+    "text": "Approve the connection in your signer app (NIP-46).",
+    "font": "\"Instrument Sans\" 15px/22.5px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "dialog.text.1": {
+    "rect": [
+     102,
+     611.5,
+     207.9,
+     20
+    ],
+    "text": "Or scan this with your signer app",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "dialog.label": {
+    "rect": [
+     25,
+     467.5,
+     362,
+     20
+    ],
+    "text": "Bunker URL",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "dialog.input": {
+    "rect": [
+     25,
+     499.5,
+     362,
+     40
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "dialog.button": {
+    "rect": [
+     25,
+     551.5,
+     362,
+     40
+    ],
+    "text": "Connect",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   },
+   "dialog.qr": {
+    "rect": [
+     106,
+     643.5,
+     200,
+     200
+    ],
+    "color": "rgb(242, 238, 232)"
+   }
+  },
+  "390x844": {
+   "dialog": {
+    "rect": [
+     0,
+     233.6,
+     390,
+     610.4
+    ],
+    "text": "Log in with a remote signer\n\nApprove the connection in your signer app (NIP-46).\n\nBunker URL\nConnect\n\nOr scan this with your signer app\n\nnostrconnect://5d5...83&name=zap.stream",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px 16px 0px 0px",
+    "border": "1,1,1,1 rgb(32, 29, 38)"
+   },
+   "dialog.close": {
+    "rect": [
+     343,
+     250.6,
+     30,
+     30
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "3.35544e+07px"
+   },
+   "dialog.title": {
+    "rect": [
+     25,
+     310.6,
+     340,
+     29.9
+    ],
+    "text": "Log in with a remote signer",
+    "font": "\"Bricolage Grotesque\" 26px/29.9px 700 -0.39px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "dialog.text.0": {
+    "rect": [
+     25,
+     346.5,
+     340,
+     45
+    ],
+    "text": "Approve the connection in your signer app (NIP-46).",
+    "font": "\"Instrument Sans\" 15px/22.5px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "dialog.text.1": {
+    "rect": [
+     91,
+     555.5,
+     207.9,
+     20
+    ],
+    "text": "Or scan this with your signer app",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "dialog.label": {
+    "rect": [
+     25,
+     411.5,
+     340,
+     20
+    ],
+    "text": "Bunker URL",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "dialog.input": {
+    "rect": [
+     25,
+     443.5,
+     340,
+     40
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "dialog.button": {
+    "rect": [
+     25,
+     495.5,
+     340,
+     40
+    ],
+    "text": "Connect",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   },
+   "dialog.qr": {
+    "rect": [
+     95,
+     587.5,
+     200,
+     200
+    ],
+    "color": "rgb(242, 238, 232)"
+   }
+  }
+ }
+}

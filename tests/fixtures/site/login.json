@@ -1,0 +1,894 @@
+{
+ "url": "https://zap.stream/",
+ "now": 1798386920,
+ "sizes": {
+  "1280x800": {
+   "dialog": {
+    "rect": [
+     420,
+     83,
+     440,
+     634.1
+    ],
+    "text": "Welcome to zap.stream\n\nWatch, stream and get paid in sats. No email or password needed.\n\nCreate an account\nAlready on nostr?\nNostr extension\nNo extension found in this browser\nPrivate key\nPaste your nsec. Less secure.\nRemote signer\nUse a bunker URL or scan a QR code. Your key stays in the signer.\nGet an extension: Alby, nos2x or Nostore",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(32, 29, 38)"
+   },
+   "dialog.close": {
+    "rect": [
+     813,
+     100,
+     30,
+     30
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "3.35544e+07px"
+   },
+   "dialog.title": {
+    "rect": [
+     497.2,
+     184,
+     285.5,
+     29.9
+    ],
+    "text": "Welcome to zap.stream",
+    "font": "\"Bricolage Grotesque\" 26px/29.9px 700 -0.39px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "dialog.text.0": {
+    "rect": [
+     480,
+     225.8,
+     320,
+     45
+    ],
+    "text": "Watch, stream and get paid in sats. No email or password needed.",
+    "font": "\"Instrument Sans\" 15px/22.5px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "dialog.text.1": {
+    "rect": [
+     445,
+     672.8,
+     390,
+     19.2
+    ],
+    "text": "Get an extension: Alby, nos2x or Nostore",
+    "font": "\"Instrument Sans\" 12.8px/19.2px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "dialog.button": {
+    "rect": [
+     445,
+     294.8,
+     390,
+     40
+    ],
+    "text": "Create an account",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   },
+   "dialog.logo": {
+    "rect": [
+     612,
+     116,
+     56,
+     56
+    ],
+    "color": "rgb(255, 176, 0)",
+    "bg": "oklab(0.812423 0.0401273 0.165604 / 0.15)",
+    "radius": "16px"
+   },
+   "dialog.method.0": {
+    "rect": [
+     445,
+     402.8,
+     390,
+     70
+    ],
+    "text": "Nostr extension\nNo extension found in this browser",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "dialog.method.1": {
+    "rect": [
+     445,
+     480.8,
+     390,
+     70
+    ],
+    "text": "Private key\nPaste your nsec. Less secure.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "dialog.method.2": {
+    "rect": [
+     445,
+     558.8,
+     390,
+     90
+    ],
+    "text": "Remote signer\nUse a bunker URL or scan a QR code. Your key stays in the signer.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "dialog.method.name.0": {
+    "rect": [
+     514,
+     415.8,
+     276,
+     24
+    ],
+    "text": "Nostr extension",
+    "font": "\"Instrument Sans\" 16px/24px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "dialog.method.name.1": {
+    "rect": [
+     514,
+     493.8,
+     276,
+     24
+    ],
+    "text": "Private key",
+    "font": "\"Instrument Sans\" 16px/24px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "dialog.method.name.2": {
+    "rect": [
+     514,
+     571.8,
+     276,
+     24
+    ],
+    "text": "Remote signer",
+    "font": "\"Instrument Sans\" 16px/24px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "dialog.method.note.0": {
+    "rect": [
+     514,
+     439.8,
+     276,
+     20
+    ],
+    "text": "No extension found in this browser",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "dialog.method.note.1": {
+    "rect": [
+     514,
+     517.8,
+     276,
+     20
+    ],
+    "text": "Paste your nsec. Less secure.",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "dialog.method.note.2": {
+    "rect": [
+     514,
+     595.8,
+     276,
+     40
+    ],
+    "text": "Use a bunker URL or scan a QR code. Your key stays in the signer.",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "dialog.method.icon.0": {
+    "rect": [
+     462,
+     417.8,
+     40,
+     40
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "3.35544e+07px"
+   },
+   "dialog.method.icon.1": {
+    "rect": [
+     462,
+     495.8,
+     40,
+     40
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "3.35544e+07px"
+   },
+   "dialog.method.icon.2": {
+    "rect": [
+     462,
+     583.8,
+     40,
+     40
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "3.35544e+07px"
+   }
+  },
+  "1920x1080": {
+   "dialog": {
+    "rect": [
+     740,
+     223,
+     440,
+     634.1
+    ],
+    "text": "Welcome to zap.stream\n\nWatch, stream and get paid in sats. No email or password needed.\n\nCreate an account\nAlready on nostr?\nNostr extension\nNo extension found in this browser\nPrivate key\nPaste your nsec. Less secure.\nRemote signer\nUse a bunker URL or scan a QR code. Your key stays in the signer.\nGet an extension: Alby, nos2x or Nostore",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(32, 29, 38)"
+   },
+   "dialog.close": {
+    "rect": [
+     1133,
+     240,
+     30,
+     30
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "3.35544e+07px"
+   },
+   "dialog.title": {
+    "rect": [
+     817.2,
+     324,
+     285.5,
+     29.9
+    ],
+    "text": "Welcome to zap.stream",
+    "font": "\"Bricolage Grotesque\" 26px/29.9px 700 -0.39px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "dialog.text.0": {
+    "rect": [
+     800,
+     365.8,
+     320,
+     45
+    ],
+    "text": "Watch, stream and get paid in sats. No email or password needed.",
+    "font": "\"Instrument Sans\" 15px/22.5px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "dialog.text.1": {
+    "rect": [
+     765,
+     812.8,
+     390,
+     19.2
+    ],
+    "text": "Get an extension: Alby, nos2x or Nostore",
+    "font": "\"Instrument Sans\" 12.8px/19.2px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "dialog.button": {
+    "rect": [
+     765,
+     434.8,
+     390,
+     40
+    ],
+    "text": "Create an account",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   },
+   "dialog.logo": {
+    "rect": [
+     932,
+     256,
+     56,
+     56
+    ],
+    "color": "rgb(255, 176, 0)",
+    "bg": "oklab(0.812423 0.0401273 0.165604 / 0.15)",
+    "radius": "16px"
+   },
+   "dialog.method.0": {
+    "rect": [
+     765,
+     542.8,
+     390,
+     70
+    ],
+    "text": "Nostr extension\nNo extension found in this browser",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "dialog.method.1": {
+    "rect": [
+     765,
+     620.8,
+     390,
+     70
+    ],
+    "text": "Private key\nPaste your nsec. Less secure.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "dialog.method.2": {
+    "rect": [
+     765,
+     698.8,
+     390,
+     90
+    ],
+    "text": "Remote signer\nUse a bunker URL or scan a QR code. Your key stays in the signer.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "dialog.method.name.0": {
+    "rect": [
+     834,
+     555.8,
+     276,
+     24
+    ],
+    "text": "Nostr extension",
+    "font": "\"Instrument Sans\" 16px/24px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "dialog.method.name.1": {
+    "rect": [
+     834,
+     633.8,
+     276,
+     24
+    ],
+    "text": "Private key",
+    "font": "\"Instrument Sans\" 16px/24px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "dialog.method.name.2": {
+    "rect": [
+     834,
+     711.8,
+     276,
+     24
+    ],
+    "text": "Remote signer",
+    "font": "\"Instrument Sans\" 16px/24px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "dialog.method.note.0": {
+    "rect": [
+     834,
+     579.8,
+     276,
+     20
+    ],
+    "text": "No extension found in this browser",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "dialog.method.note.1": {
+    "rect": [
+     834,
+     657.8,
+     276,
+     20
+    ],
+    "text": "Paste your nsec. Less secure.",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "dialog.method.note.2": {
+    "rect": [
+     834,
+     735.8,
+     276,
+     40
+    ],
+    "text": "Use a bunker URL or scan a QR code. Your key stays in the signer.",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "dialog.method.icon.0": {
+    "rect": [
+     782,
+     557.8,
+     40,
+     40
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "3.35544e+07px"
+   },
+   "dialog.method.icon.1": {
+    "rect": [
+     782,
+     635.8,
+     40,
+     40
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "3.35544e+07px"
+   },
+   "dialog.method.icon.2": {
+    "rect": [
+     782,
+     723.8,
+     40,
+     40
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "3.35544e+07px"
+   }
+  },
+  "412x900": {
+   "dialog": {
+    "rect": [
+     0,
+     265.9,
+     412,
+     634.1
+    ],
+    "text": "Welcome to zap.stream\n\nWatch, stream and get paid in sats. No email or password needed.\n\nCreate an account\nAlready on nostr?\nNostr extension\nNo extension found in this browser\nPrivate key\nPaste your nsec. Less secure.\nRemote signer\nUse a bunker URL or scan a QR code. Your key stays in the signer.\nGet an extension: Alby, nos2x or Nostore",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px 16px 0px 0px",
+    "border": "1,1,1,1 rgb(32, 29, 38)"
+   },
+   "dialog.close": {
+    "rect": [
+     365,
+     282.9,
+     30,
+     30
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "3.35544e+07px"
+   },
+   "dialog.title": {
+    "rect": [
+     63.2,
+     366.9,
+     285.5,
+     29.9
+    ],
+    "text": "Welcome to zap.stream",
+    "font": "\"Bricolage Grotesque\" 26px/29.9px 700 -0.39px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "dialog.text.0": {
+    "rect": [
+     46,
+     408.8,
+     320,
+     45
+    ],
+    "text": "Watch, stream and get paid in sats. No email or password needed.",
+    "font": "\"Instrument Sans\" 15px/22.5px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "dialog.text.1": {
+    "rect": [
+     25,
+     855.8,
+     362,
+     19.2
+    ],
+    "text": "Get an extension: Alby, nos2x or Nostore",
+    "font": "\"Instrument Sans\" 12.8px/19.2px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "dialog.button": {
+    "rect": [
+     25,
+     477.8,
+     362,
+     40
+    ],
+    "text": "Create an account",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   },
+   "dialog.logo": {
+    "rect": [
+     178,
+     298.9,
+     56,
+     56
+    ],
+    "color": "rgb(255, 176, 0)",
+    "bg": "oklab(0.812423 0.0401273 0.165604 / 0.15)",
+    "radius": "16px"
+   },
+   "dialog.method.0": {
+    "rect": [
+     25,
+     585.8,
+     362,
+     70
+    ],
+    "text": "Nostr extension\nNo extension found in this browser",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "dialog.method.1": {
+    "rect": [
+     25,
+     663.8,
+     362,
+     70
+    ],
+    "text": "Private key\nPaste your nsec. Less secure.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "dialog.method.2": {
+    "rect": [
+     25,
+     741.8,
+     362,
+     90
+    ],
+    "text": "Remote signer\nUse a bunker URL or scan a QR code. Your key stays in the signer.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "dialog.method.name.0": {
+    "rect": [
+     94,
+     598.8,
+     248,
+     24
+    ],
+    "text": "Nostr extension",
+    "font": "\"Instrument Sans\" 16px/24px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "dialog.method.name.1": {
+    "rect": [
+     94,
+     676.8,
+     248,
+     24
+    ],
+    "text": "Private key",
+    "font": "\"Instrument Sans\" 16px/24px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "dialog.method.name.2": {
+    "rect": [
+     94,
+     754.8,
+     248,
+     24
+    ],
+    "text": "Remote signer",
+    "font": "\"Instrument Sans\" 16px/24px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "dialog.method.note.0": {
+    "rect": [
+     94,
+     622.8,
+     248,
+     20
+    ],
+    "text": "No extension found in this browser",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "dialog.method.note.1": {
+    "rect": [
+     94,
+     700.8,
+     248,
+     20
+    ],
+    "text": "Paste your nsec. Less secure.",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "dialog.method.note.2": {
+    "rect": [
+     94,
+     778.8,
+     248,
+     40
+    ],
+    "text": "Use a bunker URL or scan a QR code. Your key stays in the signer.",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "dialog.method.icon.0": {
+    "rect": [
+     42,
+     600.8,
+     40,
+     40
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "3.35544e+07px"
+   },
+   "dialog.method.icon.1": {
+    "rect": [
+     42,
+     678.8,
+     40,
+     40
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "3.35544e+07px"
+   },
+   "dialog.method.icon.2": {
+    "rect": [
+     42,
+     766.8,
+     40,
+     40
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "3.35544e+07px"
+   }
+  },
+  "390x844": {
+   "dialog": {
+    "rect": [
+     0,
+     209.9,
+     390,
+     634.1
+    ],
+    "text": "Welcome to zap.stream\n\nWatch, stream and get paid in sats. No email or password needed.\n\nCreate an account\nAlready on nostr?\nNostr extension\nNo extension found in this browser\nPrivate key\nPaste your nsec. Less secure.\nRemote signer\nUse a bunker URL or scan a QR code. Your key stays in the signer.\nGet an extension: Alby, nos2x or Nostore",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px 16px 0px 0px",
+    "border": "1,1,1,1 rgb(32, 29, 38)"
+   },
+   "dialog.close": {
+    "rect": [
+     343,
+     226.9,
+     30,
+     30
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "3.35544e+07px"
+   },
+   "dialog.title": {
+    "rect": [
+     52.2,
+     310.9,
+     285.5,
+     29.9
+    ],
+    "text": "Welcome to zap.stream",
+    "font": "\"Bricolage Grotesque\" 26px/29.9px 700 -0.39px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "dialog.text.0": {
+    "rect": [
+     35,
+     352.8,
+     320,
+     45
+    ],
+    "text": "Watch, stream and get paid in sats. No email or password needed.",
+    "font": "\"Instrument Sans\" 15px/22.5px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "dialog.text.1": {
+    "rect": [
+     25,
+     799.8,
+     340,
+     19.2
+    ],
+    "text": "Get an extension: Alby, nos2x or Nostore",
+    "font": "\"Instrument Sans\" 12.8px/19.2px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "dialog.button": {
+    "rect": [
+     25,
+     421.8,
+     340,
+     40
+    ],
+    "text": "Create an account",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   },
+   "dialog.logo": {
+    "rect": [
+     167,
+     242.9,
+     56,
+     56
+    ],
+    "color": "rgb(255, 176, 0)",
+    "bg": "oklab(0.812423 0.0401273 0.165604 / 0.15)",
+    "radius": "16px"
+   },
+   "dialog.method.0": {
+    "rect": [
+     25,
+     529.8,
+     340,
+     70
+    ],
+    "text": "Nostr extension\nNo extension found in this browser",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "dialog.method.1": {
+    "rect": [
+     25,
+     607.8,
+     340,
+     70
+    ],
+    "text": "Private key\nPaste your nsec. Less secure.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "dialog.method.2": {
+    "rect": [
+     25,
+     685.8,
+     340,
+     90
+    ],
+    "text": "Remote signer\nUse a bunker URL or scan a QR code. Your key stays in the signer.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "dialog.method.name.0": {
+    "rect": [
+     94,
+     542.8,
+     226,
+     24
+    ],
+    "text": "Nostr extension",
+    "font": "\"Instrument Sans\" 16px/24px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "dialog.method.name.1": {
+    "rect": [
+     94,
+     620.8,
+     226,
+     24
+    ],
+    "text": "Private key",
+    "font": "\"Instrument Sans\" 16px/24px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "dialog.method.name.2": {
+    "rect": [
+     94,
+     698.8,
+     226,
+     24
+    ],
+    "text": "Remote signer",
+    "font": "\"Instrument Sans\" 16px/24px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "dialog.method.note.0": {
+    "rect": [
+     94,
+     566.8,
+     226,
+     20
+    ],
+    "text": "No extension found in this browser",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "dialog.method.note.1": {
+    "rect": [
+     94,
+     644.8,
+     226,
+     20
+    ],
+    "text": "Paste your nsec. Less secure.",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "dialog.method.note.2": {
+    "rect": [
+     94,
+     722.8,
+     226,
+     40
+    ],
+    "text": "Use a bunker URL or scan a QR code. Your key stays in the signer.",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "dialog.method.icon.0": {
+    "rect": [
+     42,
+     544.8,
+     40,
+     40
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "3.35544e+07px"
+   },
+   "dialog.method.icon.1": {
+    "rect": [
+     42,
+     622.8,
+     40,
+     40
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "3.35544e+07px"
+   },
+   "dialog.method.icon.2": {
+    "rect": [
+     42,
+     710.8,
+     40,
+     40
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "3.35544e+07px"
+   }
+  }
+ }
+}

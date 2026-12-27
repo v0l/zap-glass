@@ -1,0 +1,1130 @@
+{
+ "url": "https://zap.stream/naddr1qqjx2wryxpjkgdt995unqeph956xydee94snyvrr956rverrvdnrwdtxv43nqq3qeaz6dwsnvwkha5sn5puwwyxjgy26uusundrm684lg3vw4ma5c2jsxpqqqpmxwz69x7v",
+ "now": 1798386697,
+ "sizes": {
+  "1280x800": {
+   "player": {
+    "rect": [
+     232,
+     80,
+     600,
+     337.5
+    ],
+    "text": "Lain's first stream",
+    "font": "\"Instrument Sans\" 16px/0px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(0, 0, 0)",
+    "radius": "16px"
+   },
+   "player.title": {
+    "rect": [
+     232,
+     80,
+     600,
+     44
+    ],
+    "text": "Lain's first stream",
+    "font": "\"Instrument Sans\" 18px/28px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "player.bar": {
+    "rect": [
+     232,
+     373.5,
+     600,
+     44
+    ],
+    "color": "rgb(238, 238, 238)"
+   },
+   "player.control.0": {
+    "rect": [
+     232,
+     373.5,
+     24,
+     44
+    ],
+    "color": "rgb(238, 238, 238)",
+    "bg": "color(srgb 0.0509804 0.0470588 0.0588235 / 0.7)"
+   },
+   "player.control.1": {
+    "rect": [
+     256,
+     373.5,
+     48.7,
+     44
+    ],
+    "color": "rgb(238, 238, 238)",
+    "bg": "color(srgb 0.0509804 0.0470588 0.0588235 / 0.7)"
+   },
+   "player.control.2": {
+    "rect": [
+     304.7,
+     373.5,
+     272.8,
+     44
+    ],
+    "color": "rgb(238, 238, 238)",
+    "bg": "color(srgb 0.0509804 0.0470588 0.0588235 / 0.7)"
+   },
+   "player.control.3": {
+    "rect": [
+     577.5,
+     373.5,
+     76.5,
+     44
+    ],
+    "color": "rgb(238, 238, 238)",
+    "bg": "color(srgb 0.0509804 0.0470588 0.0588235 / 0.7)"
+   },
+   "player.control.4": {
+    "rect": [
+     654,
+     373.5,
+     24,
+     44
+    ],
+    "color": "rgb(238, 238, 238)",
+    "bg": "color(srgb 0.0509804 0.0470588 0.0588235 / 0.7)"
+   },
+   "player.control.5": {
+    "rect": [
+     678,
+     373.5,
+     100,
+     44
+    ],
+    "color": "rgb(238, 238, 238)",
+    "bg": "color(srgb 0.0509804 0.0470588 0.0588235 / 0.7)"
+   },
+   "player.control.6": {
+    "rect": [
+     778,
+     373.5,
+     28,
+     44
+    ],
+    "color": "rgb(238, 238, 238)",
+    "bg": "color(srgb 0.0509804 0.0470588 0.0588235 / 0.7)"
+   },
+   "player.control.7": {
+    "rect": [
+     806,
+     373.5,
+     26,
+     44
+    ],
+    "color": "rgb(238, 238, 238)",
+    "bg": "color(srgb 0.0509804 0.0470588 0.0588235 / 0.7)"
+   },
+   "meta": {
+    "rect": [
+     232,
+     437.5,
+     600,
+     20
+    ],
+    "text": "Ended",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "meta.item": {
+    "rect": [
+     232,
+     437.5,
+     42.9,
+     20
+    ],
+    "text": "Ended",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "title": {
+    "rect": [
+     232,
+     469.5,
+     600,
+     38.4
+    ],
+    "text": "Lain's first stream",
+    "font": "\"Bricolage Grotesque\" 30.72px/38.4px 800 -0.4608px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "host": {
+    "rect": [
+     232,
+     527.9,
+     177.7,
+     44
+    ],
+    "text": "laingerxeshear",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "host.picture": {
+    "rect": [
+     232,
+     527.9,
+     44,
+     44
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "host.name": {
+    "rect": [
+     284,
+     535.9,
+     125.7,
+     28
+    ],
+    "text": "laingerxeshear",
+    "font": "\"Instrument Sans\" 18px/28px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "action.0": {
+    "rect": [
+     599.5,
+     531.9,
+     96,
+     36
+    ],
+    "text": "Share",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "oklch(0.269 0 none)",
+    "radius": "3.35544e+07px"
+   },
+   "action.1": {
+    "rect": [
+     703.4,
+     531.9,
+     44,
+     36
+    ],
+    "color": "rgb(255, 255, 255)",
+    "bg": "oklch(0.269 0 none)",
+    "radius": "3.35544e+07px"
+   },
+   "action.2": {
+    "rect": [
+     755.4,
+     533.9,
+     76.6,
+     32
+    ],
+    "text": "Zap",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   },
+   "about": {
+    "rect": [
+     232,
+     591.9,
+     600,
+     98
+    ],
+    "text": "count as debut?\nzap.stream",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "about.text": {
+    "rect": [
+     249,
+     608.9,
+     566,
+     24
+    ],
+    "text": "count as debut?",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "about.tag": {
+    "rect": [
+     313,
+     648.9,
+     71.7,
+     20
+    ],
+    "text": "zap.stream",
+    "font": "\"Instrument Sans\" 14px/20px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "chat": {
+    "rect": [
+     856,
+     80,
+     400,
+     696
+    ],
+    "text": "Stream chat\n21\nStream ended\nlaingerxeshear\n test message\nเอาสบื่อมาถือหมู\n21 sats\nเอาสบื่อมาถือหมู\n 😇\nlaingerxeshear\n hi to those are watching, is anybody here? :D\nStream started",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "chat.title": {
+    "rect": [
+     857,
+     81,
+     398,
+     37.3
+    ],
+    "text": "Stream chat",
+    "font": "\"Instrument Sans\" 15px/17.25px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "chat.zappers": {
+    "rect": [
+     873,
+     122.3,
+     72.8,
+     28
+    ],
+    "text": "21",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "3.35544e+07px"
+   },
+   "chat.list": {
+    "rect": [
+     857,
+     158.3,
+     398,
+     616.8
+    ],
+    "text": "Stream ended\nlaingerxeshear\n test message\nเอาสบื่อมาถือหมู\n21 sats\nเอาสบื่อมาถือหมู\n 😇\nlaingerxeshear\n hi to those are watching, is anybody here? :D\nStream started",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "1,0,0,0 rgb(44, 41, 51)"
+   },
+   "chat.marker.0": {
+    "rect": [
+     873,
+     743,
+     366,
+     24
+    ],
+    "text": "Stream ended",
+    "font": "\"Instrument Sans\" 12px/16px 600 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "chat.marker.1": {
+    "rect": [
+     873,
+     531,
+     366,
+     24
+    ],
+    "text": "Stream started",
+    "font": "\"Instrument Sans\" 12px/16px 600 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "chat.composer": {
+    "rect": [
+     857,
+     158.3,
+     398,
+     616.8
+    ],
+    "text": "Stream ended\nlaingerxeshear\n test message\nเอาสบื่อมาถือหมู\n21 sats\nเอาสบื่อมาถือหมู\n 😇\nlaingerxeshear\n hi to those are watching, is anybody here? :D\nStream started",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "1,0,0,0 rgb(44, 41, 51)"
+   },
+   "bar.picture": {
+    "rect": [
+     232,
+     527.9,
+     44,
+     44
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   }
+  },
+  "1920x1080": {
+   "player": {
+    "rect": [
+     232,
+     80,
+     1200,
+     675
+    ],
+    "text": "Lain's first stream",
+    "font": "\"Instrument Sans\" 16px/0px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(0, 0, 0)",
+    "radius": "16px"
+   },
+   "player.title": {
+    "rect": [
+     232,
+     80,
+     1200,
+     44
+    ],
+    "text": "Lain's first stream",
+    "font": "\"Instrument Sans\" 18px/28px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "player.bar": {
+    "rect": [
+     232,
+     711,
+     1200,
+     44
+    ],
+    "color": "rgb(238, 238, 238)"
+   },
+   "player.control.0": {
+    "rect": [
+     232,
+     711,
+     24,
+     44
+    ],
+    "color": "rgb(238, 238, 238)",
+    "bg": "color(srgb 0.0509804 0.0470588 0.0588235 / 0.7)"
+   },
+   "player.control.1": {
+    "rect": [
+     256,
+     711,
+     48.7,
+     44
+    ],
+    "color": "rgb(238, 238, 238)",
+    "bg": "color(srgb 0.0509804 0.0470588 0.0588235 / 0.7)"
+   },
+   "player.control.2": {
+    "rect": [
+     304.7,
+     711,
+     872.8,
+     44
+    ],
+    "color": "rgb(238, 238, 238)",
+    "bg": "color(srgb 0.0509804 0.0470588 0.0588235 / 0.7)"
+   },
+   "player.control.3": {
+    "rect": [
+     1177.5,
+     711,
+     76.5,
+     44
+    ],
+    "color": "rgb(238, 238, 238)",
+    "bg": "color(srgb 0.0509804 0.0470588 0.0588235 / 0.7)"
+   },
+   "player.control.4": {
+    "rect": [
+     1254,
+     711,
+     24,
+     44
+    ],
+    "color": "rgb(238, 238, 238)",
+    "bg": "color(srgb 0.0509804 0.0470588 0.0588235 / 0.7)"
+   },
+   "player.control.5": {
+    "rect": [
+     1278,
+     711,
+     100,
+     44
+    ],
+    "color": "rgb(238, 238, 238)",
+    "bg": "color(srgb 0.0509804 0.0470588 0.0588235 / 0.7)"
+   },
+   "player.control.6": {
+    "rect": [
+     1378,
+     711,
+     28,
+     44
+    ],
+    "color": "rgb(238, 238, 238)",
+    "bg": "color(srgb 0.0509804 0.0470588 0.0588235 / 0.7)"
+   },
+   "player.control.7": {
+    "rect": [
+     1406,
+     711,
+     26,
+     44
+    ],
+    "color": "rgb(238, 238, 238)",
+    "bg": "color(srgb 0.0509804 0.0470588 0.0588235 / 0.7)"
+   },
+   "meta": {
+    "rect": [
+     232,
+     775,
+     1200,
+     20
+    ],
+    "text": "Ended",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "meta.item": {
+    "rect": [
+     232,
+     775,
+     42.9,
+     20
+    ],
+    "text": "Ended",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "title": {
+    "rect": [
+     232,
+     807,
+     1200,
+     42.5
+    ],
+    "text": "Lain's first stream",
+    "font": "\"Bricolage Grotesque\" 34px/42.5px 800 -0.51px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "host": {
+    "rect": [
+     232,
+     869.5,
+     177.7,
+     44
+    ],
+    "text": "laingerxeshear",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "host.picture": {
+    "rect": [
+     232,
+     869.5,
+     44,
+     44
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "host.name": {
+    "rect": [
+     284,
+     877.5,
+     125.7,
+     28
+    ],
+    "text": "laingerxeshear",
+    "font": "\"Instrument Sans\" 18px/28px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "action.0": {
+    "rect": [
+     1199.5,
+     873.5,
+     96,
+     36
+    ],
+    "text": "Share",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "oklch(0.269 0 none)",
+    "radius": "3.35544e+07px"
+   },
+   "action.1": {
+    "rect": [
+     1303.4,
+     873.5,
+     44,
+     36
+    ],
+    "color": "rgb(255, 255, 255)",
+    "bg": "oklch(0.269 0 none)",
+    "radius": "3.35544e+07px"
+   },
+   "action.2": {
+    "rect": [
+     1355.4,
+     875.5,
+     76.6,
+     32
+    ],
+    "text": "Zap",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   },
+   "about": {
+    "rect": [
+     232,
+     933.5,
+     1200,
+     98
+    ],
+    "text": "count as debut?\nzap.stream",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "about.text": {
+    "rect": [
+     249,
+     950.5,
+     1166,
+     24
+    ],
+    "text": "count as debut?",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "about.tag": {
+    "rect": [
+     313,
+     990.5,
+     71.7,
+     20
+    ],
+    "text": "zap.stream",
+    "font": "\"Instrument Sans\" 14px/20px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "chat": {
+    "rect": [
+     1456,
+     80,
+     440,
+     976
+    ],
+    "text": "Stream chat\n21\nStream ended\nlaingerxeshear\n test message\nเอาสบื่อมาถือหมู\n21 sats\nเอาสบื่อมาถือหมู\n 😇\nlaingerxeshear\n hi to those are watching, is anybody here? :D\nStream started",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "chat.title": {
+    "rect": [
+     1457,
+     81,
+     438,
+     37.3
+    ],
+    "text": "Stream chat",
+    "font": "\"Instrument Sans\" 15px/17.25px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "chat.zappers": {
+    "rect": [
+     1473,
+     122.3,
+     72.8,
+     28
+    ],
+    "text": "21",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "3.35544e+07px"
+   },
+   "chat.list": {
+    "rect": [
+     1457,
+     158.3,
+     438,
+     896.8
+    ],
+    "text": "Stream ended\nlaingerxeshear\n test message\nเอาสบื่อมาถือหมู\n21 sats\nเอาสบื่อมาถือหมู\n 😇\nlaingerxeshear\n hi to those are watching, is anybody here? :D\nStream started",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "1,0,0,0 rgb(44, 41, 51)"
+   },
+   "chat.marker.0": {
+    "rect": [
+     1473,
+     1023,
+     406,
+     24
+    ],
+    "text": "Stream ended",
+    "font": "\"Instrument Sans\" 12px/16px 600 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "chat.marker.1": {
+    "rect": [
+     1473,
+     811,
+     406,
+     24
+    ],
+    "text": "Stream started",
+    "font": "\"Instrument Sans\" 12px/16px 600 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "chat.composer": {
+    "rect": [
+     1457,
+     158.3,
+     438,
+     896.8
+    ],
+    "text": "Stream ended\nlaingerxeshear\n test message\nเอาสบื่อมาถือหมู\n21 sats\nเอาสบื่อมาถือหมู\n 😇\nlaingerxeshear\n hi to those are watching, is anybody here? :D\nStream started",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "1,0,0,0 rgb(44, 41, 51)"
+   },
+   "bar.picture": {
+    "rect": [
+     232,
+     869.5,
+     44,
+     44
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   }
+  },
+  "412x900": {
+   "player": {
+    "rect": [
+     0,
+     0,
+     412,
+     231.8
+    ],
+    "text": "Lain's first stream",
+    "font": "\"Instrument Sans\" 16px/0px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(0, 0, 0)"
+   },
+   "player.title": {
+    "rect": [
+     0,
+     0,
+     412,
+     44
+    ],
+    "text": "Lain's first stream",
+    "font": "\"Instrument Sans\" 18px/28px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "player.bar": {
+    "rect": [
+     0,
+     187.8,
+     412,
+     44
+    ],
+    "color": "rgb(238, 238, 238)"
+   },
+   "player.control.0": {
+    "rect": [
+     0,
+     187.8,
+     22.8,
+     44
+    ],
+    "color": "rgb(238, 238, 238)",
+    "bg": "color(srgb 0.0509804 0.0470588 0.0588235 / 0.7)"
+   },
+   "player.control.1": {
+    "rect": [
+     22.8,
+     187.8,
+     48.7,
+     44
+    ],
+    "color": "rgb(238, 238, 238)",
+    "bg": "color(srgb 0.0509804 0.0470588 0.0588235 / 0.7)"
+   },
+   "player.control.2": {
+    "rect": [
+     71.5,
+     187.8,
+     95,
+     44
+    ],
+    "color": "rgb(238, 238, 238)",
+    "bg": "color(srgb 0.0509804 0.0470588 0.0588235 / 0.7)"
+   },
+   "player.control.3": {
+    "rect": [
+     166.5,
+     187.8,
+     76.5,
+     44
+    ],
+    "color": "rgb(238, 238, 238)",
+    "bg": "color(srgb 0.0509804 0.0470588 0.0588235 / 0.7)"
+   },
+   "player.control.4": {
+    "rect": [
+     243,
+     187.8,
+     22.8,
+     44
+    ],
+    "color": "rgb(238, 238, 238)",
+    "bg": "color(srgb 0.0509804 0.0470588 0.0588235 / 0.7)"
+   },
+   "player.control.5": {
+    "rect": [
+     265.8,
+     187.8,
+     95,
+     44
+    ],
+    "color": "rgb(238, 238, 238)",
+    "bg": "color(srgb 0.0509804 0.0470588 0.0588235 / 0.7)"
+   },
+   "player.control.6": {
+    "rect": [
+     360.7,
+     187.8,
+     26.6,
+     44
+    ],
+    "color": "rgb(238, 238, 238)",
+    "bg": "color(srgb 0.0509804 0.0470588 0.0588235 / 0.7)"
+   },
+   "player.control.7": {
+    "rect": [
+     387.3,
+     187.8,
+     24.7,
+     44
+    ],
+    "color": "rgb(238, 238, 238)",
+    "bg": "color(srgb 0.0509804 0.0470588 0.0588235 / 0.7)"
+   },
+   "chat": {
+    "rect": [
+     0,
+     233.8,
+     412,
+     666.3
+    ],
+    "text": "21\nStream ended\nlaingerxeshear\n test message\nเอาสบื่อมาถือหมู\n21 sats\nเอาสบื่อมาถือหมู\n 😇\nlaingerxeshear\n hi to those are watching, is anybody here? :D\nStream started",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "chat.handle": {
+    "rect": [
+     12,
+     241.8,
+     388,
+     8
+    ],
+    "color": "rgb(242, 238, 232)"
+   },
+   "chat.zappers": {
+    "rect": [
+     12,
+     261.8,
+     72.8,
+     28
+    ],
+    "text": "21",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "3.35544e+07px"
+   },
+   "chat.list": {
+    "rect": [
+     12,
+     293.8,
+     388,
+     606.3
+    ],
+    "text": "Stream ended\nlaingerxeshear\n test message\nเอาสบื่อมาถือหมู\n21 sats\nเอาสบื่อมาถือหมู\n 😇\nlaingerxeshear\n hi to those are watching, is anybody here? :D\nStream started",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "chat.marker.0": {
+    "rect": [
+     12,
+     876,
+     388,
+     24
+    ],
+    "text": "Stream ended",
+    "font": "\"Instrument Sans\" 12px/16px 600 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "chat.marker.1": {
+    "rect": [
+     12,
+     664,
+     388,
+     24
+    ],
+    "text": "Stream started",
+    "font": "\"Instrument Sans\" 12px/16px 600 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "bar.picture": {
+    "rect": [
+     16,
+     265.8,
+     36,
+     36
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "bar.title": {
+    "rect": [
+     64,
+     263.8,
+     247,
+     20
+    ],
+    "text": "Lain's first stream",
+    "font": "\"Bricolage Grotesque\" 16px/20px 700 -0.24px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "bar.sub": {
+    "rect": [
+     64,
+     283.8,
+     247,
+     20
+    ],
+    "text": "laingerxeshear",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   }
+  },
+  "390x844": {
+   "player": {
+    "rect": [
+     0,
+     0,
+     390,
+     219.4
+    ],
+    "text": "Lain's first stream",
+    "font": "\"Instrument Sans\" 16px/0px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(0, 0, 0)"
+   },
+   "player.title": {
+    "rect": [
+     0,
+     0,
+     390,
+     44
+    ],
+    "text": "Lain's first stream",
+    "font": "\"Instrument Sans\" 18px/28px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "player.bar": {
+    "rect": [
+     0,
+     175.4,
+     390,
+     44
+    ],
+    "color": "rgb(238, 238, 238)"
+   },
+   "player.control.0": {
+    "rect": [
+     0,
+     175.4,
+     21,
+     44
+    ],
+    "color": "rgb(238, 238, 238)",
+    "bg": "color(srgb 0.0509804 0.0470588 0.0588235 / 0.7)"
+   },
+   "player.control.1": {
+    "rect": [
+     21,
+     175.4,
+     48.7,
+     44
+    ],
+    "color": "rgb(238, 238, 238)",
+    "bg": "color(srgb 0.0509804 0.0470588 0.0588235 / 0.7)"
+   },
+   "player.control.2": {
+    "rect": [
+     69.8,
+     175.4,
+     87.7,
+     44
+    ],
+    "color": "rgb(238, 238, 238)",
+    "bg": "color(srgb 0.0509804 0.0470588 0.0588235 / 0.7)"
+   },
+   "player.control.3": {
+    "rect": [
+     157.4,
+     175.4,
+     76.5,
+     44
+    ],
+    "color": "rgb(238, 238, 238)",
+    "bg": "color(srgb 0.0509804 0.0470588 0.0588235 / 0.7)"
+   },
+   "player.control.4": {
+    "rect": [
+     233.9,
+     175.4,
+     21,
+     44
+    ],
+    "color": "rgb(238, 238, 238)",
+    "bg": "color(srgb 0.0509804 0.0470588 0.0588235 / 0.7)"
+   },
+   "player.control.5": {
+    "rect": [
+     255,
+     175.4,
+     87.7,
+     44
+    ],
+    "color": "rgb(238, 238, 238)",
+    "bg": "color(srgb 0.0509804 0.0470588 0.0588235 / 0.7)"
+   },
+   "player.control.6": {
+    "rect": [
+     342.7,
+     175.4,
+     24.5,
+     44
+    ],
+    "color": "rgb(238, 238, 238)",
+    "bg": "color(srgb 0.0509804 0.0470588 0.0588235 / 0.7)"
+   },
+   "player.control.7": {
+    "rect": [
+     367.2,
+     175.4,
+     22.8,
+     44
+    ],
+    "color": "rgb(238, 238, 238)",
+    "bg": "color(srgb 0.0509804 0.0470588 0.0588235 / 0.7)"
+   },
+   "chat": {
+    "rect": [
+     0,
+     223.2,
+     390,
+     620.8
+    ],
+    "text": "21\nStream ended\nlaingerxeshear\n test message\nเอาสบื่อมาถือหมู\n21 sats\nเอาสบื่อมาถือหมู\n 😇\nlaingerxeshear\n hi to those are watching, is anybody here? :D\nStream started",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "chat.handle": {
+    "rect": [
+     12,
+     231.2,
+     366,
+     8
+    ],
+    "color": "rgb(242, 238, 232)"
+   },
+   "chat.zappers": {
+    "rect": [
+     12,
+     251.2,
+     72.8,
+     28
+    ],
+    "text": "21",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "3.35544e+07px"
+   },
+   "chat.list": {
+    "rect": [
+     12,
+     283.2,
+     366,
+     560.8
+    ],
+    "text": "Stream ended\nlaingerxeshear\n test message\nเอาสบื่อมาถือหมู\n21 sats\nเอาสบื่อมาถือหมู\n 😇\nlaingerxeshear\n hi to those are watching, is anybody here? :D\nStream started",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "chat.marker.0": {
+    "rect": [
+     12,
+     820,
+     366,
+     24
+    ],
+    "text": "Stream ended",
+    "font": "\"Instrument Sans\" 12px/16px 600 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "chat.marker.1": {
+    "rect": [
+     12,
+     608,
+     366,
+     24
+    ],
+    "text": "Stream started",
+    "font": "\"Instrument Sans\" 12px/16px 600 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "bar.picture": {
+    "rect": [
+     16,
+     253.4,
+     36,
+     36
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "bar.title": {
+    "rect": [
+     64,
+     251.4,
+     225,
+     20
+    ],
+    "text": "Lain's first stream",
+    "font": "\"Bricolage Grotesque\" 16px/20px 700 -0.24px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "bar.sub": {
+    "rect": [
+     64,
+     271.4,
+     225,
+     20
+    ],
+    "text": "laingerxeshear",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   }
+  }
+ }
+}

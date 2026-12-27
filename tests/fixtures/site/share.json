@@ -1,0 +1,127 @@
+{
+ "url": "https://zap.stream/naddr1qqxhgam9de68jmmwv5knydphqgsd7shq86yu8v4qt2y4klqvu3hqc88pq5vfymwdnh9gugp7f9xjf8qrqsqqqan8m3cqcq",
+ "now": 1798386787,
+ "viewer": "f59bd295c48720502e4f4e5b8ce7278b2e111bea6e8265f8092ed656d9bd5043",
+ "sizes": {
+  "1280x800": {
+   "menu.0": {
+    "rect": [
+     697.6,
+     294.3,
+     133.7,
+     80.7
+    ],
+    "color": "rgb(238, 238, 238)",
+    "bg": "color(srgb 0.0509804 0.0470588 0.0588235 / 0.7)"
+   },
+   "menu.1": {
+    "rect": [
+     511.6,
+     615.3,
+     235.8,
+     122
+    ],
+    "text": "Broadcast on Nostr\nShare on X",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "menu.item.0": {
+    "rect": [
+     512.6,
+     628.3,
+     233.8,
+     48
+    ],
+    "text": "Broadcast on Nostr",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.1": {
+    "rect": [
+     512.6,
+     676.3,
+     233.8,
+     48
+    ],
+    "text": "Share on X",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   }
+  },
+  "1920x1080": {
+   "menu.0": {
+    "rect": [
+     1297.6,
+     631.8,
+     133.7,
+     80.7
+    ],
+    "color": "rgb(238, 238, 238)",
+    "bg": "color(srgb 0.0509804 0.0470588 0.0588235 / 0.7)"
+   },
+   "menu.1": {
+    "rect": [
+     1111.6,
+     918.5,
+     235.8,
+     122
+    ],
+    "text": "Broadcast on Nostr\nShare on X",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "menu.item.0": {
+    "rect": [
+     1112.6,
+     931.5,
+     233.8,
+     48
+    ],
+    "text": "Broadcast on Nostr",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.1": {
+    "rect": [
+     1112.6,
+     979.5,
+     233.8,
+     48
+    ],
+    "text": "Share on X",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   }
+  },
+  "412x900": {
+   "menu": {
+    "rect": [
+     277.6,
+     108.6,
+     133.7,
+     80.7
+    ],
+    "color": "rgb(238, 238, 238)",
+    "bg": "color(srgb 0.0509804 0.0470588 0.0588235 / 0.7)"
+   }
+  },
+  "390x844": {
+   "menu": {
+    "rect": [
+     255.6,
+     96.2,
+     133.7,
+     80.7
+    ],
+    "color": "rgb(238, 238, 238)",
+    "bg": "color(srgb 0.0509804 0.0470588 0.0588235 / 0.7)"
+   }
+  }
+ }
+}

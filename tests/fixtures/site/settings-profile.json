@@ -1,0 +1,1131 @@
+{
+ "url": "https://zap.stream/settings/profile",
+ "now": 1798387020,
+ "viewer": "5312dfb28c50d0bdf956115ed6be6217177a925a4b8959b3733a2133ea2615a0",
+ "sizes": {
+  "1280x800": {
+   "title": {
+    "rect": [
+     232,
+     80,
+     712,
+     41.6
+    ],
+    "text": "Settings",
+    "font": "\"Bricolage Grotesque\" 33.28px/41.6px 800 -0.4992px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "tabs": {
+    "rect": [
+     232,
+     141.6,
+     712,
+     36
+    ],
+    "text": "Account\nProfile",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "tab.0": {
+    "rect": [
+     232,
+     141.6,
+     80,
+     36
+    ],
+    "text": "Account",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(154, 149, 163)",
+    "border": "0,0,2,0 rgba(0, 0, 0, 0)"
+   },
+   "tab.1": {
+    "rect": [
+     316,
+     141.6,
+     67.2,
+     36
+    ],
+    "text": "Profile",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,2,0 rgb(255, 176, 0)"
+   },
+   "picture.0": {
+    "rect": [
+     249,
+     256.8,
+     96,
+     96
+    ],
+    "text": "Edit",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "3.35544e+07px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "picture.1": {
+    "rect": [
+     249,
+     920.8,
+     84.1,
+     36
+    ],
+    "text": "Save",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   },
+   "note.0": {
+    "rect": [
+     365,
+     294.8,
+     245.3,
+     20
+    ],
+    "text": "Click your picture to upload a new one.",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "note.1": {
+    "rect": [
+     249,
+     372.8,
+     678,
+     20
+    ],
+    "text": "Name",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "note.2": {
+    "rect": [
+     249,
+     458.8,
+     678,
+     20
+    ],
+    "text": "About",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "note.3": {
+    "rect": [
+     249,
+     616.8,
+     678,
+     20
+    ],
+    "text": "Website",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "note.4": {
+    "rect": [
+     249,
+     702.8,
+     678,
+     20
+    ],
+    "text": "Nostr Address",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "note.5": {
+    "rect": [
+     249,
+     774.8,
+     678,
+     40
+    ],
+    "text": "Usernames are not unique on Nostr. The nostr address is your unique human-readable address that is unique to you upon registration.",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "note.6": {
+    "rect": [
+     249,
+     834.8,
+     678,
+     20
+    ],
+    "text": "Lightning Address",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "panel.0": {
+    "rect": [
+     232,
+     197.6,
+     712,
+     776.3
+    ],
+    "text": "Profile\nEdit\n\nClick your picture to upload a new one.\n\nName\nAbout\nWebsite\nNostr Address\nUsernames are not unique on Nostr. The nostr address is your unique human-readable address that is unique to you upon registration.\nLightning Address\nSave",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "panel.0.head": {
+    "rect": [
+     233,
+     198.6,
+     710,
+     42.3
+    ],
+    "text": "Profile",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "panel.0.title": {
+    "rect": [
+     249,
+     210.6,
+     46.3,
+     17.3
+    ],
+    "text": "Profile",
+    "font": "\"Instrument Sans\" 15px/17.25px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.0.text": {
+    "rect": [
+     365,
+     294.8,
+     245.3,
+     20
+    ],
+    "text": "Click your picture to upload a new one.",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "panel.0.input.0": {
+    "rect": [
+     249,
+     398.8,
+     678,
+     40
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "panel.0.input.1": {
+    "rect": [
+     249,
+     484.8,
+     678,
+     112
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "panel.0.input.2": {
+    "rect": [
+     249,
+     642.8,
+     678,
+     40
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "panel.0.input.3": {
+    "rect": [
+     249,
+     728.8,
+     678,
+     40
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "panel.0.input.4": {
+    "rect": [
+     249,
+     860.8,
+     678,
+     40
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "panel.0.button.0": {
+    "rect": [
+     250,
+     257.8,
+     94,
+     94
+    ],
+    "text": "Edit",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "oklab(0.156975 0.00333028 -0.00556535 / 0.7)"
+   },
+   "panel.0.button.1": {
+    "rect": [
+     249,
+     920.8,
+     84.1,
+     36
+    ],
+    "text": "Save",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   }
+  },
+  "1920x1080": {
+   "title": {
+    "rect": [
+     232,
+     80,
+     712,
+     42.5
+    ],
+    "text": "Settings",
+    "font": "\"Bricolage Grotesque\" 34px/42.5px 800 -0.51px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "tabs": {
+    "rect": [
+     232,
+     142.5,
+     712,
+     36
+    ],
+    "text": "Account\nProfile",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "tab.0": {
+    "rect": [
+     232,
+     142.5,
+     80,
+     36
+    ],
+    "text": "Account",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(154, 149, 163)",
+    "border": "0,0,2,0 rgba(0, 0, 0, 0)"
+   },
+   "tab.1": {
+    "rect": [
+     316,
+     142.5,
+     67.2,
+     36
+    ],
+    "text": "Profile",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,2,0 rgb(255, 176, 0)"
+   },
+   "picture.0": {
+    "rect": [
+     249,
+     257.8,
+     96,
+     96
+    ],
+    "text": "Edit",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "3.35544e+07px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "picture.1": {
+    "rect": [
+     249,
+     921.8,
+     84.1,
+     36
+    ],
+    "text": "Save",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   },
+   "note.0": {
+    "rect": [
+     365,
+     295.8,
+     245.3,
+     20
+    ],
+    "text": "Click your picture to upload a new one.",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "note.1": {
+    "rect": [
+     249,
+     373.8,
+     678,
+     20
+    ],
+    "text": "Name",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "note.2": {
+    "rect": [
+     249,
+     459.8,
+     678,
+     20
+    ],
+    "text": "About",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "note.3": {
+    "rect": [
+     249,
+     617.8,
+     678,
+     20
+    ],
+    "text": "Website",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "note.4": {
+    "rect": [
+     249,
+     703.8,
+     678,
+     20
+    ],
+    "text": "Nostr Address",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "note.5": {
+    "rect": [
+     249,
+     775.8,
+     678,
+     40
+    ],
+    "text": "Usernames are not unique on Nostr. The nostr address is your unique human-readable address that is unique to you upon registration.",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "note.6": {
+    "rect": [
+     249,
+     835.8,
+     678,
+     20
+    ],
+    "text": "Lightning Address",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "panel.0": {
+    "rect": [
+     232,
+     198.5,
+     712,
+     776.3
+    ],
+    "text": "Profile\nEdit\n\nClick your picture to upload a new one.\n\nName\nAbout\nWebsite\nNostr Address\nUsernames are not unique on Nostr. The nostr address is your unique human-readable address that is unique to you upon registration.\nLightning Address\nSave",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "panel.0.head": {
+    "rect": [
+     233,
+     199.5,
+     710,
+     42.3
+    ],
+    "text": "Profile",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "panel.0.title": {
+    "rect": [
+     249,
+     211.5,
+     46.3,
+     17.3
+    ],
+    "text": "Profile",
+    "font": "\"Instrument Sans\" 15px/17.25px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.0.text": {
+    "rect": [
+     365,
+     295.8,
+     245.3,
+     20
+    ],
+    "text": "Click your picture to upload a new one.",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "panel.0.input.0": {
+    "rect": [
+     249,
+     399.8,
+     678,
+     40
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "panel.0.input.1": {
+    "rect": [
+     249,
+     485.8,
+     678,
+     112
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "panel.0.input.2": {
+    "rect": [
+     249,
+     643.8,
+     678,
+     40
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "panel.0.input.3": {
+    "rect": [
+     249,
+     729.8,
+     678,
+     40
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "panel.0.input.4": {
+    "rect": [
+     249,
+     861.8,
+     678,
+     40
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "panel.0.button.0": {
+    "rect": [
+     250,
+     258.8,
+     94,
+     94
+    ],
+    "text": "Edit",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "oklab(0.156975 0.00333028 -0.00556535 / 0.7)"
+   },
+   "panel.0.button.1": {
+    "rect": [
+     249,
+     921.8,
+     84.1,
+     36
+    ],
+    "text": "Save",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   }
+  },
+  "412x900": {
+   "title": {
+    "rect": [
+     16,
+     72,
+     380,
+     30
+    ],
+    "text": "Settings",
+    "font": "\"Bricolage Grotesque\" 24px/30px 800 -0.36px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "tabs": {
+    "rect": [
+     16,
+     122,
+     380,
+     36
+    ],
+    "text": "Account\nProfile",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "tab.0": {
+    "rect": [
+     16,
+     122,
+     80,
+     36
+    ],
+    "text": "Account",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(154, 149, 163)",
+    "border": "0,0,2,0 rgba(0, 0, 0, 0)"
+   },
+   "tab.1": {
+    "rect": [
+     100,
+     122,
+     67.2,
+     36
+    ],
+    "text": "Profile",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,2,0 rgb(255, 176, 0)"
+   },
+   "picture.0": {
+    "rect": [
+     33,
+     237.3,
+     96,
+     96
+    ],
+    "text": "Edit",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "3.35544e+07px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "picture.1": {
+    "rect": [
+     33,
+     921.3,
+     79.6,
+     34
+    ],
+    "text": "Save",
+    "font": "\"Instrument Sans\" 14px/14px 600 normal",
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   },
+   "note.0": {
+    "rect": [
+     149,
+     265.3,
+     230,
+     40
+    ],
+    "text": "Click your picture to upload a new one.",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "note.1": {
+    "rect": [
+     33,
+     353.3,
+     346,
+     20
+    ],
+    "text": "Name",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "note.2": {
+    "rect": [
+     33,
+     439.3,
+     346,
+     20
+    ],
+    "text": "About",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "note.3": {
+    "rect": [
+     33,
+     597.3,
+     346,
+     20
+    ],
+    "text": "Website",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "note.4": {
+    "rect": [
+     33,
+     683.3,
+     346,
+     20
+    ],
+    "text": "Nostr Address",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "note.5": {
+    "rect": [
+     33,
+     755.3,
+     346,
+     60
+    ],
+    "text": "Usernames are not unique on Nostr. The nostr address is your unique human-readable address that is unique to you upon registration.",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "note.6": {
+    "rect": [
+     33,
+     835.3,
+     346,
+     20
+    ],
+    "text": "Lightning Address",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "panel.0": {
+    "rect": [
+     16,
+     178,
+     380,
+     794.3
+    ],
+    "text": "Profile\nEdit\n\nClick your picture to upload a new one.\n\nName\nAbout\nWebsite\nNostr Address\nUsernames are not unique on Nostr. The nostr address is your unique human-readable address that is unique to you upon registration.\nLightning Address\nSave",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "panel.0.head": {
+    "rect": [
+     17,
+     179,
+     378,
+     42.3
+    ],
+    "text": "Profile",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "panel.0.title": {
+    "rect": [
+     33,
+     191,
+     46.3,
+     17.3
+    ],
+    "text": "Profile",
+    "font": "\"Instrument Sans\" 15px/17.25px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.0.text": {
+    "rect": [
+     149,
+     265.3,
+     230,
+     40
+    ],
+    "text": "Click your picture to upload a new one.",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "panel.0.input.0": {
+    "rect": [
+     33,
+     379.3,
+     346,
+     40
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "panel.0.input.1": {
+    "rect": [
+     33,
+     465.3,
+     346,
+     112
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "panel.0.input.2": {
+    "rect": [
+     33,
+     623.3,
+     346,
+     40
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "panel.0.input.3": {
+    "rect": [
+     33,
+     709.3,
+     346,
+     40
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "panel.0.input.4": {
+    "rect": [
+     33,
+     861.3,
+     346,
+     40
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "panel.0.button.0": {
+    "rect": [
+     34,
+     238.3,
+     94,
+     94
+    ],
+    "text": "Edit",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "oklab(0.156975 0.00333028 -0.00556535 / 0.7)"
+   },
+   "panel.0.button.1": {
+    "rect": [
+     33,
+     921.3,
+     79.6,
+     34
+    ],
+    "text": "Save",
+    "font": "\"Instrument Sans\" 14px/14px 600 normal",
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   }
+  },
+  "390x844": {
+   "title": {
+    "rect": [
+     16,
+     72,
+     358,
+     30
+    ],
+    "text": "Settings",
+    "font": "\"Bricolage Grotesque\" 24px/30px 800 -0.36px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "tabs": {
+    "rect": [
+     16,
+     122,
+     358,
+     36
+    ],
+    "text": "Account\nProfile",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "tab.0": {
+    "rect": [
+     16,
+     122,
+     80,
+     36
+    ],
+    "text": "Account",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(154, 149, 163)",
+    "border": "0,0,2,0 rgba(0, 0, 0, 0)"
+   },
+   "tab.1": {
+    "rect": [
+     100,
+     122,
+     67.2,
+     36
+    ],
+    "text": "Profile",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,2,0 rgb(255, 176, 0)"
+   },
+   "picture.0": {
+    "rect": [
+     33,
+     237.3,
+     96,
+     96
+    ],
+    "text": "Edit",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "3.35544e+07px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "picture.1": {
+    "rect": [
+     33,
+     921.3,
+     79.6,
+     34
+    ],
+    "text": "Save",
+    "font": "\"Instrument Sans\" 14px/14px 600 normal",
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   },
+   "note.0": {
+    "rect": [
+     149,
+     265.3,
+     208,
+     40
+    ],
+    "text": "Click your picture to upload a new one.",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "note.1": {
+    "rect": [
+     33,
+     353.3,
+     324,
+     20
+    ],
+    "text": "Name",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "note.2": {
+    "rect": [
+     33,
+     439.3,
+     324,
+     20
+    ],
+    "text": "About",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "note.3": {
+    "rect": [
+     33,
+     597.3,
+     324,
+     20
+    ],
+    "text": "Website",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "note.4": {
+    "rect": [
+     33,
+     683.3,
+     324,
+     20
+    ],
+    "text": "Nostr Address",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "note.5": {
+    "rect": [
+     33,
+     755.3,
+     324,
+     60
+    ],
+    "text": "Usernames are not unique on Nostr. The nostr address is your unique human-readable address that is unique to you upon registration.",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "note.6": {
+    "rect": [
+     33,
+     835.3,
+     324,
+     20
+    ],
+    "text": "Lightning Address",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "panel.0": {
+    "rect": [
+     16,
+     178,
+     358,
+     794.3
+    ],
+    "text": "Profile\nEdit\n\nClick your picture to upload a new one.\n\nName\nAbout\nWebsite\nNostr Address\nUsernames are not unique on Nostr. The nostr address is your unique human-readable address that is unique to you upon registration.\nLightning Address\nSave",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "panel.0.head": {
+    "rect": [
+     17,
+     179,
+     356,
+     42.3
+    ],
+    "text": "Profile",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "panel.0.title": {
+    "rect": [
+     33,
+     191,
+     46.3,
+     17.3
+    ],
+    "text": "Profile",
+    "font": "\"Instrument Sans\" 15px/17.25px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.0.text": {
+    "rect": [
+     149,
+     265.3,
+     208,
+     40
+    ],
+    "text": "Click your picture to upload a new one.",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "panel.0.input.0": {
+    "rect": [
+     33,
+     379.3,
+     324,
+     40
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "panel.0.input.1": {
+    "rect": [
+     33,
+     465.3,
+     324,
+     112
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "panel.0.input.2": {
+    "rect": [
+     33,
+     623.3,
+     324,
+     40
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "panel.0.input.3": {
+    "rect": [
+     33,
+     709.3,
+     324,
+     40
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "panel.0.input.4": {
+    "rect": [
+     33,
+     861.3,
+     324,
+     40
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "panel.0.button.0": {
+    "rect": [
+     34,
+     238.3,
+     94,
+     94
+    ],
+    "text": "Edit",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "oklab(0.156975 0.00333028 -0.00556535 / 0.7)"
+   },
+   "panel.0.button.1": {
+    "rect": [
+     33,
+     921.3,
+     79.6,
+     34
+    ],
+    "text": "Save",
+    "font": "\"Instrument Sans\" 14px/14px 600 normal",
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   }
+  }
+ }
+}

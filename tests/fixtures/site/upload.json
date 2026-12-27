@@ -1,0 +1,723 @@
+{
+ "url": "https://zap.stream/upload",
+ "now": 1798387094,
+ "viewer": "31564e8d9e60e7752575f52b6feec950ff9f875171f985c0f528cbebb1c4daa0",
+ "sizes": {
+  "1280x800": {
+   "drop": {
+    "rect": [
+     208,
+     128,
+     826,
+     464.6
+    ],
+    "text": "Upload Video\nor\nChoose file.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "drop.button.0": {
+    "rect": [
+     454.8,
+     332.3,
+     167,
+     56
+    ],
+    "text": "Upload Video",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(44, 41, 51)",
+    "radius": "8px"
+   },
+   "drop.button.1": {
+    "rect": [
+     669.2,
+     332.3,
+     118,
+     56
+    ],
+    "text": "Choose file.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(44, 41, 51)",
+    "radius": "8px"
+   },
+   "name": {
+    "rect": [
+     208,
+     616.6,
+     826,
+     44
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "author": {
+    "rect": [
+     208,
+     676.6,
+     826,
+     40
+    ],
+    "text": "npub1x9tyarv",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "about": {
+    "rect": [
+     208,
+     732.6,
+     826,
+     64
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "problem.0": {
+    "rect": [
+     208,
+     820.6,
+     826,
+     24
+    ],
+    "text": "#1: Your title is too short",
+    "font": "\"Instrument Sans\" 16px/24px 700 normal",
+    "color": "rgb(255, 86, 63)"
+   },
+   "problem.1": {
+    "rect": [
+     208,
+     844.6,
+     826,
+     24
+    ],
+    "text": "#2: Please upload at least 1 video",
+    "font": "\"Instrument Sans\" 16px/24px 700 normal",
+    "color": "rgb(255, 86, 63)"
+   },
+   "problem.2": {
+    "rect": [
+     208,
+     868.6,
+     826,
+     24
+    ],
+    "text": "#3: Please add a thumbnail",
+    "font": "\"Instrument Sans\" 16px/24px 700 normal",
+    "color": "rgb(255, 86, 63)"
+   },
+   "problem.3": {
+    "rect": [
+     208,
+     892.6,
+     826,
+     24
+    ],
+    "text": "#4: No duration provided, please try another upload server.",
+    "font": "\"Instrument Sans\" 16px/24px 700 normal",
+    "color": "rgb(255, 86, 63)"
+   },
+   "side": {
+    "rect": [
+     1058,
+     56,
+     350,
+     302.4
+    ],
+    "text": "Thumbnail\nUpload\nGenerate",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "side.title": {
+    "rect": [
+     1078,
+     72,
+     310,
+     28
+    ],
+    "text": "Thumbnail",
+    "font": "\"Instrument Sans\" 20px/28px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "side.drop": {
+    "rect": [
+     1078,
+     116,
+     310,
+     174.4
+    ],
+    "color": "rgb(242, 238, 232)",
+    "radius": "12px",
+    "border": "2,2,2,2 rgb(44, 41, 51)"
+   },
+   "button.0": {
+    "rect": [
+     1078,
+     306.4,
+     105.6,
+     36
+    ],
+    "text": "Upload",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "oklch(0.269 0 none)",
+    "radius": "3.35544e+07px"
+   },
+   "button.1": {
+    "rect": [
+     1199.6,
+     306.4,
+     122.1,
+     36
+    ],
+    "text": "Generate",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "oklch(0.269 0 none)",
+    "radius": "3.35544e+07px"
+   }
+  },
+  "1920x1080": {
+   "drop": {
+    "rect": [
+     464,
+     128,
+     826,
+     464.6
+    ],
+    "text": "Upload Video\nor\nChoose file.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "drop.button.0": {
+    "rect": [
+     710.8,
+     332.3,
+     167,
+     56
+    ],
+    "text": "Upload Video",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(44, 41, 51)",
+    "radius": "8px"
+   },
+   "drop.button.1": {
+    "rect": [
+     925.2,
+     332.3,
+     118,
+     56
+    ],
+    "text": "Choose file.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(44, 41, 51)",
+    "radius": "8px"
+   },
+   "name": {
+    "rect": [
+     464,
+     616.6,
+     826,
+     44
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "author": {
+    "rect": [
+     464,
+     676.6,
+     826,
+     40
+    ],
+    "text": "npub1x9tyarv",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "about": {
+    "rect": [
+     464,
+     732.6,
+     826,
+     64
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "problem.0": {
+    "rect": [
+     464,
+     820.6,
+     826,
+     24
+    ],
+    "text": "#1: Your title is too short",
+    "font": "\"Instrument Sans\" 16px/24px 700 normal",
+    "color": "rgb(255, 86, 63)"
+   },
+   "problem.1": {
+    "rect": [
+     464,
+     844.6,
+     826,
+     24
+    ],
+    "text": "#2: Please upload at least 1 video",
+    "font": "\"Instrument Sans\" 16px/24px 700 normal",
+    "color": "rgb(255, 86, 63)"
+   },
+   "problem.2": {
+    "rect": [
+     464,
+     868.6,
+     826,
+     24
+    ],
+    "text": "#3: Please add a thumbnail",
+    "font": "\"Instrument Sans\" 16px/24px 700 normal",
+    "color": "rgb(255, 86, 63)"
+   },
+   "problem.3": {
+    "rect": [
+     464,
+     892.6,
+     826,
+     24
+    ],
+    "text": "#4: No duration provided, please try another upload server.",
+    "font": "\"Instrument Sans\" 16px/24px 700 normal",
+    "color": "rgb(255, 86, 63)"
+   },
+   "side": {
+    "rect": [
+     1314,
+     56,
+     350,
+     302.4
+    ],
+    "text": "Thumbnail\nUpload\nGenerate",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "side.title": {
+    "rect": [
+     1334,
+     72,
+     310,
+     28
+    ],
+    "text": "Thumbnail",
+    "font": "\"Instrument Sans\" 20px/28px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "side.drop": {
+    "rect": [
+     1334,
+     116,
+     310,
+     174.4
+    ],
+    "color": "rgb(242, 238, 232)",
+    "radius": "12px",
+    "border": "2,2,2,2 rgb(44, 41, 51)"
+   },
+   "button.0": {
+    "rect": [
+     1334,
+     306.4,
+     105.6,
+     36
+    ],
+    "text": "Upload",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "oklch(0.269 0 none)",
+    "radius": "3.35544e+07px"
+   },
+   "button.1": {
+    "rect": [
+     1455.6,
+     306.4,
+     122.1,
+     36
+    ],
+    "text": "Generate",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "oklch(0.269 0 none)",
+    "radius": "3.35544e+07px"
+   }
+  },
+  "412x900": {
+   "drop": {
+    "rect": [
+     16,
+     122,
+     380,
+     213.8
+    ],
+    "text": "Upload Video\nor\nChoose file.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "drop.button.0": {
+    "rect": [
+     39.8,
+     200.9,
+     167,
+     56
+    ],
+    "text": "Upload Video",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(44, 41, 51)",
+    "radius": "8px"
+   },
+   "drop.button.1": {
+    "rect": [
+     254.2,
+     200.9,
+     118,
+     56
+    ],
+    "text": "Choose file.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(44, 41, 51)",
+    "radius": "8px"
+   },
+   "name": {
+    "rect": [
+     16,
+     359.8,
+     380,
+     44
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "author": {
+    "rect": [
+     16,
+     419.8,
+     380,
+     40
+    ],
+    "text": "npub1x9tyarv",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "about": {
+    "rect": [
+     16,
+     475.8,
+     380,
+     64
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "problem.0": {
+    "rect": [
+     16,
+     563.8,
+     380,
+     24
+    ],
+    "text": "#1: Your title is too short",
+    "font": "\"Instrument Sans\" 16px/24px 700 normal",
+    "color": "rgb(255, 86, 63)"
+   },
+   "problem.1": {
+    "rect": [
+     16,
+     587.8,
+     380,
+     24
+    ],
+    "text": "#2: Please upload at least 1 video",
+    "font": "\"Instrument Sans\" 16px/24px 700 normal",
+    "color": "rgb(255, 86, 63)"
+   },
+   "problem.2": {
+    "rect": [
+     16,
+     611.8,
+     380,
+     24
+    ],
+    "text": "#3: Please add a thumbnail",
+    "font": "\"Instrument Sans\" 16px/24px 700 normal",
+    "color": "rgb(255, 86, 63)"
+   },
+   "problem.3": {
+    "rect": [
+     16,
+     635.8,
+     380,
+     48
+    ],
+    "text": "#4: No duration provided, please try another upload server.",
+    "font": "\"Instrument Sans\" 16px/24px 700 normal",
+    "color": "rgb(255, 86, 63)"
+   },
+   "side": {
+    "rect": [
+     16,
+     707.8,
+     380,
+     315.3
+    ],
+    "text": "Thumbnail\nUpload\nGenerate",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "side.title": {
+    "rect": [
+     36,
+     723.8,
+     340,
+     28
+    ],
+    "text": "Thumbnail",
+    "font": "\"Instrument Sans\" 20px/28px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "side.drop": {
+    "rect": [
+     36,
+     767.8,
+     340,
+     191.3
+    ],
+    "color": "rgb(242, 238, 232)",
+    "radius": "12px",
+    "border": "2,2,2,2 rgb(44, 41, 51)"
+   },
+   "button.0": {
+    "rect": [
+     36,
+     975,
+     98.9,
+     32
+    ],
+    "text": "Upload",
+    "font": "\"Instrument Sans\" 14px/14px 600 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "oklch(0.269 0 none)",
+    "radius": "3.35544e+07px"
+   },
+   "button.1": {
+    "rect": [
+     150.9,
+     975,
+     113.4,
+     32
+    ],
+    "text": "Generate",
+    "font": "\"Instrument Sans\" 14px/14px 600 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "oklch(0.269 0 none)",
+    "radius": "3.35544e+07px"
+   }
+  },
+  "390x844": {
+   "drop": {
+    "rect": [
+     16,
+     122,
+     358,
+     201.4
+    ],
+    "text": "Upload Video\nor\nChoose file.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "drop.button.0": {
+    "rect": [
+     28.8,
+     194.7,
+     167,
+     56
+    ],
+    "text": "Upload Video",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(44, 41, 51)",
+    "radius": "8px"
+   },
+   "drop.button.1": {
+    "rect": [
+     243.2,
+     194.7,
+     118,
+     56
+    ],
+    "text": "Choose file.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(44, 41, 51)",
+    "radius": "8px"
+   },
+   "name": {
+    "rect": [
+     16,
+     347.4,
+     358,
+     44
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "author": {
+    "rect": [
+     16,
+     407.4,
+     358,
+     40
+    ],
+    "text": "npub1x9tyarv",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "about": {
+    "rect": [
+     16,
+     463.4,
+     358,
+     64
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "problem.0": {
+    "rect": [
+     16,
+     551.4,
+     358,
+     24
+    ],
+    "text": "#1: Your title is too short",
+    "font": "\"Instrument Sans\" 16px/24px 700 normal",
+    "color": "rgb(255, 86, 63)"
+   },
+   "problem.1": {
+    "rect": [
+     16,
+     575.4,
+     358,
+     24
+    ],
+    "text": "#2: Please upload at least 1 video",
+    "font": "\"Instrument Sans\" 16px/24px 700 normal",
+    "color": "rgb(255, 86, 63)"
+   },
+   "problem.2": {
+    "rect": [
+     16,
+     599.4,
+     358,
+     24
+    ],
+    "text": "#3: Please add a thumbnail",
+    "font": "\"Instrument Sans\" 16px/24px 700 normal",
+    "color": "rgb(255, 86, 63)"
+   },
+   "problem.3": {
+    "rect": [
+     16,
+     623.4,
+     358,
+     48
+    ],
+    "text": "#4: No duration provided, please try another upload server.",
+    "font": "\"Instrument Sans\" 16px/24px 700 normal",
+    "color": "rgb(255, 86, 63)"
+   },
+   "side": {
+    "rect": [
+     16,
+     695.4,
+     358,
+     302.9
+    ],
+    "text": "Thumbnail\nUpload\nGenerate",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "side.title": {
+    "rect": [
+     36,
+     711.4,
+     318,
+     28
+    ],
+    "text": "Thumbnail",
+    "font": "\"Instrument Sans\" 20px/28px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "side.drop": {
+    "rect": [
+     36,
+     755.4,
+     318,
+     178.9
+    ],
+    "color": "rgb(242, 238, 232)",
+    "radius": "12px",
+    "border": "2,2,2,2 rgb(44, 41, 51)"
+   },
+   "button.0": {
+    "rect": [
+     36,
+     950.3,
+     98.9,
+     32
+    ],
+    "text": "Upload",
+    "font": "\"Instrument Sans\" 14px/14px 600 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "oklch(0.269 0 none)",
+    "radius": "3.35544e+07px"
+   },
+   "button.1": {
+    "rect": [
+     150.9,
+     950.3,
+     113.4,
+     32
+    ],
+    "text": "Generate",
+    "font": "\"Instrument Sans\" 14px/14px 600 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "oklch(0.269 0 none)",
+    "radius": "3.35544e+07px"
+   }
+  }
+ }
+}

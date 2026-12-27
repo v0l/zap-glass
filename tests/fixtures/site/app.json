@@ -1,0 +1,594 @@
+{
+ "url": "https://zap.stream/app",
+ "now": 1798387396,
+ "sizes": {
+  "1280x800": {
+   "title": {
+    "rect": [
+     240,
+     84,
+     1008,
+     41.6
+    ],
+    "text": "Get the zap.stream app",
+    "font": "\"Bricolage Grotesque\" 33.28px/41.6px 800 -0.4992px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "subtitle": {
+    "rect": [
+     240,
+     129.6,
+     1008,
+     24
+    ],
+    "text": "Watch and go live from your phone. Scan a code or tap a badge.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "store.0": {
+    "rect": [
+     240,
+     177.6,
+     322.7,
+     376.8
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "store.0.plate": {
+    "rect": [
+     265.3,
+     198.6,
+     272,
+     272
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(255, 255, 255)",
+    "radius": "12px"
+   },
+   "store.0.qr": {
+    "rect": [
+     273.3,
+     206.6,
+     256,
+     256
+    ],
+    "color": "rgb(242, 238, 232)"
+   },
+   "store.0.badge": {
+    "rect": [
+     331.3,
+     486.6,
+     140,
+     41.5
+    ],
+    "color": "rgb(242, 238, 232)"
+   },
+   "store.1": {
+    "rect": [
+     582.7,
+     177.6,
+     322.7,
+     376.8
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "store.1.plate": {
+    "rect": [
+     608,
+     198.6,
+     272,
+     272
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(255, 255, 255)",
+    "radius": "12px"
+   },
+   "store.1.qr": {
+    "rect": [
+     616,
+     206.6,
+     256,
+     256
+    ],
+    "color": "rgb(242, 238, 232)"
+   },
+   "store.1.badge": {
+    "rect": [
+     674,
+     486.6,
+     140,
+     46.8
+    ],
+    "color": "rgb(242, 238, 232)"
+   },
+   "store.2": {
+    "rect": [
+     925.3,
+     177.6,
+     322.7,
+     376.8
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "store.2.plate": {
+    "rect": [
+     950.7,
+     198.6,
+     272,
+     272
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(255, 255, 255)",
+    "radius": "12px"
+   },
+   "store.2.qr": {
+    "rect": [
+     958.7,
+     206.6,
+     256,
+     256
+    ],
+    "color": "rgb(242, 238, 232)"
+   },
+   "store.2.badge": {
+    "rect": [
+     1016.7,
+     486.6,
+     140,
+     41.7
+    ],
+    "color": "rgb(242, 238, 232)"
+   }
+  },
+  "1920x1080": {
+   "title": {
+    "rect": [
+     240,
+     84,
+     1036,
+     42.5
+    ],
+    "text": "Get the zap.stream app",
+    "font": "\"Bricolage Grotesque\" 34px/42.5px 800 -0.51px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "subtitle": {
+    "rect": [
+     240,
+     130.5,
+     1036,
+     24
+    ],
+    "text": "Watch and go live from your phone. Scan a code or tap a badge.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "store.0": {
+    "rect": [
+     240,
+     178.5,
+     332,
+     376.8
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "store.0.plate": {
+    "rect": [
+     270,
+     199.5,
+     272,
+     272
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(255, 255, 255)",
+    "radius": "12px"
+   },
+   "store.0.qr": {
+    "rect": [
+     278,
+     207.5,
+     256,
+     256
+    ],
+    "color": "rgb(242, 238, 232)"
+   },
+   "store.0.badge": {
+    "rect": [
+     336,
+     487.5,
+     140,
+     41.5
+    ],
+    "color": "rgb(242, 238, 232)"
+   },
+   "store.1": {
+    "rect": [
+     592,
+     178.5,
+     332,
+     376.8
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "store.1.plate": {
+    "rect": [
+     622,
+     199.5,
+     272,
+     272
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(255, 255, 255)",
+    "radius": "12px"
+   },
+   "store.1.qr": {
+    "rect": [
+     630,
+     207.5,
+     256,
+     256
+    ],
+    "color": "rgb(242, 238, 232)"
+   },
+   "store.1.badge": {
+    "rect": [
+     688,
+     487.5,
+     140,
+     46.8
+    ],
+    "color": "rgb(242, 238, 232)"
+   },
+   "store.2": {
+    "rect": [
+     944,
+     178.5,
+     332,
+     376.8
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "store.2.plate": {
+    "rect": [
+     974,
+     199.5,
+     272,
+     272
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(255, 255, 255)",
+    "radius": "12px"
+   },
+   "store.2.qr": {
+    "rect": [
+     982,
+     207.5,
+     256,
+     256
+    ],
+    "color": "rgb(242, 238, 232)"
+   },
+   "store.2.badge": {
+    "rect": [
+     1040,
+     487.5,
+     140,
+     41.7
+    ],
+    "color": "rgb(242, 238, 232)"
+   }
+  },
+  "412x900": {
+   "title": {
+    "rect": [
+     16,
+     72,
+     380,
+     30
+    ],
+    "text": "Get the zap.stream app",
+    "font": "\"Bricolage Grotesque\" 24px/30px 800 -0.36px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "subtitle": {
+    "rect": [
+     16,
+     106,
+     380,
+     48
+    ],
+    "text": "Watch and go live from your phone. Scan a code or tap a badge.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "store.0": {
+    "rect": [
+     16,
+     178,
+     380,
+     371.5
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "store.0.plate": {
+    "rect": [
+     70,
+     199,
+     272,
+     272
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(255, 255, 255)",
+    "radius": "12px"
+   },
+   "store.0.qr": {
+    "rect": [
+     78,
+     207,
+     256,
+     256
+    ],
+    "color": "rgb(242, 238, 232)"
+   },
+   "store.0.badge": {
+    "rect": [
+     136,
+     487,
+     140,
+     41.5
+    ],
+    "color": "rgb(242, 238, 232)"
+   },
+   "store.1": {
+    "rect": [
+     16,
+     569.5,
+     380,
+     376.8
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "store.1.plate": {
+    "rect": [
+     70,
+     590.5,
+     272,
+     272
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(255, 255, 255)",
+    "radius": "12px"
+   },
+   "store.1.qr": {
+    "rect": [
+     78,
+     598.5,
+     256,
+     256
+    ],
+    "color": "rgb(242, 238, 232)"
+   },
+   "store.1.badge": {
+    "rect": [
+     136,
+     878.5,
+     140,
+     46.8
+    ],
+    "color": "rgb(242, 238, 232)"
+   },
+   "store.2": {
+    "rect": [
+     16,
+     966.3,
+     380,
+     371.7
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "store.2.plate": {
+    "rect": [
+     70,
+     987.3,
+     272,
+     272
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(255, 255, 255)",
+    "radius": "12px"
+   },
+   "store.2.qr": {
+    "rect": [
+     78,
+     995.3,
+     256,
+     256
+    ],
+    "color": "rgb(242, 238, 232)"
+   },
+   "store.2.badge": {
+    "rect": [
+     136,
+     1275.3,
+     140,
+     41.7
+    ],
+    "color": "rgb(242, 238, 232)"
+   }
+  },
+  "390x844": {
+   "title": {
+    "rect": [
+     16,
+     72,
+     358,
+     30
+    ],
+    "text": "Get the zap.stream app",
+    "font": "\"Bricolage Grotesque\" 24px/30px 800 -0.36px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "subtitle": {
+    "rect": [
+     16,
+     106,
+     358,
+     48
+    ],
+    "text": "Watch and go live from your phone. Scan a code or tap a badge.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "store.0": {
+    "rect": [
+     16,
+     178,
+     358,
+     371.5
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "store.0.plate": {
+    "rect": [
+     59,
+     199,
+     272,
+     272
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(255, 255, 255)",
+    "radius": "12px"
+   },
+   "store.0.qr": {
+    "rect": [
+     67,
+     207,
+     256,
+     256
+    ],
+    "color": "rgb(242, 238, 232)"
+   },
+   "store.0.badge": {
+    "rect": [
+     125,
+     487,
+     140,
+     41.5
+    ],
+    "color": "rgb(242, 238, 232)"
+   },
+   "store.1": {
+    "rect": [
+     16,
+     569.5,
+     358,
+     376.8
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "store.1.plate": {
+    "rect": [
+     59,
+     590.5,
+     272,
+     272
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(255, 255, 255)",
+    "radius": "12px"
+   },
+   "store.1.qr": {
+    "rect": [
+     67,
+     598.5,
+     256,
+     256
+    ],
+    "color": "rgb(242, 238, 232)"
+   },
+   "store.1.badge": {
+    "rect": [
+     125,
+     878.5,
+     140,
+     46.8
+    ],
+    "color": "rgb(242, 238, 232)"
+   },
+   "store.2": {
+    "rect": [
+     16,
+     966.3,
+     358,
+     371.7
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "store.2.plate": {
+    "rect": [
+     59,
+     987.3,
+     272,
+     272
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(255, 255, 255)",
+    "radius": "12px"
+   },
+   "store.2.qr": {
+    "rect": [
+     67,
+     995.3,
+     256,
+     256
+    ],
+    "color": "rgb(242, 238, 232)"
+   },
+   "store.2.badge": {
+    "rect": [
+     125,
+     1275.3,
+     140,
+     41.7
+    ],
+    "color": "rgb(242, 238, 232)"
+   }
+  }
+ }
+}

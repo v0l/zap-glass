@@ -1,4 +1,6 @@
 import { chromium, type Page } from "playwright-core";
+import { BOX, type Box } from "./site-box";
+import { measurePages } from "./site-page-measure";
 
 const out = process.argv[2];
 const url = process.argv[3] ?? "https://zap.stream/";
@@ -11,28 +13,18 @@ const sizes = [
 
 if (!out) throw new Error("usage: bun site-measure.ts <out dir> [url]");
 
-type Box = { rect: number[]; text?: string; font?: string; color?: string; bg?: string; radius?: string; border?: string };
+if (process.argv[3] === "--pages") {
+  const links = Object.fromEntries(process.argv.slice(4).filter(a => a.includes("=")).map(a => a.split("=")));
+  await measurePages(out, process.argv.slice(4).filter(a => !a.includes("=")), links);
+  process.exit(0);
+}
 
 async function frame(page: Page): Promise<Record<string, Box>> {
   return page.evaluate(() => {
     const found: Record<string, Box> = {};
-    const r1 = (v: number) => Math.round(v * 10) / 10;
     const add = (name: string, el: Element | null | undefined) => {
-      if (!el) return;
-      const r = el.getBoundingClientRect();
-      const s = getComputedStyle(el);
-      if (s.display === "none" || r.width === 0 || r.height === 0) return;
-      const text = (el as HTMLElement).innerText?.trim();
-      const widths = ["Top", "Right", "Bottom", "Left"].map(k => parseFloat((s as any)[`border${k}Width`]));
-      found[name] = {
-        rect: [r1(r.x), r1(r.y + scrollY), r1(r.width), r1(r.height)],
-        text: text || undefined,
-        font: text ? `${s.fontFamily.split(",")[0]} ${s.fontSize}/${s.lineHeight} ${s.fontWeight} ${s.letterSpacing}` : undefined,
-        color: s.color,
-        bg: s.backgroundColor === "rgba(0, 0, 0, 0)" ? undefined : s.backgroundColor,
-        radius: s.borderRadius === "0px" ? undefined : s.borderRadius,
-        border: widths.every(w => w === 0) ? undefined : `${widths.join(",")} ${s.borderBottomColor}`,
-      };
+      const box = (window as any).siteBox(el);
+      if (box) found[name] = box;
     };
     const one = (q: string, root: ParentNode = document) => root.querySelector(q);
     const all = (q: string, root: ParentNode = document) => [...root.querySelectorAll(q)];
@@ -205,6 +197,7 @@ function wanted(events: any[]): any[] {
 
 const browser = await chromium.launch({ args: ["--font-render-hinting=none"] });
 const page = await browser.newPage({ viewport: { width: sizes[0][0], height: sizes[0][1] } });
+await page.addInitScript(BOX);
 const events = new Map<string, any>();
 const sockets = new Set<string>();
 page.on("websocket", ws => sockets.add(ws.url()));

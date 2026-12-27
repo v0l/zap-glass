@@ -1,0 +1,522 @@
+{
+ "url": "https://zap.stream/",
+ "now": 1798387912,
+ "sizes": {
+  "1280x800": {
+   "dialog": {
+    "rect": [
+     420,
+     231.8,
+     440,
+     336.4
+    ],
+    "text": "Set up your profile\n\nThis is how viewers will see you. You can change it later.\n\nDisplay name\nContinue",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(32, 29, 38)"
+   },
+   "dialog.close": {
+    "rect": [
+     813,
+     248.8,
+     30,
+     30
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "3.35544e+07px"
+   },
+   "dialog.title": {
+    "rect": [
+     445,
+     308.8,
+     390,
+     29.9
+    ],
+    "text": "Set up your profile",
+    "font": "\"Bricolage Grotesque\" 26px/29.9px 700 -0.39px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "dialog.text": {
+    "rect": [
+     445,
+     344.7,
+     390,
+     22.5
+    ],
+    "text": "This is how viewers will see you. You can change it later.",
+    "font": "\"Instrument Sans\" 15px/22.5px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "dialog.label": {
+    "rect": [
+     557,
+     402.2,
+     278,
+     20
+    ],
+    "text": "Display name",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "dialog.input": {
+    "rect": [
+     557,
+     428.2,
+     278,
+     40
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "dialog.button": {
+    "rect": [
+     445,
+     503.2,
+     390,
+     40
+    ],
+    "text": "Continue",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   },
+   "dialog.step.0": {
+    "rect": [
+     493,
+     272.8,
+     96.7,
+     4
+    ],
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   },
+   "dialog.step.1": {
+    "rect": [
+     595.7,
+     272.8,
+     96.7,
+     4
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(44, 41, 51)",
+    "radius": "3.35544e+07px"
+   },
+   "dialog.step.2": {
+    "rect": [
+     698.3,
+     272.8,
+     96.7,
+     4
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(44, 41, 51)",
+    "radius": "3.35544e+07px"
+   },
+   "dialog.picture": {
+    "rect": [
+     445,
+     387.2,
+     96,
+     96
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "3.35544e+07px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   }
+  },
+  "1920x1080": {
+   "dialog": {
+    "rect": [
+     740,
+     371.8,
+     440,
+     336.4
+    ],
+    "text": "Set up your profile\n\nThis is how viewers will see you. You can change it later.\n\nDisplay name\nContinue",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(32, 29, 38)"
+   },
+   "dialog.close": {
+    "rect": [
+     1133,
+     388.8,
+     30,
+     30
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "3.35544e+07px"
+   },
+   "dialog.title": {
+    "rect": [
+     765,
+     448.8,
+     390,
+     29.9
+    ],
+    "text": "Set up your profile",
+    "font": "\"Bricolage Grotesque\" 26px/29.9px 700 -0.39px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "dialog.text": {
+    "rect": [
+     765,
+     484.7,
+     390,
+     22.5
+    ],
+    "text": "This is how viewers will see you. You can change it later.",
+    "font": "\"Instrument Sans\" 15px/22.5px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "dialog.label": {
+    "rect": [
+     877,
+     542.2,
+     278,
+     20
+    ],
+    "text": "Display name",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "dialog.input": {
+    "rect": [
+     877,
+     568.2,
+     278,
+     40
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "dialog.button": {
+    "rect": [
+     765,
+     643.2,
+     390,
+     40
+    ],
+    "text": "Continue",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   },
+   "dialog.step.0": {
+    "rect": [
+     813,
+     412.8,
+     96.7,
+     4
+    ],
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   },
+   "dialog.step.1": {
+    "rect": [
+     915.7,
+     412.8,
+     96.7,
+     4
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(44, 41, 51)",
+    "radius": "3.35544e+07px"
+   },
+   "dialog.step.2": {
+    "rect": [
+     1018.3,
+     412.8,
+     96.7,
+     4
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(44, 41, 51)",
+    "radius": "3.35544e+07px"
+   },
+   "dialog.picture": {
+    "rect": [
+     765,
+     527.2,
+     96,
+     96
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "3.35544e+07px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   }
+  },
+  "412x900": {
+   "dialog": {
+    "rect": [
+     0,
+     541.1,
+     412,
+     358.9
+    ],
+    "text": "Set up your profile\n\nThis is how viewers will see you. You can change it later.\n\nDisplay name\nContinue",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px 16px 0px 0px",
+    "border": "1,1,1,1 rgb(32, 29, 38)"
+   },
+   "dialog.close": {
+    "rect": [
+     365,
+     558.1,
+     30,
+     30
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "3.35544e+07px"
+   },
+   "dialog.title": {
+    "rect": [
+     25,
+     618.1,
+     362,
+     29.9
+    ],
+    "text": "Set up your profile",
+    "font": "\"Bricolage Grotesque\" 26px/29.9px 700 -0.39px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "dialog.text": {
+    "rect": [
+     25,
+     654,
+     362,
+     45
+    ],
+    "text": "This is how viewers will see you. You can change it later.",
+    "font": "\"Instrument Sans\" 15px/22.5px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "dialog.label": {
+    "rect": [
+     137,
+     734,
+     250,
+     20
+    ],
+    "text": "Display name",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "dialog.input": {
+    "rect": [
+     137,
+     760,
+     250,
+     40
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "dialog.button": {
+    "rect": [
+     25,
+     835,
+     362,
+     40
+    ],
+    "text": "Continue",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   },
+   "dialog.step.0": {
+    "rect": [
+     73,
+     582.1,
+     87.3,
+     4
+    ],
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   },
+   "dialog.step.1": {
+    "rect": [
+     166.3,
+     582.1,
+     87.3,
+     4
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(44, 41, 51)",
+    "radius": "3.35544e+07px"
+   },
+   "dialog.step.2": {
+    "rect": [
+     259.7,
+     582.1,
+     87.3,
+     4
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(44, 41, 51)",
+    "radius": "3.35544e+07px"
+   },
+   "dialog.picture": {
+    "rect": [
+     25,
+     719,
+     96,
+     96
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "3.35544e+07px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   }
+  },
+  "390x844": {
+   "dialog": {
+    "rect": [
+     0,
+     485.1,
+     390,
+     358.9
+    ],
+    "text": "Set up your profile\n\nThis is how viewers will see you. You can change it later.\n\nDisplay name\nContinue",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px 16px 0px 0px",
+    "border": "1,1,1,1 rgb(32, 29, 38)"
+   },
+   "dialog.close": {
+    "rect": [
+     343,
+     502.1,
+     30,
+     30
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "3.35544e+07px"
+   },
+   "dialog.title": {
+    "rect": [
+     25,
+     562.1,
+     340,
+     29.9
+    ],
+    "text": "Set up your profile",
+    "font": "\"Bricolage Grotesque\" 26px/29.9px 700 -0.39px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "dialog.text": {
+    "rect": [
+     25,
+     598,
+     340,
+     45
+    ],
+    "text": "This is how viewers will see you. You can change it later.",
+    "font": "\"Instrument Sans\" 15px/22.5px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "dialog.label": {
+    "rect": [
+     137,
+     678,
+     228,
+     20
+    ],
+    "text": "Display name",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "dialog.input": {
+    "rect": [
+     137,
+     704,
+     228,
+     40
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "dialog.button": {
+    "rect": [
+     25,
+     779,
+     340,
+     40
+    ],
+    "text": "Continue",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   },
+   "dialog.step.0": {
+    "rect": [
+     73,
+     526.1,
+     80,
+     4
+    ],
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   },
+   "dialog.step.1": {
+    "rect": [
+     159,
+     526.1,
+     80,
+     4
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(44, 41, 51)",
+    "radius": "3.35544e+07px"
+   },
+   "dialog.step.2": {
+    "rect": [
+     245,
+     526.1,
+     80,
+     4
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(44, 41, 51)",
+    "radius": "3.35544e+07px"
+   },
+   "dialog.picture": {
+    "rect": [
+     25,
+     663,
+     96,
+     96
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "3.35544e+07px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   }
+  }
+ }
+}

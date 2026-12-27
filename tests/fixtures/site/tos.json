@@ -1,0 +1,806 @@
+{
+ "url": "https://zap.stream/tos",
+ "now": 1798387554,
+ "sizes": {
+  "1280x800": {
+   "body": {
+    "rect": [
+     360.4,
+     56,
+     767.2,
+     881.1
+    ],
+    "text": "Terms of Service\nApplies to zap.stream provided streaming providers\n\nEffective Date: 2023-07-06\n\nWelcome to zap.stream! By using our streaming service, you agree to the following Terms of Service (\"Terms\"). Please read them carefully.\n\nUser Accounts: You are responsible for maintaining the security of your account and any activities that occur under it.\nUser Conduct: You agree not to violate any laws, infringe upon others' rights, or engage in fraudulent or harmful activities while using our service.\nProhibited Content: You may not stream or upload copyrighted content unless you have obtained the necessary rights or permissions.\nTermination: We reserve the right to suspend or terminate your access to the service if you violate these Terms.\nDisclaimer: The zap.stream service is provided \"as is\" without any warranties.\nLimitation of Liability: We shall not be liable for any damages arising from your use of the service.\nGoverning Law: These Terms shall be governed by and construed in accordance with the applicable local laws, regulations, and jurisdiction where the service is accessed and used.\nModifications: We may update these Terms from time to time, and your continued use of the service constitutes acceptance of the modified Terms.\nEntire Agreement: These Terms constitute the entire agreement between you and zap.stream.\n\nIf you have any questions or concerns, please contact us at info@zap.stream.\n\nBy using zap.stream, you agree to abide by these Terms of Service.\n\nEnjoy your streaming experience!",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "h1": {
+    "rect": [
+     376.4,
+     80,
+     735.2,
+     35.2
+    ],
+    "text": "Terms of Service",
+    "font": "\"Bricolage Grotesque\" 32px/35.2px 800 -0.48px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "h2": {
+    "rect": [
+     376.4,
+     139.2,
+     735.2,
+     29.9
+    ],
+    "text": "Applies to zap.stream provided streaming providers",
+    "font": "\"Bricolage Grotesque\" 26px/29.9px 700 -0.39px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "p.0": {
+    "rect": [
+     376.4,
+     193.1,
+     735.2,
+     24
+    ],
+    "text": "Effective Date: 2023-07-06",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "p.1": {
+    "rect": [
+     376.4,
+     241.1,
+     735.2,
+     48
+    ],
+    "text": "Welcome to zap.stream! By using our streaming service, you agree to the following Terms of Service (\"Terms\"). Please read them carefully.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "p.2": {
+    "rect": [
+     376.4,
+     793.1,
+     735.2,
+     24
+    ],
+    "text": "If you have any questions or concerns, please contact us at info@zap.stream.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "p.3": {
+    "rect": [
+     376.4,
+     841.1,
+     735.2,
+     24
+    ],
+    "text": "By using zap.stream, you agree to abide by these Terms of Service.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "p.4": {
+    "rect": [
+     376.4,
+     889.1,
+     735.2,
+     24
+    ],
+    "text": "Enjoy your streaming experience!",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.0": {
+    "rect": [
+     400.4,
+     313.1,
+     711.2,
+     48
+    ],
+    "text": "User Accounts: You are responsible for maintaining the security of your account and any activities that occur under it.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.1": {
+    "rect": [
+     400.4,
+     373.1,
+     711.2,
+     48
+    ],
+    "text": "User Conduct: You agree not to violate any laws, infringe upon others' rights, or engage in fraudulent or harmful activities while using our service.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.2": {
+    "rect": [
+     400.4,
+     433.1,
+     711.2,
+     48
+    ],
+    "text": "Prohibited Content: You may not stream or upload copyrighted content unless you have obtained the necessary rights or permissions.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.3": {
+    "rect": [
+     400.4,
+     493.1,
+     711.2,
+     48
+    ],
+    "text": "Termination: We reserve the right to suspend or terminate your access to the service if you violate these Terms.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.4": {
+    "rect": [
+     400.4,
+     553.1,
+     711.2,
+     24
+    ],
+    "text": "Disclaimer: The zap.stream service is provided \"as is\" without any warranties.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.5": {
+    "rect": [
+     400.4,
+     589.1,
+     711.2,
+     24
+    ],
+    "text": "Limitation of Liability: We shall not be liable for any damages arising from your use of the service.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.6": {
+    "rect": [
+     400.4,
+     625.1,
+     711.2,
+     48
+    ],
+    "text": "Governing Law: These Terms shall be governed by and construed in accordance with the applicable local laws, regulations, and jurisdiction where the service is accessed and used.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.7": {
+    "rect": [
+     400.4,
+     685.1,
+     711.2,
+     48
+    ],
+    "text": "Modifications: We may update these Terms from time to time, and your continued use of the service constitutes acceptance of the modified Terms.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.8": {
+    "rect": [
+     400.4,
+     745.1,
+     711.2,
+     24
+    ],
+    "text": "Entire Agreement: These Terms constitute the entire agreement between you and zap.stream.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "link": {
+    "rect": [
+     803.9,
+     795.1,
+     121.2,
+     20
+    ],
+    "text": "info@zap.stream",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(255, 176, 0)"
+   }
+  },
+  "1920x1080": {
+   "body": {
+    "rect": [
+     680.4,
+     56,
+     767.2,
+     881.1
+    ],
+    "text": "Terms of Service\nApplies to zap.stream provided streaming providers\n\nEffective Date: 2023-07-06\n\nWelcome to zap.stream! By using our streaming service, you agree to the following Terms of Service (\"Terms\"). Please read them carefully.\n\nUser Accounts: You are responsible for maintaining the security of your account and any activities that occur under it.\nUser Conduct: You agree not to violate any laws, infringe upon others' rights, or engage in fraudulent or harmful activities while using our service.\nProhibited Content: You may not stream or upload copyrighted content unless you have obtained the necessary rights or permissions.\nTermination: We reserve the right to suspend or terminate your access to the service if you violate these Terms.\nDisclaimer: The zap.stream service is provided \"as is\" without any warranties.\nLimitation of Liability: We shall not be liable for any damages arising from your use of the service.\nGoverning Law: These Terms shall be governed by and construed in accordance with the applicable local laws, regulations, and jurisdiction where the service is accessed and used.\nModifications: We may update these Terms from time to time, and your continued use of the service constitutes acceptance of the modified Terms.\nEntire Agreement: These Terms constitute the entire agreement between you and zap.stream.\n\nIf you have any questions or concerns, please contact us at info@zap.stream.\n\nBy using zap.stream, you agree to abide by these Terms of Service.\n\nEnjoy your streaming experience!",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "h1": {
+    "rect": [
+     696.4,
+     80,
+     735.2,
+     35.2
+    ],
+    "text": "Terms of Service",
+    "font": "\"Bricolage Grotesque\" 32px/35.2px 800 -0.48px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "h2": {
+    "rect": [
+     696.4,
+     139.2,
+     735.2,
+     29.9
+    ],
+    "text": "Applies to zap.stream provided streaming providers",
+    "font": "\"Bricolage Grotesque\" 26px/29.9px 700 -0.39px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "p.0": {
+    "rect": [
+     696.4,
+     193.1,
+     735.2,
+     24
+    ],
+    "text": "Effective Date: 2023-07-06",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "p.1": {
+    "rect": [
+     696.4,
+     241.1,
+     735.2,
+     48
+    ],
+    "text": "Welcome to zap.stream! By using our streaming service, you agree to the following Terms of Service (\"Terms\"). Please read them carefully.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "p.2": {
+    "rect": [
+     696.4,
+     793.1,
+     735.2,
+     24
+    ],
+    "text": "If you have any questions or concerns, please contact us at info@zap.stream.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "p.3": {
+    "rect": [
+     696.4,
+     841.1,
+     735.2,
+     24
+    ],
+    "text": "By using zap.stream, you agree to abide by these Terms of Service.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "p.4": {
+    "rect": [
+     696.4,
+     889.1,
+     735.2,
+     24
+    ],
+    "text": "Enjoy your streaming experience!",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.0": {
+    "rect": [
+     720.4,
+     313.1,
+     711.2,
+     48
+    ],
+    "text": "User Accounts: You are responsible for maintaining the security of your account and any activities that occur under it.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.1": {
+    "rect": [
+     720.4,
+     373.1,
+     711.2,
+     48
+    ],
+    "text": "User Conduct: You agree not to violate any laws, infringe upon others' rights, or engage in fraudulent or harmful activities while using our service.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.2": {
+    "rect": [
+     720.4,
+     433.1,
+     711.2,
+     48
+    ],
+    "text": "Prohibited Content: You may not stream or upload copyrighted content unless you have obtained the necessary rights or permissions.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.3": {
+    "rect": [
+     720.4,
+     493.1,
+     711.2,
+     48
+    ],
+    "text": "Termination: We reserve the right to suspend or terminate your access to the service if you violate these Terms.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.4": {
+    "rect": [
+     720.4,
+     553.1,
+     711.2,
+     24
+    ],
+    "text": "Disclaimer: The zap.stream service is provided \"as is\" without any warranties.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.5": {
+    "rect": [
+     720.4,
+     589.1,
+     711.2,
+     24
+    ],
+    "text": "Limitation of Liability: We shall not be liable for any damages arising from your use of the service.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.6": {
+    "rect": [
+     720.4,
+     625.1,
+     711.2,
+     48
+    ],
+    "text": "Governing Law: These Terms shall be governed by and construed in accordance with the applicable local laws, regulations, and jurisdiction where the service is accessed and used.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.7": {
+    "rect": [
+     720.4,
+     685.1,
+     711.2,
+     48
+    ],
+    "text": "Modifications: We may update these Terms from time to time, and your continued use of the service constitutes acceptance of the modified Terms.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.8": {
+    "rect": [
+     720.4,
+     745.1,
+     711.2,
+     24
+    ],
+    "text": "Entire Agreement: These Terms constitute the entire agreement between you and zap.stream.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "link": {
+    "rect": [
+     1123.9,
+     795.1,
+     121.2,
+     20
+    ],
+    "text": "info@zap.stream",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(255, 176, 0)"
+   }
+  },
+  "412x900": {
+   "body": {
+    "rect": [
+     0,
+     56,
+     412,
+     1295
+    ],
+    "text": "Terms of Service\nApplies to zap.stream provided streaming providers\n\nEffective Date: 2023-07-06\n\nWelcome to zap.stream! By using our streaming service, you agree to the following Terms of Service (\"Terms\"). Please read them carefully.\n\nUser Accounts: You are responsible for maintaining the security of your account and any activities that occur under it.\nUser Conduct: You agree not to violate any laws, infringe upon others' rights, or engage in fraudulent or harmful activities while using our service.\nProhibited Content: You may not stream or upload copyrighted content unless you have obtained the necessary rights or permissions.\nTermination: We reserve the right to suspend or terminate your access to the service if you violate these Terms.\nDisclaimer: The zap.stream service is provided \"as is\" without any warranties.\nLimitation of Liability: We shall not be liable for any damages arising from your use of the service.\nGoverning Law: These Terms shall be governed by and construed in accordance with the applicable local laws, regulations, and jurisdiction where the service is accessed and used.\nModifications: We may update these Terms from time to time, and your continued use of the service constitutes acceptance of the modified Terms.\nEntire Agreement: These Terms constitute the entire agreement between you and zap.stream.\n\nIf you have any questions or concerns, please contact us at info@zap.stream.\n\nBy using zap.stream, you agree to abide by these Terms of Service.\n\nEnjoy your streaming experience!",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "h1": {
+    "rect": [
+     16,
+     80,
+     380,
+     35.2
+    ],
+    "text": "Terms of Service",
+    "font": "\"Bricolage Grotesque\" 32px/35.2px 800 -0.48px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "h2": {
+    "rect": [
+     16,
+     139.2,
+     380,
+     59.8
+    ],
+    "text": "Applies to zap.stream provided streaming providers",
+    "font": "\"Bricolage Grotesque\" 26px/29.9px 700 -0.39px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "p.0": {
+    "rect": [
+     16,
+     223,
+     380,
+     24
+    ],
+    "text": "Effective Date: 2023-07-06",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "p.1": {
+    "rect": [
+     16,
+     271,
+     380,
+     72
+    ],
+    "text": "Welcome to zap.stream! By using our streaming service, you agree to the following Terms of Service (\"Terms\"). Please read them carefully.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "p.2": {
+    "rect": [
+     16,
+     1159,
+     380,
+     48
+    ],
+    "text": "If you have any questions or concerns, please contact us at info@zap.stream.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "p.3": {
+    "rect": [
+     16,
+     1231,
+     380,
+     48
+    ],
+    "text": "By using zap.stream, you agree to abide by these Terms of Service.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "p.4": {
+    "rect": [
+     16,
+     1303,
+     380,
+     24
+    ],
+    "text": "Enjoy your streaming experience!",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.0": {
+    "rect": [
+     40,
+     367,
+     356,
+     72
+    ],
+    "text": "User Accounts: You are responsible for maintaining the security of your account and any activities that occur under it.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.1": {
+    "rect": [
+     40,
+     451,
+     356,
+     96
+    ],
+    "text": "User Conduct: You agree not to violate any laws, infringe upon others' rights, or engage in fraudulent or harmful activities while using our service.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.2": {
+    "rect": [
+     40,
+     559,
+     356,
+     72
+    ],
+    "text": "Prohibited Content: You may not stream or upload copyrighted content unless you have obtained the necessary rights or permissions.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.3": {
+    "rect": [
+     40,
+     643,
+     356,
+     72
+    ],
+    "text": "Termination: We reserve the right to suspend or terminate your access to the service if you violate these Terms.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.4": {
+    "rect": [
+     40,
+     727,
+     356,
+     48
+    ],
+    "text": "Disclaimer: The zap.stream service is provided \"as is\" without any warranties.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.5": {
+    "rect": [
+     40,
+     787,
+     356,
+     72
+    ],
+    "text": "Limitation of Liability: We shall not be liable for any damages arising from your use of the service.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.6": {
+    "rect": [
+     40,
+     871,
+     356,
+     96
+    ],
+    "text": "Governing Law: These Terms shall be governed by and construed in accordance with the applicable local laws, regulations, and jurisdiction where the service is accessed and used.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.7": {
+    "rect": [
+     40,
+     979,
+     356,
+     96
+    ],
+    "text": "Modifications: We may update these Terms from time to time, and your continued use of the service constitutes acceptance of the modified Terms.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.8": {
+    "rect": [
+     40,
+     1087,
+     356,
+     48
+    ],
+    "text": "Entire Agreement: These Terms constitute the entire agreement between you and zap.stream.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "link": {
+    "rect": [
+     113.2,
+     1185,
+     121.2,
+     20
+    ],
+    "text": "info@zap.stream",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(255, 176, 0)"
+   }
+  },
+  "390x844": {
+   "body": {
+    "rect": [
+     0,
+     56,
+     390,
+     1372.9
+    ],
+    "text": "Terms of Service\nApplies to zap.stream provided streaming providers\n\nEffective Date: 2023-07-06\n\nWelcome to zap.stream! By using our streaming service, you agree to the following Terms of Service (\"Terms\"). Please read them carefully.\n\nUser Accounts: You are responsible for maintaining the security of your account and any activities that occur under it.\nUser Conduct: You agree not to violate any laws, infringe upon others' rights, or engage in fraudulent or harmful activities while using our service.\nProhibited Content: You may not stream or upload copyrighted content unless you have obtained the necessary rights or permissions.\nTermination: We reserve the right to suspend or terminate your access to the service if you violate these Terms.\nDisclaimer: The zap.stream service is provided \"as is\" without any warranties.\nLimitation of Liability: We shall not be liable for any damages arising from your use of the service.\nGoverning Law: These Terms shall be governed by and construed in accordance with the applicable local laws, regulations, and jurisdiction where the service is accessed and used.\nModifications: We may update these Terms from time to time, and your continued use of the service constitutes acceptance of the modified Terms.\nEntire Agreement: These Terms constitute the entire agreement between you and zap.stream.\n\nIf you have any questions or concerns, please contact us at info@zap.stream.\n\nBy using zap.stream, you agree to abide by these Terms of Service.\n\nEnjoy your streaming experience!",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "h1": {
+    "rect": [
+     16,
+     80,
+     358,
+     35.2
+    ],
+    "text": "Terms of Service",
+    "font": "\"Bricolage Grotesque\" 32px/35.2px 800 -0.48px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "h2": {
+    "rect": [
+     16,
+     139.2,
+     358,
+     89.7
+    ],
+    "text": "Applies to zap.stream provided streaming providers",
+    "font": "\"Bricolage Grotesque\" 26px/29.9px 700 -0.39px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "p.0": {
+    "rect": [
+     16,
+     252.9,
+     358,
+     24
+    ],
+    "text": "Effective Date: 2023-07-06",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "p.1": {
+    "rect": [
+     16,
+     300.9,
+     358,
+     72
+    ],
+    "text": "Welcome to zap.stream! By using our streaming service, you agree to the following Terms of Service (\"Terms\"). Please read them carefully.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "p.2": {
+    "rect": [
+     16,
+     1236.9,
+     358,
+     48
+    ],
+    "text": "If you have any questions or concerns, please contact us at info@zap.stream.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "p.3": {
+    "rect": [
+     16,
+     1308.9,
+     358,
+     48
+    ],
+    "text": "By using zap.stream, you agree to abide by these Terms of Service.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "p.4": {
+    "rect": [
+     16,
+     1380.9,
+     358,
+     24
+    ],
+    "text": "Enjoy your streaming experience!",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.0": {
+    "rect": [
+     40,
+     396.9,
+     334,
+     72
+    ],
+    "text": "User Accounts: You are responsible for maintaining the security of your account and any activities that occur under it.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.1": {
+    "rect": [
+     40,
+     480.9,
+     334,
+     96
+    ],
+    "text": "User Conduct: You agree not to violate any laws, infringe upon others' rights, or engage in fraudulent or harmful activities while using our service.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.2": {
+    "rect": [
+     40,
+     588.9,
+     334,
+     72
+    ],
+    "text": "Prohibited Content: You may not stream or upload copyrighted content unless you have obtained the necessary rights or permissions.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.3": {
+    "rect": [
+     40,
+     672.9,
+     334,
+     72
+    ],
+    "text": "Termination: We reserve the right to suspend or terminate your access to the service if you violate these Terms.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.4": {
+    "rect": [
+     40,
+     756.9,
+     334,
+     48
+    ],
+    "text": "Disclaimer: The zap.stream service is provided \"as is\" without any warranties.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.5": {
+    "rect": [
+     40,
+     816.9,
+     334,
+     72
+    ],
+    "text": "Limitation of Liability: We shall not be liable for any damages arising from your use of the service.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.6": {
+    "rect": [
+     40,
+     900.9,
+     334,
+     120
+    ],
+    "text": "Governing Law: These Terms shall be governed by and construed in accordance with the applicable local laws, regulations, and jurisdiction where the service is accessed and used.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.7": {
+    "rect": [
+     40,
+     1032.9,
+     334,
+     96
+    ],
+    "text": "Modifications: We may update these Terms from time to time, and your continued use of the service constitutes acceptance of the modified Terms.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.8": {
+    "rect": [
+     40,
+     1140.9,
+     334,
+     72
+    ],
+    "text": "Entire Agreement: These Terms constitute the entire agreement between you and zap.stream.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "link": {
+    "rect": [
+     113.2,
+     1262.9,
+     121.2,
+     20
+    ],
+    "text": "info@zap.stream",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(255, 176, 0)"
+   }
+  }
+ }
+}
