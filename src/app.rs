@@ -303,6 +303,15 @@ impl App {
     }
 
     pub fn set_safe_area(&mut self, insets_dp: [f32; 4]) {
+        if self.ui.safe != insets_dp {
+            tracing::info!(
+                left = insets_dp[0],
+                top = insets_dp[1],
+                right = insets_dp[2],
+                bottom = insets_dp[3],
+                "safe area"
+            );
+        }
         self.ui.safe = insets_dp;
     }
 

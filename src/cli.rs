@@ -347,6 +347,11 @@ pub enum PlayCommand {
         seconds: f64,
         #[arg(long, help = "Decode on the CPU even when hardware decode is planned")]
         software: bool,
+        #[arg(
+            long,
+            help = "Decode on the GPU, failing when no hardware decoder is offered"
+        )]
+        hardware: bool,
         #[arg(long, help = "Play audio into a null sink")]
         null_audio: bool,
         #[arg(long, value_name = "PX", help = "Pick the HLS variant of this height")]
