@@ -5,6 +5,7 @@ export type Spec = {
   parts?: Record<string, string>;
   groups?: Record<string, [string, Record<string, string>]>;
   neutral?: string[];
+  keepLive?: boolean;
 };
 
 const videoCard: [string, Record<string, string>] = [
@@ -129,6 +130,7 @@ export const PAGES: Record<string, Spec> = {
   shorts: { path: "/shorts", ...videoList },
   categories: {
     path: "/category",
+    keepLive: true,
     parts: { title: "main h1", grid: "main div.grid" },
     groups: {
       category: [

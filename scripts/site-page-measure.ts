@@ -31,11 +31,14 @@ function collect(v: any, into: Map<string, any>) {
   Object.values(v).forEach(x => collect(x, into));
 }
 
-function shownEvents(events: any[], body: string): any[] {
+const isLive = (e: any) => e.kind === 30311 && e.tags.some((t: string[]) => t[0] === "status" && t[1] === "live");
+
+function shownEvents(events: any[], body: string, keepLive = false): any[] {
   const text = (e: any) => [e.tags.find((t: string[]) => t[0] === "title")?.[1], e.content].filter(Boolean);
   const counts = new Map<number, number>();
   const kept = events.filter(e => {
     if (e.kind === 0 || !KEPT_KINDS.includes(e.kind)) return false;
+    if (keepLive && isLive(e)) return true;
     const shown = [1311, 9041, 9735].includes(e.kind) || text(e).some(s => body.includes(s.slice(0, 24)));
     if (!shown || (!UNCAPPED.includes(e.kind) && (counts.get(e.kind) ?? 0) >= PER_KIND)) return false;
     counts.set(e.kind, (counts.get(e.kind) ?? 0) + 1);
@@ -149,7 +152,7 @@ async function measurePage(browser: Browser, out: string, name: string, spec: Sp
   const now = Math.floor(Date.now() / 1000);
   await Bun.write(`${out}/${name}.json`, JSON.stringify({ url, now, viewer: who?.viewer, sizes }, null, 1) + "\n");
   const shown = !spec.neutral
-    ? shownEvents([...events.values()], texts.join("\n"))
+    ? shownEvents([...events.values()], texts.join("\n"), spec.keepLive)
     : name in VIDEO_KIND
       ? videoEvents(VIDEO_KIND[name], neutralised)
       : chatEvents(url, neutralised);
