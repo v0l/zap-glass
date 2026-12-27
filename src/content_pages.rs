@@ -4,7 +4,7 @@ use glass_bench::widgets::{Align, Query, Tree};
 
 use crate::artwork::{COVER, has_cover};
 use crate::browse::{TOP_STREAMERS, compact_sats};
-use crate::home;
+use crate::home::{self, Cards};
 use crate::model::{
     CATEGORIES, Category, FEED_WINDOW_SECS, Stream, category, category_live_count, coordinate,
     sort_streams,
@@ -61,6 +61,12 @@ impl Heading {
         }
         t.end();
     }
+}
+
+struct Results {
+    live: Vec<Stream>,
+    videos: bool,
+    ended: Vec<Stream>,
 }
 
 fn pinned() -> Inset {
@@ -166,7 +172,13 @@ impl Shell {
                 "Nobody is live here right now.",
             );
         } else {
-            home::cards(t, q, view, "category live", &sorted.live, 0, true, thumbs);
+            let list = Cards {
+                name: "category live",
+                items: &sorted.live,
+                start: 0,
+                zapped: true,
+            };
+            home::cards(t, q, view, list, thumbs);
         }
         t.end();
         if past.is_empty() {
@@ -176,16 +188,13 @@ impl Shell {
         t.col().part("page_section");
         t.text("section_title_text", "Past streams")
             .named("popular.title.2");
-        home::cards(
-            t,
-            q,
-            view,
-            "category past",
-            &past[..shown],
-            sorted.live.len(),
-            false,
-            thumbs,
-        );
+        let list = Cards {
+            name: "category past",
+            items: &past[..shown],
+            start: sorted.live.len(),
+            zapped: false,
+        };
+        home::cards(t, q, view, list, thumbs);
         if past.len() > shown {
             t.row().justify(Justify::Center);
             t.action_button("button_more", show_more(), "more", None, "Show more");
@@ -320,7 +329,12 @@ impl Shell {
             .cloned()
             .collect();
         let sorted = sort_streams(&held, view.now, FEED_WINDOW_SECS);
-        self.results(t, q, view, sorted.live, false, replays(sorted.ended), thumbs);
+        let found = Results {
+            live: sorted.live,
+            videos: false,
+            ended: replays(sorted.ended),
+        };
+        self.results(t, q, view, found, thumbs);
     }
 
     fn search_page(
@@ -357,20 +371,27 @@ impl Shell {
                 _ => {}
             }
         }
-        self.results(t, q, view, live, true, replays(ended), thumbs);
+        let found = Results {
+            live,
+            videos: true,
+            ended: replays(ended),
+        };
+        self.results(t, q, view, found, thumbs);
     }
 
-    #[allow(clippy::too_many_arguments)]
     fn results(
         &self,
         t: &mut Tree,
         q: &Query,
         view: &View,
-        live: Vec<Stream>,
-        with_videos: bool,
-        ended: Vec<Stream>,
+        found: Results,
         thumbs: &mut Vec<Thumb>,
     ) {
+        let Results {
+            live,
+            videos: with_videos,
+            ended,
+        } = found;
         let followed = view.following(&live);
         let others: Vec<Stream> = live
             .iter()
@@ -399,15 +420,24 @@ impl Shell {
             t.section_title(&format!("section.{section}"), text);
             section += 1;
         };
+        let cards = |t: &mut Tree, name, items: &[Stream], start, thumbs: &mut Vec<Thumb>| {
+            let list = Cards {
+                name,
+                items,
+                start,
+                zapped: false,
+            };
+            home::cards(t, q, view, list, thumbs);
+        };
         let mut at = 0;
         if followed.is_empty() {
             if !others.is_empty() {
-                home::cards(t, q, view, "results live", &others, at, false, thumbs);
+                cards(t, "results live", &others, at, thumbs);
                 at += others.len();
             }
         } else {
             heading(t, "Following");
-            home::cards(t, q, view, "results following", &followed, at, false, thumbs);
+            cards(t, "results following", &followed, at, thumbs);
             at += followed.len();
         }
         if !videos.is_empty() {
@@ -417,12 +447,12 @@ impl Shell {
         }
         if !followed.is_empty() && !others.is_empty() {
             heading(t, "Live");
-            home::cards(t, q, view, "results live", &others, at, false, thumbs);
+            cards(t, "results live", &others, at, thumbs);
             at += others.len();
         }
         if !ended.is_empty() {
             heading(t, "Ended");
-            home::cards(t, q, view, "results ended", &ended, at, false, thumbs);
+            cards(t, "results ended", &ended, at, thumbs);
         }
     }
 }

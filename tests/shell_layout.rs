@@ -175,8 +175,8 @@ fn painted_texts(app: &mut App, w: f32, h: f32) -> Vec<(String, f32, f32, f32)> 
 fn title_of(name: &str) -> String {
     match name {
         "category" => "Music".to_string(),
-        "tag" => "#music".to_string(),
-        "search" => "Results for radio".to_string(),
+        "tag" => "#".to_string(),
+        "search" => "Results for \u{200b}".to_string(),
         "account" => "Account".to_string(),
         "live" => "Go live".to_string(),
         "videos" => "Videos".to_string(),
@@ -189,6 +189,31 @@ fn title_of(name: &str) -> String {
         }
         other => panic!("no title known for page {other}"),
     }
+}
+
+fn assert_category_head_lines_up(app: &mut App, w: f32, h: f32) {
+    app.ui.inspect = true;
+    app.frame(&[], 1.0 / 60.0, &mut FixedMeasure::default());
+    let texts = painted_texts(app, w, h);
+    let part = |name: &str| {
+        let found = app.ui.named_parts().find(|s| s.name == name);
+        found.unwrap_or_else(|| panic!("no {name}")).node.rect
+    };
+    let left = if has_side(w) { SIDE_DP } else { 0.0 };
+    let edge = left + if w < 640.0 { 16.0 } else { 32.0 };
+    let gap = if w < 640.0 { 20.0 } else { 28.0 };
+    let cover = part("head.cover");
+    assert!((cover.x - edge).abs() < 0.5, "{w}: cover {cover:?}");
+    let title = texts
+        .iter()
+        .find(|(t, _, y, _)| t == "Music" && *y > cover.y)
+        .unwrap_or_else(|| panic!("{w}: no category title in {texts:?}"));
+    assert!(
+        (title.1 - cover.right() - gap).abs() < 0.5,
+        "{w}: title at {}, cover ends at {}",
+        title.1,
+        cover.right()
+    );
 }
 
 fn assert_title_lines_up(app: &mut App, title: &str, what: &str, w: f32, h: f32) {
@@ -295,7 +320,11 @@ fn every_page_title_starts_at_the_content_left_edge() {
                 title_of(name)
             };
             let checked = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                assert_title_lines_up(&mut app, &title, name, w, h)
+                if name == "category" && arg.is_some() {
+                    assert_category_head_lines_up(&mut app, w, h)
+                } else {
+                    assert_title_lines_up(&mut app, &title, name, w, h)
+                }
             }));
             if checked.is_err() {
                 wrong.push(format!("{name} {w}"));

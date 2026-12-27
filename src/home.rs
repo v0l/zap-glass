@@ -298,7 +298,13 @@ fn feed(
             t.section_title(&format!("section.{title}"), name);
             title += 1;
         }
-        cards(t, q, view, name, items, start, true, opens);
+        let list = Cards {
+            name,
+            items,
+            start,
+            zapped: true,
+        };
+        cards(t, q, view, list, opens);
         start += items.len();
     }
     if sections.is_empty() {
@@ -317,16 +323,20 @@ fn feed(
     popular(t, &live, title);
 }
 
-pub fn cards(
-    t: &mut Tree,
-    q: &Query,
-    view: &View,
-    name: &str,
-    items: &[Stream],
-    start: usize,
-    zapped_tags: bool,
-    opens: &mut Vec<Thumb>,
-) {
+pub struct Cards<'a> {
+    pub name: &'a str,
+    pub items: &'a [Stream],
+    pub start: usize,
+    pub zapped: bool,
+}
+
+pub fn cards(t: &mut Tree, q: &Query, view: &View, list: Cards, opens: &mut Vec<Thumb>) {
+    let Cards {
+        name,
+        items,
+        start,
+        zapped: zapped_tags,
+    } = list;
     let grid = screen::stream_grid(name);
     let window = q.tile_window(grid, items.len());
     t.tiles(grid, "cards", items.len(), CARD_MIN_DP, window);
