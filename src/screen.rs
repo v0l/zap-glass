@@ -524,7 +524,9 @@ impl Shell {
             .id(root())
             .align_self(Align::Stretch, Align::Stretch)
             .align(Align::Stretch);
-        if desk || !matches!(view.page, Page::Stream(_)) {
+        let watching = matches!(&view.page, Page::Stream(id)
+            if view.streams.iter().any(|s| &s.id == id));
+        if desk || !watching {
             home::header(t, view);
         }
         t.row().expand().align(Align::Stretch);

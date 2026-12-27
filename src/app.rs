@@ -883,6 +883,16 @@ impl App {
         p.fill(px, self.video_radius() * k, Color::new(0.0, 0.0, 0.0, 1.0));
     }
 
+    fn round_video(&self, p: &mut Painter) {
+        let radius = self.video_radius() * self.ui.scale.factor;
+        let area = self.node_px(stream_page::video_area());
+        if radius > 0.0 && area.w > 0.0 {
+            p.push_clip(self.clip_px(stream_page::video_area()));
+            preview::round_corners(p, area, radius, self.ui.look.theme.ink);
+            p.pop_clip();
+        }
+    }
+
     fn video_radius(&self) -> f32 {
         let theatre = self.watch.as_ref().is_some_and(|w| w.theatre);
         if theatre || !crate::home::has_side(self.view.size_dp.0) {
@@ -993,6 +1003,7 @@ impl App {
         p.push_clip(self.clip_px(stream_page::video_area()));
         self.paint_video(&mut p, r.as_deref_mut());
         p.pop_clip();
+        self.round_video(&mut p);
         self.ui.paint_ops();
         let split = self.ui.dialog_op.unwrap_or(self.ui.ops.len());
         self.replay(&mut p, r.as_deref_mut(), 0..split);

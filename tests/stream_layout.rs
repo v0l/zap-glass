@@ -120,6 +120,39 @@ fn the_controls_hide_over_a_playing_picture_and_return_with_the_pointer() {
 }
 
 #[test]
+fn a_missing_stream_keeps_the_way_home_at_every_size() {
+    use zap_glass::screen::logo;
+    for (w, h, _) in SIZES {
+        let mut app = app_at(w, h);
+        app.open(Page::Stream("gone".to_string()));
+        for _ in 0..3 {
+            app.frame(&[], 1.0 / 60.0, &mut FixedMeasure::default());
+        }
+        assert!(rect(&app, logo()).w > 0.0, "{w}");
+    }
+}
+
+#[test]
+fn the_video_corners_are_rounded_only_beside_the_chat() {
+    use glass_bench::Painter;
+    use zap_glass::preview::round_corners;
+    for (w, h, class) in SIZES {
+        let mut app = app_at(w, h);
+        app.show_canned(Canned::gradient(64, 36));
+        let painted = app.paint(w, h, None);
+        let mut corners = Painter::new(w, h);
+        let ink = app.ui.look.theme.ink;
+        round_corners(&mut corners, rect(&app, video_area()), 16.0, ink);
+        let drawn: Vec<String> = painted.items.iter().map(|i| format!("{i:?}")).collect();
+        let rounded = corners
+            .items
+            .iter()
+            .all(|i| drawn.contains(&format!("{i:?}")));
+        assert_eq!(rounded, class.side_nav(), "{w}");
+    }
+}
+
+#[test]
 fn the_size_class_decides_where_the_chat_goes() {
     for (w, h, class) in SIZES {
         let app = app_at(w, h);
