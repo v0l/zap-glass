@@ -1,6 +1,6 @@
 {
  "url": "https://zap.stream/t/bitcoin",
- "now": 1798386547,
+ "now": 1798414725,
  "sizes": {
   "1280x800": {
    "title": {
@@ -32,7 +32,7 @@
      322.7,
      266.7
     ],
-    "text": "5 watching\n⚡ Lightning Goats ⚡ Live Goat Feeder\nLightningGoats",
+    "text": "Live\nSOVEREIGN DECKS 24/7 — Autonomous Mixxx Radio\nsovereign_decks",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
@@ -43,7 +43,7 @@
      322.7,
      181.5
     ],
-    "text": "5 watching",
+    "text": "Live",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)",
     "bg": "rgb(22, 20, 27)",
@@ -53,10 +53,10 @@
     "rect": [
      250,
      166.4,
-     95.6,
+     53.8,
      23.5
     ],
-    "text": "5 watching",
+    "text": "Live",
     "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
     "color": "rgb(242, 238, 232)",
     "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
@@ -69,7 +69,7 @@
      322.7,
      47.5
     ],
-    "text": "⚡ Lightning Goats ⚡ Live Goat Feeder",
+    "text": "SOVEREIGN DECKS 24/7 — Autonomous Mixxx Radio",
     "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
     "color": "rgb(242, 238, 232)"
    },
@@ -80,18 +80,18 @@
      322.7,
      21.8
     ],
-    "text": "LightningGoats",
+    "text": "sovereign_decks",
     "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
-    "color": "rgb(154, 149, 163)"
+    "color": "rgb(242, 238, 232)"
    },
    "card.1": {
     "rect": [
      582.7,
      156.4,
      322.7,
-     266.8
+     243
     ],
-    "text": "Live\nSOVEREIGN DECKS 24/7 — Autonomous Mixxx Radio\nsovereign_decks",
+    "text": "2 watching\nNoderunners Radio\njukebox",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
@@ -102,7 +102,7 @@
      322.7,
      181.5
     ],
-    "text": "Live",
+    "text": "2 watching",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)",
     "bg": "rgb(22, 20, 27)",
@@ -112,10 +112,10 @@
     "rect": [
      592.7,
      166.4,
-     53.8,
+     95.3,
      23.5
     ],
-    "text": "Live",
+    "text": "2 watching",
     "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
     "color": "rgb(242, 238, 232)",
     "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
@@ -125,65 +125,6 @@
     "rect": [
      582.7,
      349.9,
-     322.7,
-     47.5
-    ],
-    "text": "SOVEREIGN DECKS 24/7 — Autonomous Mixxx Radio",
-    "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
-    "color": "rgb(242, 238, 232)"
-   },
-   "card.1.host": {
-    "rect": [
-     582.7,
-     401.4,
-     322.7,
-     21.8
-    ],
-    "text": "sovereign_decks",
-    "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
-    "color": "rgb(154, 149, 163)"
-   },
-   "card.2": {
-    "rect": [
-     925.3,
-     156.4,
-     322.7,
-     243
-    ],
-    "text": "1 watching\nNoderunners Radio\njukebox",
-    "font": "\"Instrument Sans\" 16px/24px 400 normal",
-    "color": "rgb(242, 238, 232)"
-   },
-   "card.2.thumb": {
-    "rect": [
-     925.3,
-     156.4,
-     322.7,
-     181.5
-    ],
-    "text": "1 watching",
-    "font": "\"Instrument Sans\" 16px/24px 400 normal",
-    "color": "rgb(242, 238, 232)",
-    "bg": "rgb(22, 20, 27)",
-    "radius": "12px"
-   },
-   "card.2.status": {
-    "rect": [
-     935.3,
-     166.4,
-     93.1,
-     23.5
-    ],
-    "text": "1 watching",
-    "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
-    "color": "rgb(242, 238, 232)",
-    "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
-    "radius": "6px"
-   },
-   "card.2.title": {
-    "rect": [
-     925.3,
-     349.9,
      174.5,
      23.8
     ],
@@ -191,16 +132,16 @@
     "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
     "color": "rgb(242, 238, 232)"
    },
-   "card.2.host": {
+   "card.1.host": {
     "rect": [
-     925.3,
+     582.7,
      377.6,
      174.5,
      21.8
     ],
     "text": "jukebox",
     "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
-    "color": "rgb(154, 149, 163)"
+    "color": "rgb(242, 238, 232)"
    }
   },
   "1920x1080": {
@@ -233,7 +174,7 @@
      283.2,
      244.5
     ],
-    "text": "5 watching\n⚡ Lightning Goats ⚡ Live Goat Feeder\nLightningGoats",
+    "text": "Live\nSOVEREIGN DECKS 24/7 — Autonomous Mixxx Radio\nsovereign_decks",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
@@ -244,7 +185,7 @@
      283.2,
      159.3
     ],
-    "text": "5 watching",
+    "text": "Live",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)",
     "bg": "rgb(22, 20, 27)",
@@ -254,10 +195,10 @@
     "rect": [
      250,
      166.4,
-     95.6,
+     53.8,
      23.5
     ],
-    "text": "5 watching",
+    "text": "Live",
     "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
     "color": "rgb(242, 238, 232)",
     "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
@@ -270,7 +211,7 @@
      283.2,
      47.5
     ],
-    "text": "⚡ Lightning Goats ⚡ Live Goat Feeder",
+    "text": "SOVEREIGN DECKS 24/7 — Autonomous Mixxx Radio",
     "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
     "color": "rgb(242, 238, 232)"
    },
@@ -281,18 +222,18 @@
      283.2,
      21.8
     ],
-    "text": "LightningGoats",
+    "text": "sovereign_decks",
     "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
-    "color": "rgb(154, 149, 163)"
+    "color": "rgb(242, 238, 232)"
    },
    "card.1": {
     "rect": [
      543.2,
      156.4,
      283.2,
-     244.5
+     220.8
     ],
-    "text": "Live\nSOVEREIGN DECKS 24/7 — Autonomous Mixxx Radio\nsovereign_decks",
+    "text": "2 watching\nNoderunners Radio\njukebox",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
@@ -303,7 +244,7 @@
      283.2,
      159.3
     ],
-    "text": "Live",
+    "text": "2 watching",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)",
     "bg": "rgb(22, 20, 27)",
@@ -313,10 +254,10 @@
     "rect": [
      553.2,
      166.4,
-     53.8,
+     95.3,
      23.5
     ],
-    "text": "Live",
+    "text": "2 watching",
     "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
     "color": "rgb(242, 238, 232)",
     "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
@@ -326,65 +267,6 @@
     "rect": [
      543.2,
      327.7,
-     283.2,
-     47.5
-    ],
-    "text": "SOVEREIGN DECKS 24/7 — Autonomous Mixxx Radio",
-    "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
-    "color": "rgb(242, 238, 232)"
-   },
-   "card.1.host": {
-    "rect": [
-     543.2,
-     379.2,
-     283.2,
-     21.8
-    ],
-    "text": "sovereign_decks",
-    "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
-    "color": "rgb(154, 149, 163)"
-   },
-   "card.2": {
-    "rect": [
-     846.4,
-     156.4,
-     283.2,
-     220.8
-    ],
-    "text": "1 watching\nNoderunners Radio\njukebox",
-    "font": "\"Instrument Sans\" 16px/24px 400 normal",
-    "color": "rgb(242, 238, 232)"
-   },
-   "card.2.thumb": {
-    "rect": [
-     846.4,
-     156.4,
-     283.2,
-     159.3
-    ],
-    "text": "1 watching",
-    "font": "\"Instrument Sans\" 16px/24px 400 normal",
-    "color": "rgb(242, 238, 232)",
-    "bg": "rgb(22, 20, 27)",
-    "radius": "12px"
-   },
-   "card.2.status": {
-    "rect": [
-     856.4,
-     166.4,
-     93.1,
-     23.5
-    ],
-    "text": "1 watching",
-    "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
-    "color": "rgb(242, 238, 232)",
-    "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
-    "radius": "6px"
-   },
-   "card.2.title": {
-    "rect": [
-     846.4,
-     327.7,
      174.5,
      23.8
     ],
@@ -392,16 +274,16 @@
     "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
     "color": "rgb(242, 238, 232)"
    },
-   "card.2.host": {
+   "card.1.host": {
     "rect": [
-     846.4,
+     543.2,
      355.4,
      174.5,
      21.8
     ],
     "text": "jukebox",
     "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
-    "color": "rgb(154, 149, 163)"
+    "color": "rgb(242, 238, 232)"
    }
   },
   "412x900": {
@@ -432,9 +314,9 @@
      16,
      126.8,
      380,
-     275.3
+     299
     ],
-    "text": "4 watching\n⚡ Lightning Goats ⚡ Live Goat Feeder\nLightningGoats",
+    "text": "Live\nSOVEREIGN DECKS 24/7 — Autonomous Mixxx Radio\nsovereign_decks",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
@@ -445,7 +327,7 @@
      380,
      213.8
     ],
-    "text": "4 watching",
+    "text": "Live",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)",
     "bg": "rgb(22, 20, 27)",
@@ -455,65 +337,6 @@
     "rect": [
      26,
      136.8,
-     96.1,
-     23.5
-    ],
-    "text": "4 watching",
-    "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
-    "color": "rgb(242, 238, 232)",
-    "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
-    "radius": "6px"
-   },
-   "card.0.title": {
-    "rect": [
-     16,
-     352.5,
-     326.7,
-     23.8
-    ],
-    "text": "⚡ Lightning Goats ⚡ Live Goat Feeder",
-    "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
-    "color": "rgb(242, 238, 232)"
-   },
-   "card.0.host": {
-    "rect": [
-     16,
-     380.3,
-     326.7,
-     21.8
-    ],
-    "text": "LightningGoats",
-    "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
-    "color": "rgb(154, 149, 163)"
-   },
-   "card.1": {
-    "rect": [
-     16,
-     430,
-     380,
-     299
-    ],
-    "text": "Live\nSOVEREIGN DECKS 24/7 — Autonomous Mixxx Radio\nsovereign_decks",
-    "font": "\"Instrument Sans\" 16px/24px 400 normal",
-    "color": "rgb(242, 238, 232)"
-   },
-   "card.1.thumb": {
-    "rect": [
-     16,
-     430,
-     380,
-     213.8
-    ],
-    "text": "Live",
-    "font": "\"Instrument Sans\" 16px/24px 400 normal",
-    "color": "rgb(242, 238, 232)",
-    "bg": "rgb(22, 20, 27)",
-    "radius": "12px"
-   },
-   "card.1.status": {
-    "rect": [
-     26,
-     440,
      53.8,
      23.5
     ],
@@ -523,10 +346,10 @@
     "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
     "radius": "6px"
    },
-   "card.1.title": {
+   "card.0.title": {
     "rect": [
      16,
-     655.8,
+     352.5,
      380,
      47.5
     ],
@@ -534,58 +357,58 @@
     "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
     "color": "rgb(242, 238, 232)"
    },
-   "card.1.host": {
+   "card.0.host": {
     "rect": [
      16,
-     707.3,
+     404,
      380,
      21.8
     ],
     "text": "sovereign_decks",
     "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
-    "color": "rgb(154, 149, 163)"
+    "color": "rgb(242, 238, 232)"
    },
-   "card.2": {
+   "card.1": {
     "rect": [
      16,
-     757,
+     453.8,
      380,
      275.3
     ],
-    "text": "1 watching\nNoderunners Radio\njukebox",
+    "text": "2 watching\nNoderunners Radio\njukebox",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
-   "card.2.thumb": {
+   "card.1.thumb": {
     "rect": [
      16,
-     757,
+     453.8,
      380,
      213.8
     ],
-    "text": "1 watching",
+    "text": "2 watching",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)",
     "bg": "rgb(22, 20, 27)",
     "radius": "12px"
    },
-   "card.2.status": {
+   "card.1.status": {
     "rect": [
      26,
-     767,
-     93.1,
+     463.8,
+     95.3,
      23.5
     ],
-    "text": "1 watching",
+    "text": "2 watching",
     "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
     "color": "rgb(242, 238, 232)",
     "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
     "radius": "6px"
    },
-   "card.2.title": {
+   "card.1.title": {
     "rect": [
      16,
-     982.8,
+     679.5,
      174.5,
      23.8
     ],
@@ -593,16 +416,16 @@
     "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
     "color": "rgb(242, 238, 232)"
    },
-   "card.2.host": {
+   "card.1.host": {
     "rect": [
      16,
-     1010.5,
+     707.3,
      174.5,
      21.8
     ],
     "text": "jukebox",
     "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
-    "color": "rgb(154, 149, 163)"
+    "color": "rgb(242, 238, 232)"
    }
   },
   "390x844": {
@@ -633,9 +456,9 @@
      16,
      126.8,
      358,
-     262.9
+     286.6
     ],
-    "text": "4 watching\n⚡ Lightning Goats ⚡ Live Goat Feeder\nLightningGoats",
+    "text": "Live\nSOVEREIGN DECKS 24/7 — Autonomous Mixxx Radio\nsovereign_decks",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
@@ -646,7 +469,7 @@
      358,
      201.4
     ],
-    "text": "4 watching",
+    "text": "Live",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)",
     "bg": "rgb(22, 20, 27)",
@@ -656,65 +479,6 @@
     "rect": [
      26,
      136.8,
-     96.1,
-     23.5
-    ],
-    "text": "4 watching",
-    "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
-    "color": "rgb(242, 238, 232)",
-    "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
-    "radius": "6px"
-   },
-   "card.0.title": {
-    "rect": [
-     16,
-     340.2,
-     326.7,
-     23.8
-    ],
-    "text": "⚡ Lightning Goats ⚡ Live Goat Feeder",
-    "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
-    "color": "rgb(242, 238, 232)"
-   },
-   "card.0.host": {
-    "rect": [
-     16,
-     367.9,
-     326.7,
-     21.8
-    ],
-    "text": "LightningGoats",
-    "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
-    "color": "rgb(154, 149, 163)"
-   },
-   "card.1": {
-    "rect": [
-     16,
-     417.7,
-     358,
-     286.6
-    ],
-    "text": "Live\nSOVEREIGN DECKS 24/7 — Autonomous Mixxx Radio\nsovereign_decks",
-    "font": "\"Instrument Sans\" 16px/24px 400 normal",
-    "color": "rgb(242, 238, 232)"
-   },
-   "card.1.thumb": {
-    "rect": [
-     16,
-     417.7,
-     358,
-     201.4
-    ],
-    "text": "Live",
-    "font": "\"Instrument Sans\" 16px/24px 400 normal",
-    "color": "rgb(242, 238, 232)",
-    "bg": "rgb(22, 20, 27)",
-    "radius": "12px"
-   },
-   "card.1.status": {
-    "rect": [
-     26,
-     427.7,
      53.8,
      23.5
     ],
@@ -724,10 +488,10 @@
     "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
     "radius": "6px"
    },
-   "card.1.title": {
+   "card.0.title": {
     "rect": [
      16,
-     631,
+     340.2,
      358,
      47.5
     ],
@@ -735,58 +499,58 @@
     "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
     "color": "rgb(242, 238, 232)"
    },
-   "card.1.host": {
+   "card.0.host": {
     "rect": [
      16,
-     682.5,
+     391.7,
      358,
      21.8
     ],
     "text": "sovereign_decks",
     "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
-    "color": "rgb(154, 149, 163)"
+    "color": "rgb(242, 238, 232)"
    },
-   "card.2": {
+   "card.1": {
     "rect": [
      16,
-     732.3,
+     441.4,
      358,
      262.9
     ],
-    "text": "1 watching\nNoderunners Radio\njukebox",
+    "text": "2 watching\nNoderunners Radio\njukebox",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
-   "card.2.thumb": {
+   "card.1.thumb": {
     "rect": [
      16,
-     732.3,
+     441.4,
      358,
      201.4
     ],
-    "text": "1 watching",
+    "text": "2 watching",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)",
     "bg": "rgb(22, 20, 27)",
     "radius": "12px"
    },
-   "card.2.status": {
+   "card.1.status": {
     "rect": [
      26,
-     742.3,
-     93.1,
+     451.4,
+     95.3,
      23.5
     ],
-    "text": "1 watching",
+    "text": "2 watching",
     "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
     "color": "rgb(242, 238, 232)",
     "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
     "radius": "6px"
    },
-   "card.2.title": {
+   "card.1.title": {
     "rect": [
      16,
-     945.7,
+     654.8,
      174.5,
      23.8
     ],
@@ -794,16 +558,16 @@
     "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
     "color": "rgb(242, 238, 232)"
    },
-   "card.2.host": {
+   "card.1.host": {
     "rect": [
      16,
-     973.4,
+     682.5,
      174.5,
      21.8
     ],
     "text": "jukebox",
     "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
-    "color": "rgb(154, 149, 163)"
+    "color": "rgb(242, 238, 232)"
    }
   }
  }

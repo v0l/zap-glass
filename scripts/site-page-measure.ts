@@ -33,12 +33,27 @@ function collect(v: any, into: Map<string, any>) {
 
 const isLive = (e: any) => e.kind === 30311 && e.tags.some((t: string[]) => t[0] === "status" && t[1] === "live");
 
-function shownEvents(events: any[], body: string, keepLive = false): any[] {
+function latest(events: any[]): any[] {
+  const held = new Map<string, any>();
+  for (const e of events) {
+    const replaceable = e.kind === 0 || (e.kind >= 30000 && e.kind < 40000);
+    const key = replaceable ? address(e) : e.id;
+    const old = held.get(key);
+    if (!old || old.created_at < e.created_at) held.set(key, e);
+  }
+  return [...held.values()];
+}
+
+const address = (e: any) => `${e.kind}:${e.pubkey}:${e.tags.find((t: string[]) => t[0] === "d")?.[1] ?? ""}`;
+
+function shownEvents(seen: any[], body: string, keepLive = false, keepZapped = false): any[] {
+  const events = latest(seen);
+  const zapped = new Set(events.filter(e => e.kind === 9735).map(e => e.tags.find((t: string[]) => t[0] === "a")?.[1]));
   const text = (e: any) => [e.tags.find((t: string[]) => t[0] === "title")?.[1], e.content].filter(Boolean);
   const counts = new Map<number, number>();
   const kept = events.filter(e => {
     if (e.kind === 0 || !KEPT_KINDS.includes(e.kind)) return false;
-    if (keepLive && isLive(e)) return true;
+    if ((keepLive && isLive(e)) || (keepZapped && e.kind === 30311 && zapped.has(address(e)))) return true;
     const shown = [1311, 9041, 9735].includes(e.kind) || text(e).some(s => body.includes(s.slice(0, 24)));
     if (!shown || (!UNCAPPED.includes(e.kind) && (counts.get(e.kind) ?? 0) >= PER_KIND)) return false;
     counts.set(e.kind, (counts.get(e.kind) ?? 0) + 1);
@@ -126,6 +141,8 @@ async function measurePage(browser: Browser, out: string, name: string, spec: Sp
         const add = (key: string, el: Element) => {
           const b = box(el);
           if (b) found[key] = b;
+          const link = key.endsWith(".host") ? el.querySelector("a") : null;
+          if (b && link) b.color = getComputedStyle(link).color;
         };
         for (const [key, q] of Object.entries(parts)) {
           const all = [...document.querySelectorAll(q)].slice(0, 20);
@@ -152,7 +169,7 @@ async function measurePage(browser: Browser, out: string, name: string, spec: Sp
   const now = Math.floor(Date.now() / 1000);
   await Bun.write(`${out}/${name}.json`, JSON.stringify({ url, now, viewer: who?.viewer, sizes }, null, 1) + "\n");
   const shown = !spec.neutral
-    ? shownEvents([...events.values()], texts.join("\n"), spec.keepLive)
+    ? shownEvents([...events.values()], texts.join("\n"), spec.keepLive, spec.keepZapped)
     : name in VIDEO_KIND
       ? videoEvents(VIDEO_KIND[name], neutralised)
       : chatEvents(url, neutralised);

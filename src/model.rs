@@ -58,6 +58,21 @@ pub const CATEGORIES: [Category; 7] = [
     },
 ];
 
+impl Category {
+    pub fn query_tags(&self) -> Vec<String> {
+        self.tags
+            .iter()
+            .map(|t| t.to_string())
+            .chain([format!("internal:{}", self.id)])
+            .collect()
+    }
+
+    pub fn holds(&self, s: &Stream) -> bool {
+        let tags = self.query_tags();
+        s.tags.iter().any(|t| tags.contains(t))
+    }
+}
+
 pub fn category(id: &str) -> Option<&'static Category> {
     let id = id.strip_prefix("internal:").unwrap_or(id);
     CATEGORIES.iter().find(|c| c.id == id)
@@ -325,7 +340,7 @@ pub fn pick_featured<'a>(live: &'a [Stream], zaps: &crate::browse::Zaps) -> Opti
 }
 
 pub fn category_live_count(live: &[Stream], c: &Category) -> (usize, u64) {
-    let in_cat: Vec<&Stream> = live.iter().filter(|s| s.has_any_tag(c.tags)).collect();
+    let in_cat: Vec<&Stream> = live.iter().filter(|s| c.holds(s)).collect();
     (
         in_cat.len(),
         in_cat.iter().map(|s| s.watching.unwrap_or(0)).sum(),

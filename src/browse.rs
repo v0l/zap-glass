@@ -7,6 +7,7 @@ pub const ZAP_WINDOW_SECS: u64 = 24 * 60 * 60;
 pub const VIDEO_KINDS: [u16; 2] = [21, 34235];
 pub const SHORT_KINDS: [u16; 2] = [22, 34236];
 pub const WEB_APP_VIDEO_LIMIT: usize = 100;
+pub const TOP_STREAMERS: usize = 6;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ZapRow {
@@ -26,13 +27,14 @@ impl ZapRow {
 pub struct Zaps {
     totals: BTreeMap<String, u64>,
     rows: BTreeMap<String, Vec<ZapRow>>,
+    received: BTreeMap<String, BTreeMap<String, u64>>,
 }
 
-fn target(e: &RawEvent) -> Option<String> {
+fn tagged<'a>(e: &'a RawEvent, name: &str) -> Option<&'a str> {
     e.tags
         .iter()
-        .find(|t| t.len() > 1 && t[0] == "a")
-        .map(|t| t[1].clone())
+        .find(|t| t.len() > 1 && t[0] == name)
+        .map(|t| t[1].as_str())
 }
 
 impl Zaps {
@@ -41,12 +43,24 @@ impl Zaps {
         let mut seen = BTreeSet::new();
         let mut zaps = Zaps::default();
         for e in receipts {
-            if e.created_at < since || !seen.insert(e.id.as_str()) {
+            if !seen.insert(e.id.as_str()) {
                 continue;
             }
-            let (Some(coordinate), Some(zap)) = (target(e), parse_zap(e)) else {
+            let (Some(coordinate), Some(zap)) = (tagged(e, "a"), parse_zap(e)) else {
                 continue;
             };
+            let coordinate = coordinate.to_string();
+            if let Some(receiver) = tagged(e, "p") {
+                *zaps
+                    .received
+                    .entry(coordinate.clone())
+                    .or_default()
+                    .entry(receiver.to_string())
+                    .or_default() += zap.amount_msat;
+            }
+            if e.created_at < since {
+                continue;
+            }
             *zaps.totals.entry(coordinate.clone()).or_default() += zap.amount_msat;
             zaps.rows.entry(coordinate).or_default().push(ZapRow {
                 sender: zap.sender,
@@ -71,6 +85,28 @@ impl Zaps {
 
     pub fn is_empty(&self) -> bool {
         self.totals.is_empty()
+    }
+
+    pub fn top_recipients<'a>(
+        &self,
+        coordinates: impl IntoIterator<Item = &'a str>,
+        count: usize,
+    ) -> Vec<(String, u64)> {
+        let mut totals: BTreeMap<&str, u64> = BTreeMap::new();
+        let coordinates: BTreeSet<&str> = coordinates.into_iter().collect();
+        for received in coordinates.iter().filter_map(|c| self.received.get(*c)) {
+            for (receiver, msat) in received {
+                *totals.entry(receiver).or_default() += msat;
+            }
+        }
+        let mut top: Vec<(String, u64)> = totals
+            .into_iter()
+            .map(|(k, msat)| (k.to_string(), msat / 1000))
+            .filter(|(_, sats)| *sats > 0)
+            .collect();
+        top.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
+        top.truncate(count);
+        top
     }
 }
 
@@ -218,7 +254,7 @@ pub fn follows_of(events: &[RawEvent], viewer: &str) -> BTreeSet<String> {
 pub fn compact_sats(n: u64) -> String {
     const UNITS: [(u64, &str); 3] = [(1_000, "K"), (1_000_000, "M"), (1_000_000_000, "G")];
     if n < 2_000 {
-        return n.to_string();
+        return crate::screen::grouped(n);
     }
     let mut index = if n < 1_000_000 {
         0
@@ -233,6 +269,27 @@ pub fn compact_sats(n: u64) -> String {
         scaled = (n as f64 / UNITS[index].0 as f64).round() as u64;
     }
     format!("{scaled}{}", UNITS[index].1)
+}
+
+pub fn time_ago(then: u64, now: u64) -> String {
+    const MINUTE: u64 = 60;
+    const HOUR: u64 = 60 * MINUTE;
+    const DAY: u64 = 24 * HOUR;
+    const UNITS: [(u64, &str); 5] = [
+        (30 * DAY, "mo"),
+        (7 * DAY, "w"),
+        (DAY, "d"),
+        (HOUR, "h"),
+        (MINUTE, "m"),
+    ];
+    let age = now.saturating_sub(then);
+    UNITS
+        .iter()
+        .find(|(size, _)| age > *size)
+        .map_or_else(
+            || format!("{age}s ago"),
+            |(size, unit)| format!("{}{unit} ago", age / size),
+        )
 }
 
 pub fn videos_from(events: &[RawEvent]) -> Vec<Video> {
@@ -290,7 +347,7 @@ mod tests {
 
     #[test]
     fn compact_sats_follows_the_web_app_short_format() {
-        assert_eq!(compact_sats(1999), "1999");
+        assert_eq!(compact_sats(1999), "1,999");
         assert_eq!(compact_sats(2000), "2K");
         assert_eq!(compact_sats(12_400), "12K");
         assert_eq!(compact_sats(999_600), "1M");

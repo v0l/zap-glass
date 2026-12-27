@@ -5,10 +5,11 @@ use glass_bench::widgets::{Align, Id, Metrics, Query, Responses, Space, Tree};
 use crate::account_screen::AccountScreen;
 use crate::artwork::{COVER, has_cover};
 use crate::browse::{Social, compact_sats};
+use crate::content_pages::{PAST_MORE, PAST_PAGE};
 use crate::home;
 use crate::model::{
     CATEGORIES, FEED_WINDOW_SECS, Sorted, Status, Stream, category, category_live_count,
-    coordinate, pick_featured, sort_streams,
+    pick_featured, sort_streams,
 };
 use glass_bench::ui::BadgeMark as Mark;
 use glass_bench::widgets::components::{CoverCard, Tag};
@@ -387,6 +388,21 @@ pub fn search_go() -> Id {
 pub fn list() -> Id {
     Id::new("list")
 }
+pub fn show_more() -> Id {
+    Id::new("show-more")
+}
+pub fn page_search() -> Id {
+    Id::new("page-search")
+}
+pub fn page_search_go() -> Id {
+    Id::new("page-search-go")
+}
+pub fn popular_scroll() -> Id {
+    Id::new("popular-scroll")
+}
+pub fn popular_avatar(i: usize) -> Id {
+    Id::new("popular-avatar").index(i as u32)
+}
 pub fn nav() -> Id {
     Id::new("nav")
 }
@@ -417,29 +433,12 @@ pub struct Pane<'a> {
     pub chat: Option<&'a crate::chat_screen::ChatScreen>,
 }
 
-pub struct Section<'a> {
-    heading: &'a str,
-    items: &'a [Stream],
-    start: usize,
-    loading: bool,
-}
-
-impl<'a> Section<'a> {
-    pub fn new(heading: &'a str, items: &'a [Stream], start: usize, loading: bool) -> Self {
-        Section {
-            heading,
-            items,
-            start,
-            loading,
-        }
-    }
-}
-
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Shell {
     pub page: Page,
     pub search_text: String,
     pub flyout: bool,
+    pub past: (String, usize),
 }
 
 impl Shell {
@@ -451,6 +450,7 @@ impl Shell {
             },
             page,
             flyout: false,
+            past: (String::new(), PAST_PAGE),
         }
     }
 
@@ -494,6 +494,17 @@ impl Shell {
         }
         if r.clicked(go_live()) {
             self.page = Page::Live;
+        }
+        if r.clicked(show_more())
+            && let Page::Category(id) = &self.page
+        {
+            self.past = (id.clone(), self.past_shown(id) + PAST_MORE);
+        }
+        if r.clicked(page_search_go()) || r.activated(page_search()) {
+            let text = q.field_text(page_search()).trim().to_string();
+            if !text.is_empty() {
+                self.page = Page::Search(text);
+            }
         }
         if r.clicked(search_go()) || r.activated(search_field()) {
             let text = q.field_text(search_field()).trim().to_string();
@@ -612,6 +623,11 @@ impl Shell {
             t.end();
             return;
         }
+        if matches!(view.page, Page::Category(_) | Page::Tag(_) | Page::Search(_)) {
+            self.content_page(t, q, view, thumbs);
+            t.end();
+            return;
+        }
         t.scroll(list()).expand();
         t.col()
             .pad(Space::Md)
@@ -621,9 +637,7 @@ impl Shell {
         self.relay_notice(t, view);
         match &view.page {
             Page::Home | Page::Streams | Page::CategoryIndex => {}
-            Page::Category(id) => self.category_detail(t, q, class, view, id, thumbs),
-            Page::Tag(tag) => self.tag_page(t, q, class, view, tag, thumbs),
-            Page::Search(term) => self.search_page(t, q, class, view, term, thumbs),
+            Page::Category(_) | Page::Tag(_) | Page::Search(_) => {}
             Page::Videos => self.videos_page(t, q, class, view, false, thumbs),
             Page::Shorts => self.videos_page(t, q, class, view, true, thumbs),
             Page::Account | Page::Live | Page::Stream(_) => {}
@@ -739,11 +753,11 @@ impl Shell {
                 name: &format!("category.{i}"),
                 cover: &cover,
                 picture: picture.as_deref(),
-                badge: Tag {
+                badge: Some(Tag {
                     part: if count > 0 { "tag" } else { "tag_none" },
                     icon: None,
                     text: if count > 0 { &badge } else { "" },
-                },
+                }),
                 title: c.name,
                 note: &note,
             });
@@ -754,174 +768,12 @@ impl Shell {
         t.end();
     }
 
-    fn category_detail(
-        &self,
-        t: &mut Tree,
-        q: &Query,
-        class: SizeClass,
-        view: &View,
-        id: &str,
-        thumbs: &mut Vec<Thumb>,
-    ) {
-        let Some(c) = category(id) else {
-            t.label("Category not found").dim();
-            return;
-        };
-        let sorted = view.sorted(FEED_WINDOW_SECS);
-        self.chips(t, Some(c.id));
-        let (live, watching) = category_live_count(&sorted.live, c);
-        t.label(c.name).text_size(34.0);
-        t.label(&format!("{live} live, {watching} watching")).dim();
-        for (name, items) in view.sections() {
-            self.section(
-                t,
-                q,
-                class,
-                view,
-                Section::new(name, &items, 0, view.loading),
-                thumbs,
-            );
+    pub(crate) fn past_shown(&self, id: &str) -> usize {
+        if self.past.0 == id {
+            self.past.1
+        } else {
+            PAST_PAGE
         }
-    }
-
-    fn tag_page(
-        &self,
-        t: &mut Tree,
-        q: &Query,
-        class: SizeClass,
-        view: &View,
-        tag: &str,
-        thumbs: &mut Vec<Thumb>,
-    ) {
-        t.label(&format!("#{tag}")).text_size(34.0);
-        for (name, items) in view.sections() {
-            self.section(
-                t,
-                q,
-                class,
-                view,
-                Section::new(name, &items, 0, view.loading),
-                thumbs,
-            );
-        }
-    }
-
-    fn relay_notice(&self, t: &mut Tree, view: &View) {
-        for (relay, cause) in &view.failures {
-            t.label(&format!("Could not load from {relay}: {cause}"))
-                .dim()
-                .wrap_lines(3);
-        }
-    }
-
-    fn search_page(
-        &self,
-        t: &mut Tree,
-        q: &Query,
-        class: SizeClass,
-        view: &View,
-        term: &str,
-        thumbs: &mut Vec<Thumb>,
-    ) {
-        t.label(&format!("Results for {term}")).text_size(28.0);
-        let mut at = 0;
-        for (name, items) in view.sections() {
-            if items.is_empty() {
-                continue;
-            }
-            at = self.section(
-                t,
-                q,
-                class,
-                view,
-                Section::new(name, &items, at, false),
-                thumbs,
-            );
-        }
-        if at == 0 {
-            t.label(if view.loading {
-                "Searching"
-            } else if view.unreachable {
-                "Could not load from any relay"
-            } else {
-                "Nothing found"
-            })
-            .dim();
-        }
-    }
-
-    fn chips(&self, t: &mut Tree, active: Option<&str>) {
-        t.wrap().gap(Space::Sm);
-        t.button(chip(0), "All live").selected(active.is_none());
-        for (i, c) in CATEGORIES.iter().enumerate() {
-            t.button(chip(i + 1), c.name).selected(active == Some(c.id));
-        }
-        t.end();
-    }
-
-    fn section(
-        &self,
-        t: &mut Tree,
-        q: &Query,
-        class: SizeClass,
-        view: &View,
-        sec: Section,
-        thumbs: &mut Vec<Thumb>,
-    ) -> usize {
-        let Section {
-            heading,
-            items,
-            start,
-            loading,
-        } = sec;
-        t.label(heading).text_size(22.0);
-        if items.is_empty() {
-            t.label(if loading {
-                "Loading streams"
-            } else if view.unreachable {
-                "Could not load from any relay"
-            } else {
-                "Nobody is live"
-            })
-            .dim();
-            return start;
-        }
-        let cols = class.columns();
-        let tile_h = (view.tile_w / TILE_ASPECT).max(60.0);
-        let grid = stream_grid(heading);
-        let pitch = card_pitch(&view.theme, tile_h);
-        let window = q.grid_window(grid, items.len(), cols, pitch);
-        t.vgrid(grid, items.len(), cols, pitch, window)
-            .gap(Space::Md);
-        for (k, s) in items.iter().enumerate().take(window.1).skip(window.0) {
-            let i = start + k;
-            t.card(card(i)).gap(Space::Sm).align(Align::Stretch);
-            let sats = view.social.zaps.sats(&coordinate(s));
-            t.stack().w(-1.0);
-            t.custom(thumb(i), 0.0, tile_h).w(-1.0);
-            thumbs.push(Thumb::new(
-                thumb(i),
-                ThumbSource::Stream(s.image.clone()),
-                Some((card(i), s.id.clone())),
-            ));
-            if sats > 0 || !badge_text(s).is_empty() {
-                t.custom(zap_badge_icon(i), 0.0, tile_h).w(-1.0);
-                thumbs.push(Thumb::new(
-                    zap_badge_icon(i),
-                    ThumbSource::TileBadges {
-                        left: status_badge(s),
-                        right: (sats > 0).then(|| (crate::badge::zap_mark(), compact_sats(sats))),
-                    },
-                    None,
-                ));
-            }
-            t.end();
-            t.label(s.display_title()).wrap_lines(2);
-            self.author(t, view, &s.host, card_avatar(i), thumbs);
-            t.end();
-        }
-        t.end();
-        start + items.len()
     }
 }
 

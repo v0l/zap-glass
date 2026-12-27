@@ -6,6 +6,7 @@ export type Spec = {
   groups?: Record<string, [string, Record<string, string>]>;
   neutral?: string[];
   keepLive?: boolean;
+  keepZapped?: boolean;
 };
 
 const videoCard: [string, Record<string, string>] = [
@@ -141,15 +142,17 @@ export const PAGES: Record<string, Spec> = {
   },
   category: {
     path: "/category/gaming",
+    keepLive: true,
+    keepZapped: true,
     parts: {
       tabs: "main nav",
-      "tabs.item": "main nav a",
       "head.cover": "main header > div:first-child",
       "head.title": "main header h1",
       "head.meta": "main header p > span",
       "popular.title": "main section > h2",
     },
     groups: {
+      tabs: ["main nav a", {}],
       popular: ["main section h2 + div > a", { picture: "img", name: "span span:first-child", sats: "span span:last-child" }],
       card: streamCard,
     },

@@ -14,6 +14,7 @@ pub mod chat_screen;
 pub mod cli;
 pub mod clipboard;
 pub mod complete;
+mod content_pages;
 pub mod config;
 pub mod fetch;
 pub mod gpu;
