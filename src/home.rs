@@ -11,7 +11,7 @@ use crate::screen::{
     self, FOLLOWING_ROWS, NAV_ENTRIES, Thumb, ThumbLayer, ThumbSource, View, grouped,
 };
 
-pub const SIDE_MIN_DP: f32 = 1280.0;
+const SIDE_MIN_DP: f32 = 1280.0;
 const MD_DP: f32 = 768.0;
 const SM_DP: f32 = 640.0;
 const PANEL_BESIDE_MIN_DP: f32 = 1100.0;

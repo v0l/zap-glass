@@ -1,30 +1,25 @@
 mod support;
 
 use glass_bench::core::input::{Button, Event, Point};
-use glass_bench::widgets::{FixedMeasure, Id};
+use glass_bench::widgets::effects::Cmd;
+use glass_bench::widgets::{DrawOp, FixedMeasure, Id};
 use support::app_with;
 use zap_glass::app::App;
 use zap_glass::screen::{
     Page, card, chip, drawer_close, featured_watch, hamburger, logo, nav_dialog, nav_entry,
     search_field,
 };
-use zap_glass::site::{Paint, SIGNAL, State, layout, styled};
 
 #[test]
 fn a_failed_relay_adds_nothing_to_a_home_page_that_has_streams() {
     let mut app = app_with("home", 1280.0, 800.0, None);
     app.view.failures = vec![("wss://relay.example.com".to_string(), "timeout".to_string())];
-    let notices = |app: &App| {
-        let inputs = app.site_inputs();
-        let site = layout(&app.view, &inputs, &mut FixedMeasure::default());
-        site.home
-            .iter()
-            .filter(|e| e.name.starts_with("notice."))
-            .count()
-    };
-    assert_eq!(notices(&app), 0);
+    let relay = zap_glass::screen::notice("wss://relay.example.com");
+    step(&mut app, &[]);
+    assert!(app.ui.tree.find(relay).is_none());
     app.view.streams.clear();
-    assert_eq!(notices(&app), 1);
+    step(&mut app, &[]);
+    assert!(app.ui.tree.find(relay).is_some());
 }
 
 #[test]
@@ -32,14 +27,18 @@ fn the_search_box_takes_the_signal_border_while_typing() {
     let mut app = app_with("home", 1280.0, 800.0, None);
     tap(&mut app, search_field());
     assert_eq!(app.ui.focus(), Some(search_field()));
-    let state = State {
-        typing: true,
-        ..State::default()
+    let signal = app.ui.look.theme.color("signal").unwrap();
+    let ringed = |app: &mut App| {
+        app.paint(1280.0, 800.0, None);
+        let ops = &app.ui.ops;
+        ops.iter().any(|op| {
+            matches!(op, DrawOp::Fx(Cmd::Ring { rect, color, .. })
+                if rect.h == 42.0 && *color == signal)
+        })
     };
-    let header = styled(&app.view.site.header, state);
-    let search = header.iter().find(|e| e.name == "header.search").unwrap();
-    let signal = glass_bench::Color::hex(SIGNAL);
-    assert!(matches!(&search.paint, Paint::Frame { line, .. } if *line == signal));
+    assert!(ringed(&mut app));
+    let mut idle = app_with("home", 1280.0, 800.0, None);
+    assert!(!ringed(&mut idle));
 }
 
 fn step(app: &mut App, events: &[Event]) {

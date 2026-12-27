@@ -2,11 +2,13 @@ use glass_bench::Rect;
 use glass_bench::check::{Labelled, outside, overlapping_pairs, tap_target_ok};
 use glass_bench::core::SizeClass;
 use glass_bench::core::scale::MIN_TOUCH_DP;
-use glass_bench::widgets::{FixedMeasure, Kind};
+use glass_bench::widgets::FixedMeasure;
 use zap_glass::app::{App, scale_for};
+use zap_glass::home::has_side;
 use zap_glass::model::{RawEvent, streams_from};
 use zap_glass::screen::{PAGE_NAMES, Page, card, cat_thumb, featured, sample_arg};
-use zap_glass::site::{SIDE_DP, has_side};
+
+const SIDE_DP: f32 = 208.0;
 
 const SIZES: [(f32, f32, SizeClass); 4] = [
     (390.0, 844.0, SizeClass::Compact),
@@ -150,7 +152,7 @@ fn every_tap_target_is_at_least_the_minimum_touch_size_on_every_page() {
             let factor = app.ui.scale.factor;
             let mut seen = 0;
             for n in &app.ui.tree.nodes {
-                let site = matches!(n.kind, Kind::Custom | Kind::Field);
+                let site = app.ui.tree.part_of(n).is_some();
                 if n.focusable() && n.rect.w > 0.0 {
                     seen += 1;
                     if site {

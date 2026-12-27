@@ -4,12 +4,15 @@ use glass_bench::core::SizeClass;
 use glass_bench::core::scale::MIN_TOUCH_DP;
 use glass_bench::widgets::{DrawOp, FixedMeasure, Id, Kind};
 use zap_glass::app::{App, StillView, scale_for};
+use zap_glass::home::has_side;
 use zap_glass::live_screen::STEPS;
 use zap_glass::model::{RawEvent, streams_from};
 use zap_glass::screen::{
     NAV_ENTRIES, PAGE_NAMES, Page, card, hamburger, list, login_button, nav_entry, root, sample_arg,
 };
-use zap_glass::site::{HEADER_DP, SIDE_DP, has_side};
+
+const HEADER_DP: f32 = 56.0;
+const SIDE_DP: f32 = 208.0;
 
 const CHECKED_SIZES: [(f32, f32); 4] = [
     (390.0, 844.0),
@@ -306,7 +309,7 @@ fn every_tap_target_is_at_least_the_minimum_touch_size() {
             let factor = app.ui.scale.factor;
             let mut seen = 0;
             for n in &app.ui.tree.nodes {
-                let site = n.kind == Kind::Custom || n.kind == Kind::Field;
+                let site = app.ui.tree.part_of(n).is_some();
                 if n.focusable() && n.rect.w > 0.0 {
                     seen += 1;
                     if site {

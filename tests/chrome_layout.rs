@@ -7,8 +7,9 @@ use zap_glass::account_screen::account_avatar;
 use zap_glass::app::{App, STILL_NPUB, StillView, scale_for, still};
 use zap_glass::model::{RawEvent, Status, streams_from};
 use zap_glass::screen::{Page, go_live, header_profile, login_button, logo, search_field};
-use zap_glass::site::HEADER_DP;
 use zap_glass::theme::{app_look, app_theme};
+
+const HEADER_DP: f32 = 56.0;
 
 const SIZES: [(u32, u32); 4] = [(390, 844), (412, 900), (1280, 800), (1920, 1080)];
 

@@ -3,16 +3,18 @@ mod support;
 use glass_bench::Rect;
 use glass_bench::check::{Labelled, overlapping_pairs, tap_target_ok};
 use glass_bench::core::scale::MIN_TOUCH_DP;
-use glass_bench::widgets::{Id, Kind};
+use glass_bench::widgets::Id;
 use support::{SIZES, VIEWER, all_events, app_with, feed_now};
 use zap_glass::app::App;
 use zap_glass::browse::{Social, Zaps, compact_sats};
+use zap_glass::home::has_side;
 use zap_glass::model::{FEED_WINDOW_SECS, coordinate, pick_featured, sort_streams, streams_from};
 use zap_glass::screen::{
     FOLLOWING_ROWS, NAV_ENTRIES, PAGE_NAMES, card, drawer_close, featured, featured_watch,
     follow_row, hamburger, list, logo, nav_entry, video_card, zap_panel,
 };
-use zap_glass::site::{HEADER_DP, has_side};
+
+const HEADER_DP: f32 = 56.0;
 
 fn rect(app: &App, id: Id) -> Rect {
     app.ui.responses.get(id).rect
@@ -159,12 +161,11 @@ fn zapped_cards_carry_a_badge_with_the_compact_total() {
         .filter(|s| social.zaps.sats(&coordinate(s)) > 0)
         .count();
     assert!(zapped > 0);
-    let badges = app
-        .view
-        .site
-        .home
+    let tree = &app.ui.tree;
+    let badges = tree
+        .nodes
         .iter()
-        .filter(|e| e.name.ends_with(".zapped"))
+        .filter(|n| tree.part_of(n) == Some("tag_sats"))
         .count();
     assert_eq!(badges, zapped);
     assert_eq!(compact_sats(12_400), "12K");
@@ -290,7 +291,7 @@ fn every_page_stays_inside_the_window_with_no_overlap_and_touchable_controls_sig
                 );
                 if n.focusable() {
                     assert!(
-                        matches!(n.kind, Kind::Custom | Kind::Field)
+                        app.ui.tree.part_of(n).is_some()
                             || tap_target_ok(n.rect, factor, MIN_TOUCH_DP),
                         "{name} {:?} {:?} at {w}",
                         n.kind,
@@ -317,15 +318,16 @@ fn the_featured_title_sits_over_the_image_above_the_bottom_inset() {
     for (w, h, _) in SIZES {
         let app = app_with("home", w, h, None);
         let f = rect(&app, featured());
-        let find = |name: &str| {
-            let home = &app.view.site.home;
-            home.iter().find(|e| e.name == name).unwrap().rect
+        let find = |part: &str| {
+            let tree = &app.ui.tree;
+            let node = tree.nodes.iter().find(|n| tree.part_of(n) == Some(part));
+            node.unwrap().rect
         };
-        let title = find("hero.title");
+        let title = find("hero_title");
         assert!(title.y >= find("hero").y && title.bottom() <= find("hero").bottom());
         assert!(title.w <= f.w);
         if w >= 640.0 {
-            let watch = find("hero.watch");
+            let watch = find("hero_button");
             assert_eq!(find("hero").right() - watch.right(), 28.0, "{w}");
             assert_eq!(find("hero").bottom() - watch.bottom(), 24.0, "{w}");
         }

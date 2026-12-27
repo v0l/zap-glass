@@ -1,5 +1,3 @@
-use std::collections::BTreeMap;
-
 use glass_bench::Theme;
 use glass_bench::core::SizeClass;
 use glass_bench::widgets::{Align, Id, Metrics, Query, Responses, Space, Tree};
@@ -933,15 +931,6 @@ pub fn sample_arg(name: &str) -> Option<&'static str> {
     }
 }
 
-pub fn featured_meta(host: &str, game: Option<&str>, watching: &str) -> String {
-    [Some(host), game, Some(watching)]
-        .into_iter()
-        .flatten()
-        .filter(|p| !p.is_empty())
-        .collect::<Vec<_>>()
-        .join("  ")
-}
-
 pub fn status_badge(s: &Stream) -> Option<(Mark, String)> {
     let mark = if s.status == Status::Live {
         Mark::Dot
@@ -963,18 +952,6 @@ pub fn badge_text(s: &Stream) -> String {
 
 pub fn short(host: &str) -> String {
     host.chars().take(8).collect()
-}
-
-pub fn tags_by_count(streams: &[Stream]) -> Vec<(String, usize)> {
-    let mut m: BTreeMap<String, usize> = BTreeMap::new();
-    for s in streams {
-        for t in &s.tags {
-            *m.entry(t.clone()).or_default() += 1;
-        }
-    }
-    let mut v: Vec<_> = m.into_iter().collect();
-    v.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
-    v
 }
 
 #[cfg(test)]

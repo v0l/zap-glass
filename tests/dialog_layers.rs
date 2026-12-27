@@ -6,7 +6,7 @@ use glass_bench::widgets::{FixedMeasure, Id};
 use support::{VIEWER, app_with};
 use zap_glass::app::{App, StillView};
 use zap_glass::live_screen::Step;
-use zap_glass::screen::{PAGE_NAMES, nav_dialog};
+use zap_glass::screen::{PAGE_NAMES, drawer_panel, nav_dialog};
 
 fn settle(app: &mut App) {
     let mut m = FixedMeasure::default();
@@ -62,7 +62,8 @@ fn nothing_from_the_page_paints_over_the_open_drawer() {
             app.shell.flyout = true;
             settle(&mut app);
             assert!(app.ui.tree.find(nav_dialog()).is_some(), "{name} at {w}");
-            let panel = app.view.site.drawer[0].rect;
+            let at = app.ui.tree.find(drawer_panel()).unwrap();
+            let panel = app.ui.tree.nodes[at as usize].rect;
             let painted = app.paint(w, h, None);
             let quads: Vec<[f32; 4]> = painted
                 .items

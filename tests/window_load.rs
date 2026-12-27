@@ -356,7 +356,7 @@ fn check_data(app: &App, world: &World) {
         keyboard_dp: _,
         social,
         theme: _,
-        site: _,
+        previewing: _,
         avatar: _,
         signed_in: _,
     } = app.view.clone();
