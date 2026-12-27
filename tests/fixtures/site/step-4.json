@@ -1,0 +1,743 @@
+{
+ "url": "https://zap.stream/dashboard/step-4",
+ "now": 1798387282,
+ "viewer": "4092dab1521a153ef9fcc7924c3cad07b7dc8bbf6977aa6987985cea923faf0b",
+ "sizes": {
+  "1280x800": {
+   "steps": {
+    "rect": [
+     520,
+     88,
+     448,
+     32
+    ],
+    "text": "Info\nCategory\nForwarding\nGoal",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "steps.item.0": {
+    "rect": [
+     520,
+     88,
+     106,
+     32
+    ],
+    "text": "Info",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "steps.item.1": {
+    "rect": [
+     634,
+     88,
+     106,
+     32
+    ],
+    "text": "Category",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "steps.item.2": {
+    "rect": [
+     748,
+     88,
+     106,
+     32
+    ],
+    "text": "Forwarding",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "steps.item.3": {
+    "rect": [
+     862,
+     88,
+     106,
+     32
+    ],
+    "text": "Goal",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "steps.bar.0": {
+    "rect": [
+     520,
+     88,
+     106,
+     4
+    ],
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   },
+   "steps.bar.1": {
+    "rect": [
+     634,
+     88,
+     106,
+     4
+    ],
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   },
+   "steps.bar.2": {
+    "rect": [
+     748,
+     88,
+     106,
+     4
+    ],
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   },
+   "steps.bar.3": {
+    "rect": [
+     862,
+     88,
+     106,
+     4
+    ],
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   },
+   "title": {
+    "rect": [
+     520,
+     160,
+     448,
+     29.9
+    ],
+    "text": "Stream Goal (optional)",
+    "font": "\"Bricolage Grotesque\" 26px/29.9px 700 -0.39px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "text": {
+    "rect": [
+     520,
+     205.9,
+     448,
+     48
+    ],
+    "text": "Stream goals encourage viewers to support streamers via donations.Leave blank if you do not wish to set up any goals.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "input.0": {
+    "rect": [
+     520,
+     269.9,
+     448,
+     38
+    ],
+    "text": "New Goal",
+    "font": "\"Instrument Sans\" 16px/normal 500 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "input.1": {
+    "rect": [
+     520,
+     323.9,
+     264.5,
+     40
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "input.2": {
+    "rect": [
+     792.5,
+     323.9,
+     83.1,
+     40
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "input.3": {
+    "rect": [
+     875.6,
+     323.9,
+     92.4,
+     40
+    ],
+    "text": "SATS\nUSD",
+    "font": "\"Instrument Sans\" 16px/normal 500 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "button": {
+    "rect": [
+     520,
+     379.9,
+     448,
+     36
+    ],
+    "text": "Continue",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   }
+  },
+  "1920x1080": {
+   "steps": {
+    "rect": [
+     840,
+     88,
+     448,
+     32
+    ],
+    "text": "Info\nCategory\nForwarding\nGoal",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "steps.item.0": {
+    "rect": [
+     840,
+     88,
+     106,
+     32
+    ],
+    "text": "Info",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "steps.item.1": {
+    "rect": [
+     954,
+     88,
+     106,
+     32
+    ],
+    "text": "Category",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "steps.item.2": {
+    "rect": [
+     1068,
+     88,
+     106,
+     32
+    ],
+    "text": "Forwarding",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "steps.item.3": {
+    "rect": [
+     1182,
+     88,
+     106,
+     32
+    ],
+    "text": "Goal",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "steps.bar.0": {
+    "rect": [
+     840,
+     88,
+     106,
+     4
+    ],
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   },
+   "steps.bar.1": {
+    "rect": [
+     954,
+     88,
+     106,
+     4
+    ],
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   },
+   "steps.bar.2": {
+    "rect": [
+     1068,
+     88,
+     106,
+     4
+    ],
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   },
+   "steps.bar.3": {
+    "rect": [
+     1182,
+     88,
+     106,
+     4
+    ],
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   },
+   "title": {
+    "rect": [
+     840,
+     160,
+     448,
+     29.9
+    ],
+    "text": "Stream Goal (optional)",
+    "font": "\"Bricolage Grotesque\" 26px/29.9px 700 -0.39px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "text": {
+    "rect": [
+     840,
+     205.9,
+     448,
+     48
+    ],
+    "text": "Stream goals encourage viewers to support streamers via donations.Leave blank if you do not wish to set up any goals.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "input.0": {
+    "rect": [
+     840,
+     269.9,
+     448,
+     38
+    ],
+    "text": "New Goal",
+    "font": "\"Instrument Sans\" 16px/normal 500 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "input.1": {
+    "rect": [
+     840,
+     323.9,
+     264.5,
+     40
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "input.2": {
+    "rect": [
+     1112.5,
+     323.9,
+     83.1,
+     40
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "input.3": {
+    "rect": [
+     1195.6,
+     323.9,
+     92.4,
+     40
+    ],
+    "text": "SATS\nUSD",
+    "font": "\"Instrument Sans\" 16px/normal 500 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "button": {
+    "rect": [
+     840,
+     379.9,
+     448,
+     36
+    ],
+    "text": "Continue",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   }
+  },
+  "412x900": {
+   "steps": {
+    "rect": [
+     16,
+     72,
+     380,
+     32
+    ],
+    "text": "Info\nCategory\nForwarding\nGoal",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "steps.item.0": {
+    "rect": [
+     16,
+     72,
+     89,
+     32
+    ],
+    "text": "Info",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "steps.item.1": {
+    "rect": [
+     113,
+     72,
+     89,
+     32
+    ],
+    "text": "Category",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "steps.item.2": {
+    "rect": [
+     210,
+     72,
+     89,
+     32
+    ],
+    "text": "Forwarding",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "steps.item.3": {
+    "rect": [
+     307,
+     72,
+     89,
+     32
+    ],
+    "text": "Goal",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "steps.bar.0": {
+    "rect": [
+     16,
+     72,
+     89,
+     4
+    ],
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   },
+   "steps.bar.1": {
+    "rect": [
+     113,
+     72,
+     89,
+     4
+    ],
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   },
+   "steps.bar.2": {
+    "rect": [
+     210,
+     72,
+     89,
+     4
+    ],
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   },
+   "steps.bar.3": {
+    "rect": [
+     307,
+     72,
+     89,
+     4
+    ],
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   },
+   "title": {
+    "rect": [
+     16,
+     144,
+     380,
+     29.9
+    ],
+    "text": "Stream Goal (optional)",
+    "font": "\"Bricolage Grotesque\" 26px/29.9px 700 -0.39px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "text": {
+    "rect": [
+     16,
+     189.9,
+     380,
+     72
+    ],
+    "text": "Stream goals encourage viewers to support streamers via donations.Leave blank if you do not wish to set up any goals.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "input.0": {
+    "rect": [
+     16,
+     277.9,
+     380,
+     38
+    ],
+    "text": "New Goal",
+    "font": "\"Instrument Sans\" 16px/normal 500 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "input.1": {
+    "rect": [
+     16,
+     331.9,
+     210.7,
+     40
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "input.2": {
+    "rect": [
+     234.7,
+     331.9,
+     75.9,
+     40
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "input.3": {
+    "rect": [
+     310.7,
+     331.9,
+     85.3,
+     40
+    ],
+    "text": "SATS\nUSD",
+    "font": "\"Instrument Sans\" 16px/normal 500 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "button": {
+    "rect": [
+     16,
+     387.9,
+     380,
+     34
+    ],
+    "text": "Continue",
+    "font": "\"Instrument Sans\" 14px/14px 600 normal",
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   }
+  },
+  "390x844": {
+   "steps": {
+    "rect": [
+     16,
+     72,
+     358,
+     32
+    ],
+    "text": "Info\nCategory\nForwarding\nGoal",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "steps.item.0": {
+    "rect": [
+     16,
+     72,
+     83.5,
+     32
+    ],
+    "text": "Info",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "steps.item.1": {
+    "rect": [
+     107.5,
+     72,
+     83.5,
+     32
+    ],
+    "text": "Category",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "steps.item.2": {
+    "rect": [
+     199,
+     72,
+     83.5,
+     32
+    ],
+    "text": "Forwarding",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "steps.item.3": {
+    "rect": [
+     290.5,
+     72,
+     83.5,
+     32
+    ],
+    "text": "Goal",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "steps.bar.0": {
+    "rect": [
+     16,
+     72,
+     83.5,
+     4
+    ],
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   },
+   "steps.bar.1": {
+    "rect": [
+     107.5,
+     72,
+     83.5,
+     4
+    ],
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   },
+   "steps.bar.2": {
+    "rect": [
+     199,
+     72,
+     83.5,
+     4
+    ],
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   },
+   "steps.bar.3": {
+    "rect": [
+     290.5,
+     72,
+     83.5,
+     4
+    ],
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   },
+   "title": {
+    "rect": [
+     16,
+     144,
+     358,
+     29.9
+    ],
+    "text": "Stream Goal (optional)",
+    "font": "\"Bricolage Grotesque\" 26px/29.9px 700 -0.39px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "text": {
+    "rect": [
+     16,
+     189.9,
+     358,
+     72
+    ],
+    "text": "Stream goals encourage viewers to support streamers via donations.Leave blank if you do not wish to set up any goals.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "input.0": {
+    "rect": [
+     16,
+     277.9,
+     358,
+     38
+    ],
+    "text": "New Goal",
+    "font": "\"Instrument Sans\" 16px/normal 500 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "input.1": {
+    "rect": [
+     16,
+     331.9,
+     194,
+     40
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "input.2": {
+    "rect": [
+     218,
+     331.9,
+     73.3,
+     40
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "input.3": {
+    "rect": [
+     291.3,
+     331.9,
+     82.7,
+     40
+    ],
+    "text": "SATS\nUSD",
+    "font": "\"Instrument Sans\" 16px/normal 500 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "button": {
+    "rect": [
+     16,
+     387.9,
+     358,
+     34
+    ],
+    "text": "Continue",
+    "font": "\"Instrument Sans\" 14px/14px 600 normal",
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   }
+  }
+ }
+}

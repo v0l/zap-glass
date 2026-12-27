@@ -1,0 +1,387 @@
+{
+ "url": "https://zap.stream/upload",
+ "now": 1798388001,
+ "viewer": "0defe5d50644d4d01110e53f69bbdb79382700eeb9012d07a571db47284ecbe1",
+ "sizes": {
+  "1280x800": {
+   "dialog": {
+    "rect": [
+     340,
+     281.5,
+     600,
+     237
+    ],
+    "text": "Media Server List\nhttps://nostr.download/\nAdd server\nAdd\nSuggested Servers",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(32, 29, 38)"
+   },
+   "dialog.close": {
+    "rect": [
+     893,
+     298.5,
+     30,
+     30
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "3.35544e+07px"
+   },
+   "dialog.title": {
+    "rect": [
+     365,
+     306.5,
+     550,
+     24
+    ],
+    "text": "Media Server List",
+    "font": "\"Bricolage Grotesque\" 20px/24px 700 -0.3px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "dialog.input": {
+    "rect": [
+     365,
+     420,
+     486.8,
+     40
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "dialog.action.0": {
+    "rect": [
+     893,
+     298.5,
+     30,
+     30
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "3.35544e+07px"
+   },
+   "dialog.action.1": {
+    "rect": [
+     887,
+     350.5,
+     16,
+     16
+    ],
+    "color": "rgb(255, 86, 63)"
+   },
+   "dialog.action.2": {
+    "rect": [
+     859.8,
+     420,
+     55.2,
+     40
+    ],
+    "text": "Add",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   },
+   "dialog.row": {
+    "rect": [
+     365,
+     338.5,
+     550,
+     40
+    ],
+    "text": "https://nostr.download/",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   }
+  },
+  "1920x1080": {
+   "dialog": {
+    "rect": [
+     660,
+     421.5,
+     600,
+     237
+    ],
+    "text": "Media Server List\nhttps://nostr.download/\nAdd server\nAdd\nSuggested Servers",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(32, 29, 38)"
+   },
+   "dialog.close": {
+    "rect": [
+     1213,
+     438.5,
+     30,
+     30
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "3.35544e+07px"
+   },
+   "dialog.title": {
+    "rect": [
+     685,
+     446.5,
+     550,
+     24
+    ],
+    "text": "Media Server List",
+    "font": "\"Bricolage Grotesque\" 20px/24px 700 -0.3px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "dialog.input": {
+    "rect": [
+     685,
+     560,
+     486.8,
+     40
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "dialog.action.0": {
+    "rect": [
+     1213,
+     438.5,
+     30,
+     30
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "3.35544e+07px"
+   },
+   "dialog.action.1": {
+    "rect": [
+     1207,
+     490.5,
+     16,
+     16
+    ],
+    "color": "rgb(255, 86, 63)"
+   },
+   "dialog.action.2": {
+    "rect": [
+     1179.8,
+     560,
+     55.2,
+     40
+    ],
+    "text": "Add",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   },
+   "dialog.row": {
+    "rect": [
+     685,
+     478.5,
+     550,
+     40
+    ],
+    "text": "https://nostr.download/",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   }
+  },
+  "412x900": {
+   "dialog": {
+    "rect": [
+     0,
+     663,
+     412,
+     237
+    ],
+    "text": "Media Server List\nhttps://nostr.download/\nAdd server\nAdd\nSuggested Servers",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px 16px 0px 0px",
+    "border": "1,1,1,1 rgb(32, 29, 38)"
+   },
+   "dialog.close": {
+    "rect": [
+     365,
+     680,
+     30,
+     30
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "3.35544e+07px"
+   },
+   "dialog.title": {
+    "rect": [
+     25,
+     688,
+     362,
+     24
+    ],
+    "text": "Media Server List",
+    "font": "\"Bricolage Grotesque\" 20px/24px 700 -0.3px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "dialog.input": {
+    "rect": [
+     25,
+     801.5,
+     302.7,
+     40
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "dialog.action.0": {
+    "rect": [
+     365,
+     680,
+     30,
+     30
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "3.35544e+07px"
+   },
+   "dialog.action.1": {
+    "rect": [
+     359,
+     732,
+     16,
+     16
+    ],
+    "color": "rgb(255, 86, 63)"
+   },
+   "dialog.action.2": {
+    "rect": [
+     335.7,
+     801.5,
+     51.3,
+     40
+    ],
+    "text": "Add",
+    "font": "\"Instrument Sans\" 14px/14px 600 normal",
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   },
+   "dialog.row": {
+    "rect": [
+     25,
+     720,
+     362,
+     40
+    ],
+    "text": "https://nostr.download/",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   }
+  },
+  "390x844": {
+   "dialog": {
+    "rect": [
+     0,
+     607,
+     390,
+     237
+    ],
+    "text": "Media Server List\nhttps://nostr.download/\nAdd server\nAdd\nSuggested Servers",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px 16px 0px 0px",
+    "border": "1,1,1,1 rgb(32, 29, 38)"
+   },
+   "dialog.close": {
+    "rect": [
+     343,
+     624,
+     30,
+     30
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "3.35544e+07px"
+   },
+   "dialog.title": {
+    "rect": [
+     25,
+     632,
+     340,
+     24
+    ],
+    "text": "Media Server List",
+    "font": "\"Bricolage Grotesque\" 20px/24px 700 -0.3px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "dialog.input": {
+    "rect": [
+     25,
+     745.5,
+     280.7,
+     40
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "dialog.action.0": {
+    "rect": [
+     343,
+     624,
+     30,
+     30
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "3.35544e+07px"
+   },
+   "dialog.action.1": {
+    "rect": [
+     337,
+     676,
+     16,
+     16
+    ],
+    "color": "rgb(255, 86, 63)"
+   },
+   "dialog.action.2": {
+    "rect": [
+     313.7,
+     745.5,
+     51.3,
+     40
+    ],
+    "text": "Add",
+    "font": "\"Instrument Sans\" 14px/14px 600 normal",
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   },
+   "dialog.row": {
+    "rect": [
+     25,
+     664,
+     340,
+     40
+    ],
+    "text": "https://nostr.download/",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   }
+  }
+ }
+}

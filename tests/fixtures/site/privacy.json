@@ -1,0 +1,850 @@
+{
+ "url": "https://zap.stream/privacy",
+ "now": 1798387591,
+ "sizes": {
+  "1280x800": {
+   "body": {
+    "rect": [
+     360.4,
+     56,
+     767.2,
+     1055
+    ],
+    "text": "Privacy Policy\nApplies to the zap.stream website and the zap.stream mobile apps\n\nEffective Date: 2026-11-12\n\nzap.stream shows live streams and chat that people publish on Nostr, an open protocol. This page explains what the website and the apps keep, and what they do not.\n\nYour keys: Your Nostr private key (nsec) stays on your device. The apps never send it to us. If you log in with a signer app such as Amber or a remote signer, the key stays in that signer.\nWhat you publish: Your profile, chat messages, reactions, zaps, follows, mute lists, reports and stream details are Nostr events. They are sent to the Nostr relays you use and are public by design. Relays and other apps can keep copies. We do not control third party relays.\nWhat we store: We do not keep an account database of the people who only watch. The zap.stream streaming API stores the details needed to run a stream for people who go live: the public key, stream key, title, summary, tags, balance and payment records.\nPayments: Zaps are tips sent over the Lightning network from your own wallet. We do not see your wallet or your wallet credentials. A Nostr Wallet Connect string you paste in is stored on your device only and is used only to pay zaps you approve. The apps do not use the camera, microphone or location.\nNo tracking: The apps have no advertising and no analytics. We do not sell data and we do not share data with third parties for their own use.\nDevice data: The apps store settings on your device: your language, the accounts you added, your follow and mute lists cache, and go live alert choices. Go live alerts are a periodic background check of your relays, run on your device, and send no data to us.\nNetwork traffic: Servers you connect to (relays, our API, image and video hosts) see your IP address like any web server does. Connections use https or wss.\nReports and moderation: A report is published to relays as a Nostr event and reviewed by the zap.stream team. You can block users and hide streams marked with a content warning in the app.\nChildren: zap.stream is not directed at children under 13.\nDeleting your data: See how to delete your account.\nChanges: We may update this policy and will change the effective date when we do.\n\nQuestions about privacy: info@zap.stream",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "h1": {
+    "rect": [
+     376.4,
+     80,
+     735.2,
+     35.2
+    ],
+    "text": "Privacy Policy",
+    "font": "\"Bricolage Grotesque\" 32px/35.2px 800 -0.48px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "h2": {
+    "rect": [
+     376.4,
+     139.2,
+     735.2,
+     59.8
+    ],
+    "text": "Applies to the zap.stream website and the zap.stream mobile apps",
+    "font": "\"Bricolage Grotesque\" 26px/29.9px 700 -0.39px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "p.0": {
+    "rect": [
+     376.4,
+     223,
+     735.2,
+     24
+    ],
+    "text": "Effective Date: 2026-11-12",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "p.1": {
+    "rect": [
+     376.4,
+     271,
+     735.2,
+     48
+    ],
+    "text": "zap.stream shows live streams and chat that people publish on Nostr, an open protocol. This page explains what the website and the apps keep, and what they do not.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "p.2": {
+    "rect": [
+     376.4,
+     1063,
+     735.2,
+     24
+    ],
+    "text": "Questions about privacy: info@zap.stream",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.0": {
+    "rect": [
+     400.4,
+     343,
+     711.2,
+     48
+    ],
+    "text": "Your keys: Your Nostr private key (nsec) stays on your device. The apps never send it to us. If you log in with a signer app such as Amber or a remote signer, the key stays in that signer.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.1": {
+    "rect": [
+     400.4,
+     403,
+     711.2,
+     72
+    ],
+    "text": "What you publish: Your profile, chat messages, reactions, zaps, follows, mute lists, reports and stream details are Nostr events. They are sent to the Nostr relays you use and are public by design. Relays and other apps can keep copies. We do not control third party relays.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.2": {
+    "rect": [
+     400.4,
+     487,
+     711.2,
+     72
+    ],
+    "text": "What we store: We do not keep an account database of the people who only watch. The zap.stream streaming API stores the details needed to run a stream for people who go live: the public key, stream key, title, summary, tags, balance and payment records.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.3": {
+    "rect": [
+     400.4,
+     571,
+     711.2,
+     96
+    ],
+    "text": "Payments: Zaps are tips sent over the Lightning network from your own wallet. We do not see your wallet or your wallet credentials. A Nostr Wallet Connect string you paste in is stored on your device only and is used only to pay zaps you approve. The apps do not use the camera, microphone or location.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.4": {
+    "rect": [
+     400.4,
+     679,
+     711.2,
+     48
+    ],
+    "text": "No tracking: The apps have no advertising and no analytics. We do not sell data and we do not share data with third parties for their own use.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.5": {
+    "rect": [
+     400.4,
+     739,
+     711.2,
+     72
+    ],
+    "text": "Device data: The apps store settings on your device: your language, the accounts you added, your follow and mute lists cache, and go live alert choices. Go live alerts are a periodic background check of your relays, run on your device, and send no data to us.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.6": {
+    "rect": [
+     400.4,
+     823,
+     711.2,
+     48
+    ],
+    "text": "Network traffic: Servers you connect to (relays, our API, image and video hosts) see your IP address like any web server does. Connections use https or wss.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.7": {
+    "rect": [
+     400.4,
+     883,
+     711.2,
+     48
+    ],
+    "text": "Reports and moderation: A report is published to relays as a Nostr event and reviewed by the zap.stream team. You can block users and hide streams marked with a content warning in the app.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.8": {
+    "rect": [
+     400.4,
+     943,
+     711.2,
+     24
+    ],
+    "text": "Children: zap.stream is not directed at children under 13.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.9": {
+    "rect": [
+     400.4,
+     979,
+     711.2,
+     24
+    ],
+    "text": "Deleting your data: See how to delete your account.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.10": {
+    "rect": [
+     400.4,
+     1015,
+     711.2,
+     24
+    ],
+    "text": "Changes: We may update this policy and will change the effective date when we do.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "link.0": {
+    "rect": [
+     578.8,
+     981,
+     197.8,
+     20
+    ],
+    "text": "how to delete your account",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "link.1": {
+    "rect": [
+     560.6,
+     1065,
+     121.8,
+     20
+    ],
+    "text": "info@zap.stream",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(255, 176, 0)"
+   }
+  },
+  "1920x1080": {
+   "body": {
+    "rect": [
+     680.4,
+     56,
+     767.2,
+     1055
+    ],
+    "text": "Privacy Policy\nApplies to the zap.stream website and the zap.stream mobile apps\n\nEffective Date: 2026-11-12\n\nzap.stream shows live streams and chat that people publish on Nostr, an open protocol. This page explains what the website and the apps keep, and what they do not.\n\nYour keys: Your Nostr private key (nsec) stays on your device. The apps never send it to us. If you log in with a signer app such as Amber or a remote signer, the key stays in that signer.\nWhat you publish: Your profile, chat messages, reactions, zaps, follows, mute lists, reports and stream details are Nostr events. They are sent to the Nostr relays you use and are public by design. Relays and other apps can keep copies. We do not control third party relays.\nWhat we store: We do not keep an account database of the people who only watch. The zap.stream streaming API stores the details needed to run a stream for people who go live: the public key, stream key, title, summary, tags, balance and payment records.\nPayments: Zaps are tips sent over the Lightning network from your own wallet. We do not see your wallet or your wallet credentials. A Nostr Wallet Connect string you paste in is stored on your device only and is used only to pay zaps you approve. The apps do not use the camera, microphone or location.\nNo tracking: The apps have no advertising and no analytics. We do not sell data and we do not share data with third parties for their own use.\nDevice data: The apps store settings on your device: your language, the accounts you added, your follow and mute lists cache, and go live alert choices. Go live alerts are a periodic background check of your relays, run on your device, and send no data to us.\nNetwork traffic: Servers you connect to (relays, our API, image and video hosts) see your IP address like any web server does. Connections use https or wss.\nReports and moderation: A report is published to relays as a Nostr event and reviewed by the zap.stream team. You can block users and hide streams marked with a content warning in the app.\nChildren: zap.stream is not directed at children under 13.\nDeleting your data: See how to delete your account.\nChanges: We may update this policy and will change the effective date when we do.\n\nQuestions about privacy: info@zap.stream",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "h1": {
+    "rect": [
+     696.4,
+     80,
+     735.2,
+     35.2
+    ],
+    "text": "Privacy Policy",
+    "font": "\"Bricolage Grotesque\" 32px/35.2px 800 -0.48px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "h2": {
+    "rect": [
+     696.4,
+     139.2,
+     735.2,
+     59.8
+    ],
+    "text": "Applies to the zap.stream website and the zap.stream mobile apps",
+    "font": "\"Bricolage Grotesque\" 26px/29.9px 700 -0.39px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "p.0": {
+    "rect": [
+     696.4,
+     223,
+     735.2,
+     24
+    ],
+    "text": "Effective Date: 2026-11-12",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "p.1": {
+    "rect": [
+     696.4,
+     271,
+     735.2,
+     48
+    ],
+    "text": "zap.stream shows live streams and chat that people publish on Nostr, an open protocol. This page explains what the website and the apps keep, and what they do not.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "p.2": {
+    "rect": [
+     696.4,
+     1063,
+     735.2,
+     24
+    ],
+    "text": "Questions about privacy: info@zap.stream",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.0": {
+    "rect": [
+     720.4,
+     343,
+     711.2,
+     48
+    ],
+    "text": "Your keys: Your Nostr private key (nsec) stays on your device. The apps never send it to us. If you log in with a signer app such as Amber or a remote signer, the key stays in that signer.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.1": {
+    "rect": [
+     720.4,
+     403,
+     711.2,
+     72
+    ],
+    "text": "What you publish: Your profile, chat messages, reactions, zaps, follows, mute lists, reports and stream details are Nostr events. They are sent to the Nostr relays you use and are public by design. Relays and other apps can keep copies. We do not control third party relays.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.2": {
+    "rect": [
+     720.4,
+     487,
+     711.2,
+     72
+    ],
+    "text": "What we store: We do not keep an account database of the people who only watch. The zap.stream streaming API stores the details needed to run a stream for people who go live: the public key, stream key, title, summary, tags, balance and payment records.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.3": {
+    "rect": [
+     720.4,
+     571,
+     711.2,
+     96
+    ],
+    "text": "Payments: Zaps are tips sent over the Lightning network from your own wallet. We do not see your wallet or your wallet credentials. A Nostr Wallet Connect string you paste in is stored on your device only and is used only to pay zaps you approve. The apps do not use the camera, microphone or location.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.4": {
+    "rect": [
+     720.4,
+     679,
+     711.2,
+     48
+    ],
+    "text": "No tracking: The apps have no advertising and no analytics. We do not sell data and we do not share data with third parties for their own use.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.5": {
+    "rect": [
+     720.4,
+     739,
+     711.2,
+     72
+    ],
+    "text": "Device data: The apps store settings on your device: your language, the accounts you added, your follow and mute lists cache, and go live alert choices. Go live alerts are a periodic background check of your relays, run on your device, and send no data to us.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.6": {
+    "rect": [
+     720.4,
+     823,
+     711.2,
+     48
+    ],
+    "text": "Network traffic: Servers you connect to (relays, our API, image and video hosts) see your IP address like any web server does. Connections use https or wss.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.7": {
+    "rect": [
+     720.4,
+     883,
+     711.2,
+     48
+    ],
+    "text": "Reports and moderation: A report is published to relays as a Nostr event and reviewed by the zap.stream team. You can block users and hide streams marked with a content warning in the app.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.8": {
+    "rect": [
+     720.4,
+     943,
+     711.2,
+     24
+    ],
+    "text": "Children: zap.stream is not directed at children under 13.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.9": {
+    "rect": [
+     720.4,
+     979,
+     711.2,
+     24
+    ],
+    "text": "Deleting your data: See how to delete your account.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.10": {
+    "rect": [
+     720.4,
+     1015,
+     711.2,
+     24
+    ],
+    "text": "Changes: We may update this policy and will change the effective date when we do.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "link.0": {
+    "rect": [
+     898.8,
+     981,
+     197.8,
+     20
+    ],
+    "text": "how to delete your account",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "link.1": {
+    "rect": [
+     880.6,
+     1065,
+     121.8,
+     20
+    ],
+    "text": "info@zap.stream",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(255, 176, 0)"
+   }
+  },
+  "412x900": {
+   "body": {
+    "rect": [
+     0,
+     56,
+     412,
+     1684.9
+    ],
+    "text": "Privacy Policy\nApplies to the zap.stream website and the zap.stream mobile apps\n\nEffective Date: 2026-11-12\n\nzap.stream shows live streams and chat that people publish on Nostr, an open protocol. This page explains what the website and the apps keep, and what they do not.\n\nYour keys: Your Nostr private key (nsec) stays on your device. The apps never send it to us. If you log in with a signer app such as Amber or a remote signer, the key stays in that signer.\nWhat you publish: Your profile, chat messages, reactions, zaps, follows, mute lists, reports and stream details are Nostr events. They are sent to the Nostr relays you use and are public by design. Relays and other apps can keep copies. We do not control third party relays.\nWhat we store: We do not keep an account database of the people who only watch. The zap.stream streaming API stores the details needed to run a stream for people who go live: the public key, stream key, title, summary, tags, balance and payment records.\nPayments: Zaps are tips sent over the Lightning network from your own wallet. We do not see your wallet or your wallet credentials. A Nostr Wallet Connect string you paste in is stored on your device only and is used only to pay zaps you approve. The apps do not use the camera, microphone or location.\nNo tracking: The apps have no advertising and no analytics. We do not sell data and we do not share data with third parties for their own use.\nDevice data: The apps store settings on your device: your language, the accounts you added, your follow and mute lists cache, and go live alert choices. Go live alerts are a periodic background check of your relays, run on your device, and send no data to us.\nNetwork traffic: Servers you connect to (relays, our API, image and video hosts) see your IP address like any web server does. Connections use https or wss.\nReports and moderation: A report is published to relays as a Nostr event and reviewed by the zap.stream team. You can block users and hide streams marked with a content warning in the app.\nChildren: zap.stream is not directed at children under 13.\nDeleting your data: See how to delete your account.\nChanges: We may update this policy and will change the effective date when we do.\n\nQuestions about privacy: info@zap.stream",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "h1": {
+    "rect": [
+     16,
+     80,
+     380,
+     35.2
+    ],
+    "text": "Privacy Policy",
+    "font": "\"Bricolage Grotesque\" 32px/35.2px 800 -0.48px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "h2": {
+    "rect": [
+     16,
+     139.2,
+     380,
+     89.7
+    ],
+    "text": "Applies to the zap.stream website and the zap.stream mobile apps",
+    "font": "\"Bricolage Grotesque\" 26px/29.9px 700 -0.39px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "p.0": {
+    "rect": [
+     16,
+     252.9,
+     380,
+     24
+    ],
+    "text": "Effective Date: 2026-11-12",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "p.1": {
+    "rect": [
+     16,
+     300.9,
+     380,
+     96
+    ],
+    "text": "zap.stream shows live streams and chat that people publish on Nostr, an open protocol. This page explains what the website and the apps keep, and what they do not.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "p.2": {
+    "rect": [
+     16,
+     1692.9,
+     380,
+     24
+    ],
+    "text": "Questions about privacy: info@zap.stream",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.0": {
+    "rect": [
+     40,
+     420.9,
+     356,
+     96
+    ],
+    "text": "Your keys: Your Nostr private key (nsec) stays on your device. The apps never send it to us. If you log in with a signer app such as Amber or a remote signer, the key stays in that signer.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.1": {
+    "rect": [
+     40,
+     528.9,
+     356,
+     144
+    ],
+    "text": "What you publish: Your profile, chat messages, reactions, zaps, follows, mute lists, reports and stream details are Nostr events. They are sent to the Nostr relays you use and are public by design. Relays and other apps can keep copies. We do not control third party relays.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.2": {
+    "rect": [
+     40,
+     684.9,
+     356,
+     144
+    ],
+    "text": "What we store: We do not keep an account database of the people who only watch. The zap.stream streaming API stores the details needed to run a stream for people who go live: the public key, stream key, title, summary, tags, balance and payment records.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.3": {
+    "rect": [
+     40,
+     840.9,
+     356,
+     168
+    ],
+    "text": "Payments: Zaps are tips sent over the Lightning network from your own wallet. We do not see your wallet or your wallet credentials. A Nostr Wallet Connect string you paste in is stored on your device only and is used only to pay zaps you approve. The apps do not use the camera, microphone or location.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.4": {
+    "rect": [
+     40,
+     1020.9,
+     356,
+     72
+    ],
+    "text": "No tracking: The apps have no advertising and no analytics. We do not sell data and we do not share data with third parties for their own use.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.5": {
+    "rect": [
+     40,
+     1104.9,
+     356,
+     144
+    ],
+    "text": "Device data: The apps store settings on your device: your language, the accounts you added, your follow and mute lists cache, and go live alert choices. Go live alerts are a periodic background check of your relays, run on your device, and send no data to us.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.6": {
+    "rect": [
+     40,
+     1260.9,
+     356,
+     96
+    ],
+    "text": "Network traffic: Servers you connect to (relays, our API, image and video hosts) see your IP address like any web server does. Connections use https or wss.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.7": {
+    "rect": [
+     40,
+     1368.9,
+     356,
+     120
+    ],
+    "text": "Reports and moderation: A report is published to relays as a Nostr event and reviewed by the zap.stream team. You can block users and hide streams marked with a content warning in the app.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.8": {
+    "rect": [
+     40,
+     1500.9,
+     356,
+     48
+    ],
+    "text": "Children: zap.stream is not directed at children under 13.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.9": {
+    "rect": [
+     40,
+     1560.9,
+     356,
+     48
+    ],
+    "text": "Deleting your data: See how to delete your account.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.10": {
+    "rect": [
+     40,
+     1620.9,
+     356,
+     48
+    ],
+    "text": "Changes: We may update this policy and will change the effective date when we do.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "link.0": {
+    "rect": [
+     40,
+     1562.9,
+     313.5,
+     44
+    ],
+    "text": "how to delete your account",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "link.1": {
+    "rect": [
+     200.2,
+     1694.9,
+     121.8,
+     20
+    ],
+    "text": "info@zap.stream",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(255, 176, 0)"
+   }
+  },
+  "390x844": {
+   "body": {
+    "rect": [
+     0,
+     56,
+     390,
+     1756.9
+    ],
+    "text": "Privacy Policy\nApplies to the zap.stream website and the zap.stream mobile apps\n\nEffective Date: 2026-11-12\n\nzap.stream shows live streams and chat that people publish on Nostr, an open protocol. This page explains what the website and the apps keep, and what they do not.\n\nYour keys: Your Nostr private key (nsec) stays on your device. The apps never send it to us. If you log in with a signer app such as Amber or a remote signer, the key stays in that signer.\nWhat you publish: Your profile, chat messages, reactions, zaps, follows, mute lists, reports and stream details are Nostr events. They are sent to the Nostr relays you use and are public by design. Relays and other apps can keep copies. We do not control third party relays.\nWhat we store: We do not keep an account database of the people who only watch. The zap.stream streaming API stores the details needed to run a stream for people who go live: the public key, stream key, title, summary, tags, balance and payment records.\nPayments: Zaps are tips sent over the Lightning network from your own wallet. We do not see your wallet or your wallet credentials. A Nostr Wallet Connect string you paste in is stored on your device only and is used only to pay zaps you approve. The apps do not use the camera, microphone or location.\nNo tracking: The apps have no advertising and no analytics. We do not sell data and we do not share data with third parties for their own use.\nDevice data: The apps store settings on your device: your language, the accounts you added, your follow and mute lists cache, and go live alert choices. Go live alerts are a periodic background check of your relays, run on your device, and send no data to us.\nNetwork traffic: Servers you connect to (relays, our API, image and video hosts) see your IP address like any web server does. Connections use https or wss.\nReports and moderation: A report is published to relays as a Nostr event and reviewed by the zap.stream team. You can block users and hide streams marked with a content warning in the app.\nChildren: zap.stream is not directed at children under 13.\nDeleting your data: See how to delete your account.\nChanges: We may update this policy and will change the effective date when we do.\n\nQuestions about privacy: info@zap.stream",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "h1": {
+    "rect": [
+     16,
+     80,
+     358,
+     35.2
+    ],
+    "text": "Privacy Policy",
+    "font": "\"Bricolage Grotesque\" 32px/35.2px 800 -0.48px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "h2": {
+    "rect": [
+     16,
+     139.2,
+     358,
+     89.7
+    ],
+    "text": "Applies to the zap.stream website and the zap.stream mobile apps",
+    "font": "\"Bricolage Grotesque\" 26px/29.9px 700 -0.39px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "p.0": {
+    "rect": [
+     16,
+     252.9,
+     358,
+     24
+    ],
+    "text": "Effective Date: 2026-11-12",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "p.1": {
+    "rect": [
+     16,
+     300.9,
+     358,
+     96
+    ],
+    "text": "zap.stream shows live streams and chat that people publish on Nostr, an open protocol. This page explains what the website and the apps keep, and what they do not.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "p.2": {
+    "rect": [
+     16,
+     1764.9,
+     358,
+     24
+    ],
+    "text": "Questions about privacy: info@zap.stream",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.0": {
+    "rect": [
+     40,
+     420.9,
+     334,
+     96
+    ],
+    "text": "Your keys: Your Nostr private key (nsec) stays on your device. The apps never send it to us. If you log in with a signer app such as Amber or a remote signer, the key stays in that signer.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.1": {
+    "rect": [
+     40,
+     528.9,
+     334,
+     168
+    ],
+    "text": "What you publish: Your profile, chat messages, reactions, zaps, follows, mute lists, reports and stream details are Nostr events. They are sent to the Nostr relays you use and are public by design. Relays and other apps can keep copies. We do not control third party relays.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.2": {
+    "rect": [
+     40,
+     708.9,
+     334,
+     144
+    ],
+    "text": "What we store: We do not keep an account database of the people who only watch. The zap.stream streaming API stores the details needed to run a stream for people who go live: the public key, stream key, title, summary, tags, balance and payment records.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.3": {
+    "rect": [
+     40,
+     864.9,
+     334,
+     192
+    ],
+    "text": "Payments: Zaps are tips sent over the Lightning network from your own wallet. We do not see your wallet or your wallet credentials. A Nostr Wallet Connect string you paste in is stored on your device only and is used only to pay zaps you approve. The apps do not use the camera, microphone or location.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.4": {
+    "rect": [
+     40,
+     1068.9,
+     334,
+     96
+    ],
+    "text": "No tracking: The apps have no advertising and no analytics. We do not sell data and we do not share data with third parties for their own use.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.5": {
+    "rect": [
+     40,
+     1176.9,
+     334,
+     144
+    ],
+    "text": "Device data: The apps store settings on your device: your language, the accounts you added, your follow and mute lists cache, and go live alert choices. Go live alerts are a periodic background check of your relays, run on your device, and send no data to us.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.6": {
+    "rect": [
+     40,
+     1332.9,
+     334,
+     96
+    ],
+    "text": "Network traffic: Servers you connect to (relays, our API, image and video hosts) see your IP address like any web server does. Connections use https or wss.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.7": {
+    "rect": [
+     40,
+     1440.9,
+     334,
+     120
+    ],
+    "text": "Reports and moderation: A report is published to relays as a Nostr event and reviewed by the zap.stream team. You can block users and hide streams marked with a content warning in the app.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.8": {
+    "rect": [
+     40,
+     1572.9,
+     334,
+     48
+    ],
+    "text": "Children: zap.stream is not directed at children under 13.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.9": {
+    "rect": [
+     40,
+     1632.9,
+     334,
+     48
+    ],
+    "text": "Deleting your data: See how to delete your account.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.10": {
+    "rect": [
+     40,
+     1692.9,
+     334,
+     48
+    ],
+    "text": "Changes: We may update this policy and will change the effective date when we do.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "link.0": {
+    "rect": [
+     40,
+     1634.9,
+     313.5,
+     44
+    ],
+    "text": "how to delete your account",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "link.1": {
+    "rect": [
+     200.2,
+     1766.9,
+     121.8,
+     20
+    ],
+    "text": "info@zap.stream",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(255, 176, 0)"
+   }
+  }
+ }
+}

@@ -1,0 +1,3746 @@
+{
+ "url": "https://zap.stream/category/gaming",
+ "now": 1798386510,
+ "sizes": {
+  "1280x800": {
+   "tabs": {
+    "rect": [
+     240,
+     84,
+     1008,
+     38
+    ],
+    "text": "All live\nIRL\nGaming\nMusic\nTalk\nArt\nGambling\nScience & Technology",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "tabs.item.0": {
+    "rect": [
+     240,
+     84,
+     48.1,
+     38
+    ],
+    "text": "All live",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(154, 149, 163)",
+    "border": "0,0,2,0 rgba(0, 0, 0, 0)"
+   },
+   "tabs.item.1": {
+    "rect": [
+     312.1,
+     84,
+     24.1,
+     38
+    ],
+    "text": "IRL",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(154, 149, 163)",
+    "border": "0,0,2,0 rgba(0, 0, 0, 0)"
+   },
+   "tabs.item.2": {
+    "rect": [
+     360.1,
+     84,
+     59.2,
+     38
+    ],
+    "text": "Gaming",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,2,0 rgb(255, 176, 0)"
+   },
+   "tabs.item.3": {
+    "rect": [
+     443.3,
+     84,
+     44.4,
+     38
+    ],
+    "text": "Music",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(154, 149, 163)",
+    "border": "0,0,2,0 rgba(0, 0, 0, 0)"
+   },
+   "tabs.item.4": {
+    "rect": [
+     511.7,
+     84,
+     30.2,
+     38
+    ],
+    "text": "Talk",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(154, 149, 163)",
+    "border": "0,0,2,0 rgba(0, 0, 0, 0)"
+   },
+   "tabs.item.5": {
+    "rect": [
+     565.9,
+     84,
+     24.3,
+     38
+    ],
+    "text": "Art",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(154, 149, 163)",
+    "border": "0,0,2,0 rgba(0, 0, 0, 0)"
+   },
+   "tabs.item.6": {
+    "rect": [
+     614.2,
+     84,
+     73,
+     38
+    ],
+    "text": "Gambling",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(154, 149, 163)",
+    "border": "0,0,2,0 rgba(0, 0, 0, 0)"
+   },
+   "tabs.item.7": {
+    "rect": [
+     711.3,
+     84,
+     164.6,
+     38
+    ],
+    "text": "Science & Technology",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(154, 149, 163)",
+    "border": "0,0,2,0 rgba(0, 0, 0, 0)"
+   },
+   "head.cover": {
+    "rect": [
+     240,
+     154,
+     140,
+     186.7
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "head.title": {
+    "rect": [
+     408,
+     260.3,
+     157.4,
+     48.4
+    ],
+    "text": "Gaming",
+    "font": "\"Bricolage Grotesque\" 44px/48.4px 800 -0.66px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "head.meta.0": {
+    "rect": [
+     408,
+     316.7,
+     53.6,
+     24
+    ],
+    "text": "4 live",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "head.meta.1": {
+    "rect": [
+     477.6,
+     316.7,
+     79.4,
+     24
+    ],
+    "text": "2 watching",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "popular.title.0": {
+    "rect": [
+     240,
+     372.7,
+     1008,
+     20
+    ],
+    "text": "MOST ZAPPED STREAMERS",
+    "font": "\"Instrument Sans\" 14px/20px 600 0.35px",
+    "color": "rgb(154, 149, 163)"
+   },
+   "popular.title.1": {
+    "rect": [
+     240,
+     494.7,
+     1008,
+     25.3
+    ],
+    "text": "Live now",
+    "font": "\"Bricolage Grotesque\" 22px/25.3px 700 -0.33px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "popular.title.2": {
+    "rect": [
+     240,
+     1085.9,
+     1008,
+     25.3
+    ],
+    "text": "Past streams",
+    "font": "\"Bricolage Grotesque\" 22px/25.3px 700 -0.33px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "popular.0": {
+    "rect": [
+     240,
+     404.7,
+     169.8,
+     58
+    ],
+    "text": "TheGrincher\n92K sats",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "popular.0.picture": {
+    "rect": [
+     249,
+     415.7,
+     36,
+     36
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "popular.0.name": {
+    "rect": [
+     297,
+     413.7,
+     95.8,
+     20
+    ],
+    "text": "TheGrincher",
+    "font": "\"Instrument Sans\" 16px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "popular.0.sats": {
+    "rect": [
+     297,
+     433.7,
+     95.8,
+     20
+    ],
+    "text": "92K sats",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "popular.1": {
+    "rect": [
+     421.8,
+     404.7,
+     120.9,
+     58
+    ],
+    "text": "Lou\n6K sats",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "popular.1.picture": {
+    "rect": [
+     430.8,
+     415.7,
+     36,
+     36
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "popular.1.name": {
+    "rect": [
+     478.8,
+     413.7,
+     46.9,
+     20
+    ],
+    "text": "Lou",
+    "font": "\"Instrument Sans\" 16px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "popular.1.sats": {
+    "rect": [
+     478.8,
+     433.7,
+     46.9,
+     20
+    ],
+    "text": "6K sats",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "popular.2": {
+    "rect": [
+     554.7,
+     404.7,
+     120.9,
+     58
+    ],
+    "text": "S!ayer\n4K sats",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "popular.2.picture": {
+    "rect": [
+     563.7,
+     415.7,
+     36,
+     36
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "popular.2.name": {
+    "rect": [
+     611.7,
+     413.7,
+     46.9,
+     20
+    ],
+    "text": "S!ayer",
+    "font": "\"Instrument Sans\" 16px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "popular.2.sats": {
+    "rect": [
+     611.7,
+     433.7,
+     46.9,
+     20
+    ],
+    "text": "4K sats",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "popular.3": {
+    "rect": [
+     687.6,
+     404.7,
+     226,
+     58
+    ],
+    "text": "CraigTheSpaceBum\n2K sats",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "popular.3.picture": {
+    "rect": [
+     696.6,
+     415.7,
+     36,
+     36
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "popular.3.name": {
+    "rect": [
+     744.6,
+     413.7,
+     152,
+     20
+    ],
+    "text": "CraigTheSpaceBum",
+    "font": "\"Instrument Sans\" 16px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "popular.3.sats": {
+    "rect": [
+     744.6,
+     433.7,
+     152,
+     20
+    ],
+    "text": "2K sats",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "popular.4": {
+    "rect": [
+     925.5,
+     404.7,
+     159.7,
+     58
+    ],
+    "text": "Se₿ee₿eey\n1,094 sats",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "popular.4.picture": {
+    "rect": [
+     934.5,
+     415.7,
+     36,
+     36
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "popular.4.name": {
+    "rect": [
+     982.5,
+     413.7,
+     85.7,
+     20
+    ],
+    "text": "Se₿ee₿eey",
+    "font": "\"Instrument Sans\" 16px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "popular.4.sats": {
+    "rect": [
+     982.5,
+     433.7,
+     85.7,
+     20
+    ],
+    "text": "1,094 sats",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "popular.5": {
+    "rect": [
+     1097.2,
+     404.7,
+     138.9,
+     58
+    ],
+    "text": "baunilha\n865 sats",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "popular.5.picture": {
+    "rect": [
+     1106.2,
+     415.7,
+     36,
+     36
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "popular.5.name": {
+    "rect": [
+     1154.2,
+     413.7,
+     64.9,
+     20
+    ],
+    "text": "baunilha",
+    "font": "\"Instrument Sans\" 16px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "popular.5.sats": {
+    "rect": [
+     1154.2,
+     433.7,
+     64.9,
+     20
+    ],
+    "text": "865 sats",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "card.0": {
+    "rect": [
+     240,
+     540,
+     322.7,
+     243
+    ],
+    "text": "Live\nlaam ja len shen\n123🦈ปลาฉลามขึ้นบก",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.0.thumb": {
+    "rect": [
+     240,
+     540,
+     322.7,
+     181.5
+    ],
+    "text": "Live",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "card.0.status": {
+    "rect": [
+     250,
+     550,
+     53.8,
+     23.5
+    ],
+    "text": "Live",
+    "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
+    "radius": "6px"
+   },
+   "card.0.title": {
+    "rect": [
+     240,
+     733.4,
+     143.7,
+     23.8
+    ],
+    "text": "laam ja len shen",
+    "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.0.host": {
+    "rect": [
+     240,
+     761.2,
+     143.7,
+     21.8
+    ],
+    "text": "123🦈ปลาฉลามขึ้นบก",
+    "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "card.1": {
+    "rect": [
+     582.7,
+     540,
+     322.7,
+     243
+    ],
+    "text": "0 watching\nBG'S to rank 3. Testing Camera\nLou",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.1.thumb": {
+    "rect": [
+     582.7,
+     540,
+     322.7,
+     181.5
+    ],
+    "text": "0 watching",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "card.1.status": {
+    "rect": [
+     592.7,
+     550,
+     96.9,
+     23.5
+    ],
+    "text": "0 watching",
+    "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
+    "radius": "6px"
+   },
+   "card.1.title": {
+    "rect": [
+     582.7,
+     733.5,
+     270.8,
+     23.8
+    ],
+    "text": "BG'S to rank 3. Testing Camera",
+    "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.1.host": {
+    "rect": [
+     582.7,
+     761.2,
+     270.8,
+     21.8
+    ],
+    "text": "Lou",
+    "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "card.2": {
+    "rect": [
+     925.3,
+     540,
+     322.7,
+     243
+    ],
+    "text": "2 watching\nChill Gaming\nwhitefleaCH in Gaming",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.2.thumb": {
+    "rect": [
+     925.3,
+     540,
+     322.7,
+     181.5
+    ],
+    "text": "2 watching",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "card.2.status": {
+    "rect": [
+     935.3,
+     550,
+     95.3,
+     23.5
+    ],
+    "text": "2 watching",
+    "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
+    "radius": "6px"
+   },
+   "card.2.title": {
+    "rect": [
+     925.3,
+     733.4,
+     153.6,
+     23.8
+    ],
+    "text": "Chill Gaming",
+    "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.2.host": {
+    "rect": [
+     925.3,
+     761.2,
+     153.6,
+     21.8
+    ],
+    "text": "whitefleaCH in Gaming",
+    "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "card.3": {
+    "rect": [
+     240,
+     811,
+     322.7,
+     243
+    ],
+    "text": "Live\nMelonmancy LIVE\nDielan in Gaming",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.3.thumb": {
+    "rect": [
+     240,
+     811,
+     322.7,
+     181.5
+    ],
+    "text": "Live",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "card.3.status": {
+    "rect": [
+     250,
+     821,
+     53.8,
+     23.5
+    ],
+    "text": "Live",
+    "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
+    "radius": "6px"
+   },
+   "card.3.title": {
+    "rect": [
+     240,
+     1004.4,
+     159.8,
+     23.8
+    ],
+    "text": "Melonmancy LIVE",
+    "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.3.host": {
+    "rect": [
+     240,
+     1032.2,
+     159.8,
+     21.8
+    ],
+    "text": "Dielan in Gaming",
+    "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "card.4": {
+    "rect": [
+     240,
+     1131.2,
+     322.7,
+     266.7
+    ],
+    "text": "Ended\n(TH) วิ่งควายอีเวนต์ \"สืบเสาะหาความต่าง\" ใน Genshin Impact - หลังเขาเกมมิ่ง\nsaltymanth, 3d ago",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.4.thumb": {
+    "rect": [
+     240,
+     1131.2,
+     322.7,
+     181.5
+    ],
+    "text": "Ended",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "card.4.status": {
+    "rect": [
+     250,
+     1141.2,
+     55.8,
+     23.5
+    ],
+    "text": "Ended",
+    "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
+    "radius": "6px"
+   },
+   "card.4.title": {
+    "rect": [
+     240,
+     1324.7,
+     322.7,
+     47.5
+    ],
+    "text": "(TH) วิ่งควายอีเวนต์ \"สืบเสาะหาความต่าง\" ใน Genshin Impact - หลังเขาเกมมิ่ง",
+    "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.4.host": {
+    "rect": [
+     240,
+     1376.2,
+     322.7,
+     21.8
+    ],
+    "text": "saltymanth, 3d ago",
+    "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "card.5": {
+    "rect": [
+     582.7,
+     1131.2,
+     322.7,
+     266.8
+    ],
+    "text": "Ended\nJust trying survive in the universe [Star Citizen]\nCraigTheSpaceBum, 4d ago",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.5.thumb": {
+    "rect": [
+     582.7,
+     1131.2,
+     322.7,
+     181.5
+    ],
+    "text": "Ended",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "card.5.status": {
+    "rect": [
+     592.7,
+     1141.2,
+     55.8,
+     23.5
+    ],
+    "text": "Ended",
+    "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
+    "radius": "6px"
+   },
+   "card.5.title": {
+    "rect": [
+     582.7,
+     1324.7,
+     322.7,
+     47.5
+    ],
+    "text": "Just trying survive in the universe [Star Citizen]",
+    "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.5.host": {
+    "rect": [
+     582.7,
+     1376.2,
+     322.7,
+     21.8
+    ],
+    "text": "CraigTheSpaceBum, 4d ago",
+    "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "card.6": {
+    "rect": [
+     925.3,
+     1131.2,
+     322.7,
+     266.7
+    ],
+    "text": "Ended\nJust trying survive in the universe [Star Citizen]\nCraigTheSpaceBum, 5d ago",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.6.thumb": {
+    "rect": [
+     925.3,
+     1131.2,
+     322.7,
+     181.5
+    ],
+    "text": "Ended",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "card.6.status": {
+    "rect": [
+     935.3,
+     1141.2,
+     55.8,
+     23.5
+    ],
+    "text": "Ended",
+    "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
+    "radius": "6px"
+   },
+   "card.6.title": {
+    "rect": [
+     925.3,
+     1324.7,
+     322.7,
+     47.5
+    ],
+    "text": "Just trying survive in the universe [Star Citizen]",
+    "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.6.host": {
+    "rect": [
+     925.3,
+     1376.2,
+     322.7,
+     21.8
+    ],
+    "text": "CraigTheSpaceBum, 5d ago",
+    "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "card.7": {
+    "rect": [
+     240,
+     1426,
+     322.7,
+     266.7
+    ],
+    "text": "Ended\nJust trying survive in the universe [Star Citizen]\nCraigTheSpaceBum, 5d ago",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.7.thumb": {
+    "rect": [
+     240,
+     1426,
+     322.7,
+     181.5
+    ],
+    "text": "Ended",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "card.7.status": {
+    "rect": [
+     250,
+     1436,
+     55.8,
+     23.5
+    ],
+    "text": "Ended",
+    "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
+    "radius": "6px"
+   },
+   "card.7.title": {
+    "rect": [
+     240,
+     1619.5,
+     322.7,
+     47.5
+    ],
+    "text": "Just trying survive in the universe [Star Citizen]",
+    "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.7.host": {
+    "rect": [
+     240,
+     1671,
+     322.7,
+     21.8
+    ],
+    "text": "CraigTheSpaceBum, 5d ago",
+    "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   }
+  },
+  "1920x1080": {
+   "tabs": {
+    "rect": [
+     240,
+     84,
+     1496,
+     38
+    ],
+    "text": "All live\nIRL\nGaming\nMusic\nTalk\nArt\nGambling\nScience & Technology",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "tabs.item.0": {
+    "rect": [
+     240,
+     84,
+     48.1,
+     38
+    ],
+    "text": "All live",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(154, 149, 163)",
+    "border": "0,0,2,0 rgba(0, 0, 0, 0)"
+   },
+   "tabs.item.1": {
+    "rect": [
+     312.1,
+     84,
+     24.1,
+     38
+    ],
+    "text": "IRL",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(154, 149, 163)",
+    "border": "0,0,2,0 rgba(0, 0, 0, 0)"
+   },
+   "tabs.item.2": {
+    "rect": [
+     360.1,
+     84,
+     59.2,
+     38
+    ],
+    "text": "Gaming",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,2,0 rgb(255, 176, 0)"
+   },
+   "tabs.item.3": {
+    "rect": [
+     443.3,
+     84,
+     44.4,
+     38
+    ],
+    "text": "Music",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(154, 149, 163)",
+    "border": "0,0,2,0 rgba(0, 0, 0, 0)"
+   },
+   "tabs.item.4": {
+    "rect": [
+     511.7,
+     84,
+     30.2,
+     38
+    ],
+    "text": "Talk",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(154, 149, 163)",
+    "border": "0,0,2,0 rgba(0, 0, 0, 0)"
+   },
+   "tabs.item.5": {
+    "rect": [
+     565.9,
+     84,
+     24.3,
+     38
+    ],
+    "text": "Art",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(154, 149, 163)",
+    "border": "0,0,2,0 rgba(0, 0, 0, 0)"
+   },
+   "tabs.item.6": {
+    "rect": [
+     614.2,
+     84,
+     73,
+     38
+    ],
+    "text": "Gambling",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(154, 149, 163)",
+    "border": "0,0,2,0 rgba(0, 0, 0, 0)"
+   },
+   "tabs.item.7": {
+    "rect": [
+     711.3,
+     84,
+     164.6,
+     38
+    ],
+    "text": "Science & Technology",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(154, 149, 163)",
+    "border": "0,0,2,0 rgba(0, 0, 0, 0)"
+   },
+   "head.cover": {
+    "rect": [
+     240,
+     154,
+     140,
+     186.7
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "head.title": {
+    "rect": [
+     408,
+     260.3,
+     157.4,
+     48.4
+    ],
+    "text": "Gaming",
+    "font": "\"Bricolage Grotesque\" 44px/48.4px 800 -0.66px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "head.meta.0": {
+    "rect": [
+     408,
+     316.7,
+     53.6,
+     24
+    ],
+    "text": "4 live",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "head.meta.1": {
+    "rect": [
+     477.6,
+     316.7,
+     79.4,
+     24
+    ],
+    "text": "2 watching",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "popular.title.0": {
+    "rect": [
+     240,
+     372.7,
+     1496,
+     20
+    ],
+    "text": "MOST ZAPPED STREAMERS",
+    "font": "\"Instrument Sans\" 14px/20px 600 0.35px",
+    "color": "rgb(154, 149, 163)"
+   },
+   "popular.title.1": {
+    "rect": [
+     240,
+     494.7,
+     1496,
+     25.3
+    ],
+    "text": "Live now",
+    "font": "\"Bricolage Grotesque\" 22px/25.3px 700 -0.33px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "popular.title.2": {
+    "rect": [
+     240,
+     792.8,
+     1496,
+     25.3
+    ],
+    "text": "Past streams",
+    "font": "\"Bricolage Grotesque\" 22px/25.3px 700 -0.33px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "popular.0": {
+    "rect": [
+     240,
+     404.7,
+     169.8,
+     58
+    ],
+    "text": "TheGrincher\n92K sats",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "popular.0.picture": {
+    "rect": [
+     249,
+     415.7,
+     36,
+     36
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "popular.0.name": {
+    "rect": [
+     297,
+     413.7,
+     95.8,
+     20
+    ],
+    "text": "TheGrincher",
+    "font": "\"Instrument Sans\" 16px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "popular.0.sats": {
+    "rect": [
+     297,
+     433.7,
+     95.8,
+     20
+    ],
+    "text": "92K sats",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "popular.1": {
+    "rect": [
+     421.8,
+     404.7,
+     120.9,
+     58
+    ],
+    "text": "Lou\n6K sats",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "popular.1.picture": {
+    "rect": [
+     430.8,
+     415.7,
+     36,
+     36
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "popular.1.name": {
+    "rect": [
+     478.8,
+     413.7,
+     46.9,
+     20
+    ],
+    "text": "Lou",
+    "font": "\"Instrument Sans\" 16px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "popular.1.sats": {
+    "rect": [
+     478.8,
+     433.7,
+     46.9,
+     20
+    ],
+    "text": "6K sats",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "popular.2": {
+    "rect": [
+     554.7,
+     404.7,
+     120.9,
+     58
+    ],
+    "text": "S!ayer\n4K sats",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "popular.2.picture": {
+    "rect": [
+     563.7,
+     415.7,
+     36,
+     36
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "popular.2.name": {
+    "rect": [
+     611.7,
+     413.7,
+     46.9,
+     20
+    ],
+    "text": "S!ayer",
+    "font": "\"Instrument Sans\" 16px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "popular.2.sats": {
+    "rect": [
+     611.7,
+     433.7,
+     46.9,
+     20
+    ],
+    "text": "4K sats",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "popular.3": {
+    "rect": [
+     687.6,
+     404.7,
+     226,
+     58
+    ],
+    "text": "CraigTheSpaceBum\n2K sats",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "popular.3.picture": {
+    "rect": [
+     696.6,
+     415.7,
+     36,
+     36
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "popular.3.name": {
+    "rect": [
+     744.6,
+     413.7,
+     152,
+     20
+    ],
+    "text": "CraigTheSpaceBum",
+    "font": "\"Instrument Sans\" 16px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "popular.3.sats": {
+    "rect": [
+     744.6,
+     433.7,
+     152,
+     20
+    ],
+    "text": "2K sats",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "popular.4": {
+    "rect": [
+     925.5,
+     404.7,
+     159.7,
+     58
+    ],
+    "text": "Se₿ee₿eey\n1,094 sats",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "popular.4.picture": {
+    "rect": [
+     934.5,
+     415.7,
+     36,
+     36
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "popular.4.name": {
+    "rect": [
+     982.5,
+     413.7,
+     85.7,
+     20
+    ],
+    "text": "Se₿ee₿eey",
+    "font": "\"Instrument Sans\" 16px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "popular.4.sats": {
+    "rect": [
+     982.5,
+     433.7,
+     85.7,
+     20
+    ],
+    "text": "1,094 sats",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "popular.5": {
+    "rect": [
+     1097.2,
+     404.7,
+     138.9,
+     58
+    ],
+    "text": "baunilha\n865 sats",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "popular.5.picture": {
+    "rect": [
+     1106.2,
+     415.7,
+     36,
+     36
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "popular.5.name": {
+    "rect": [
+     1154.2,
+     413.7,
+     64.9,
+     20
+    ],
+    "text": "baunilha",
+    "font": "\"Instrument Sans\" 16px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "popular.5.sats": {
+    "rect": [
+     1154.2,
+     433.7,
+     64.9,
+     20
+    ],
+    "text": "865 sats",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "card.0": {
+    "rect": [
+     240,
+     540,
+     283.2,
+     220.8
+    ],
+    "text": "Live\nlaam ja len shen\n123🦈ปลาฉลามขึ้นบก",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.0.thumb": {
+    "rect": [
+     240,
+     540,
+     283.2,
+     159.3
+    ],
+    "text": "Live",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "card.0.status": {
+    "rect": [
+     250,
+     550,
+     53.8,
+     23.5
+    ],
+    "text": "Live",
+    "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
+    "radius": "6px"
+   },
+   "card.0.title": {
+    "rect": [
+     240,
+     711.2,
+     143.7,
+     23.8
+    ],
+    "text": "laam ja len shen",
+    "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.0.host": {
+    "rect": [
+     240,
+     739,
+     143.7,
+     21.8
+    ],
+    "text": "123🦈ปลาฉลามขึ้นบก",
+    "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "card.1": {
+    "rect": [
+     543.2,
+     540,
+     283.2,
+     220.8
+    ],
+    "text": "0 watching\nBG'S to rank 3. Testing Camera\nLou",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.1.thumb": {
+    "rect": [
+     543.2,
+     540,
+     283.2,
+     159.3
+    ],
+    "text": "0 watching",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "card.1.status": {
+    "rect": [
+     553.2,
+     550,
+     96.9,
+     23.5
+    ],
+    "text": "0 watching",
+    "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
+    "radius": "6px"
+   },
+   "card.1.title": {
+    "rect": [
+     543.2,
+     711.3,
+     270.8,
+     23.8
+    ],
+    "text": "BG'S to rank 3. Testing Camera",
+    "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.1.host": {
+    "rect": [
+     543.2,
+     739,
+     270.8,
+     21.8
+    ],
+    "text": "Lou",
+    "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "card.2": {
+    "rect": [
+     846.4,
+     540,
+     283.2,
+     220.8
+    ],
+    "text": "2 watching\nChill Gaming\nwhitefleaCH in Gaming",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.2.thumb": {
+    "rect": [
+     846.4,
+     540,
+     283.2,
+     159.3
+    ],
+    "text": "2 watching",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "card.2.status": {
+    "rect": [
+     856.4,
+     550,
+     95.3,
+     23.5
+    ],
+    "text": "2 watching",
+    "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
+    "radius": "6px"
+   },
+   "card.2.title": {
+    "rect": [
+     846.4,
+     711.3,
+     153.6,
+     23.8
+    ],
+    "text": "Chill Gaming",
+    "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.2.host": {
+    "rect": [
+     846.4,
+     739,
+     153.6,
+     21.8
+    ],
+    "text": "whitefleaCH in Gaming",
+    "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "card.3": {
+    "rect": [
+     1149.6,
+     540,
+     283.2,
+     220.8
+    ],
+    "text": "Live\nMelonmancy LIVE\nDielan in Gaming",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.3.thumb": {
+    "rect": [
+     1149.6,
+     540,
+     283.2,
+     159.3
+    ],
+    "text": "Live",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "card.3.status": {
+    "rect": [
+     1159.6,
+     550,
+     53.8,
+     23.5
+    ],
+    "text": "Live",
+    "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
+    "radius": "6px"
+   },
+   "card.3.title": {
+    "rect": [
+     1149.6,
+     711.3,
+     159.8,
+     23.8
+    ],
+    "text": "Melonmancy LIVE",
+    "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.3.host": {
+    "rect": [
+     1149.6,
+     739,
+     159.8,
+     21.8
+    ],
+    "text": "Dielan in Gaming",
+    "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "card.4": {
+    "rect": [
+     240,
+     838,
+     283.2,
+     244.5
+    ],
+    "text": "Ended\n(TH) วิ่งควายอีเวนต์ \"สืบเสาะหาความต่าง\" ใน Genshin Impact - หลังเขาเกมมิ่ง\nsaltymanth, 3d ago",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.4.thumb": {
+    "rect": [
+     240,
+     838,
+     283.2,
+     159.3
+    ],
+    "text": "Ended",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "card.4.status": {
+    "rect": [
+     250,
+     848,
+     55.8,
+     23.5
+    ],
+    "text": "Ended",
+    "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
+    "radius": "6px"
+   },
+   "card.4.title": {
+    "rect": [
+     240,
+     1009.3,
+     283.2,
+     47.5
+    ],
+    "text": "(TH) วิ่งควายอีเวนต์ \"สืบเสาะหาความต่าง\" ใน Genshin Impact - หลังเขาเกมมิ่ง",
+    "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.4.host": {
+    "rect": [
+     240,
+     1060.8,
+     283.2,
+     21.8
+    ],
+    "text": "saltymanth, 3d ago",
+    "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "card.5": {
+    "rect": [
+     543.2,
+     838,
+     283.2,
+     244.5
+    ],
+    "text": "Ended\nJust trying survive in the universe [Star Citizen]\nCraigTheSpaceBum, 4d ago",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.5.thumb": {
+    "rect": [
+     543.2,
+     838,
+     283.2,
+     159.3
+    ],
+    "text": "Ended",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "card.5.status": {
+    "rect": [
+     553.2,
+     848,
+     55.8,
+     23.5
+    ],
+    "text": "Ended",
+    "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
+    "radius": "6px"
+   },
+   "card.5.title": {
+    "rect": [
+     543.2,
+     1009.3,
+     283.2,
+     47.5
+    ],
+    "text": "Just trying survive in the universe [Star Citizen]",
+    "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.5.host": {
+    "rect": [
+     543.2,
+     1060.8,
+     283.2,
+     21.8
+    ],
+    "text": "CraigTheSpaceBum, 4d ago",
+    "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "card.6": {
+    "rect": [
+     846.4,
+     838,
+     283.2,
+     244.5
+    ],
+    "text": "Ended\nJust trying survive in the universe [Star Citizen]\nCraigTheSpaceBum, 5d ago",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.6.thumb": {
+    "rect": [
+     846.4,
+     838,
+     283.2,
+     159.3
+    ],
+    "text": "Ended",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "card.6.status": {
+    "rect": [
+     856.4,
+     848,
+     55.8,
+     23.5
+    ],
+    "text": "Ended",
+    "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
+    "radius": "6px"
+   },
+   "card.6.title": {
+    "rect": [
+     846.4,
+     1009.3,
+     283.2,
+     47.5
+    ],
+    "text": "Just trying survive in the universe [Star Citizen]",
+    "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.6.host": {
+    "rect": [
+     846.4,
+     1060.8,
+     283.2,
+     21.8
+    ],
+    "text": "CraigTheSpaceBum, 5d ago",
+    "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "card.7": {
+    "rect": [
+     1149.6,
+     838,
+     283.2,
+     244.5
+    ],
+    "text": "Ended\nJust trying survive in the universe [Star Citizen]\nCraigTheSpaceBum, 5d ago",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.7.thumb": {
+    "rect": [
+     1149.6,
+     838,
+     283.2,
+     159.3
+    ],
+    "text": "Ended",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "card.7.status": {
+    "rect": [
+     1159.6,
+     848,
+     55.8,
+     23.5
+    ],
+    "text": "Ended",
+    "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
+    "radius": "6px"
+   },
+   "card.7.title": {
+    "rect": [
+     1149.6,
+     1009.3,
+     283.2,
+     47.5
+    ],
+    "text": "Just trying survive in the universe [Star Citizen]",
+    "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.7.host": {
+    "rect": [
+     1149.6,
+     1060.8,
+     283.2,
+     21.8
+    ],
+    "text": "CraigTheSpaceBum, 5d ago",
+    "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   }
+  },
+  "412x900": {
+   "tabs": {
+    "rect": [
+     16,
+     72,
+     380,
+     38
+    ],
+    "text": "All live\nIRL\nGaming\nMusic\nTalk\nArt\nGambling\nScience & Technology",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "tabs.item.0": {
+    "rect": [
+     16,
+     72,
+     48.1,
+     38
+    ],
+    "text": "All live",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(154, 149, 163)",
+    "border": "0,0,2,0 rgba(0, 0, 0, 0)"
+   },
+   "tabs.item.1": {
+    "rect": [
+     88.1,
+     72,
+     24.1,
+     38
+    ],
+    "text": "IRL",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(154, 149, 163)",
+    "border": "0,0,2,0 rgba(0, 0, 0, 0)"
+   },
+   "tabs.item.2": {
+    "rect": [
+     136.1,
+     72,
+     59.2,
+     38
+    ],
+    "text": "Gaming",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,2,0 rgb(255, 176, 0)"
+   },
+   "tabs.item.3": {
+    "rect": [
+     219.3,
+     72,
+     44.4,
+     38
+    ],
+    "text": "Music",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(154, 149, 163)",
+    "border": "0,0,2,0 rgba(0, 0, 0, 0)"
+   },
+   "tabs.item.4": {
+    "rect": [
+     287.7,
+     72,
+     30.2,
+     38
+    ],
+    "text": "Talk",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(154, 149, 163)",
+    "border": "0,0,2,0 rgba(0, 0, 0, 0)"
+   },
+   "tabs.item.5": {
+    "rect": [
+     341.9,
+     72,
+     24.3,
+     38
+    ],
+    "text": "Art",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(154, 149, 163)",
+    "border": "0,0,2,0 rgba(0, 0, 0, 0)"
+   },
+   "tabs.item.6": {
+    "rect": [
+     390.2,
+     72,
+     73,
+     38
+    ],
+    "text": "Gambling",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(154, 149, 163)",
+    "border": "0,0,2,0 rgba(0, 0, 0, 0)"
+   },
+   "tabs.item.7": {
+    "rect": [
+     487.3,
+     72,
+     164.6,
+     38
+    ],
+    "text": "Science & Technology",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(154, 149, 163)",
+    "border": "0,0,2,0 rgba(0, 0, 0, 0)"
+   },
+   "head.cover": {
+    "rect": [
+     16,
+     142,
+     96,
+     128
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "head.title": {
+    "rect": [
+     132,
+     207.2,
+     149,
+     30.8
+    ],
+    "text": "Gaming",
+    "font": "\"Bricolage Grotesque\" 28px/30.8px 800 -0.42px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "head.meta.0": {
+    "rect": [
+     132,
+     246,
+     53.6,
+     24
+    ],
+    "text": "4 live",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "head.meta.1": {
+    "rect": [
+     201.6,
+     246,
+     79.4,
+     24
+    ],
+    "text": "2 watching",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "popular.title.0": {
+    "rect": [
+     16,
+     302,
+     380,
+     20
+    ],
+    "text": "MOST ZAPPED STREAMERS",
+    "font": "\"Instrument Sans\" 14px/20px 600 0.35px",
+    "color": "rgb(154, 149, 163)"
+   },
+   "popular.title.1": {
+    "rect": [
+     16,
+     424,
+     380,
+     25.3
+    ],
+    "text": "Live now",
+    "font": "\"Bricolage Grotesque\" 22px/25.3px 700 -0.33px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "popular.title.2": {
+    "rect": [
+     16,
+     1686.3,
+     380,
+     25.3
+    ],
+    "text": "Past streams",
+    "font": "\"Bricolage Grotesque\" 22px/25.3px 700 -0.33px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "popular.0": {
+    "rect": [
+     16,
+     334,
+     169.8,
+     58
+    ],
+    "text": "TheGrincher\n92K sats",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "popular.0.picture": {
+    "rect": [
+     25,
+     345,
+     36,
+     36
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "popular.0.name": {
+    "rect": [
+     73,
+     343,
+     95.8,
+     20
+    ],
+    "text": "TheGrincher",
+    "font": "\"Instrument Sans\" 16px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "popular.0.sats": {
+    "rect": [
+     73,
+     363,
+     95.8,
+     20
+    ],
+    "text": "92K sats",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "popular.1": {
+    "rect": [
+     197.8,
+     334,
+     120.9,
+     58
+    ],
+    "text": "Lou\n6K sats",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "popular.1.picture": {
+    "rect": [
+     206.8,
+     345,
+     36,
+     36
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "popular.1.name": {
+    "rect": [
+     254.8,
+     343,
+     46.9,
+     20
+    ],
+    "text": "Lou",
+    "font": "\"Instrument Sans\" 16px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "popular.1.sats": {
+    "rect": [
+     254.8,
+     363,
+     46.9,
+     20
+    ],
+    "text": "6K sats",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "popular.2": {
+    "rect": [
+     330.7,
+     334,
+     120.9,
+     58
+    ],
+    "text": "S!ayer\n4K sats",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "popular.2.picture": {
+    "rect": [
+     339.7,
+     345,
+     36,
+     36
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "popular.2.name": {
+    "rect": [
+     387.7,
+     343,
+     46.9,
+     20
+    ],
+    "text": "S!ayer",
+    "font": "\"Instrument Sans\" 16px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "popular.2.sats": {
+    "rect": [
+     387.7,
+     363,
+     46.9,
+     20
+    ],
+    "text": "4K sats",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "popular.3": {
+    "rect": [
+     463.6,
+     334,
+     226,
+     58
+    ],
+    "text": "CraigTheSpaceBum\n2K sats",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "popular.3.picture": {
+    "rect": [
+     472.6,
+     345,
+     36,
+     36
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "popular.3.name": {
+    "rect": [
+     520.6,
+     343,
+     152,
+     20
+    ],
+    "text": "CraigTheSpaceBum",
+    "font": "\"Instrument Sans\" 16px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "popular.3.sats": {
+    "rect": [
+     520.6,
+     363,
+     152,
+     20
+    ],
+    "text": "2K sats",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "popular.4": {
+    "rect": [
+     701.5,
+     334,
+     159.7,
+     58
+    ],
+    "text": "Se₿ee₿eey\n1,094 sats",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "popular.4.picture": {
+    "rect": [
+     710.5,
+     345,
+     36,
+     36
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "popular.4.name": {
+    "rect": [
+     758.5,
+     343,
+     85.7,
+     20
+    ],
+    "text": "Se₿ee₿eey",
+    "font": "\"Instrument Sans\" 16px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "popular.4.sats": {
+    "rect": [
+     758.5,
+     363,
+     85.7,
+     20
+    ],
+    "text": "1,094 sats",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "popular.5": {
+    "rect": [
+     873.2,
+     334,
+     138.9,
+     58
+    ],
+    "text": "baunilha\n865 sats",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "popular.5.picture": {
+    "rect": [
+     882.2,
+     345,
+     36,
+     36
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "popular.5.name": {
+    "rect": [
+     930.2,
+     343,
+     64.9,
+     20
+    ],
+    "text": "baunilha",
+    "font": "\"Instrument Sans\" 16px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "popular.5.sats": {
+    "rect": [
+     930.2,
+     363,
+     64.9,
+     20
+    ],
+    "text": "865 sats",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "card.0": {
+    "rect": [
+     16,
+     469.3,
+     380,
+     275.3
+    ],
+    "text": "Live\nlaam ja len shen\n123🦈ปลาฉลามขึ้นบก",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.0.thumb": {
+    "rect": [
+     16,
+     469.3,
+     380,
+     213.8
+    ],
+    "text": "Live",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "card.0.status": {
+    "rect": [
+     26,
+     479.3,
+     53.8,
+     23.5
+    ],
+    "text": "Live",
+    "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
+    "radius": "6px"
+   },
+   "card.0.title": {
+    "rect": [
+     16,
+     695,
+     143.7,
+     23.8
+    ],
+    "text": "laam ja len shen",
+    "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.0.host": {
+    "rect": [
+     16,
+     722.8,
+     143.7,
+     21.8
+    ],
+    "text": "123🦈ปลาฉลามขึ้นบก",
+    "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "card.1": {
+    "rect": [
+     16,
+     772.5,
+     380,
+     275.3
+    ],
+    "text": "0 watching\nBG'S to rank 3. Testing Camera\nLou",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.1.thumb": {
+    "rect": [
+     16,
+     772.5,
+     380,
+     213.8
+    ],
+    "text": "0 watching",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "card.1.status": {
+    "rect": [
+     26,
+     782.5,
+     96.9,
+     23.5
+    ],
+    "text": "0 watching",
+    "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
+    "radius": "6px"
+   },
+   "card.1.title": {
+    "rect": [
+     16,
+     998.3,
+     270.8,
+     23.8
+    ],
+    "text": "BG'S to rank 3. Testing Camera",
+    "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.1.host": {
+    "rect": [
+     16,
+     1026,
+     270.8,
+     21.8
+    ],
+    "text": "Lou",
+    "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "card.2": {
+    "rect": [
+     16,
+     1075.8,
+     380,
+     275.3
+    ],
+    "text": "2 watching\nChill Gaming\nwhitefleaCH in Gaming",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.2.thumb": {
+    "rect": [
+     16,
+     1075.8,
+     380,
+     213.8
+    ],
+    "text": "2 watching",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "card.2.status": {
+    "rect": [
+     26,
+     1085.8,
+     95.3,
+     23.5
+    ],
+    "text": "2 watching",
+    "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
+    "radius": "6px"
+   },
+   "card.2.title": {
+    "rect": [
+     16,
+     1301.5,
+     153.6,
+     23.8
+    ],
+    "text": "Chill Gaming",
+    "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.2.host": {
+    "rect": [
+     16,
+     1329.3,
+     153.6,
+     21.8
+    ],
+    "text": "whitefleaCH in Gaming",
+    "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "card.3": {
+    "rect": [
+     16,
+     1379,
+     380,
+     275.3
+    ],
+    "text": "Live\nMelonmancy LIVE\nDielan in Gaming",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.3.thumb": {
+    "rect": [
+     16,
+     1379,
+     380,
+     213.8
+    ],
+    "text": "Live",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "card.3.status": {
+    "rect": [
+     26,
+     1389,
+     53.8,
+     23.5
+    ],
+    "text": "Live",
+    "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
+    "radius": "6px"
+   },
+   "card.3.title": {
+    "rect": [
+     16,
+     1604.8,
+     159.8,
+     23.8
+    ],
+    "text": "Melonmancy LIVE",
+    "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.3.host": {
+    "rect": [
+     16,
+     1632.5,
+     159.8,
+     21.8
+    ],
+    "text": "Dielan in Gaming",
+    "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "card.4": {
+    "rect": [
+     16,
+     1731.6,
+     380,
+     299
+    ],
+    "text": "Ended\n(TH) วิ่งควายอีเวนต์ \"สืบเสาะหาความต่าง\" ใน Genshin Impact - หลังเขาเกมมิ่ง\nsaltymanth, 3d ago",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.4.thumb": {
+    "rect": [
+     16,
+     1731.6,
+     380,
+     213.8
+    ],
+    "text": "Ended",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "card.4.status": {
+    "rect": [
+     26,
+     1741.6,
+     55.8,
+     23.5
+    ],
+    "text": "Ended",
+    "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
+    "radius": "6px"
+   },
+   "card.4.title": {
+    "rect": [
+     16,
+     1957.3,
+     380,
+     47.5
+    ],
+    "text": "(TH) วิ่งควายอีเวนต์ \"สืบเสาะหาความต่าง\" ใน Genshin Impact - หลังเขาเกมมิ่ง",
+    "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.4.host": {
+    "rect": [
+     16,
+     2008.8,
+     380,
+     21.8
+    ],
+    "text": "saltymanth, 3d ago",
+    "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "card.5": {
+    "rect": [
+     16,
+     2058.6,
+     380,
+     299
+    ],
+    "text": "Ended\nJust trying survive in the universe [Star Citizen]\nCraigTheSpaceBum, 4d ago",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.5.thumb": {
+    "rect": [
+     16,
+     2058.6,
+     380,
+     213.8
+    ],
+    "text": "Ended",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "card.5.status": {
+    "rect": [
+     26,
+     2068.6,
+     55.8,
+     23.5
+    ],
+    "text": "Ended",
+    "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
+    "radius": "6px"
+   },
+   "card.5.title": {
+    "rect": [
+     16,
+     2284.3,
+     380,
+     47.5
+    ],
+    "text": "Just trying survive in the universe [Star Citizen]",
+    "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.5.host": {
+    "rect": [
+     16,
+     2335.8,
+     380,
+     21.8
+    ],
+    "text": "CraigTheSpaceBum, 4d ago",
+    "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "card.6": {
+    "rect": [
+     16,
+     2385.6,
+     380,
+     299
+    ],
+    "text": "Ended\nJust trying survive in the universe [Star Citizen]\nCraigTheSpaceBum, 5d ago",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.6.thumb": {
+    "rect": [
+     16,
+     2385.6,
+     380,
+     213.8
+    ],
+    "text": "Ended",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "card.6.status": {
+    "rect": [
+     26,
+     2395.6,
+     55.8,
+     23.5
+    ],
+    "text": "Ended",
+    "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
+    "radius": "6px"
+   },
+   "card.6.title": {
+    "rect": [
+     16,
+     2611.3,
+     380,
+     47.5
+    ],
+    "text": "Just trying survive in the universe [Star Citizen]",
+    "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.6.host": {
+    "rect": [
+     16,
+     2662.8,
+     380,
+     21.8
+    ],
+    "text": "CraigTheSpaceBum, 5d ago",
+    "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "card.7": {
+    "rect": [
+     16,
+     2712.6,
+     380,
+     299
+    ],
+    "text": "Ended\nJust trying survive in the universe [Star Citizen]\nCraigTheSpaceBum, 5d ago",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.7.thumb": {
+    "rect": [
+     16,
+     2712.6,
+     380,
+     213.8
+    ],
+    "text": "Ended",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "card.7.status": {
+    "rect": [
+     26,
+     2722.6,
+     55.8,
+     23.5
+    ],
+    "text": "Ended",
+    "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
+    "radius": "6px"
+   },
+   "card.7.title": {
+    "rect": [
+     16,
+     2938.3,
+     380,
+     47.5
+    ],
+    "text": "Just trying survive in the universe [Star Citizen]",
+    "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.7.host": {
+    "rect": [
+     16,
+     2989.8,
+     380,
+     21.8
+    ],
+    "text": "CraigTheSpaceBum, 5d ago",
+    "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   }
+  },
+  "390x844": {
+   "tabs": {
+    "rect": [
+     16,
+     72,
+     358,
+     38
+    ],
+    "text": "All live\nIRL\nGaming\nMusic\nTalk\nArt\nGambling\nScience & Technology",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "tabs.item.0": {
+    "rect": [
+     16,
+     72,
+     48.1,
+     38
+    ],
+    "text": "All live",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(154, 149, 163)",
+    "border": "0,0,2,0 rgba(0, 0, 0, 0)"
+   },
+   "tabs.item.1": {
+    "rect": [
+     88.1,
+     72,
+     24.1,
+     38
+    ],
+    "text": "IRL",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(154, 149, 163)",
+    "border": "0,0,2,0 rgba(0, 0, 0, 0)"
+   },
+   "tabs.item.2": {
+    "rect": [
+     136.1,
+     72,
+     59.2,
+     38
+    ],
+    "text": "Gaming",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,2,0 rgb(255, 176, 0)"
+   },
+   "tabs.item.3": {
+    "rect": [
+     219.3,
+     72,
+     44.4,
+     38
+    ],
+    "text": "Music",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(154, 149, 163)",
+    "border": "0,0,2,0 rgba(0, 0, 0, 0)"
+   },
+   "tabs.item.4": {
+    "rect": [
+     287.7,
+     72,
+     30.2,
+     38
+    ],
+    "text": "Talk",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(154, 149, 163)",
+    "border": "0,0,2,0 rgba(0, 0, 0, 0)"
+   },
+   "tabs.item.5": {
+    "rect": [
+     341.9,
+     72,
+     24.3,
+     38
+    ],
+    "text": "Art",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(154, 149, 163)",
+    "border": "0,0,2,0 rgba(0, 0, 0, 0)"
+   },
+   "tabs.item.6": {
+    "rect": [
+     390.2,
+     72,
+     73,
+     38
+    ],
+    "text": "Gambling",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(154, 149, 163)",
+    "border": "0,0,2,0 rgba(0, 0, 0, 0)"
+   },
+   "tabs.item.7": {
+    "rect": [
+     487.3,
+     72,
+     164.6,
+     38
+    ],
+    "text": "Science & Technology",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(154, 149, 163)",
+    "border": "0,0,2,0 rgba(0, 0, 0, 0)"
+   },
+   "head.cover": {
+    "rect": [
+     16,
+     142,
+     96,
+     128
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "head.title": {
+    "rect": [
+     132,
+     207.2,
+     149,
+     30.8
+    ],
+    "text": "Gaming",
+    "font": "\"Bricolage Grotesque\" 28px/30.8px 800 -0.42px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "head.meta.0": {
+    "rect": [
+     132,
+     246,
+     53.6,
+     24
+    ],
+    "text": "4 live",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "head.meta.1": {
+    "rect": [
+     201.6,
+     246,
+     79.4,
+     24
+    ],
+    "text": "2 watching",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "popular.title.0": {
+    "rect": [
+     16,
+     302,
+     358,
+     20
+    ],
+    "text": "MOST ZAPPED STREAMERS",
+    "font": "\"Instrument Sans\" 14px/20px 600 0.35px",
+    "color": "rgb(154, 149, 163)"
+   },
+   "popular.title.1": {
+    "rect": [
+     16,
+     424,
+     358,
+     25.3
+    ],
+    "text": "Live now",
+    "font": "\"Bricolage Grotesque\" 22px/25.3px 700 -0.33px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "popular.title.2": {
+    "rect": [
+     16,
+     1636.8,
+     358,
+     25.3
+    ],
+    "text": "Past streams",
+    "font": "\"Bricolage Grotesque\" 22px/25.3px 700 -0.33px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "popular.0": {
+    "rect": [
+     16,
+     334,
+     169.8,
+     58
+    ],
+    "text": "TheGrincher\n92K sats",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "popular.0.picture": {
+    "rect": [
+     25,
+     345,
+     36,
+     36
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "popular.0.name": {
+    "rect": [
+     73,
+     343,
+     95.8,
+     20
+    ],
+    "text": "TheGrincher",
+    "font": "\"Instrument Sans\" 16px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "popular.0.sats": {
+    "rect": [
+     73,
+     363,
+     95.8,
+     20
+    ],
+    "text": "92K sats",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "popular.1": {
+    "rect": [
+     197.8,
+     334,
+     120.9,
+     58
+    ],
+    "text": "Lou\n6K sats",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "popular.1.picture": {
+    "rect": [
+     206.8,
+     345,
+     36,
+     36
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "popular.1.name": {
+    "rect": [
+     254.8,
+     343,
+     46.9,
+     20
+    ],
+    "text": "Lou",
+    "font": "\"Instrument Sans\" 16px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "popular.1.sats": {
+    "rect": [
+     254.8,
+     363,
+     46.9,
+     20
+    ],
+    "text": "6K sats",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "popular.2": {
+    "rect": [
+     330.7,
+     334,
+     120.9,
+     58
+    ],
+    "text": "S!ayer\n4K sats",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "popular.2.picture": {
+    "rect": [
+     339.7,
+     345,
+     36,
+     36
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "popular.2.name": {
+    "rect": [
+     387.7,
+     343,
+     46.9,
+     20
+    ],
+    "text": "S!ayer",
+    "font": "\"Instrument Sans\" 16px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "popular.2.sats": {
+    "rect": [
+     387.7,
+     363,
+     46.9,
+     20
+    ],
+    "text": "4K sats",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "popular.3": {
+    "rect": [
+     463.6,
+     334,
+     226,
+     58
+    ],
+    "text": "CraigTheSpaceBum\n2K sats",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "popular.3.picture": {
+    "rect": [
+     472.6,
+     345,
+     36,
+     36
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "popular.3.name": {
+    "rect": [
+     520.6,
+     343,
+     152,
+     20
+    ],
+    "text": "CraigTheSpaceBum",
+    "font": "\"Instrument Sans\" 16px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "popular.3.sats": {
+    "rect": [
+     520.6,
+     363,
+     152,
+     20
+    ],
+    "text": "2K sats",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "popular.4": {
+    "rect": [
+     701.5,
+     334,
+     159.7,
+     58
+    ],
+    "text": "Se₿ee₿eey\n1,094 sats",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "popular.4.picture": {
+    "rect": [
+     710.5,
+     345,
+     36,
+     36
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "popular.4.name": {
+    "rect": [
+     758.5,
+     343,
+     85.7,
+     20
+    ],
+    "text": "Se₿ee₿eey",
+    "font": "\"Instrument Sans\" 16px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "popular.4.sats": {
+    "rect": [
+     758.5,
+     363,
+     85.7,
+     20
+    ],
+    "text": "1,094 sats",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "popular.5": {
+    "rect": [
+     873.2,
+     334,
+     138.9,
+     58
+    ],
+    "text": "baunilha\n865 sats",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "popular.5.picture": {
+    "rect": [
+     882.2,
+     345,
+     36,
+     36
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "popular.5.name": {
+    "rect": [
+     930.2,
+     343,
+     64.9,
+     20
+    ],
+    "text": "baunilha",
+    "font": "\"Instrument Sans\" 16px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "popular.5.sats": {
+    "rect": [
+     930.2,
+     363,
+     64.9,
+     20
+    ],
+    "text": "865 sats",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "card.0": {
+    "rect": [
+     16,
+     469.3,
+     358,
+     262.9
+    ],
+    "text": "Live\nlaam ja len shen\n123🦈ปลาฉลามขึ้นบก",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.0.thumb": {
+    "rect": [
+     16,
+     469.3,
+     358,
+     201.4
+    ],
+    "text": "Live",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "card.0.status": {
+    "rect": [
+     26,
+     479.3,
+     53.8,
+     23.5
+    ],
+    "text": "Live",
+    "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
+    "radius": "6px"
+   },
+   "card.0.title": {
+    "rect": [
+     16,
+     682.7,
+     143.7,
+     23.8
+    ],
+    "text": "laam ja len shen",
+    "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.0.host": {
+    "rect": [
+     16,
+     710.4,
+     143.7,
+     21.8
+    ],
+    "text": "123🦈ปลาฉลามขึ้นบก",
+    "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "card.1": {
+    "rect": [
+     16,
+     760.2,
+     358,
+     262.9
+    ],
+    "text": "0 watching\nBG'S to rank 3. Testing Camera\nLou",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.1.thumb": {
+    "rect": [
+     16,
+     760.2,
+     358,
+     201.4
+    ],
+    "text": "0 watching",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "card.1.status": {
+    "rect": [
+     26,
+     770.2,
+     96.9,
+     23.5
+    ],
+    "text": "0 watching",
+    "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
+    "radius": "6px"
+   },
+   "card.1.title": {
+    "rect": [
+     16,
+     973.5,
+     270.8,
+     23.8
+    ],
+    "text": "BG'S to rank 3. Testing Camera",
+    "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.1.host": {
+    "rect": [
+     16,
+     1001.3,
+     270.8,
+     21.8
+    ],
+    "text": "Lou",
+    "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "card.2": {
+    "rect": [
+     16,
+     1051,
+     358,
+     262.9
+    ],
+    "text": "2 watching\nChill Gaming\nwhitefleaCH in Gaming",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.2.thumb": {
+    "rect": [
+     16,
+     1051,
+     358,
+     201.4
+    ],
+    "text": "2 watching",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "card.2.status": {
+    "rect": [
+     26,
+     1061,
+     95.3,
+     23.5
+    ],
+    "text": "2 watching",
+    "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
+    "radius": "6px"
+   },
+   "card.2.title": {
+    "rect": [
+     16,
+     1264.4,
+     153.6,
+     23.8
+    ],
+    "text": "Chill Gaming",
+    "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.2.host": {
+    "rect": [
+     16,
+     1292.2,
+     153.6,
+     21.8
+    ],
+    "text": "whitefleaCH in Gaming",
+    "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "card.3": {
+    "rect": [
+     16,
+     1341.9,
+     358,
+     262.9
+    ],
+    "text": "Live\nMelonmancy LIVE\nDielan in Gaming",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.3.thumb": {
+    "rect": [
+     16,
+     1341.9,
+     358,
+     201.4
+    ],
+    "text": "Live",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "card.3.status": {
+    "rect": [
+     26,
+     1351.9,
+     53.8,
+     23.5
+    ],
+    "text": "Live",
+    "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
+    "radius": "6px"
+   },
+   "card.3.title": {
+    "rect": [
+     16,
+     1555.3,
+     159.8,
+     23.8
+    ],
+    "text": "Melonmancy LIVE",
+    "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.3.host": {
+    "rect": [
+     16,
+     1583,
+     159.8,
+     21.8
+    ],
+    "text": "Dielan in Gaming",
+    "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "card.4": {
+    "rect": [
+     16,
+     1682.1,
+     358,
+     286.6
+    ],
+    "text": "Ended\n(TH) วิ่งควายอีเวนต์ \"สืบเสาะหาความต่าง\" ใน Genshin Impact - หลังเขาเกมมิ่ง\nsaltymanth, 3d ago",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.4.thumb": {
+    "rect": [
+     16,
+     1682.1,
+     358,
+     201.4
+    ],
+    "text": "Ended",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "card.4.status": {
+    "rect": [
+     26,
+     1692.1,
+     55.8,
+     23.5
+    ],
+    "text": "Ended",
+    "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
+    "radius": "6px"
+   },
+   "card.4.title": {
+    "rect": [
+     16,
+     1895.5,
+     358,
+     47.5
+    ],
+    "text": "(TH) วิ่งควายอีเวนต์ \"สืบเสาะหาความต่าง\" ใน Genshin Impact - หลังเขาเกมมิ่ง",
+    "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.4.host": {
+    "rect": [
+     16,
+     1947,
+     358,
+     21.8
+    ],
+    "text": "saltymanth, 3d ago",
+    "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "card.5": {
+    "rect": [
+     16,
+     1996.7,
+     358,
+     286.6
+    ],
+    "text": "Ended\nJust trying survive in the universe [Star Citizen]\nCraigTheSpaceBum, 4d ago",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.5.thumb": {
+    "rect": [
+     16,
+     1996.7,
+     358,
+     201.4
+    ],
+    "text": "Ended",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "card.5.status": {
+    "rect": [
+     26,
+     2006.7,
+     55.8,
+     23.5
+    ],
+    "text": "Ended",
+    "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
+    "radius": "6px"
+   },
+   "card.5.title": {
+    "rect": [
+     16,
+     2210.1,
+     358,
+     47.5
+    ],
+    "text": "Just trying survive in the universe [Star Citizen]",
+    "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.5.host": {
+    "rect": [
+     16,
+     2261.6,
+     358,
+     21.8
+    ],
+    "text": "CraigTheSpaceBum, 4d ago",
+    "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "card.6": {
+    "rect": [
+     16,
+     2311.3,
+     358,
+     286.6
+    ],
+    "text": "Ended\nJust trying survive in the universe [Star Citizen]\nCraigTheSpaceBum, 5d ago",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.6.thumb": {
+    "rect": [
+     16,
+     2311.3,
+     358,
+     201.4
+    ],
+    "text": "Ended",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "card.6.status": {
+    "rect": [
+     26,
+     2321.3,
+     55.8,
+     23.5
+    ],
+    "text": "Ended",
+    "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
+    "radius": "6px"
+   },
+   "card.6.title": {
+    "rect": [
+     16,
+     2524.7,
+     358,
+     47.5
+    ],
+    "text": "Just trying survive in the universe [Star Citizen]",
+    "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.6.host": {
+    "rect": [
+     16,
+     2576.2,
+     358,
+     21.8
+    ],
+    "text": "CraigTheSpaceBum, 5d ago",
+    "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "card.7": {
+    "rect": [
+     16,
+     2626,
+     358,
+     286.6
+    ],
+    "text": "Ended\nJust trying survive in the universe [Star Citizen]\nCraigTheSpaceBum, 5d ago",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.7.thumb": {
+    "rect": [
+     16,
+     2626,
+     358,
+     201.4
+    ],
+    "text": "Ended",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "card.7.status": {
+    "rect": [
+     26,
+     2636,
+     55.8,
+     23.5
+    ],
+    "text": "Ended",
+    "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
+    "radius": "6px"
+   },
+   "card.7.title": {
+    "rect": [
+     16,
+     2839.3,
+     358,
+     47.5
+    ],
+    "text": "Just trying survive in the universe [Star Citizen]",
+    "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.7.host": {
+    "rect": [
+     16,
+     2890.8,
+     358,
+     21.8
+    ],
+    "text": "CraigTheSpaceBum, 5d ago",
+    "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   }
+  }
+ }
+}

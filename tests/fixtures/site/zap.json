@@ -1,0 +1,1227 @@
+{
+ "url": "https://zap.stream/naddr1qqxhgam9de68jmmwv5knydphqgsd7shq86yu8v4qt2y4klqvu3hqc88pq5vfymwdnh9gugp7f9xjf8qrqsqqqan8m3cqcq",
+ "now": 1798386875,
+ "viewer": "028bd190e3141050d34ae29d7ee5fc0247c19f61d6a37bda6a82c655166b6908",
+ "sizes": {
+  "1280x800": {
+   "dialog": {
+    "rect": [
+     340,
+     170.8,
+     600,
+     458.4
+    ],
+    "text": "Zap twentyonesports\nSATS\nUSD\nZap amount in SATS\n21\n69\n121\n420\n1,000\n2.1K\n4.2K\n10K\n21K\n42K\n69K\n100K\n210K\n500K\n1M\nCustom\nYour comment for twentyonesports\nZap!",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(32, 29, 38)"
+   },
+   "dialog.close": {
+    "rect": [
+     893,
+     187.8,
+     30,
+     30
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "3.35544e+07px"
+   },
+   "dialog.title": {
+    "rect": [
+     365,
+     195.8,
+     550,
+     24
+    ],
+    "text": "Zap twentyonesports",
+    "font": "\"Bricolage Grotesque\" 20px/24px 700 -0.3px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "dialog.text.0": {
+    "rect": [
+     365,
+     279.8,
+     550,
+     19.2
+    ],
+    "text": "Zap amount in SATS",
+    "font": "\"Instrument Sans\" 12.8px/19.2px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "dialog.text.1": {
+    "rect": [
+     365,
+     459,
+     550,
+     19.2
+    ],
+    "text": "Your comment for twentyonesports",
+    "font": "\"Instrument Sans\" 12.8px/19.2px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "dialog.input": {
+    "rect": [
+     365,
+     486.2,
+     550,
+     64
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "dialog.unit.0": {
+    "rect": [
+     365,
+     235.8,
+     51,
+     28
+    ],
+    "text": "SATS",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(44, 41, 51)",
+    "radius": "8px"
+   },
+   "dialog.unit.1": {
+    "rect": [
+     424,
+     235.8,
+     45.3,
+     28
+    ],
+    "text": "USD",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "8px"
+   },
+   "dialog.amount.0": {
+    "rect": [
+     365,
+     307,
+     103.6,
+     28
+    ],
+    "text": "21",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(44, 41, 51)",
+    "radius": "8px"
+   },
+   "dialog.amount.1": {
+    "rect": [
+     476.6,
+     307,
+     103.6,
+     28
+    ],
+    "text": "69",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "8px"
+   },
+   "dialog.amount.2": {
+    "rect": [
+     588.2,
+     307,
+     103.6,
+     28
+    ],
+    "text": "121",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "8px"
+   },
+   "dialog.amount.3": {
+    "rect": [
+     699.8,
+     307,
+     103.6,
+     28
+    ],
+    "text": "420",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "8px"
+   },
+   "dialog.amount.4": {
+    "rect": [
+     811.4,
+     307,
+     103.6,
+     28
+    ],
+    "text": "1,000",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "8px"
+   },
+   "dialog.amount.5": {
+    "rect": [
+     365,
+     343,
+     103.6,
+     28
+    ],
+    "text": "2.1K",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "8px"
+   },
+   "dialog.amount.6": {
+    "rect": [
+     476.6,
+     343,
+     103.6,
+     28
+    ],
+    "text": "4.2K",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "8px"
+   },
+   "dialog.amount.7": {
+    "rect": [
+     588.2,
+     343,
+     103.6,
+     28
+    ],
+    "text": "10K",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "8px"
+   },
+   "dialog.amount.8": {
+    "rect": [
+     699.8,
+     343,
+     103.6,
+     28
+    ],
+    "text": "21K",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "8px"
+   },
+   "dialog.amount.9": {
+    "rect": [
+     811.4,
+     343,
+     103.6,
+     28
+    ],
+    "text": "42K",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "8px"
+   },
+   "dialog.amount.10": {
+    "rect": [
+     365,
+     379,
+     103.6,
+     28
+    ],
+    "text": "69K",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "8px"
+   },
+   "dialog.amount.11": {
+    "rect": [
+     476.6,
+     379,
+     103.6,
+     28
+    ],
+    "text": "100K",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "8px"
+   },
+   "dialog.amount.12": {
+    "rect": [
+     588.2,
+     379,
+     103.6,
+     28
+    ],
+    "text": "210K",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "8px"
+   },
+   "dialog.amount.13": {
+    "rect": [
+     699.8,
+     379,
+     103.6,
+     28
+    ],
+    "text": "500K",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "8px"
+   },
+   "dialog.amount.14": {
+    "rect": [
+     811.4,
+     379,
+     103.6,
+     28
+    ],
+    "text": "1M",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "8px"
+   },
+   "dialog.amount.15": {
+    "rect": [
+     365,
+     415,
+     103.6,
+     28
+    ],
+    "text": "Custom",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "8px"
+   }
+  },
+  "1920x1080": {
+   "dialog": {
+    "rect": [
+     660,
+     310.8,
+     600,
+     458.4
+    ],
+    "text": "Zap twentyonesports\nSATS\nUSD\nZap amount in SATS\n21\n69\n121\n420\n1,000\n2.1K\n4.2K\n10K\n21K\n42K\n69K\n100K\n210K\n500K\n1M\nCustom\nYour comment for twentyonesports\nZap!",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(32, 29, 38)"
+   },
+   "dialog.close": {
+    "rect": [
+     1213,
+     327.8,
+     30,
+     30
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "3.35544e+07px"
+   },
+   "dialog.title": {
+    "rect": [
+     685,
+     335.8,
+     550,
+     24
+    ],
+    "text": "Zap twentyonesports",
+    "font": "\"Bricolage Grotesque\" 20px/24px 700 -0.3px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "dialog.text.0": {
+    "rect": [
+     685,
+     419.8,
+     550,
+     19.2
+    ],
+    "text": "Zap amount in SATS",
+    "font": "\"Instrument Sans\" 12.8px/19.2px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "dialog.text.1": {
+    "rect": [
+     685,
+     599,
+     550,
+     19.2
+    ],
+    "text": "Your comment for twentyonesports",
+    "font": "\"Instrument Sans\" 12.8px/19.2px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "dialog.input": {
+    "rect": [
+     685,
+     626.2,
+     550,
+     64
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "dialog.unit.0": {
+    "rect": [
+     685,
+     375.8,
+     51,
+     28
+    ],
+    "text": "SATS",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(44, 41, 51)",
+    "radius": "8px"
+   },
+   "dialog.unit.1": {
+    "rect": [
+     744,
+     375.8,
+     45.3,
+     28
+    ],
+    "text": "USD",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "8px"
+   },
+   "dialog.amount.0": {
+    "rect": [
+     685,
+     447,
+     103.6,
+     28
+    ],
+    "text": "21",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(44, 41, 51)",
+    "radius": "8px"
+   },
+   "dialog.amount.1": {
+    "rect": [
+     796.6,
+     447,
+     103.6,
+     28
+    ],
+    "text": "69",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "8px"
+   },
+   "dialog.amount.2": {
+    "rect": [
+     908.2,
+     447,
+     103.6,
+     28
+    ],
+    "text": "121",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "8px"
+   },
+   "dialog.amount.3": {
+    "rect": [
+     1019.8,
+     447,
+     103.6,
+     28
+    ],
+    "text": "420",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "8px"
+   },
+   "dialog.amount.4": {
+    "rect": [
+     1131.4,
+     447,
+     103.6,
+     28
+    ],
+    "text": "1,000",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "8px"
+   },
+   "dialog.amount.5": {
+    "rect": [
+     685,
+     483,
+     103.6,
+     28
+    ],
+    "text": "2.1K",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "8px"
+   },
+   "dialog.amount.6": {
+    "rect": [
+     796.6,
+     483,
+     103.6,
+     28
+    ],
+    "text": "4.2K",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "8px"
+   },
+   "dialog.amount.7": {
+    "rect": [
+     908.2,
+     483,
+     103.6,
+     28
+    ],
+    "text": "10K",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "8px"
+   },
+   "dialog.amount.8": {
+    "rect": [
+     1019.8,
+     483,
+     103.6,
+     28
+    ],
+    "text": "21K",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "8px"
+   },
+   "dialog.amount.9": {
+    "rect": [
+     1131.4,
+     483,
+     103.6,
+     28
+    ],
+    "text": "42K",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "8px"
+   },
+   "dialog.amount.10": {
+    "rect": [
+     685,
+     519,
+     103.6,
+     28
+    ],
+    "text": "69K",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "8px"
+   },
+   "dialog.amount.11": {
+    "rect": [
+     796.6,
+     519,
+     103.6,
+     28
+    ],
+    "text": "100K",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "8px"
+   },
+   "dialog.amount.12": {
+    "rect": [
+     908.2,
+     519,
+     103.6,
+     28
+    ],
+    "text": "210K",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "8px"
+   },
+   "dialog.amount.13": {
+    "rect": [
+     1019.8,
+     519,
+     103.6,
+     28
+    ],
+    "text": "500K",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "8px"
+   },
+   "dialog.amount.14": {
+    "rect": [
+     1131.4,
+     519,
+     103.6,
+     28
+    ],
+    "text": "1M",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "8px"
+   },
+   "dialog.amount.15": {
+    "rect": [
+     685,
+     555,
+     103.6,
+     28
+    ],
+    "text": "Custom",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "8px"
+   }
+  },
+  "412x900": {
+   "dialog": {
+    "rect": [
+     0,
+     447.6,
+     412,
+     452.4
+    ],
+    "text": "Zap twentyonesports\nSATS\nUSD\nZap amount in SATS\n21\n69\n121\n420\n1,000\n2.1K\n4.2K\n10K\n21K\n42K\n69K\n100K\n210K\n500K\n1M\nCustom\nYour comment for twentyonesports\nZap!",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px 16px 0px 0px",
+    "border": "1,1,1,1 rgb(32, 29, 38)"
+   },
+   "dialog.close": {
+    "rect": [
+     365,
+     464.6,
+     30,
+     30
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "3.35544e+07px"
+   },
+   "dialog.title": {
+    "rect": [
+     25,
+     472.6,
+     362,
+     24
+    ],
+    "text": "Zap twentyonesports",
+    "font": "\"Bricolage Grotesque\" 20px/24px 700 -0.3px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "dialog.text.0": {
+    "rect": [
+     25,
+     556.6,
+     362,
+     19.2
+    ],
+    "text": "Zap amount in SATS",
+    "font": "\"Instrument Sans\" 12.8px/19.2px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "dialog.text.1": {
+    "rect": [
+     25,
+     735.8,
+     362,
+     19.2
+    ],
+    "text": "Your comment for twentyonesports",
+    "font": "\"Instrument Sans\" 12.8px/19.2px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "dialog.input": {
+    "rect": [
+     25,
+     763,
+     362,
+     64
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "dialog.unit.0": {
+    "rect": [
+     25,
+     512.6,
+     51,
+     28
+    ],
+    "text": "SATS",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(44, 41, 51)",
+    "radius": "8px"
+   },
+   "dialog.unit.1": {
+    "rect": [
+     84,
+     512.6,
+     45.3,
+     28
+    ],
+    "text": "USD",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "8px"
+   },
+   "dialog.amount.0": {
+    "rect": [
+     25,
+     583.8,
+     66,
+     28
+    ],
+    "text": "21",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(44, 41, 51)",
+    "radius": "8px"
+   },
+   "dialog.amount.1": {
+    "rect": [
+     99,
+     583.8,
+     66,
+     28
+    ],
+    "text": "69",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "8px"
+   },
+   "dialog.amount.2": {
+    "rect": [
+     173,
+     583.8,
+     66,
+     28
+    ],
+    "text": "121",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "8px"
+   },
+   "dialog.amount.3": {
+    "rect": [
+     247,
+     583.8,
+     66,
+     28
+    ],
+    "text": "420",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "8px"
+   },
+   "dialog.amount.4": {
+    "rect": [
+     321,
+     583.8,
+     66,
+     28
+    ],
+    "text": "1,000",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "8px"
+   },
+   "dialog.amount.5": {
+    "rect": [
+     25,
+     619.8,
+     66,
+     28
+    ],
+    "text": "2.1K",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "8px"
+   },
+   "dialog.amount.6": {
+    "rect": [
+     99,
+     619.8,
+     66,
+     28
+    ],
+    "text": "4.2K",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "8px"
+   },
+   "dialog.amount.7": {
+    "rect": [
+     173,
+     619.8,
+     66,
+     28
+    ],
+    "text": "10K",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "8px"
+   },
+   "dialog.amount.8": {
+    "rect": [
+     247,
+     619.8,
+     66,
+     28
+    ],
+    "text": "21K",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "8px"
+   },
+   "dialog.amount.9": {
+    "rect": [
+     321,
+     619.8,
+     66,
+     28
+    ],
+    "text": "42K",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "8px"
+   },
+   "dialog.amount.10": {
+    "rect": [
+     25,
+     655.8,
+     66,
+     28
+    ],
+    "text": "69K",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "8px"
+   },
+   "dialog.amount.11": {
+    "rect": [
+     99,
+     655.8,
+     66,
+     28
+    ],
+    "text": "100K",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "8px"
+   },
+   "dialog.amount.12": {
+    "rect": [
+     173,
+     655.8,
+     66,
+     28
+    ],
+    "text": "210K",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "8px"
+   },
+   "dialog.amount.13": {
+    "rect": [
+     247,
+     655.8,
+     66,
+     28
+    ],
+    "text": "500K",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "8px"
+   },
+   "dialog.amount.14": {
+    "rect": [
+     321,
+     655.8,
+     66,
+     28
+    ],
+    "text": "1M",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "8px"
+   },
+   "dialog.amount.15": {
+    "rect": [
+     25,
+     691.8,
+     66,
+     28
+    ],
+    "text": "Custom",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "8px"
+   }
+  },
+  "390x844": {
+   "dialog": {
+    "rect": [
+     0,
+     391.6,
+     390,
+     452.4
+    ],
+    "text": "Zap twentyonesports\nSATS\nUSD\nZap amount in SATS\n21\n69\n121\n420\n1,000\n2.1K\n4.2K\n10K\n21K\n42K\n69K\n100K\n210K\n500K\n1M\nCustom\nYour comment for twentyonesports\nZap!",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px 16px 0px 0px",
+    "border": "1,1,1,1 rgb(32, 29, 38)"
+   },
+   "dialog.close": {
+    "rect": [
+     343,
+     408.6,
+     30,
+     30
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "3.35544e+07px"
+   },
+   "dialog.title": {
+    "rect": [
+     25,
+     416.6,
+     340,
+     24
+    ],
+    "text": "Zap twentyonesports",
+    "font": "\"Bricolage Grotesque\" 20px/24px 700 -0.3px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "dialog.text.0": {
+    "rect": [
+     25,
+     500.6,
+     340,
+     19.2
+    ],
+    "text": "Zap amount in SATS",
+    "font": "\"Instrument Sans\" 12.8px/19.2px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "dialog.text.1": {
+    "rect": [
+     25,
+     679.8,
+     340,
+     19.2
+    ],
+    "text": "Your comment for twentyonesports",
+    "font": "\"Instrument Sans\" 12.8px/19.2px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "dialog.input": {
+    "rect": [
+     25,
+     707,
+     340,
+     64
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "dialog.unit.0": {
+    "rect": [
+     25,
+     456.6,
+     51,
+     28
+    ],
+    "text": "SATS",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(44, 41, 51)",
+    "radius": "8px"
+   },
+   "dialog.unit.1": {
+    "rect": [
+     84,
+     456.6,
+     45.3,
+     28
+    ],
+    "text": "USD",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "8px"
+   },
+   "dialog.amount.0": {
+    "rect": [
+     25,
+     527.8,
+     61.6,
+     28
+    ],
+    "text": "21",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(44, 41, 51)",
+    "radius": "8px"
+   },
+   "dialog.amount.1": {
+    "rect": [
+     94.6,
+     527.8,
+     61.6,
+     28
+    ],
+    "text": "69",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "8px"
+   },
+   "dialog.amount.2": {
+    "rect": [
+     164.2,
+     527.8,
+     61.6,
+     28
+    ],
+    "text": "121",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "8px"
+   },
+   "dialog.amount.3": {
+    "rect": [
+     233.8,
+     527.8,
+     61.6,
+     28
+    ],
+    "text": "420",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "8px"
+   },
+   "dialog.amount.4": {
+    "rect": [
+     303.4,
+     527.8,
+     61.6,
+     28
+    ],
+    "text": "1,000",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "8px"
+   },
+   "dialog.amount.5": {
+    "rect": [
+     25,
+     563.8,
+     61.6,
+     28
+    ],
+    "text": "2.1K",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "8px"
+   },
+   "dialog.amount.6": {
+    "rect": [
+     94.6,
+     563.8,
+     61.6,
+     28
+    ],
+    "text": "4.2K",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "8px"
+   },
+   "dialog.amount.7": {
+    "rect": [
+     164.2,
+     563.8,
+     61.6,
+     28
+    ],
+    "text": "10K",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "8px"
+   },
+   "dialog.amount.8": {
+    "rect": [
+     233.8,
+     563.8,
+     61.6,
+     28
+    ],
+    "text": "21K",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "8px"
+   },
+   "dialog.amount.9": {
+    "rect": [
+     303.4,
+     563.8,
+     61.6,
+     28
+    ],
+    "text": "42K",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "8px"
+   },
+   "dialog.amount.10": {
+    "rect": [
+     25,
+     599.8,
+     61.6,
+     28
+    ],
+    "text": "69K",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "8px"
+   },
+   "dialog.amount.11": {
+    "rect": [
+     94.6,
+     599.8,
+     61.6,
+     28
+    ],
+    "text": "100K",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "8px"
+   },
+   "dialog.amount.12": {
+    "rect": [
+     164.2,
+     599.8,
+     61.6,
+     28
+    ],
+    "text": "210K",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "8px"
+   },
+   "dialog.amount.13": {
+    "rect": [
+     233.8,
+     599.8,
+     61.6,
+     28
+    ],
+    "text": "500K",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "8px"
+   },
+   "dialog.amount.14": {
+    "rect": [
+     303.4,
+     599.8,
+     61.6,
+     28
+    ],
+    "text": "1M",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "8px"
+   },
+   "dialog.amount.15": {
+    "rect": [
+     25,
+     635.8,
+     61.6,
+     28
+    ],
+    "text": "Custom",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "8px"
+   }
+  }
+ }
+}

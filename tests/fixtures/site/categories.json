@@ -1,0 +1,1514 @@
+{
+ "url": "https://zap.stream/category",
+ "now": 1798386470,
+ "sizes": {
+  "1280x800": {
+   "title": {
+    "rect": [
+     240,
+     84,
+     1008,
+     35.2
+    ],
+    "text": "Categories",
+    "font": "\"Bricolage Grotesque\" 32px/35.2px 800 -0.48px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "grid": {
+    "rect": [
+     240,
+     151.2,
+     1008,
+     615.5
+    ],
+    "text": "IRL\nNobody live\n1 live\nGaming\nLive now\n13 live\nMusic\n30 watching\n2 live\nTalk\n6 watching\nArt\nNobody live\nGambling\nNobody live\nScience & Technology\nNobody live",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "category.0": {
+    "rect": [
+     240,
+     151.2,
+     188.8,
+     299.8
+    ],
+    "text": "IRL\nNobody live",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "category.0.cover": {
+    "rect": [
+     240,
+     151.2,
+     188.8,
+     251.7
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "category.0.name": {
+    "rect": [
+     240,
+     410.9,
+     188.8,
+     20
+    ],
+    "text": "IRL",
+    "font": "\"Instrument Sans\" 16px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "category.0.sub": {
+    "rect": [
+     240,
+     430.9,
+     188.8,
+     20
+    ],
+    "text": "Nobody live",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "category.1": {
+    "rect": [
+     444.8,
+     151.2,
+     188.8,
+     299.8
+    ],
+    "text": "1 live\nGaming\nLive now",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "category.1.cover": {
+    "rect": [
+     444.8,
+     151.2,
+     188.8,
+     251.7
+    ],
+    "text": "1 live",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "category.1.badge": {
+    "rect": [
+     454.8,
+     161.2,
+     57.4,
+     23.5
+    ],
+    "text": "1 live",
+    "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
+    "radius": "6px"
+   },
+   "category.1.name": {
+    "rect": [
+     444.8,
+     410.9,
+     188.8,
+     20
+    ],
+    "text": "Gaming",
+    "font": "\"Instrument Sans\" 16px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "category.1.sub": {
+    "rect": [
+     444.8,
+     430.9,
+     188.8,
+     20
+    ],
+    "text": "Live now",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "category.2": {
+    "rect": [
+     649.6,
+     151.2,
+     188.8,
+     299.8
+    ],
+    "text": "13 live\nMusic\n30 watching",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "category.2.cover": {
+    "rect": [
+     649.6,
+     151.2,
+     188.8,
+     251.7
+    ],
+    "text": "13 live",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "category.2.badge": {
+    "rect": [
+     659.6,
+     161.2,
+     64.9,
+     23.5
+    ],
+    "text": "13 live",
+    "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
+    "radius": "6px"
+   },
+   "category.2.name": {
+    "rect": [
+     649.6,
+     410.9,
+     188.8,
+     20
+    ],
+    "text": "Music",
+    "font": "\"Instrument Sans\" 16px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "category.2.sub": {
+    "rect": [
+     649.6,
+     430.9,
+     188.8,
+     20
+    ],
+    "text": "30 watching",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "category.3": {
+    "rect": [
+     854.4,
+     151.2,
+     188.8,
+     299.8
+    ],
+    "text": "2 live\nTalk\n6 watching",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "category.3.cover": {
+    "rect": [
+     854.4,
+     151.2,
+     188.8,
+     251.7
+    ],
+    "text": "2 live",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "category.3.badge": {
+    "rect": [
+     864.4,
+     161.2,
+     59.6,
+     23.5
+    ],
+    "text": "2 live",
+    "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
+    "radius": "6px"
+   },
+   "category.3.name": {
+    "rect": [
+     854.4,
+     410.9,
+     188.8,
+     20
+    ],
+    "text": "Talk",
+    "font": "\"Instrument Sans\" 16px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "category.3.sub": {
+    "rect": [
+     854.4,
+     430.9,
+     188.8,
+     20
+    ],
+    "text": "6 watching",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "category.4": {
+    "rect": [
+     1059.2,
+     151.2,
+     188.8,
+     299.8
+    ],
+    "text": "Art\nNobody live",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "category.4.cover": {
+    "rect": [
+     1059.2,
+     151.2,
+     188.8,
+     251.8
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "category.4.name": {
+    "rect": [
+     1059.2,
+     410.9,
+     188.8,
+     20
+    ],
+    "text": "Art",
+    "font": "\"Instrument Sans\" 16px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "category.4.sub": {
+    "rect": [
+     1059.2,
+     430.9,
+     188.8,
+     20
+    ],
+    "text": "Nobody live",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "category.5": {
+    "rect": [
+     240,
+     466.9,
+     188.8,
+     299.7
+    ],
+    "text": "Gambling\nNobody live",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "category.5.cover": {
+    "rect": [
+     240,
+     466.9,
+     188.8,
+     251.7
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "category.5.name": {
+    "rect": [
+     240,
+     726.7,
+     188.8,
+     20
+    ],
+    "text": "Gambling",
+    "font": "\"Instrument Sans\" 16px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "category.5.sub": {
+    "rect": [
+     240,
+     746.7,
+     188.8,
+     20
+    ],
+    "text": "Nobody live",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "category.6": {
+    "rect": [
+     444.8,
+     466.9,
+     188.8,
+     299.7
+    ],
+    "text": "Science & Technology\nNobody live",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "category.6.cover": {
+    "rect": [
+     444.8,
+     466.9,
+     188.8,
+     251.7
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "category.6.name": {
+    "rect": [
+     444.8,
+     726.7,
+     188.8,
+     20
+    ],
+    "text": "Science & Technology",
+    "font": "\"Instrument Sans\" 16px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "category.6.sub": {
+    "rect": [
+     444.8,
+     746.7,
+     188.8,
+     20
+    ],
+    "text": "Nobody live",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   }
+  },
+  "1920x1080": {
+   "title": {
+    "rect": [
+     240,
+     84,
+     1496,
+     35.2
+    ],
+    "text": "Categories",
+    "font": "\"Bricolage Grotesque\" 32px/35.2px 800 -0.48px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "grid": {
+    "rect": [
+     240,
+     151.2,
+     1496,
+     278.7
+    ],
+    "text": "IRL\nNobody live\n1 live\nGaming\nLive now\n13 live\nMusic\n30 watching\n2 live\nTalk\n6 watching\nArt\nNobody live\nGambling\nNobody live\nScience & Technology\nNobody live",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "category.0": {
+    "rect": [
+     240,
+     151.2,
+     173,
+     278.7
+    ],
+    "text": "IRL\nNobody live",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "category.0.cover": {
+    "rect": [
+     240,
+     151.2,
+     173,
+     230.7
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "category.0.name": {
+    "rect": [
+     240,
+     389.8,
+     173,
+     20
+    ],
+    "text": "IRL",
+    "font": "\"Instrument Sans\" 16px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "category.0.sub": {
+    "rect": [
+     240,
+     409.8,
+     173,
+     20
+    ],
+    "text": "Nobody live",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "category.1": {
+    "rect": [
+     429,
+     151.2,
+     173,
+     278.7
+    ],
+    "text": "1 live\nGaming\nLive now",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "category.1.cover": {
+    "rect": [
+     429,
+     151.2,
+     173,
+     230.7
+    ],
+    "text": "1 live",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "category.1.badge": {
+    "rect": [
+     439,
+     161.2,
+     57.4,
+     23.5
+    ],
+    "text": "1 live",
+    "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
+    "radius": "6px"
+   },
+   "category.1.name": {
+    "rect": [
+     429,
+     389.8,
+     173,
+     20
+    ],
+    "text": "Gaming",
+    "font": "\"Instrument Sans\" 16px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "category.1.sub": {
+    "rect": [
+     429,
+     409.8,
+     173,
+     20
+    ],
+    "text": "Live now",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "category.2": {
+    "rect": [
+     618,
+     151.2,
+     173,
+     278.7
+    ],
+    "text": "13 live\nMusic\n30 watching",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "category.2.cover": {
+    "rect": [
+     618,
+     151.2,
+     173,
+     230.7
+    ],
+    "text": "13 live",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "category.2.badge": {
+    "rect": [
+     628,
+     161.2,
+     64.9,
+     23.5
+    ],
+    "text": "13 live",
+    "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
+    "radius": "6px"
+   },
+   "category.2.name": {
+    "rect": [
+     618,
+     389.8,
+     173,
+     20
+    ],
+    "text": "Music",
+    "font": "\"Instrument Sans\" 16px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "category.2.sub": {
+    "rect": [
+     618,
+     409.8,
+     173,
+     20
+    ],
+    "text": "30 watching",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "category.3": {
+    "rect": [
+     807,
+     151.2,
+     173,
+     278.7
+    ],
+    "text": "2 live\nTalk\n6 watching",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "category.3.cover": {
+    "rect": [
+     807,
+     151.2,
+     173,
+     230.7
+    ],
+    "text": "2 live",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "category.3.badge": {
+    "rect": [
+     817,
+     161.2,
+     59.6,
+     23.5
+    ],
+    "text": "2 live",
+    "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
+    "radius": "6px"
+   },
+   "category.3.name": {
+    "rect": [
+     807,
+     389.8,
+     173,
+     20
+    ],
+    "text": "Talk",
+    "font": "\"Instrument Sans\" 16px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "category.3.sub": {
+    "rect": [
+     807,
+     409.8,
+     173,
+     20
+    ],
+    "text": "6 watching",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "category.4": {
+    "rect": [
+     996,
+     151.2,
+     173,
+     278.7
+    ],
+    "text": "Art\nNobody live",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "category.4.cover": {
+    "rect": [
+     996,
+     151.2,
+     173,
+     230.7
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "category.4.name": {
+    "rect": [
+     996,
+     389.8,
+     173,
+     20
+    ],
+    "text": "Art",
+    "font": "\"Instrument Sans\" 16px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "category.4.sub": {
+    "rect": [
+     996,
+     409.8,
+     173,
+     20
+    ],
+    "text": "Nobody live",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "category.5": {
+    "rect": [
+     1185,
+     151.2,
+     173,
+     278.7
+    ],
+    "text": "Gambling\nNobody live",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "category.5.cover": {
+    "rect": [
+     1185,
+     151.2,
+     173,
+     230.7
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "category.5.name": {
+    "rect": [
+     1185,
+     389.8,
+     173,
+     20
+    ],
+    "text": "Gambling",
+    "font": "\"Instrument Sans\" 16px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "category.5.sub": {
+    "rect": [
+     1185,
+     409.8,
+     173,
+     20
+    ],
+    "text": "Nobody live",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "category.6": {
+    "rect": [
+     1374,
+     151.2,
+     173,
+     278.7
+    ],
+    "text": "Science & Technology\nNobody live",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "category.6.cover": {
+    "rect": [
+     1374,
+     151.2,
+     173,
+     230.7
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "category.6.name": {
+    "rect": [
+     1374,
+     389.8,
+     173,
+     20
+    ],
+    "text": "Science & Technology",
+    "font": "\"Instrument Sans\" 16px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "category.6.sub": {
+    "rect": [
+     1374,
+     409.8,
+     173,
+     20
+    ],
+    "text": "Nobody live",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   }
+  },
+  "412x900": {
+   "title": {
+    "rect": [
+     16,
+     72,
+     380,
+     35.2
+    ],
+    "text": "Categories",
+    "font": "\"Bricolage Grotesque\" 32px/35.2px 800 -0.48px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "grid": {
+    "rect": [
+     16,
+     139.2,
+     380,
+     1210.6
+    ],
+    "text": "IRL\nNobody live\n1 live\nGaming\nLive now\n13 live\nMusic\n30 watching\n2 live\nTalk\n6 watching\nArt\nNobody live\nGambling\nNobody live\nScience & Technology\nNobody live",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "category.0": {
+    "rect": [
+     16,
+     139.2,
+     182,
+     290.7
+    ],
+    "text": "IRL\nNobody live",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "category.0.cover": {
+    "rect": [
+     16,
+     139.2,
+     182,
+     242.7
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "category.0.name": {
+    "rect": [
+     16,
+     389.8,
+     182,
+     20
+    ],
+    "text": "IRL",
+    "font": "\"Instrument Sans\" 16px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "category.0.sub": {
+    "rect": [
+     16,
+     409.8,
+     182,
+     20
+    ],
+    "text": "Nobody live",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "category.1": {
+    "rect": [
+     214,
+     139.2,
+     182,
+     290.7
+    ],
+    "text": "1 live\nGaming\nLive now",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "category.1.cover": {
+    "rect": [
+     214,
+     139.2,
+     182,
+     242.7
+    ],
+    "text": "1 live",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "category.1.badge": {
+    "rect": [
+     224,
+     149.2,
+     57.4,
+     23.5
+    ],
+    "text": "1 live",
+    "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
+    "radius": "6px"
+   },
+   "category.1.name": {
+    "rect": [
+     214,
+     389.8,
+     182,
+     20
+    ],
+    "text": "Gaming",
+    "font": "\"Instrument Sans\" 16px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "category.1.sub": {
+    "rect": [
+     214,
+     409.8,
+     182,
+     20
+    ],
+    "text": "Live now",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "category.2": {
+    "rect": [
+     16,
+     445.8,
+     182,
+     290.7
+    ],
+    "text": "13 live\nMusic\n30 watching",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "category.2.cover": {
+    "rect": [
+     16,
+     445.8,
+     182,
+     242.7
+    ],
+    "text": "13 live",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "category.2.badge": {
+    "rect": [
+     26,
+     455.8,
+     64.9,
+     23.5
+    ],
+    "text": "13 live",
+    "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
+    "radius": "6px"
+   },
+   "category.2.name": {
+    "rect": [
+     16,
+     696.5,
+     182,
+     20
+    ],
+    "text": "Music",
+    "font": "\"Instrument Sans\" 16px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "category.2.sub": {
+    "rect": [
+     16,
+     716.5,
+     182,
+     20
+    ],
+    "text": "30 watching",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "category.3": {
+    "rect": [
+     214,
+     445.8,
+     182,
+     290.7
+    ],
+    "text": "2 live\nTalk\n6 watching",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "category.3.cover": {
+    "rect": [
+     214,
+     445.8,
+     182,
+     242.7
+    ],
+    "text": "2 live",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "category.3.badge": {
+    "rect": [
+     224,
+     455.8,
+     59.6,
+     23.5
+    ],
+    "text": "2 live",
+    "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
+    "radius": "6px"
+   },
+   "category.3.name": {
+    "rect": [
+     214,
+     696.5,
+     182,
+     20
+    ],
+    "text": "Talk",
+    "font": "\"Instrument Sans\" 16px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "category.3.sub": {
+    "rect": [
+     214,
+     716.5,
+     182,
+     20
+    ],
+    "text": "6 watching",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "category.4": {
+    "rect": [
+     16,
+     752.5,
+     182,
+     290.7
+    ],
+    "text": "Art\nNobody live",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "category.4.cover": {
+    "rect": [
+     16,
+     752.5,
+     182,
+     242.7
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "category.4.name": {
+    "rect": [
+     16,
+     1003.2,
+     182,
+     20
+    ],
+    "text": "Art",
+    "font": "\"Instrument Sans\" 16px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "category.4.sub": {
+    "rect": [
+     16,
+     1023.2,
+     182,
+     20
+    ],
+    "text": "Nobody live",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "category.5": {
+    "rect": [
+     214,
+     752.5,
+     182,
+     290.7
+    ],
+    "text": "Gambling\nNobody live",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "category.5.cover": {
+    "rect": [
+     214,
+     752.5,
+     182,
+     242.7
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "category.5.name": {
+    "rect": [
+     214,
+     1003.2,
+     182,
+     20
+    ],
+    "text": "Gambling",
+    "font": "\"Instrument Sans\" 16px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "category.5.sub": {
+    "rect": [
+     214,
+     1023.2,
+     182,
+     20
+    ],
+    "text": "Nobody live",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "category.6": {
+    "rect": [
+     16,
+     1059.2,
+     182,
+     290.7
+    ],
+    "text": "Science & Technology\nNobody live",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "category.6.cover": {
+    "rect": [
+     16,
+     1059.2,
+     182,
+     242.7
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "category.6.name": {
+    "rect": [
+     16,
+     1309.8,
+     182,
+     20
+    ],
+    "text": "Science & Technology",
+    "font": "\"Instrument Sans\" 16px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "category.6.sub": {
+    "rect": [
+     16,
+     1329.8,
+     182,
+     20
+    ],
+    "text": "Nobody live",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   }
+  },
+  "390x844": {
+   "title": {
+    "rect": [
+     16,
+     72,
+     358,
+     35.2
+    ],
+    "text": "Categories",
+    "font": "\"Bricolage Grotesque\" 32px/35.2px 800 -0.48px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "grid": {
+    "rect": [
+     16,
+     139.2,
+     358,
+     1152
+    ],
+    "text": "IRL\nNobody live\n1 live\nGaming\nLive now\n13 live\nMusic\n30 watching\n2 live\nTalk\n6 watching\nArt\nNobody live\nGambling\nNobody live\nScience & Technology\nNobody live",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "category.0": {
+    "rect": [
+     16,
+     139.2,
+     171,
+     276
+    ],
+    "text": "IRL\nNobody live",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "category.0.cover": {
+    "rect": [
+     16,
+     139.2,
+     171,
+     228
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "category.0.name": {
+    "rect": [
+     16,
+     375.2,
+     171,
+     20
+    ],
+    "text": "IRL",
+    "font": "\"Instrument Sans\" 16px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "category.0.sub": {
+    "rect": [
+     16,
+     395.2,
+     171,
+     20
+    ],
+    "text": "Nobody live",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "category.1": {
+    "rect": [
+     203,
+     139.2,
+     171,
+     276
+    ],
+    "text": "1 live\nGaming\nLive now",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "category.1.cover": {
+    "rect": [
+     203,
+     139.2,
+     171,
+     228
+    ],
+    "text": "1 live",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "category.1.badge": {
+    "rect": [
+     213,
+     149.2,
+     57.4,
+     23.5
+    ],
+    "text": "1 live",
+    "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
+    "radius": "6px"
+   },
+   "category.1.name": {
+    "rect": [
+     203,
+     375.2,
+     171,
+     20
+    ],
+    "text": "Gaming",
+    "font": "\"Instrument Sans\" 16px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "category.1.sub": {
+    "rect": [
+     203,
+     395.2,
+     171,
+     20
+    ],
+    "text": "Live now",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "category.2": {
+    "rect": [
+     16,
+     431.2,
+     171,
+     276
+    ],
+    "text": "13 live\nMusic\n30 watching",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "category.2.cover": {
+    "rect": [
+     16,
+     431.2,
+     171,
+     228
+    ],
+    "text": "13 live",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "category.2.badge": {
+    "rect": [
+     26,
+     441.2,
+     64.9,
+     23.5
+    ],
+    "text": "13 live",
+    "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
+    "radius": "6px"
+   },
+   "category.2.name": {
+    "rect": [
+     16,
+     667.2,
+     171,
+     20
+    ],
+    "text": "Music",
+    "font": "\"Instrument Sans\" 16px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "category.2.sub": {
+    "rect": [
+     16,
+     687.2,
+     171,
+     20
+    ],
+    "text": "30 watching",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "category.3": {
+    "rect": [
+     203,
+     431.2,
+     171,
+     276
+    ],
+    "text": "2 live\nTalk\n6 watching",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "category.3.cover": {
+    "rect": [
+     203,
+     431.2,
+     171,
+     228
+    ],
+    "text": "2 live",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "category.3.badge": {
+    "rect": [
+     213,
+     441.2,
+     59.6,
+     23.5
+    ],
+    "text": "2 live",
+    "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
+    "radius": "6px"
+   },
+   "category.3.name": {
+    "rect": [
+     203,
+     667.2,
+     171,
+     20
+    ],
+    "text": "Talk",
+    "font": "\"Instrument Sans\" 16px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "category.3.sub": {
+    "rect": [
+     203,
+     687.2,
+     171,
+     20
+    ],
+    "text": "6 watching",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "category.4": {
+    "rect": [
+     16,
+     723.2,
+     171,
+     276
+    ],
+    "text": "Art\nNobody live",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "category.4.cover": {
+    "rect": [
+     16,
+     723.2,
+     171,
+     228
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "category.4.name": {
+    "rect": [
+     16,
+     959.2,
+     171,
+     20
+    ],
+    "text": "Art",
+    "font": "\"Instrument Sans\" 16px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "category.4.sub": {
+    "rect": [
+     16,
+     979.2,
+     171,
+     20
+    ],
+    "text": "Nobody live",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "category.5": {
+    "rect": [
+     203,
+     723.2,
+     171,
+     276
+    ],
+    "text": "Gambling\nNobody live",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "category.5.cover": {
+    "rect": [
+     203,
+     723.2,
+     171,
+     228
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "category.5.name": {
+    "rect": [
+     203,
+     959.2,
+     171,
+     20
+    ],
+    "text": "Gambling",
+    "font": "\"Instrument Sans\" 16px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "category.5.sub": {
+    "rect": [
+     203,
+     979.2,
+     171,
+     20
+    ],
+    "text": "Nobody live",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "category.6": {
+    "rect": [
+     16,
+     1015.2,
+     171,
+     276
+    ],
+    "text": "Science & Technology\nNobody live",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "category.6.cover": {
+    "rect": [
+     16,
+     1015.2,
+     171,
+     228
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "category.6.name": {
+    "rect": [
+     16,
+     1251.2,
+     171,
+     20
+    ],
+    "text": "Science & Technology",
+    "font": "\"Instrument Sans\" 16px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "category.6.sub": {
+    "rect": [
+     16,
+     1271.2,
+     171,
+     20
+    ],
+    "text": "Nobody live",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   }
+  }
+ }
+}

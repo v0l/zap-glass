@@ -1,0 +1,102 @@
+{
+ "url": "https://zap.stream/faq",
+ "now": 1798387708,
+ "sizes": {
+  "1280x800": {
+   "body": {
+    "rect": [
+     384,
+     56,
+     720,
+     35.2
+    ],
+    "text": "FAQ",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "h1": {
+    "rect": [
+     384,
+     56,
+     720,
+     35.2
+    ],
+    "text": "FAQ",
+    "font": "\"Bricolage Grotesque\" 32px/35.2px 800 -0.48px",
+    "color": "rgb(242, 238, 232)"
+   }
+  },
+  "1920x1080": {
+   "body": {
+    "rect": [
+     704,
+     56,
+     720,
+     35.2
+    ],
+    "text": "FAQ",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "h1": {
+    "rect": [
+     704,
+     56,
+     720,
+     35.2
+    ],
+    "text": "FAQ",
+    "font": "\"Bricolage Grotesque\" 32px/35.2px 800 -0.48px",
+    "color": "rgb(242, 238, 232)"
+   }
+  },
+  "412x900": {
+   "body": {
+    "rect": [
+     0,
+     56,
+     720,
+     35.2
+    ],
+    "text": "FAQ",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "h1": {
+    "rect": [
+     0,
+     56,
+     720,
+     35.2
+    ],
+    "text": "FAQ",
+    "font": "\"Bricolage Grotesque\" 32px/35.2px 800 -0.48px",
+    "color": "rgb(242, 238, 232)"
+   }
+  },
+  "390x844": {
+   "body": {
+    "rect": [
+     0,
+     56,
+     720,
+     35.2
+    ],
+    "text": "FAQ",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "h1": {
+    "rect": [
+     0,
+     56,
+     720,
+     35.2
+    ],
+    "text": "FAQ",
+    "font": "\"Bricolage Grotesque\" 32px/35.2px 800 -0.48px",
+    "color": "rgb(242, 238, 232)"
+   }
+  }
+ }
+}

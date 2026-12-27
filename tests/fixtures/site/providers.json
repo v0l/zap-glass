@@ -1,0 +1,2536 @@
+{
+ "url": "https://zap.stream/providers",
+ "now": 1798387359,
+ "sizes": {
+  "1280x800": {
+   "title": {
+    "rect": [
+     240,
+     84,
+     1008,
+     41.6
+    ],
+    "text": "Stream Providers",
+    "font": "\"Bricolage Grotesque\" 33.28px/41.6px 800 -0.4992px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "subtitle": {
+    "rect": [
+     240,
+     129.6,
+     1008,
+     24
+    ],
+    "text": "Choose your preferred streaming provider. Each provider may have different pricing, features, and terms of service.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "grid": {
+    "rect": [
+     240,
+     177.6,
+     1008,
+     2208
+    ],
+    "text": "Let's Fo Live\nLet's Fo Live\nlive.letsfo.com backend\ns1.letsfo.com\nError: No signer — provide a Signer via the constructor or setSigner()\nRecommended by: (WoT: 5)\nMerlin\nMerlin — US Central zap stream\nNostr live streaming server. US Central region. Bitcoin + Lightning + Cashu.\nlive.solomonstr.com\nLoad provider info\nMerlin\nMerlin — US Central zap stream\nNostr live streaming server. US Central region. Bitcoin + Lightning + Cashu.\nlive.solomonstr.com\nLoad provider info\nRecommended by: (WoT: 5)\nMerlin\nMerlin — US Central zap stream\nNostr live streaming server. US Central region. Bitcoin + Lightning + Cashu.\nlive.solomonstr.com\nLoad provider info\nRecommended by: (WoT: 5)\nMerlin\nMerlin — US Central zap stream\nNostr live streaming server. US Central region. Bitcoin + Lightning + Cashu.\nlive.solomonstr.com\nLoad provider info\nRecommended by: (WoT: 5)\nMerlin\nMerlin — US Central zap stream\nNostr live streaming server. US Central region. Bitcoin + Lightning + Cashu.\nlive.solomonstr.com\nLoad provider info\nRecommended by: (WoT: 5)\nstreamstr\nStreamstr\nGermany based server\nstreamstr.net\nError: No signer — provide a Signer via the constructor or setSigner()\nRecommended by: (WoT: 5)\nzap.stream\nzap.stream\nPrimary zap.stream streaming server\napi-uk.zap.stream\nError: No signer — provide a Signer via the constructor or setSigner()\nRecommended by: (WoT: 5)\nzap.stream\nzap.stream\nCurrent\nOfficial zap.stream provider\napi-core.zap.stream\nError: No signer — provide a Signer via the constructor or setSigner()\nRecommended by: (WoT: 5)\nzap.stream\nzap.stream (CA)\nAlternative server in Canada\napi-ca.zap.stream\nError: No signer — provide a Signer via the constructor or setSigner()\nRecommended by: (WoT: 5)\nzap.stream\nzap.stream (UK)\nAlternative server in the UK\napi-uk.zap.stream\nError: No signer — provide a Signer via the constructor or setSigner()\nRecommended by: (WoT: 5)\nnpub1004lsax\nMerlin — US Central zap stream\nNostr live streaming server. US Central region. Bitcoin + Lightning + Cashu.\nlive.solomonstr.com\nLoad provider info\nnpub1mjdfgm4\nMerlin's Camelot\nSelf-hosted Nostr streaming on the Camelot stack. Bitcoin + Lightning + Cashu.\nlive.solomonstr.com\nLoad provider info\nSolomon 🜔\nSolomon Live\nAI-powered wisdom streaming 24/7\nlive.solomonstr.com\nLoad provider info\nTony In Flames\nStreaming In Flames\nAI powered US Central based\nlive.solomonstr.com\nLoad provider info\nTony In Flames\nTony Live\nTony's live stream\ntony.solomonstr.com\nLoad provider info\nTony In Flames\nTony's Stream Server\nMES streaming server\nlive.solomonstr.com\nLoad provider info",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.0": {
+    "rect": [
+     240,
+     177.6,
+     494,
+     259
+    ],
+    "text": "Let's Fo Live\nLet's Fo Live\nlive.letsfo.com backend\ns1.letsfo.com\nError: No signer — provide a Signer via the constructor or setSigner()\nRecommended by: (WoT: 5)",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(32, 29, 38)"
+   },
+   "provider.0.picture.0": {
+    "rect": [
+     257,
+     194.6,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.0.picture.1": {
+    "rect": [
+     257,
+     395.6,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.0.picture.2": {
+    "rect": [
+     289,
+     395.6,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.0.picture.3": {
+    "rect": [
+     321,
+     395.6,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.0.owner": {
+    "rect": [
+     289,
+     194.6,
+     89,
+     24
+    ],
+    "text": "Let's Fo Live",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.0.name": {
+    "rect": [
+     257,
+     226.6,
+     88.1,
+     24
+    ],
+    "text": "Let's Fo Live",
+    "font": "\"Bricolage Grotesque\" 16px/24px 600 -0.24px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.0.error": {
+    "rect": [
+     257,
+     282.6,
+     460,
+     48
+    ],
+    "text": "Error: No signer — provide a Signer via the constructor or setSigner()",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(255, 86, 63)"
+   },
+   "provider.1": {
+    "rect": [
+     754,
+     177.6,
+     494,
+     259
+    ],
+    "text": "Merlin\nMerlin — US Central zap stream\nNostr live streaming server. US Central region. Bitcoin + Lightning + Cashu.\nlive.solomonstr.com\nLoad provider info",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(32, 29, 38)"
+   },
+   "provider.1.picture": {
+    "rect": [
+     771,
+     194.6,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.1.owner": {
+    "rect": [
+     803,
+     194.6,
+     47.3,
+     24
+    ],
+    "text": "Merlin",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.1.name": {
+    "rect": [
+     771,
+     226.6,
+     165.5,
+     48
+    ],
+    "text": "Merlin — US Central zap stream",
+    "font": "\"Bricolage Grotesque\" 16px/24px 600 -0.24px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.1.button": {
+    "rect": [
+     1071.7,
+     270.6,
+     159.3,
+     32
+    ],
+    "text": "Load provider info",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "oklch(0.269 0 none)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.2": {
+    "rect": [
+     240,
+     456.6,
+     494,
+     283
+    ],
+    "text": "Merlin\nMerlin — US Central zap stream\nNostr live streaming server. US Central region. Bitcoin + Lightning + Cashu.\nlive.solomonstr.com\nLoad provider info\nRecommended by: (WoT: 5)",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(32, 29, 38)"
+   },
+   "provider.2.picture.0": {
+    "rect": [
+     257,
+     473.6,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.2.picture.1": {
+    "rect": [
+     257,
+     698.6,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.2.owner": {
+    "rect": [
+     289,
+     473.6,
+     47.3,
+     24
+    ],
+    "text": "Merlin",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.2.name": {
+    "rect": [
+     257,
+     505.6,
+     165.5,
+     48
+    ],
+    "text": "Merlin — US Central zap stream",
+    "font": "\"Bricolage Grotesque\" 16px/24px 600 -0.24px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.2.button": {
+    "rect": [
+     557.7,
+     549.6,
+     159.3,
+     32
+    ],
+    "text": "Load provider info",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "oklch(0.269 0 none)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.3": {
+    "rect": [
+     754,
+     456.6,
+     494,
+     283
+    ],
+    "text": "Merlin\nMerlin — US Central zap stream\nNostr live streaming server. US Central region. Bitcoin + Lightning + Cashu.\nlive.solomonstr.com\nLoad provider info\nRecommended by: (WoT: 5)",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(32, 29, 38)"
+   },
+   "provider.3.picture.0": {
+    "rect": [
+     771,
+     473.6,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.3.picture.1": {
+    "rect": [
+     771,
+     698.6,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.3.owner": {
+    "rect": [
+     803,
+     473.6,
+     47.3,
+     24
+    ],
+    "text": "Merlin",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.3.name": {
+    "rect": [
+     771,
+     505.6,
+     165.5,
+     48
+    ],
+    "text": "Merlin — US Central zap stream",
+    "font": "\"Bricolage Grotesque\" 16px/24px 600 -0.24px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.3.button": {
+    "rect": [
+     1071.7,
+     549.6,
+     159.3,
+     32
+    ],
+    "text": "Load provider info",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "oklch(0.269 0 none)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.4": {
+    "rect": [
+     240,
+     759.6,
+     494,
+     283
+    ],
+    "text": "Merlin\nMerlin — US Central zap stream\nNostr live streaming server. US Central region. Bitcoin + Lightning + Cashu.\nlive.solomonstr.com\nLoad provider info\nRecommended by: (WoT: 5)",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(32, 29, 38)"
+   },
+   "provider.4.picture.0": {
+    "rect": [
+     257,
+     776.6,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.4.picture.1": {
+    "rect": [
+     257,
+     1001.6,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.4.owner": {
+    "rect": [
+     289,
+     776.6,
+     47.3,
+     24
+    ],
+    "text": "Merlin",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.4.name": {
+    "rect": [
+     257,
+     808.6,
+     165.5,
+     48
+    ],
+    "text": "Merlin — US Central zap stream",
+    "font": "\"Bricolage Grotesque\" 16px/24px 600 -0.24px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.4.button": {
+    "rect": [
+     557.7,
+     852.6,
+     159.3,
+     32
+    ],
+    "text": "Load provider info",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "oklch(0.269 0 none)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.5": {
+    "rect": [
+     754,
+     759.6,
+     494,
+     283
+    ],
+    "text": "Merlin\nMerlin — US Central zap stream\nNostr live streaming server. US Central region. Bitcoin + Lightning + Cashu.\nlive.solomonstr.com\nLoad provider info\nRecommended by: (WoT: 5)",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(32, 29, 38)"
+   },
+   "provider.5.picture.0": {
+    "rect": [
+     771,
+     776.6,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.5.picture.1": {
+    "rect": [
+     771,
+     1001.6,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.5.owner": {
+    "rect": [
+     803,
+     776.6,
+     47.3,
+     24
+    ],
+    "text": "Merlin",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.5.name": {
+    "rect": [
+     771,
+     808.6,
+     165.5,
+     48
+    ],
+    "text": "Merlin — US Central zap stream",
+    "font": "\"Bricolage Grotesque\" 16px/24px 600 -0.24px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.5.button": {
+    "rect": [
+     1071.7,
+     852.6,
+     159.3,
+     32
+    ],
+    "text": "Load provider info",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "oklch(0.269 0 none)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.6": {
+    "rect": [
+     240,
+     1062.6,
+     494,
+     259
+    ],
+    "text": "streamstr\nStreamstr\nGermany based server\nstreamstr.net\nError: No signer — provide a Signer via the constructor or setSigner()\nRecommended by: (WoT: 5)",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(32, 29, 38)"
+   },
+   "provider.6.picture.0": {
+    "rect": [
+     257,
+     1079.6,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.6.picture.1": {
+    "rect": [
+     257,
+     1280.6,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.6.picture.2": {
+    "rect": [
+     289,
+     1280.6,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.6.owner": {
+    "rect": [
+     289,
+     1079.6,
+     72.6,
+     24
+    ],
+    "text": "streamstr",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.6.name": {
+    "rect": [
+     257,
+     1111.6,
+     75.8,
+     24
+    ],
+    "text": "Streamstr",
+    "font": "\"Bricolage Grotesque\" 16px/24px 600 -0.24px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.6.error": {
+    "rect": [
+     257,
+     1167.6,
+     460,
+     48
+    ],
+    "text": "Error: No signer — provide a Signer via the constructor or setSigner()",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(255, 86, 63)"
+   },
+   "provider.7": {
+    "rect": [
+     754,
+     1062.6,
+     494,
+     259
+    ],
+    "text": "zap.stream\nzap.stream\nPrimary zap.stream streaming server\napi-uk.zap.stream\nError: No signer — provide a Signer via the constructor or setSigner()\nRecommended by: (WoT: 5)",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(32, 29, 38)"
+   },
+   "provider.7.picture.0": {
+    "rect": [
+     771,
+     1079.6,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.7.picture.1": {
+    "rect": [
+     771,
+     1280.6,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.7.owner": {
+    "rect": [
+     803,
+     1079.6,
+     82,
+     24
+    ],
+    "text": "zap.stream",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.7.name": {
+    "rect": [
+     771,
+     1111.6,
+     83.2,
+     24
+    ],
+    "text": "zap.stream",
+    "font": "\"Bricolage Grotesque\" 16px/24px 600 -0.24px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.7.error": {
+    "rect": [
+     771,
+     1167.6,
+     460,
+     48
+    ],
+    "text": "Error: No signer — provide a Signer via the constructor or setSigner()",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(255, 86, 63)"
+   }
+  },
+  "1920x1080": {
+   "title": {
+    "rect": [
+     240,
+     84,
+     1496,
+     42.5
+    ],
+    "text": "Stream Providers",
+    "font": "\"Bricolage Grotesque\" 34px/42.5px 800 -0.51px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "subtitle": {
+    "rect": [
+     240,
+     130.5,
+     1496,
+     24
+    ],
+    "text": "Choose your preferred streaming provider. Each provider may have different pricing, features, and terms of service.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "grid": {
+    "rect": [
+     240,
+     178.5,
+     1496,
+     1685
+    ],
+    "text": "Let's Fo Live\nLet's Fo Live\nlive.letsfo.com backend\ns1.letsfo.com\nError: No signer — provide a Signer via the constructor or setSigner()\nRecommended by: (WoT: 5)\nnpub13jj85ts\nMerlin — US Central zap stream\nNostr live streaming server. US Central region. Bitcoin + Lightning + Cashu.\nlive.solomonstr.com\nLoad provider info\nnpub13jj85ts\nMerlin — US Central zap stream\nNostr live streaming server. US Central region. Bitcoin + Lightning + Cashu.\nlive.solomonstr.com\nLoad provider info\nRecommended by: (WoT: 5)\nMerlin\nMerlin — US Central zap stream\nNostr live streaming server. US Central region. Bitcoin + Lightning + Cashu.\nlive.solomonstr.com\nLoad provider info\nRecommended by: (WoT: 5)\nstreamstr\nStreamstr\nGermany based server\nstreamstr.net\nError: No signer — provide a Signer via the constructor or setSigner()\nRecommended by: (WoT: 5)\nzap.stream\nzap.stream\nPrimary zap.stream streaming server\napi-uk.zap.stream\nError: No signer — provide a Signer via the constructor or setSigner()\nRecommended by: (WoT: 5)\nzap.stream\nzap.stream\nCurrent\nOfficial zap.stream provider\napi-core.zap.stream\nError: No signer — provide a Signer via the constructor or setSigner()\nRecommended by: (WoT: 5)\nzap.stream\nzap.stream (CA)\nAlternative server in Canada\napi-ca.zap.stream\nError: No signer — provide a Signer via the constructor or setSigner()\nRecommended by: (WoT: 5)\nzap.stream\nzap.stream (UK)\nAlternative server in the UK\napi-uk.zap.stream\nError: No signer — provide a Signer via the constructor or setSigner()\nRecommended by: (WoT: 5)\nnpub1004lsax\nMerlin — US Central zap stream\nNostr live streaming server. US Central region. Bitcoin + Lightning + Cashu.\nlive.solomonstr.com\nLoad provider info\nnpub1mjdfgm4\nMerlin's Camelot\nSelf-hosted Nostr streaming on the Camelot stack. Bitcoin + Lightning + Cashu.\nlive.solomonstr.com\nLoad provider info\nSolomon 🜔\nSolomon Live\nAI-powered wisdom streaming 24/7\nlive.solomonstr.com\nLoad provider info\nTony In Flames\nStreaming In Flames\nAI powered US Central based\nlive.solomonstr.com\nLoad provider info\nTony In Flames\nTony Live\nTony's live stream\ntony.solomonstr.com\nLoad provider info\nTony In Flames\nTony's Stream Server\nMES streaming server\nlive.solomonstr.com\nLoad provider info",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.0": {
+    "rect": [
+     240,
+     178.5,
+     738,
+     235
+    ],
+    "text": "Let's Fo Live\nLet's Fo Live\nlive.letsfo.com backend\ns1.letsfo.com\nError: No signer — provide a Signer via the constructor or setSigner()\nRecommended by: (WoT: 5)",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(32, 29, 38)"
+   },
+   "provider.0.picture.0": {
+    "rect": [
+     257,
+     195.5,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.0.picture.1": {
+    "rect": [
+     257,
+     372.5,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.0.picture.2": {
+    "rect": [
+     289,
+     372.5,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.0.picture.3": {
+    "rect": [
+     321,
+     372.5,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.0.owner": {
+    "rect": [
+     289,
+     195.5,
+     89,
+     24
+    ],
+    "text": "Let's Fo Live",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.0.name": {
+    "rect": [
+     257,
+     227.5,
+     88.1,
+     24
+    ],
+    "text": "Let's Fo Live",
+    "font": "\"Bricolage Grotesque\" 16px/24px 600 -0.24px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.0.error": {
+    "rect": [
+     257,
+     283.5,
+     704,
+     24
+    ],
+    "text": "Error: No signer — provide a Signer via the constructor or setSigner()",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(255, 86, 63)"
+   },
+   "provider.1": {
+    "rect": [
+     998,
+     178.5,
+     738,
+     235
+    ],
+    "text": "npub13jj85ts\nMerlin — US Central zap stream\nNostr live streaming server. US Central region. Bitcoin + Lightning + Cashu.\nlive.solomonstr.com\nLoad provider info",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(32, 29, 38)"
+   },
+   "provider.1.picture": {
+    "rect": [
+     1015,
+     195.5,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.1.owner": {
+    "rect": [
+     1047,
+     195.5,
+     93.9,
+     24
+    ],
+    "text": "npub13jj85ts",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.1.name": {
+    "rect": [
+     1015,
+     227.5,
+     233.3,
+     24
+    ],
+    "text": "Merlin — US Central zap stream",
+    "font": "\"Bricolage Grotesque\" 16px/24px 600 -0.24px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.1.button": {
+    "rect": [
+     1559.7,
+     239.5,
+     159.3,
+     32
+    ],
+    "text": "Load provider info",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "oklch(0.269 0 none)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.2": {
+    "rect": [
+     240,
+     433.5,
+     738,
+     219
+    ],
+    "text": "npub13jj85ts\nMerlin — US Central zap stream\nNostr live streaming server. US Central region. Bitcoin + Lightning + Cashu.\nlive.solomonstr.com\nLoad provider info\nRecommended by: (WoT: 5)",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(32, 29, 38)"
+   },
+   "provider.2.picture.0": {
+    "rect": [
+     257,
+     450.5,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.2.picture.1": {
+    "rect": [
+     257,
+     611.5,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.2.owner": {
+    "rect": [
+     289,
+     450.5,
+     93.9,
+     24
+    ],
+    "text": "npub13jj85ts",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.2.name": {
+    "rect": [
+     257,
+     482.5,
+     233.3,
+     24
+    ],
+    "text": "Merlin — US Central zap stream",
+    "font": "\"Bricolage Grotesque\" 16px/24px 600 -0.24px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.2.button": {
+    "rect": [
+     801.7,
+     494.5,
+     159.3,
+     32
+    ],
+    "text": "Load provider info",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "oklch(0.269 0 none)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.3": {
+    "rect": [
+     998,
+     433.5,
+     738,
+     219
+    ],
+    "text": "Merlin\nMerlin — US Central zap stream\nNostr live streaming server. US Central region. Bitcoin + Lightning + Cashu.\nlive.solomonstr.com\nLoad provider info\nRecommended by: (WoT: 5)",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(32, 29, 38)"
+   },
+   "provider.3.picture.0": {
+    "rect": [
+     1015,
+     450.5,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.3.picture.1": {
+    "rect": [
+     1015,
+     611.5,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.3.owner": {
+    "rect": [
+     1047,
+     450.5,
+     47.3,
+     24
+    ],
+    "text": "Merlin",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.3.name": {
+    "rect": [
+     1015,
+     482.5,
+     233.3,
+     24
+    ],
+    "text": "Merlin — US Central zap stream",
+    "font": "\"Bricolage Grotesque\" 16px/24px 600 -0.24px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.3.button": {
+    "rect": [
+     1559.7,
+     494.5,
+     159.3,
+     32
+    ],
+    "text": "Load provider info",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "oklch(0.269 0 none)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.4": {
+    "rect": [
+     240,
+     672.5,
+     738,
+     235
+    ],
+    "text": "streamstr\nStreamstr\nGermany based server\nstreamstr.net\nError: No signer — provide a Signer via the constructor or setSigner()\nRecommended by: (WoT: 5)",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(32, 29, 38)"
+   },
+   "provider.4.picture.0": {
+    "rect": [
+     257,
+     689.5,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.4.picture.1": {
+    "rect": [
+     257,
+     866.5,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.4.picture.2": {
+    "rect": [
+     289,
+     866.5,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.4.owner": {
+    "rect": [
+     289,
+     689.5,
+     72.6,
+     24
+    ],
+    "text": "streamstr",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.4.name": {
+    "rect": [
+     257,
+     721.5,
+     75.8,
+     24
+    ],
+    "text": "Streamstr",
+    "font": "\"Bricolage Grotesque\" 16px/24px 600 -0.24px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.4.error": {
+    "rect": [
+     257,
+     777.5,
+     704,
+     24
+    ],
+    "text": "Error: No signer — provide a Signer via the constructor or setSigner()",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(255, 86, 63)"
+   },
+   "provider.5": {
+    "rect": [
+     998,
+     672.5,
+     738,
+     235
+    ],
+    "text": "zap.stream\nzap.stream\nPrimary zap.stream streaming server\napi-uk.zap.stream\nError: No signer — provide a Signer via the constructor or setSigner()\nRecommended by: (WoT: 5)",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(32, 29, 38)"
+   },
+   "provider.5.picture.0": {
+    "rect": [
+     1015,
+     689.5,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.5.picture.1": {
+    "rect": [
+     1015,
+     866.5,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.5.owner": {
+    "rect": [
+     1047,
+     689.5,
+     82,
+     24
+    ],
+    "text": "zap.stream",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.5.name": {
+    "rect": [
+     1015,
+     721.5,
+     83.2,
+     24
+    ],
+    "text": "zap.stream",
+    "font": "\"Bricolage Grotesque\" 16px/24px 600 -0.24px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.5.error": {
+    "rect": [
+     1015,
+     777.5,
+     704,
+     24
+    ],
+    "text": "Error: No signer — provide a Signer via the constructor or setSigner()",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(255, 86, 63)"
+   },
+   "provider.6": {
+    "rect": [
+     240,
+     927.5,
+     738,
+     235
+    ],
+    "text": "zap.stream\nzap.stream\nCurrent\nOfficial zap.stream provider\napi-core.zap.stream\nError: No signer — provide a Signer via the constructor or setSigner()\nRecommended by: (WoT: 5)",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(255, 176, 0)"
+   },
+   "provider.6.picture.0": {
+    "rect": [
+     257,
+     944.5,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.6.picture.1": {
+    "rect": [
+     257,
+     1121.5,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.6.picture.2": {
+    "rect": [
+     289,
+     1121.5,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.6.picture.3": {
+    "rect": [
+     321,
+     1121.5,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.6.owner": {
+    "rect": [
+     289,
+     944.5,
+     82,
+     24
+    ],
+    "text": "zap.stream",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.6.name": {
+    "rect": [
+     257,
+     976.5,
+     83.2,
+     24
+    ],
+    "text": "zap.stream",
+    "font": "\"Bricolage Grotesque\" 16px/24px 600 -0.24px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.6.error": {
+    "rect": [
+     257,
+     1032.5,
+     704,
+     24
+    ],
+    "text": "Error: No signer — provide a Signer via the constructor or setSigner()",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(255, 86, 63)"
+   },
+   "provider.7": {
+    "rect": [
+     998,
+     927.5,
+     738,
+     235
+    ],
+    "text": "zap.stream\nzap.stream (CA)\nAlternative server in Canada\napi-ca.zap.stream\nError: No signer — provide a Signer via the constructor or setSigner()\nRecommended by: (WoT: 5)",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(32, 29, 38)"
+   },
+   "provider.7.picture.0": {
+    "rect": [
+     1015,
+     944.5,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.7.picture.1": {
+    "rect": [
+     1015,
+     1121.5,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.7.owner": {
+    "rect": [
+     1047,
+     944.5,
+     82,
+     24
+    ],
+    "text": "zap.stream",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.7.name": {
+    "rect": [
+     1015,
+     976.5,
+     116.6,
+     24
+    ],
+    "text": "zap.stream (CA)",
+    "font": "\"Bricolage Grotesque\" 16px/24px 600 -0.24px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.7.error": {
+    "rect": [
+     1015,
+     1032.5,
+     704,
+     24
+    ],
+    "text": "Error: No signer — provide a Signer via the constructor or setSigner()",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(255, 86, 63)"
+   }
+  },
+  "412x900": {
+   "title": {
+    "rect": [
+     16,
+     72,
+     380,
+     30
+    ],
+    "text": "Stream Providers",
+    "font": "\"Bricolage Grotesque\" 24px/30px 800 -0.36px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "subtitle": {
+    "rect": [
+     16,
+     106,
+     380,
+     72
+    ],
+    "text": "Choose your preferred streaming provider. Each provider may have different pricing, features, and terms of service.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "grid": {
+    "rect": [
+     16,
+     202,
+     380,
+     4574
+    ],
+    "text": "Let's Fo Live\nLet's Fo Live\nlive.letsfo.com backend\ns1.letsfo.com\nError: No signer — provide a Signer via the constructor or setSigner()\nRecommended by: (WoT: 5)\nnpub13jj85ts\nMerlin — US Central zap stream\nNostr live streaming server. US Central region. Bitcoin + Lightning + Cashu.\nlive.solomonstr.com\nLoad provider info\nnpub13jj85ts\nMerlin — US Central zap stream\nNostr live streaming server. US Central region. Bitcoin + Lightning + Cashu.\nlive.solomonstr.com\nLoad provider info\nRecommended by: (WoT: 5)\nMerlin\nMerlin — US Central zap stream\nNostr live streaming server. US Central region. Bitcoin + Lightning + Cashu.\nlive.solomonstr.com\nLoad provider info\nRecommended by: (WoT: 5)\nstreamstr\nStreamstr\nGermany based server\nstreamstr.net\nError: No signer — provide a Signer via the constructor or setSigner()\nRecommended by: (WoT: 5)\nzap.stream\nzap.stream\nPrimary zap.stream streaming server\napi-uk.zap.stream\nError: No signer — provide a Signer via the constructor or setSigner()\nRecommended by: (WoT: 5)\nzap.stream\nzap.stream\nCurrent\nOfficial zap.stream provider\napi-core.zap.stream\nError: No signer — provide a Signer via the constructor or setSigner()\nRecommended by: (WoT: 5)\nzap.stream\nzap.stream (CA)\nAlternative server in Canada\napi-ca.zap.stream\nError: No signer — provide a Signer via the constructor or setSigner()\nRecommended by: (WoT: 5)\nzap.stream\nzap.stream (UK)\nAlternative server in the UK\napi-uk.zap.stream\nError: No signer — provide a Signer via the constructor or setSigner()\nRecommended by: (WoT: 5)\nnpub1004lsax\nMerlin — US Central zap stream\nNostr live streaming server. US Central region. Bitcoin + Lightning + Cashu.\nlive.solomonstr.com\nLoad provider info\nnpub1mjdfgm4\nMerlin's Camelot\nSelf-hosted Nostr streaming on the Camelot stack. Bitcoin + Lightning + Cashu.\nlive.solomonstr.com\nLoad provider info\nSolomon 🜔\nSolomon Live\nAI-powered wisdom streaming 24/7\nlive.solomonstr.com\nLoad provider info\nTony In Flames\nStreaming In Flames\nAI powered US Central based\nlive.solomonstr.com\nLoad provider info\nTony In Flames\nTony Live\nTony's live stream\ntony.solomonstr.com\nLoad provider info\nTony In Flames\nTony's Stream Server\nMES streaming server\nlive.solomonstr.com\nLoad provider info",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.0": {
+    "rect": [
+     16,
+     202,
+     380,
+     259
+    ],
+    "text": "Let's Fo Live\nLet's Fo Live\nlive.letsfo.com backend\ns1.letsfo.com\nError: No signer — provide a Signer via the constructor or setSigner()\nRecommended by: (WoT: 5)",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(32, 29, 38)"
+   },
+   "provider.0.picture.0": {
+    "rect": [
+     33,
+     219,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.0.picture.1": {
+    "rect": [
+     33,
+     420,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.0.picture.2": {
+    "rect": [
+     65,
+     420,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.0.picture.3": {
+    "rect": [
+     97,
+     420,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.0.owner": {
+    "rect": [
+     65,
+     219,
+     89,
+     24
+    ],
+    "text": "Let's Fo Live",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.0.name": {
+    "rect": [
+     33,
+     251,
+     88.1,
+     24
+    ],
+    "text": "Let's Fo Live",
+    "font": "\"Bricolage Grotesque\" 16px/24px 600 -0.24px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.0.error": {
+    "rect": [
+     33,
+     307,
+     346,
+     48
+    ],
+    "text": "Error: No signer — provide a Signer via the constructor or setSigner()",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(255, 86, 63)"
+   },
+   "provider.1": {
+    "rect": [
+     16,
+     481,
+     380,
+     358
+    ],
+    "text": "npub13jj85ts\nMerlin — US Central zap stream\nNostr live streaming server. US Central region. Bitcoin + Lightning + Cashu.\nlive.solomonstr.com\nLoad provider info",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(32, 29, 38)"
+   },
+   "provider.1.picture": {
+    "rect": [
+     33,
+     498,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.1.owner": {
+    "rect": [
+     65,
+     498,
+     93.9,
+     24
+    ],
+    "text": "npub13jj85ts",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.1.name": {
+    "rect": [
+     33,
+     530,
+     68.4,
+     120
+    ],
+    "text": "Merlin — US Central zap stream",
+    "font": "\"Bricolage Grotesque\" 16px/24px 600 -0.24px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.1.button": {
+    "rect": [
+     236.6,
+     653,
+     142.4,
+     26
+    ],
+    "text": "Load provider info",
+    "font": "\"Instrument Sans\" 14px/14px 600 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "oklch(0.269 0 none)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.2": {
+    "rect": [
+     16,
+     859,
+     380,
+     435
+    ],
+    "text": "npub13jj85ts\nMerlin — US Central zap stream\nNostr live streaming server. US Central region. Bitcoin + Lightning + Cashu.\nlive.solomonstr.com\nLoad provider info\nRecommended by: (WoT: 5)",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(32, 29, 38)"
+   },
+   "provider.2.picture.0": {
+    "rect": [
+     33,
+     876,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.2.picture.1": {
+    "rect": [
+     33,
+     1253,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.2.owner": {
+    "rect": [
+     65,
+     876,
+     93.9,
+     24
+    ],
+    "text": "npub13jj85ts",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.2.name": {
+    "rect": [
+     33,
+     908,
+     68.4,
+     120
+    ],
+    "text": "Merlin — US Central zap stream",
+    "font": "\"Bricolage Grotesque\" 16px/24px 600 -0.24px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.2.button": {
+    "rect": [
+     236.6,
+     1031,
+     142.4,
+     26
+    ],
+    "text": "Load provider info",
+    "font": "\"Instrument Sans\" 14px/14px 600 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "oklch(0.269 0 none)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.3": {
+    "rect": [
+     16,
+     1314,
+     380,
+     435
+    ],
+    "text": "Merlin\nMerlin — US Central zap stream\nNostr live streaming server. US Central region. Bitcoin + Lightning + Cashu.\nlive.solomonstr.com\nLoad provider info\nRecommended by: (WoT: 5)",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(32, 29, 38)"
+   },
+   "provider.3.picture.0": {
+    "rect": [
+     33,
+     1331,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.3.picture.1": {
+    "rect": [
+     33,
+     1708,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.3.owner": {
+    "rect": [
+     65,
+     1331,
+     47.3,
+     24
+    ],
+    "text": "Merlin",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.3.name": {
+    "rect": [
+     33,
+     1363,
+     68.4,
+     120
+    ],
+    "text": "Merlin — US Central zap stream",
+    "font": "\"Bricolage Grotesque\" 16px/24px 600 -0.24px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.3.button": {
+    "rect": [
+     236.6,
+     1486,
+     142.4,
+     26
+    ],
+    "text": "Load provider info",
+    "font": "\"Instrument Sans\" 14px/14px 600 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "oklch(0.269 0 none)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.4": {
+    "rect": [
+     16,
+     1769,
+     380,
+     259
+    ],
+    "text": "streamstr\nStreamstr\nGermany based server\nstreamstr.net\nError: No signer — provide a Signer via the constructor or setSigner()\nRecommended by: (WoT: 5)",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(32, 29, 38)"
+   },
+   "provider.4.picture.0": {
+    "rect": [
+     33,
+     1786,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.4.picture.1": {
+    "rect": [
+     33,
+     1987,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.4.picture.2": {
+    "rect": [
+     65,
+     1987,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.4.owner": {
+    "rect": [
+     65,
+     1786,
+     72.6,
+     24
+    ],
+    "text": "streamstr",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.4.name": {
+    "rect": [
+     33,
+     1818,
+     75.8,
+     24
+    ],
+    "text": "Streamstr",
+    "font": "\"Bricolage Grotesque\" 16px/24px 600 -0.24px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.4.error": {
+    "rect": [
+     33,
+     1874,
+     346,
+     48
+    ],
+    "text": "Error: No signer — provide a Signer via the constructor or setSigner()",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(255, 86, 63)"
+   },
+   "provider.5": {
+    "rect": [
+     16,
+     2048,
+     380,
+     279
+    ],
+    "text": "zap.stream\nzap.stream\nPrimary zap.stream streaming server\napi-uk.zap.stream\nError: No signer — provide a Signer via the constructor or setSigner()\nRecommended by: (WoT: 5)",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(32, 29, 38)"
+   },
+   "provider.5.picture.0": {
+    "rect": [
+     33,
+     2065,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.5.picture.1": {
+    "rect": [
+     33,
+     2286,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.5.owner": {
+    "rect": [
+     65,
+     2065,
+     82,
+     24
+    ],
+    "text": "zap.stream",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.5.name": {
+    "rect": [
+     33,
+     2097,
+     83.2,
+     24
+    ],
+    "text": "zap.stream",
+    "font": "\"Bricolage Grotesque\" 16px/24px 600 -0.24px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.5.error": {
+    "rect": [
+     33,
+     2173,
+     346,
+     48
+    ],
+    "text": "Error: No signer — provide a Signer via the constructor or setSigner()",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(255, 86, 63)"
+   },
+   "provider.6": {
+    "rect": [
+     16,
+     2347,
+     380,
+     259
+    ],
+    "text": "zap.stream\nzap.stream\nCurrent\nOfficial zap.stream provider\napi-core.zap.stream\nError: No signer — provide a Signer via the constructor or setSigner()\nRecommended by: (WoT: 5)",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(255, 176, 0)"
+   },
+   "provider.6.picture.0": {
+    "rect": [
+     33,
+     2364,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.6.picture.1": {
+    "rect": [
+     33,
+     2565,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.6.picture.2": {
+    "rect": [
+     65,
+     2565,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.6.picture.3": {
+    "rect": [
+     97,
+     2565,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.6.owner": {
+    "rect": [
+     65,
+     2364,
+     82,
+     24
+    ],
+    "text": "zap.stream",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.6.name": {
+    "rect": [
+     33,
+     2396,
+     83.2,
+     24
+    ],
+    "text": "zap.stream",
+    "font": "\"Bricolage Grotesque\" 16px/24px 600 -0.24px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.6.error": {
+    "rect": [
+     33,
+     2452,
+     346,
+     48
+    ],
+    "text": "Error: No signer — provide a Signer via the constructor or setSigner()",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(255, 86, 63)"
+   },
+   "provider.7": {
+    "rect": [
+     16,
+     2626,
+     380,
+     259
+    ],
+    "text": "zap.stream\nzap.stream (CA)\nAlternative server in Canada\napi-ca.zap.stream\nError: No signer — provide a Signer via the constructor or setSigner()\nRecommended by: (WoT: 5)",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(32, 29, 38)"
+   },
+   "provider.7.picture.0": {
+    "rect": [
+     33,
+     2643,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.7.picture.1": {
+    "rect": [
+     33,
+     2844,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.7.owner": {
+    "rect": [
+     65,
+     2643,
+     82,
+     24
+    ],
+    "text": "zap.stream",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.7.name": {
+    "rect": [
+     33,
+     2675,
+     116.6,
+     24
+    ],
+    "text": "zap.stream (CA)",
+    "font": "\"Bricolage Grotesque\" 16px/24px 600 -0.24px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.7.error": {
+    "rect": [
+     33,
+     2731,
+     346,
+     48
+    ],
+    "text": "Error: No signer — provide a Signer via the constructor or setSigner()",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(255, 86, 63)"
+   }
+  },
+  "390x844": {
+   "title": {
+    "rect": [
+     16,
+     72,
+     358,
+     30
+    ],
+    "text": "Stream Providers",
+    "font": "\"Bricolage Grotesque\" 24px/30px 800 -0.36px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "subtitle": {
+    "rect": [
+     16,
+     106,
+     358,
+     72
+    ],
+    "text": "Choose your preferred streaming provider. Each provider may have different pricing, features, and terms of service.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "grid": {
+    "rect": [
+     16,
+     202,
+     358,
+     4574
+    ],
+    "text": "Let's Fo Live\nLet's Fo Live\nlive.letsfo.com backend\ns1.letsfo.com\nError: No signer — provide a Signer via the constructor or setSigner()\nRecommended by: (WoT: 5)\nnpub13jj85ts\nMerlin — US Central zap stream\nNostr live streaming server. US Central region. Bitcoin + Lightning + Cashu.\nlive.solomonstr.com\nLoad provider info\nnpub13jj85ts\nMerlin — US Central zap stream\nNostr live streaming server. US Central region. Bitcoin + Lightning + Cashu.\nlive.solomonstr.com\nLoad provider info\nRecommended by: (WoT: 5)\nMerlin\nMerlin — US Central zap stream\nNostr live streaming server. US Central region. Bitcoin + Lightning + Cashu.\nlive.solomonstr.com\nLoad provider info\nRecommended by: (WoT: 5)\nstreamstr\nStreamstr\nGermany based server\nstreamstr.net\nError: No signer — provide a Signer via the constructor or setSigner()\nRecommended by: (WoT: 5)\nzap.stream\nzap.stream\nPrimary zap.stream streaming server\napi-uk.zap.stream\nError: No signer — provide a Signer via the constructor or setSigner()\nRecommended by: (WoT: 5)\nzap.stream\nzap.stream\nCurrent\nOfficial zap.stream provider\napi-core.zap.stream\nError: No signer — provide a Signer via the constructor or setSigner()\nRecommended by: (WoT: 5)\nzap.stream\nzap.stream (CA)\nAlternative server in Canada\napi-ca.zap.stream\nError: No signer — provide a Signer via the constructor or setSigner()\nRecommended by: (WoT: 5)\nzap.stream\nzap.stream (UK)\nAlternative server in the UK\napi-uk.zap.stream\nError: No signer — provide a Signer via the constructor or setSigner()\nRecommended by: (WoT: 5)\nnpub1004lsax\nMerlin — US Central zap stream\nNostr live streaming server. US Central region. Bitcoin + Lightning + Cashu.\nlive.solomonstr.com\nLoad provider info\nnpub1mjdfgm4\nMerlin's Camelot\nSelf-hosted Nostr streaming on the Camelot stack. Bitcoin + Lightning + Cashu.\nlive.solomonstr.com\nLoad provider info\nnpub1zvjczph\nSolomon Live\nAI-powered wisdom streaming 24/7\nlive.solomonstr.com\nLoad provider info\nTony In Flames\nStreaming In Flames\nAI powered US Central based\nlive.solomonstr.com\nLoad provider info\nTony In Flames\nTony Live\nTony's live stream\ntony.solomonstr.com\nLoad provider info\nTony In Flames\nTony's Stream Server\nMES streaming server\nlive.solomonstr.com\nLoad provider info",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.0": {
+    "rect": [
+     16,
+     202,
+     358,
+     259
+    ],
+    "text": "Let's Fo Live\nLet's Fo Live\nlive.letsfo.com backend\ns1.letsfo.com\nError: No signer — provide a Signer via the constructor or setSigner()\nRecommended by: (WoT: 5)",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(32, 29, 38)"
+   },
+   "provider.0.picture.0": {
+    "rect": [
+     33,
+     219,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.0.picture.1": {
+    "rect": [
+     33,
+     420,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.0.picture.2": {
+    "rect": [
+     65,
+     420,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.0.picture.3": {
+    "rect": [
+     97,
+     420,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.0.owner": {
+    "rect": [
+     65,
+     219,
+     89,
+     24
+    ],
+    "text": "Let's Fo Live",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.0.name": {
+    "rect": [
+     33,
+     251,
+     88.1,
+     24
+    ],
+    "text": "Let's Fo Live",
+    "font": "\"Bricolage Grotesque\" 16px/24px 600 -0.24px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.0.error": {
+    "rect": [
+     33,
+     307,
+     324,
+     48
+    ],
+    "text": "Error: No signer — provide a Signer via the constructor or setSigner()",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(255, 86, 63)"
+   },
+   "provider.1": {
+    "rect": [
+     16,
+     481,
+     358,
+     358
+    ],
+    "text": "npub13jj85ts\nMerlin — US Central zap stream\nNostr live streaming server. US Central region. Bitcoin + Lightning + Cashu.\nlive.solomonstr.com\nLoad provider info",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(32, 29, 38)"
+   },
+   "provider.1.picture": {
+    "rect": [
+     33,
+     498,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.1.owner": {
+    "rect": [
+     65,
+     498,
+     93.9,
+     24
+    ],
+    "text": "npub13jj85ts",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.1.name": {
+    "rect": [
+     33,
+     530,
+     65.4,
+     120
+    ],
+    "text": "Merlin — US Central zap stream",
+    "font": "\"Bricolage Grotesque\" 16px/24px 600 -0.24px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.1.button": {
+    "rect": [
+     233.6,
+     653,
+     142.4,
+     26
+    ],
+    "text": "Load provider info",
+    "font": "\"Instrument Sans\" 14px/14px 600 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "oklch(0.269 0 none)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.2": {
+    "rect": [
+     16,
+     859,
+     358,
+     435
+    ],
+    "text": "npub13jj85ts\nMerlin — US Central zap stream\nNostr live streaming server. US Central region. Bitcoin + Lightning + Cashu.\nlive.solomonstr.com\nLoad provider info\nRecommended by: (WoT: 5)",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(32, 29, 38)"
+   },
+   "provider.2.picture.0": {
+    "rect": [
+     33,
+     876,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.2.picture.1": {
+    "rect": [
+     33,
+     1253,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.2.owner": {
+    "rect": [
+     65,
+     876,
+     93.9,
+     24
+    ],
+    "text": "npub13jj85ts",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.2.name": {
+    "rect": [
+     33,
+     908,
+     65.4,
+     120
+    ],
+    "text": "Merlin — US Central zap stream",
+    "font": "\"Bricolage Grotesque\" 16px/24px 600 -0.24px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.2.button": {
+    "rect": [
+     233.6,
+     1031,
+     142.4,
+     26
+    ],
+    "text": "Load provider info",
+    "font": "\"Instrument Sans\" 14px/14px 600 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "oklch(0.269 0 none)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.3": {
+    "rect": [
+     16,
+     1314,
+     358,
+     435
+    ],
+    "text": "Merlin\nMerlin — US Central zap stream\nNostr live streaming server. US Central region. Bitcoin + Lightning + Cashu.\nlive.solomonstr.com\nLoad provider info\nRecommended by: (WoT: 5)",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(32, 29, 38)"
+   },
+   "provider.3.picture.0": {
+    "rect": [
+     33,
+     1331,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.3.picture.1": {
+    "rect": [
+     33,
+     1708,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.3.owner": {
+    "rect": [
+     65,
+     1331,
+     47.3,
+     24
+    ],
+    "text": "Merlin",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.3.name": {
+    "rect": [
+     33,
+     1363,
+     65.4,
+     120
+    ],
+    "text": "Merlin — US Central zap stream",
+    "font": "\"Bricolage Grotesque\" 16px/24px 600 -0.24px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.3.button": {
+    "rect": [
+     233.6,
+     1486,
+     142.4,
+     26
+    ],
+    "text": "Load provider info",
+    "font": "\"Instrument Sans\" 14px/14px 600 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "oklch(0.269 0 none)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.4": {
+    "rect": [
+     16,
+     1769,
+     358,
+     259
+    ],
+    "text": "streamstr\nStreamstr\nGermany based server\nstreamstr.net\nError: No signer — provide a Signer via the constructor or setSigner()\nRecommended by: (WoT: 5)",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(32, 29, 38)"
+   },
+   "provider.4.picture.0": {
+    "rect": [
+     33,
+     1786,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.4.picture.1": {
+    "rect": [
+     33,
+     1987,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.4.picture.2": {
+    "rect": [
+     65,
+     1987,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.4.owner": {
+    "rect": [
+     65,
+     1786,
+     72.6,
+     24
+    ],
+    "text": "streamstr",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.4.name": {
+    "rect": [
+     33,
+     1818,
+     75.8,
+     24
+    ],
+    "text": "Streamstr",
+    "font": "\"Bricolage Grotesque\" 16px/24px 600 -0.24px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.4.error": {
+    "rect": [
+     33,
+     1874,
+     324,
+     48
+    ],
+    "text": "Error: No signer — provide a Signer via the constructor or setSigner()",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(255, 86, 63)"
+   },
+   "provider.5": {
+    "rect": [
+     16,
+     2048,
+     358,
+     279
+    ],
+    "text": "zap.stream\nzap.stream\nPrimary zap.stream streaming server\napi-uk.zap.stream\nError: No signer — provide a Signer via the constructor or setSigner()\nRecommended by: (WoT: 5)",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(32, 29, 38)"
+   },
+   "provider.5.picture.0": {
+    "rect": [
+     33,
+     2065,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.5.picture.1": {
+    "rect": [
+     33,
+     2286,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.5.owner": {
+    "rect": [
+     65,
+     2065,
+     82,
+     24
+    ],
+    "text": "zap.stream",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.5.name": {
+    "rect": [
+     33,
+     2097,
+     83.2,
+     24
+    ],
+    "text": "zap.stream",
+    "font": "\"Bricolage Grotesque\" 16px/24px 600 -0.24px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.5.error": {
+    "rect": [
+     33,
+     2173,
+     324,
+     48
+    ],
+    "text": "Error: No signer — provide a Signer via the constructor or setSigner()",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(255, 86, 63)"
+   },
+   "provider.6": {
+    "rect": [
+     16,
+     2347,
+     358,
+     259
+    ],
+    "text": "zap.stream\nzap.stream\nCurrent\nOfficial zap.stream provider\napi-core.zap.stream\nError: No signer — provide a Signer via the constructor or setSigner()\nRecommended by: (WoT: 5)",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(255, 176, 0)"
+   },
+   "provider.6.picture.0": {
+    "rect": [
+     33,
+     2364,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.6.picture.1": {
+    "rect": [
+     33,
+     2565,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.6.picture.2": {
+    "rect": [
+     65,
+     2565,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.6.picture.3": {
+    "rect": [
+     97,
+     2565,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.6.owner": {
+    "rect": [
+     65,
+     2364,
+     82,
+     24
+    ],
+    "text": "zap.stream",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.6.name": {
+    "rect": [
+     33,
+     2396,
+     83.2,
+     24
+    ],
+    "text": "zap.stream",
+    "font": "\"Bricolage Grotesque\" 16px/24px 600 -0.24px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.6.error": {
+    "rect": [
+     33,
+     2452,
+     324,
+     48
+    ],
+    "text": "Error: No signer — provide a Signer via the constructor or setSigner()",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(255, 86, 63)"
+   },
+   "provider.7": {
+    "rect": [
+     16,
+     2626,
+     358,
+     259
+    ],
+    "text": "zap.stream\nzap.stream (CA)\nAlternative server in Canada\napi-ca.zap.stream\nError: No signer — provide a Signer via the constructor or setSigner()\nRecommended by: (WoT: 5)",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(32, 29, 38)"
+   },
+   "provider.7.picture.0": {
+    "rect": [
+     33,
+     2643,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.7.picture.1": {
+    "rect": [
+     33,
+     2844,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "provider.7.owner": {
+    "rect": [
+     65,
+     2643,
+     82,
+     24
+    ],
+    "text": "zap.stream",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.7.name": {
+    "rect": [
+     33,
+     2675,
+     116.6,
+     24
+    ],
+    "text": "zap.stream (CA)",
+    "font": "\"Bricolage Grotesque\" 16px/24px 600 -0.24px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "provider.7.error": {
+    "rect": [
+     33,
+     2731,
+     324,
+     48
+    ],
+    "text": "Error: No signer — provide a Signer via the constructor or setSigner()",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(255, 86, 63)"
+   }
+  }
+ }
+}

@@ -1,0 +1,551 @@
+{
+ "url": "https://zap.stream/dashboard/final",
+ "now": 1798387319,
+ "viewer": "b5a3b94197d4e0ff6fe827dd5417228daba1486a8af77885e7846c2a282d68b3",
+ "sizes": {
+  "1280x800": {
+   "steps": {
+    "rect": [
+     520,
+     88,
+     448,
+     32
+    ],
+    "text": "Info\nCategory\nForwarding\nGoal",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "steps.item.0": {
+    "rect": [
+     520,
+     88,
+     106,
+     32
+    ],
+    "text": "Info",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "steps.item.1": {
+    "rect": [
+     634,
+     88,
+     106,
+     32
+    ],
+    "text": "Category",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "steps.item.2": {
+    "rect": [
+     748,
+     88,
+     106,
+     32
+    ],
+    "text": "Forwarding",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "steps.item.3": {
+    "rect": [
+     862,
+     88,
+     106,
+     32
+    ],
+    "text": "Goal",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "steps.bar.0": {
+    "rect": [
+     520,
+     88,
+     106,
+     4
+    ],
+    "color": "rgb(154, 149, 163)",
+    "bg": "rgb(44, 41, 51)",
+    "radius": "3.35544e+07px"
+   },
+   "steps.bar.1": {
+    "rect": [
+     634,
+     88,
+     106,
+     4
+    ],
+    "color": "rgb(154, 149, 163)",
+    "bg": "rgb(44, 41, 51)",
+    "radius": "3.35544e+07px"
+   },
+   "steps.bar.2": {
+    "rect": [
+     748,
+     88,
+     106,
+     4
+    ],
+    "color": "rgb(154, 149, 163)",
+    "bg": "rgb(44, 41, 51)",
+    "radius": "3.35544e+07px"
+   },
+   "steps.bar.3": {
+    "rect": [
+     862,
+     88,
+     106,
+     4
+    ],
+    "color": "rgb(154, 149, 163)",
+    "bg": "rgb(44, 41, 51)",
+    "radius": "3.35544e+07px"
+   },
+   "title": {
+    "rect": [
+     520,
+     160,
+     448,
+     29.9
+    ],
+    "text": "Configure your streaming software",
+    "font": "\"Bricolage Grotesque\" 26px/29.9px 700 -0.39px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "text": {
+    "rect": [
+     520,
+     205.9,
+     448,
+     72
+    ],
+    "text": "To go live, copy and paste your Server URL and Stream Key below into your streaming software settings and press 'Start Streaming'. We recommend OBS.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "button": {
+    "rect": [
+     520,
+     293.9,
+     448,
+     36
+    ],
+    "text": "Go to Dashboard",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   }
+  },
+  "1920x1080": {
+   "steps": {
+    "rect": [
+     840,
+     88,
+     448,
+     32
+    ],
+    "text": "Info\nCategory\nForwarding\nGoal",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "steps.item.0": {
+    "rect": [
+     840,
+     88,
+     106,
+     32
+    ],
+    "text": "Info",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "steps.item.1": {
+    "rect": [
+     954,
+     88,
+     106,
+     32
+    ],
+    "text": "Category",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "steps.item.2": {
+    "rect": [
+     1068,
+     88,
+     106,
+     32
+    ],
+    "text": "Forwarding",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "steps.item.3": {
+    "rect": [
+     1182,
+     88,
+     106,
+     32
+    ],
+    "text": "Goal",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "steps.bar.0": {
+    "rect": [
+     840,
+     88,
+     106,
+     4
+    ],
+    "color": "rgb(154, 149, 163)",
+    "bg": "rgb(44, 41, 51)",
+    "radius": "3.35544e+07px"
+   },
+   "steps.bar.1": {
+    "rect": [
+     954,
+     88,
+     106,
+     4
+    ],
+    "color": "rgb(154, 149, 163)",
+    "bg": "rgb(44, 41, 51)",
+    "radius": "3.35544e+07px"
+   },
+   "steps.bar.2": {
+    "rect": [
+     1068,
+     88,
+     106,
+     4
+    ],
+    "color": "rgb(154, 149, 163)",
+    "bg": "rgb(44, 41, 51)",
+    "radius": "3.35544e+07px"
+   },
+   "steps.bar.3": {
+    "rect": [
+     1182,
+     88,
+     106,
+     4
+    ],
+    "color": "rgb(154, 149, 163)",
+    "bg": "rgb(44, 41, 51)",
+    "radius": "3.35544e+07px"
+   },
+   "title": {
+    "rect": [
+     840,
+     160,
+     448,
+     29.9
+    ],
+    "text": "Configure your streaming software",
+    "font": "\"Bricolage Grotesque\" 26px/29.9px 700 -0.39px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "text": {
+    "rect": [
+     840,
+     205.9,
+     448,
+     72
+    ],
+    "text": "To go live, copy and paste your Server URL and Stream Key below into your streaming software settings and press 'Start Streaming'. We recommend OBS.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "button": {
+    "rect": [
+     840,
+     293.9,
+     448,
+     36
+    ],
+    "text": "Go to Dashboard",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   }
+  },
+  "412x900": {
+   "steps": {
+    "rect": [
+     16,
+     72,
+     380,
+     32
+    ],
+    "text": "Info\nCategory\nForwarding\nGoal",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "steps.item.0": {
+    "rect": [
+     16,
+     72,
+     89,
+     32
+    ],
+    "text": "Info",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "steps.item.1": {
+    "rect": [
+     113,
+     72,
+     89,
+     32
+    ],
+    "text": "Category",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "steps.item.2": {
+    "rect": [
+     210,
+     72,
+     89,
+     32
+    ],
+    "text": "Forwarding",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "steps.item.3": {
+    "rect": [
+     307,
+     72,
+     89,
+     32
+    ],
+    "text": "Goal",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "steps.bar.0": {
+    "rect": [
+     16,
+     72,
+     89,
+     4
+    ],
+    "color": "rgb(154, 149, 163)",
+    "bg": "rgb(44, 41, 51)",
+    "radius": "3.35544e+07px"
+   },
+   "steps.bar.1": {
+    "rect": [
+     113,
+     72,
+     89,
+     4
+    ],
+    "color": "rgb(154, 149, 163)",
+    "bg": "rgb(44, 41, 51)",
+    "radius": "3.35544e+07px"
+   },
+   "steps.bar.2": {
+    "rect": [
+     210,
+     72,
+     89,
+     4
+    ],
+    "color": "rgb(154, 149, 163)",
+    "bg": "rgb(44, 41, 51)",
+    "radius": "3.35544e+07px"
+   },
+   "steps.bar.3": {
+    "rect": [
+     307,
+     72,
+     89,
+     4
+    ],
+    "color": "rgb(154, 149, 163)",
+    "bg": "rgb(44, 41, 51)",
+    "radius": "3.35544e+07px"
+   },
+   "title": {
+    "rect": [
+     16,
+     144,
+     380,
+     59.8
+    ],
+    "text": "Configure your streaming software",
+    "font": "\"Bricolage Grotesque\" 26px/29.9px 700 -0.39px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "text": {
+    "rect": [
+     16,
+     219.8,
+     380,
+     96
+    ],
+    "text": "To go live, copy and paste your Server URL and Stream Key below into your streaming software settings and press 'Start Streaming'. We recommend OBS.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "button": {
+    "rect": [
+     16,
+     331.8,
+     380,
+     34
+    ],
+    "text": "Go to Dashboard",
+    "font": "\"Instrument Sans\" 14px/14px 600 normal",
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   }
+  },
+  "390x844": {
+   "steps": {
+    "rect": [
+     16,
+     72,
+     358,
+     32
+    ],
+    "text": "Info\nCategory\nForwarding\nGoal",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "steps.item.0": {
+    "rect": [
+     16,
+     72,
+     83.5,
+     32
+    ],
+    "text": "Info",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "steps.item.1": {
+    "rect": [
+     107.5,
+     72,
+     83.5,
+     32
+    ],
+    "text": "Category",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "steps.item.2": {
+    "rect": [
+     199,
+     72,
+     83.5,
+     32
+    ],
+    "text": "Forwarding",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "steps.item.3": {
+    "rect": [
+     290.5,
+     72,
+     83.5,
+     32
+    ],
+    "text": "Goal",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "steps.bar.0": {
+    "rect": [
+     16,
+     72,
+     83.5,
+     4
+    ],
+    "color": "rgb(154, 149, 163)",
+    "bg": "rgb(44, 41, 51)",
+    "radius": "3.35544e+07px"
+   },
+   "steps.bar.1": {
+    "rect": [
+     107.5,
+     72,
+     83.5,
+     4
+    ],
+    "color": "rgb(154, 149, 163)",
+    "bg": "rgb(44, 41, 51)",
+    "radius": "3.35544e+07px"
+   },
+   "steps.bar.2": {
+    "rect": [
+     199,
+     72,
+     83.5,
+     4
+    ],
+    "color": "rgb(154, 149, 163)",
+    "bg": "rgb(44, 41, 51)",
+    "radius": "3.35544e+07px"
+   },
+   "steps.bar.3": {
+    "rect": [
+     290.5,
+     72,
+     83.5,
+     4
+    ],
+    "color": "rgb(154, 149, 163)",
+    "bg": "rgb(44, 41, 51)",
+    "radius": "3.35544e+07px"
+   },
+   "title": {
+    "rect": [
+     16,
+     144,
+     358,
+     59.8
+    ],
+    "text": "Configure your streaming software",
+    "font": "\"Bricolage Grotesque\" 26px/29.9px 700 -0.39px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "text": {
+    "rect": [
+     16,
+     219.8,
+     358,
+     96
+    ],
+    "text": "To go live, copy and paste your Server URL and Stream Key below into your streaming software settings and press 'Start Streaming'. We recommend OBS.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "button": {
+    "rect": [
+     16,
+     331.8,
+     358,
+     34
+    ],
+    "text": "Go to Dashboard",
+    "font": "\"Instrument Sans\" 14px/14px 600 normal",
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   }
+  }
+ }
+}

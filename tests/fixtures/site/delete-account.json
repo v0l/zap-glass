@@ -1,0 +1,850 @@
+{
+ "url": "https://zap.stream/delete-account",
+ "now": 1798387668,
+ "sizes": {
+  "1280x800": {
+   "body": {
+    "rect": [
+     360.4,
+     56,
+     767.2,
+     1026.8
+    ],
+    "text": "Delete your account\nzap.stream mobile apps and website\n\nzap.stream uses Nostr, so your account is a key pair that you hold, not a row in our database. Deleting your account means erasing your profile, asking relays to delete your events, and removing your key from your device.\n\nIn the app\nOpen the zap.stream app and log in with a private key, Amber or a remote signer. Delete account is not shown when you only browse.\nOpen Settings, then Delete account.\nRead the notice and confirm.\n\nThe app then:\n\nblanks your profile (name set to \"deleted\", no picture, about text or lightning address),\npublishes a deletion request (Nostr kind 5) for your profile, follow list, block list, streams and chat messages that the app has stored on the device (up to 200 of each kind). Reactions, zaps and reports are not included,\nlogs you out and removes the account from the device. With Amber or a remote signer, the key stays in that signer.\n\nNostr has no central server. Relays may keep copies of your events even after a deletion request, and other apps may still show them. Your account cannot be restored unless you saved your key.\n\nBy email\n\nIf you cannot use the app, or you stream through the zap.stream service and want your stream account details removed (stream key, balance and payment records), write to info@zap.stream from a message that names your npub. We will confirm when it is done.\n\nWhat we keep\n\nViewers have no server side account with us. For streamers, the streaming API deletes the stream account details on request. Payment records that we must keep by law are kept for as long as the law requires. See the privacy policy.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "h1": {
+    "rect": [
+     376.4,
+     80,
+     735.2,
+     35.2
+    ],
+    "text": "Delete your account",
+    "font": "\"Bricolage Grotesque\" 32px/35.2px 800 -0.48px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "h2.0": {
+    "rect": [
+     376.4,
+     139.2,
+     735.2,
+     29.9
+    ],
+    "text": "zap.stream mobile apps and website",
+    "font": "\"Bricolage Grotesque\" 26px/29.9px 700 -0.39px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "h2.1": {
+    "rect": [
+     376.4,
+     289.1,
+     735.2,
+     29.9
+    ],
+    "text": "In the app",
+    "font": "\"Bricolage Grotesque\" 26px/29.9px 700 -0.39px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "h2.2": {
+    "rect": [
+     376.4,
+     783,
+     735.2,
+     29.9
+    ],
+    "text": "By email",
+    "font": "\"Bricolage Grotesque\" 26px/29.9px 700 -0.39px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "h2.3": {
+    "rect": [
+     376.4,
+     932.9,
+     735.2,
+     29.9
+    ],
+    "text": "What we keep",
+    "font": "\"Bricolage Grotesque\" 26px/29.9px 700 -0.39px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "p.0": {
+    "rect": [
+     376.4,
+     193.1,
+     735.2,
+     72
+    ],
+    "text": "zap.stream uses Nostr, so your account is a key pair that you hold, not a row in our database. Deleting your account means erasing your profile, asking relays to delete your events, and removing your key from your device.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "p.1": {
+    "rect": [
+     376.4,
+     479,
+     735.2,
+     24
+    ],
+    "text": "The app then:",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "p.2": {
+    "rect": [
+     376.4,
+     711,
+     735.2,
+     48
+    ],
+    "text": "Nostr has no central server. Relays may keep copies of your events even after a deletion request, and other apps may still show them. Your account cannot be restored unless you saved your key.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "p.3": {
+    "rect": [
+     376.4,
+     836.9,
+     735.2,
+     72
+    ],
+    "text": "If you cannot use the app, or you stream through the zap.stream service and want your stream account details removed (stream key, balance and payment records), write to info@zap.stream from a message that names your npub. We will confirm when it is done.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "p.4": {
+    "rect": [
+     376.4,
+     986.8,
+     735.2,
+     72
+    ],
+    "text": "Viewers have no server side account with us. For streamers, the streaming API deletes the stream account details on request. Payment records that we must keep by law are kept for as long as the law requires. See the privacy policy.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.0": {
+    "rect": [
+     400.4,
+     343,
+     711.2,
+     48
+    ],
+    "text": "Open the zap.stream app and log in with a private key, Amber or a remote signer. Delete account is not shown when you only browse.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.1": {
+    "rect": [
+     400.4,
+     399,
+     711.2,
+     24
+    ],
+    "text": "Open Settings, then Delete account.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.2": {
+    "rect": [
+     400.4,
+     431,
+     711.2,
+     24
+    ],
+    "text": "Read the notice and confirm.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.3": {
+    "rect": [
+     400.4,
+     527,
+     711.2,
+     24
+    ],
+    "text": "blanks your profile (name set to \"deleted\", no picture, about text or lightning address),",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.4": {
+    "rect": [
+     400.4,
+     559,
+     711.2,
+     72
+    ],
+    "text": "publishes a deletion request (Nostr kind 5) for your profile, follow list, block list, streams and chat messages that the app has stored on the device (up to 200 of each kind). Reactions, zaps and reports are not included,",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.5": {
+    "rect": [
+     400.4,
+     639,
+     711.2,
+     48
+    ],
+    "text": "logs you out and removes the account from the device. With Amber or a remote signer, the key stays in that signer.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "link.0": {
+    "rect": [
+     936.9,
+     862.9,
+     121.8,
+     20
+    ],
+    "text": "info@zap.stream",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "link.1": {
+    "rect": [
+     502,
+     1036.8,
+     97.8,
+     20
+    ],
+    "text": "privacy policy",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(255, 176, 0)"
+   }
+  },
+  "1920x1080": {
+   "body": {
+    "rect": [
+     680.4,
+     56,
+     767.2,
+     1026.8
+    ],
+    "text": "Delete your account\nzap.stream mobile apps and website\n\nzap.stream uses Nostr, so your account is a key pair that you hold, not a row in our database. Deleting your account means erasing your profile, asking relays to delete your events, and removing your key from your device.\n\nIn the app\nOpen the zap.stream app and log in with a private key, Amber or a remote signer. Delete account is not shown when you only browse.\nOpen Settings, then Delete account.\nRead the notice and confirm.\n\nThe app then:\n\nblanks your profile (name set to \"deleted\", no picture, about text or lightning address),\npublishes a deletion request (Nostr kind 5) for your profile, follow list, block list, streams and chat messages that the app has stored on the device (up to 200 of each kind). Reactions, zaps and reports are not included,\nlogs you out and removes the account from the device. With Amber or a remote signer, the key stays in that signer.\n\nNostr has no central server. Relays may keep copies of your events even after a deletion request, and other apps may still show them. Your account cannot be restored unless you saved your key.\n\nBy email\n\nIf you cannot use the app, or you stream through the zap.stream service and want your stream account details removed (stream key, balance and payment records), write to info@zap.stream from a message that names your npub. We will confirm when it is done.\n\nWhat we keep\n\nViewers have no server side account with us. For streamers, the streaming API deletes the stream account details on request. Payment records that we must keep by law are kept for as long as the law requires. See the privacy policy.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "h1": {
+    "rect": [
+     696.4,
+     80,
+     735.2,
+     35.2
+    ],
+    "text": "Delete your account",
+    "font": "\"Bricolage Grotesque\" 32px/35.2px 800 -0.48px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "h2.0": {
+    "rect": [
+     696.4,
+     139.2,
+     735.2,
+     29.9
+    ],
+    "text": "zap.stream mobile apps and website",
+    "font": "\"Bricolage Grotesque\" 26px/29.9px 700 -0.39px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "h2.1": {
+    "rect": [
+     696.4,
+     289.1,
+     735.2,
+     29.9
+    ],
+    "text": "In the app",
+    "font": "\"Bricolage Grotesque\" 26px/29.9px 700 -0.39px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "h2.2": {
+    "rect": [
+     696.4,
+     783,
+     735.2,
+     29.9
+    ],
+    "text": "By email",
+    "font": "\"Bricolage Grotesque\" 26px/29.9px 700 -0.39px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "h2.3": {
+    "rect": [
+     696.4,
+     932.9,
+     735.2,
+     29.9
+    ],
+    "text": "What we keep",
+    "font": "\"Bricolage Grotesque\" 26px/29.9px 700 -0.39px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "p.0": {
+    "rect": [
+     696.4,
+     193.1,
+     735.2,
+     72
+    ],
+    "text": "zap.stream uses Nostr, so your account is a key pair that you hold, not a row in our database. Deleting your account means erasing your profile, asking relays to delete your events, and removing your key from your device.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "p.1": {
+    "rect": [
+     696.4,
+     479,
+     735.2,
+     24
+    ],
+    "text": "The app then:",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "p.2": {
+    "rect": [
+     696.4,
+     711,
+     735.2,
+     48
+    ],
+    "text": "Nostr has no central server. Relays may keep copies of your events even after a deletion request, and other apps may still show them. Your account cannot be restored unless you saved your key.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "p.3": {
+    "rect": [
+     696.4,
+     836.9,
+     735.2,
+     72
+    ],
+    "text": "If you cannot use the app, or you stream through the zap.stream service and want your stream account details removed (stream key, balance and payment records), write to info@zap.stream from a message that names your npub. We will confirm when it is done.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "p.4": {
+    "rect": [
+     696.4,
+     986.8,
+     735.2,
+     72
+    ],
+    "text": "Viewers have no server side account with us. For streamers, the streaming API deletes the stream account details on request. Payment records that we must keep by law are kept for as long as the law requires. See the privacy policy.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.0": {
+    "rect": [
+     720.4,
+     343,
+     711.2,
+     48
+    ],
+    "text": "Open the zap.stream app and log in with a private key, Amber or a remote signer. Delete account is not shown when you only browse.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.1": {
+    "rect": [
+     720.4,
+     399,
+     711.2,
+     24
+    ],
+    "text": "Open Settings, then Delete account.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.2": {
+    "rect": [
+     720.4,
+     431,
+     711.2,
+     24
+    ],
+    "text": "Read the notice and confirm.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.3": {
+    "rect": [
+     720.4,
+     527,
+     711.2,
+     24
+    ],
+    "text": "blanks your profile (name set to \"deleted\", no picture, about text or lightning address),",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.4": {
+    "rect": [
+     720.4,
+     559,
+     711.2,
+     72
+    ],
+    "text": "publishes a deletion request (Nostr kind 5) for your profile, follow list, block list, streams and chat messages that the app has stored on the device (up to 200 of each kind). Reactions, zaps and reports are not included,",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.5": {
+    "rect": [
+     720.4,
+     639,
+     711.2,
+     48
+    ],
+    "text": "logs you out and removes the account from the device. With Amber or a remote signer, the key stays in that signer.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "link.0": {
+    "rect": [
+     1256.9,
+     862.9,
+     121.8,
+     20
+    ],
+    "text": "info@zap.stream",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "link.1": {
+    "rect": [
+     822,
+     1036.8,
+     97.8,
+     20
+    ],
+    "text": "privacy policy",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(255, 176, 0)"
+   }
+  },
+  "412x900": {
+   "body": {
+    "rect": [
+     0,
+     56,
+     412,
+     1392.6
+    ],
+    "text": "Delete your account\nzap.stream mobile apps and website\n\nzap.stream uses Nostr, so your account is a key pair that you hold, not a row in our database. Deleting your account means erasing your profile, asking relays to delete your events, and removing your key from your device.\n\nIn the app\nOpen the zap.stream app and log in with a private key, Amber or a remote signer. Delete account is not shown when you only browse.\nOpen Settings, then Delete account.\nRead the notice and confirm.\n\nThe app then:\n\nblanks your profile (name set to \"deleted\", no picture, about text or lightning address),\npublishes a deletion request (Nostr kind 5) for your profile, follow list, block list, streams and chat messages that the app has stored on the device (up to 200 of each kind). Reactions, zaps and reports are not included,\nlogs you out and removes the account from the device. With Amber or a remote signer, the key stays in that signer.\n\nNostr has no central server. Relays may keep copies of your events even after a deletion request, and other apps may still show them. Your account cannot be restored unless you saved your key.\n\nBy email\n\nIf you cannot use the app, or you stream through the zap.stream service and want your stream account details removed (stream key, balance and payment records), write to info@zap.stream from a message that names your npub. We will confirm when it is done.\n\nWhat we keep\n\nViewers have no server side account with us. For streamers, the streaming API deletes the stream account details on request. Payment records that we must keep by law are kept for as long as the law requires. See the privacy policy.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "h1": {
+    "rect": [
+     16,
+     80,
+     380,
+     35.2
+    ],
+    "text": "Delete your account",
+    "font": "\"Bricolage Grotesque\" 32px/35.2px 800 -0.48px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "h2.0": {
+    "rect": [
+     16,
+     139.2,
+     380,
+     59.8
+    ],
+    "text": "zap.stream mobile apps and website",
+    "font": "\"Bricolage Grotesque\" 26px/29.9px 700 -0.39px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "h2.1": {
+    "rect": [
+     16,
+     367,
+     380,
+     29.9
+    ],
+    "text": "In the app",
+    "font": "\"Bricolage Grotesque\" 26px/29.9px 700 -0.39px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "h2.2": {
+    "rect": [
+     16,
+     1028.9,
+     380,
+     29.9
+    ],
+    "text": "By email",
+    "font": "\"Bricolage Grotesque\" 26px/29.9px 700 -0.39px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "h2.3": {
+    "rect": [
+     16,
+     1250.8,
+     380,
+     29.9
+    ],
+    "text": "What we keep",
+    "font": "\"Bricolage Grotesque\" 26px/29.9px 700 -0.39px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "p.0": {
+    "rect": [
+     16,
+     223,
+     380,
+     120
+    ],
+    "text": "zap.stream uses Nostr, so your account is a key pair that you hold, not a row in our database. Deleting your account means erasing your profile, asking relays to delete your events, and removing your key from your device.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "p.1": {
+    "rect": [
+     16,
+     580.9,
+     380,
+     24
+    ],
+    "text": "The app then:",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "p.2": {
+    "rect": [
+     16,
+     908.9,
+     380,
+     96
+    ],
+    "text": "Nostr has no central server. Relays may keep copies of your events even after a deletion request, and other apps may still show them. Your account cannot be restored unless you saved your key.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "p.3": {
+    "rect": [
+     16,
+     1082.8,
+     380,
+     144
+    ],
+    "text": "If you cannot use the app, or you stream through the zap.stream service and want your stream account details removed (stream key, balance and payment records), write to info@zap.stream from a message that names your npub. We will confirm when it is done.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "p.4": {
+    "rect": [
+     16,
+     1304.6,
+     380,
+     120
+    ],
+    "text": "Viewers have no server side account with us. For streamers, the streaming API deletes the stream account details on request. Payment records that we must keep by law are kept for as long as the law requires. See the privacy policy.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.0": {
+    "rect": [
+     40,
+     420.9,
+     356,
+     72
+    ],
+    "text": "Open the zap.stream app and log in with a private key, Amber or a remote signer. Delete account is not shown when you only browse.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.1": {
+    "rect": [
+     40,
+     500.9,
+     356,
+     24
+    ],
+    "text": "Open Settings, then Delete account.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.2": {
+    "rect": [
+     40,
+     532.9,
+     356,
+     24
+    ],
+    "text": "Read the notice and confirm.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.3": {
+    "rect": [
+     40,
+     628.9,
+     356,
+     48
+    ],
+    "text": "blanks your profile (name set to \"deleted\", no picture, about text or lightning address),",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.4": {
+    "rect": [
+     40,
+     684.9,
+     356,
+     120
+    ],
+    "text": "publishes a deletion request (Nostr kind 5) for your profile, follow list, block list, streams and chat messages that the app has stored on the device (up to 200 of each kind). Reactions, zaps and reports are not included,",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.5": {
+    "rect": [
+     40,
+     812.9,
+     356,
+     72
+    ],
+    "text": "logs you out and removes the account from the device. With Amber or a remote signer, the key stays in that signer.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "link.0": {
+    "rect": [
+     210.2,
+     1156.8,
+     121.8,
+     20
+    ],
+    "text": "info@zap.stream",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "link.1": {
+    "rect": [
+     141.6,
+     1402.6,
+     97.8,
+     20
+    ],
+    "text": "privacy policy",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(255, 176, 0)"
+   }
+  },
+  "390x844": {
+   "body": {
+    "rect": [
+     0,
+     56,
+     390,
+     1416.6
+    ],
+    "text": "Delete your account\nzap.stream mobile apps and website\n\nzap.stream uses Nostr, so your account is a key pair that you hold, not a row in our database. Deleting your account means erasing your profile, asking relays to delete your events, and removing your key from your device.\n\nIn the app\nOpen the zap.stream app and log in with a private key, Amber or a remote signer. Delete account is not shown when you only browse.\nOpen Settings, then Delete account.\nRead the notice and confirm.\n\nThe app then:\n\nblanks your profile (name set to \"deleted\", no picture, about text or lightning address),\npublishes a deletion request (Nostr kind 5) for your profile, follow list, block list, streams and chat messages that the app has stored on the device (up to 200 of each kind). Reactions, zaps and reports are not included,\nlogs you out and removes the account from the device. With Amber or a remote signer, the key stays in that signer.\n\nNostr has no central server. Relays may keep copies of your events even after a deletion request, and other apps may still show them. Your account cannot be restored unless you saved your key.\n\nBy email\n\nIf you cannot use the app, or you stream through the zap.stream service and want your stream account details removed (stream key, balance and payment records), write to info@zap.stream from a message that names your npub. We will confirm when it is done.\n\nWhat we keep\n\nViewers have no server side account with us. For streamers, the streaming API deletes the stream account details on request. Payment records that we must keep by law are kept for as long as the law requires. See the privacy policy.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "h1": {
+    "rect": [
+     16,
+     80,
+     358,
+     35.2
+    ],
+    "text": "Delete your account",
+    "font": "\"Bricolage Grotesque\" 32px/35.2px 800 -0.48px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "h2.0": {
+    "rect": [
+     16,
+     139.2,
+     358,
+     59.8
+    ],
+    "text": "zap.stream mobile apps and website",
+    "font": "\"Bricolage Grotesque\" 26px/29.9px 700 -0.39px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "h2.1": {
+    "rect": [
+     16,
+     367,
+     358,
+     29.9
+    ],
+    "text": "In the app",
+    "font": "\"Bricolage Grotesque\" 26px/29.9px 700 -0.39px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "h2.2": {
+    "rect": [
+     16,
+     1052.9,
+     358,
+     29.9
+    ],
+    "text": "By email",
+    "font": "\"Bricolage Grotesque\" 26px/29.9px 700 -0.39px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "h2.3": {
+    "rect": [
+     16,
+     1274.8,
+     358,
+     29.9
+    ],
+    "text": "What we keep",
+    "font": "\"Bricolage Grotesque\" 26px/29.9px 700 -0.39px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "p.0": {
+    "rect": [
+     16,
+     223,
+     358,
+     120
+    ],
+    "text": "zap.stream uses Nostr, so your account is a key pair that you hold, not a row in our database. Deleting your account means erasing your profile, asking relays to delete your events, and removing your key from your device.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "p.1": {
+    "rect": [
+     16,
+     580.9,
+     358,
+     24
+    ],
+    "text": "The app then:",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "p.2": {
+    "rect": [
+     16,
+     908.9,
+     358,
+     120
+    ],
+    "text": "Nostr has no central server. Relays may keep copies of your events even after a deletion request, and other apps may still show them. Your account cannot be restored unless you saved your key.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "p.3": {
+    "rect": [
+     16,
+     1106.8,
+     358,
+     144
+    ],
+    "text": "If you cannot use the app, or you stream through the zap.stream service and want your stream account details removed (stream key, balance and payment records), write to info@zap.stream from a message that names your npub. We will confirm when it is done.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "p.4": {
+    "rect": [
+     16,
+     1328.6,
+     358,
+     120
+    ],
+    "text": "Viewers have no server side account with us. For streamers, the streaming API deletes the stream account details on request. Payment records that we must keep by law are kept for as long as the law requires. See the privacy policy.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.0": {
+    "rect": [
+     40,
+     420.9,
+     334,
+     72
+    ],
+    "text": "Open the zap.stream app and log in with a private key, Amber or a remote signer. Delete account is not shown when you only browse.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.1": {
+    "rect": [
+     40,
+     500.9,
+     334,
+     24
+    ],
+    "text": "Open Settings, then Delete account.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.2": {
+    "rect": [
+     40,
+     532.9,
+     334,
+     24
+    ],
+    "text": "Read the notice and confirm.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.3": {
+    "rect": [
+     40,
+     628.9,
+     334,
+     48
+    ],
+    "text": "blanks your profile (name set to \"deleted\", no picture, about text or lightning address),",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.4": {
+    "rect": [
+     40,
+     684.9,
+     334,
+     120
+    ],
+    "text": "publishes a deletion request (Nostr kind 5) for your profile, follow list, block list, streams and chat messages that the app has stored on the device (up to 200 of each kind). Reactions, zaps and reports are not included,",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "item.5": {
+    "rect": [
+     40,
+     812.9,
+     334,
+     72
+    ],
+    "text": "logs you out and removes the account from the device. With Amber or a remote signer, the key stays in that signer.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "link.0": {
+    "rect": [
+     241.2,
+     1180.8,
+     121.8,
+     20
+    ],
+    "text": "info@zap.stream",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "link.1": {
+    "rect": [
+     169.1,
+     1426.6,
+     97.8,
+     20
+    ],
+    "text": "privacy policy",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(255, 176, 0)"
+   }
+  }
+ }
+}

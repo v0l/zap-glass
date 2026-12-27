@@ -1,0 +1,1014 @@
+{
+ "url": "https://zap.stream/summary/naddr1qqjx2wryxpjkgdt995unqeph956xydee94snyvrr956rverrvdnrwdtxv43nqq3qeaz6dwsnvwkha5sn5puwwyxjgy26uusundrm684lg3vw4ma5c2jsxpqqqpmxwz69x7v",
+ "now": 1798387471,
+ "sizes": {
+  "1280x800": {
+   "title": {
+    "rect": [
+     208,
+     56,
+     1072,
+     32
+    ],
+    "text": "Lain's first stream",
+    "font": "\"Bricolage Grotesque\" 24px/32px 700 -0.36px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "text": {
+    "rect": [
+     208,
+     92,
+     1072,
+     24
+    ],
+    "text": "count as debut?",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "stats": {
+    "rect": [
+     208,
+     132,
+     1072,
+     52
+    ],
+    "text": "Duration\n34m\nZapped\n21\nChat messages\n2",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "stats.label.0": {
+    "rect": [
+     208,
+     132,
+     56.2,
+     20
+    ],
+    "text": "Duration",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "stats.label.1": {
+    "rect": [
+     304.2,
+     132,
+     49.2,
+     20
+    ],
+    "text": "Zapped",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "stats.label.2": {
+    "rect": [
+     393.4,
+     132,
+     99,
+     20
+    ],
+    "text": "Chat messages",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "stats.value.0": {
+    "rect": [
+     208,
+     152,
+     56.2,
+     32
+    ],
+    "text": "34m",
+    "font": "\"Bricolage Grotesque\" 24px/32px 800 -0.36px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "stats.value.1": {
+    "rect": [
+     304.2,
+     152,
+     49.2,
+     32
+    ],
+    "text": "21",
+    "font": "\"Bricolage Grotesque\" 24px/32px 800 -0.36px",
+    "color": "rgb(255, 176, 0)"
+   },
+   "stats.value.2": {
+    "rect": [
+     393.4,
+     152,
+     99,
+     32
+    ],
+    "text": "2",
+    "font": "\"Bricolage Grotesque\" 24px/32px 800 -0.36px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "chart": {
+    "rect": [
+     208,
+     200,
+     1072,
+     200
+    ],
+    "text": "0\n1\n2\n3\n4",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.0": {
+    "rect": [
+     208,
+     416,
+     530,
+     83
+    ],
+    "text": "Top chatters\nlaingerxeshear\n2 messages",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(13, 12, 15)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "panel.0.title": {
+    "rect": [
+     209,
+     417,
+     528,
+     41
+    ],
+    "text": "Top chatters",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "panel.0.row": {
+    "rect": [
+     209,
+     458,
+     528,
+     40
+    ],
+    "text": "laingerxeshear\n2 messages",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.0.picture": {
+    "rect": [
+     225,
+     466,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "panel.0.name": {
+    "rect": [
+     257,
+     468,
+     96.3,
+     20
+    ],
+    "text": "laingerxeshear",
+    "font": "\"Instrument Sans\" 14px/20px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.0.value": {
+    "rect": [
+     645.7,
+     468,
+     75.3,
+     20
+    ],
+    "text": "2 messages",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "panel.1": {
+    "rect": [
+     750,
+     416,
+     530,
+     83
+    ],
+    "text": "Top zappers\nเอาสบื่อมาถือหมู\n21 sats",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(13, 12, 15)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "panel.1.title": {
+    "rect": [
+     751,
+     417,
+     528,
+     41
+    ],
+    "text": "Top zappers",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "panel.1.row": {
+    "rect": [
+     751,
+     458,
+     528,
+     40
+    ],
+    "text": "เอาสบื่อมาถือหมู\n21 sats",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.1.picture": {
+    "rect": [
+     767,
+     466,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "panel.1.name": {
+    "rect": [
+     799,
+     468,
+     134.4,
+     20
+    ],
+    "text": "เอาสบื่อมาถือหมู",
+    "font": "\"Instrument Sans\" 14px/20px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.1.value": {
+    "rect": [
+     1220,
+     468,
+     43,
+     20
+    ],
+    "text": "21 sats",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   }
+  },
+  "1920x1080": {
+   "title": {
+    "rect": [
+     208,
+     56,
+     1712,
+     32
+    ],
+    "text": "Lain's first stream",
+    "font": "\"Bricolage Grotesque\" 24px/32px 700 -0.36px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "text": {
+    "rect": [
+     208,
+     92,
+     1712,
+     24
+    ],
+    "text": "count as debut?",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "stats": {
+    "rect": [
+     208,
+     132,
+     1712,
+     52
+    ],
+    "text": "Duration\n34m\nZapped\n21\nChat messages\n2",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "stats.label.0": {
+    "rect": [
+     208,
+     132,
+     56.2,
+     20
+    ],
+    "text": "Duration",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "stats.label.1": {
+    "rect": [
+     304.2,
+     132,
+     49.2,
+     20
+    ],
+    "text": "Zapped",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "stats.label.2": {
+    "rect": [
+     393.4,
+     132,
+     99,
+     20
+    ],
+    "text": "Chat messages",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "stats.value.0": {
+    "rect": [
+     208,
+     152,
+     56.2,
+     32
+    ],
+    "text": "34m",
+    "font": "\"Bricolage Grotesque\" 24px/32px 800 -0.36px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "stats.value.1": {
+    "rect": [
+     304.2,
+     152,
+     49.2,
+     32
+    ],
+    "text": "21",
+    "font": "\"Bricolage Grotesque\" 24px/32px 800 -0.36px",
+    "color": "rgb(255, 176, 0)"
+   },
+   "stats.value.2": {
+    "rect": [
+     393.4,
+     152,
+     99,
+     32
+    ],
+    "text": "2",
+    "font": "\"Bricolage Grotesque\" 24px/32px 800 -0.36px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "chart": {
+    "rect": [
+     208,
+     200,
+     1712,
+     200
+    ],
+    "text": "0\n1\n2\n3\n4",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.0": {
+    "rect": [
+     208,
+     416,
+     850,
+     83
+    ],
+    "text": "Top chatters\nlaingerxeshear\n2 messages",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(13, 12, 15)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "panel.0.title": {
+    "rect": [
+     209,
+     417,
+     848,
+     41
+    ],
+    "text": "Top chatters",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "panel.0.row": {
+    "rect": [
+     209,
+     458,
+     848,
+     40
+    ],
+    "text": "laingerxeshear\n2 messages",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.0.picture": {
+    "rect": [
+     225,
+     466,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "panel.0.name": {
+    "rect": [
+     257,
+     468,
+     96.3,
+     20
+    ],
+    "text": "laingerxeshear",
+    "font": "\"Instrument Sans\" 14px/20px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.0.value": {
+    "rect": [
+     965.7,
+     468,
+     75.3,
+     20
+    ],
+    "text": "2 messages",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "panel.1": {
+    "rect": [
+     1070,
+     416,
+     850,
+     83
+    ],
+    "text": "Top zappers\nเอาสบื่อมาถือหมู\n21 sats",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(13, 12, 15)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "panel.1.title": {
+    "rect": [
+     1071,
+     417,
+     848,
+     41
+    ],
+    "text": "Top zappers",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "panel.1.row": {
+    "rect": [
+     1071,
+     458,
+     848,
+     40
+    ],
+    "text": "เอาสบื่อมาถือหมู\n21 sats",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.1.picture": {
+    "rect": [
+     1087,
+     466,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "panel.1.name": {
+    "rect": [
+     1119,
+     468,
+     134.4,
+     20
+    ],
+    "text": "เอาสบื่อมาถือหมู",
+    "font": "\"Instrument Sans\" 14px/20px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.1.value": {
+    "rect": [
+     1860,
+     468,
+     43,
+     20
+    ],
+    "text": "21 sats",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   }
+  },
+  "412x900": {
+   "title": {
+    "rect": [
+     0,
+     56,
+     412,
+     32
+    ],
+    "text": "Lain's first stream",
+    "font": "\"Bricolage Grotesque\" 24px/32px 700 -0.36px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "text": {
+    "rect": [
+     0,
+     92,
+     412,
+     24
+    ],
+    "text": "count as debut?",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "stats": {
+    "rect": [
+     0,
+     132,
+     412,
+     52
+    ],
+    "text": "Duration\n34m\nZapped\n21\nChat messages\n2",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "stats.label.0": {
+    "rect": [
+     0,
+     132,
+     56.2,
+     20
+    ],
+    "text": "Duration",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "stats.label.1": {
+    "rect": [
+     96.2,
+     132,
+     49.2,
+     20
+    ],
+    "text": "Zapped",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "stats.label.2": {
+    "rect": [
+     185.4,
+     132,
+     99,
+     20
+    ],
+    "text": "Chat messages",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "stats.value.0": {
+    "rect": [
+     0,
+     152,
+     56.2,
+     32
+    ],
+    "text": "34m",
+    "font": "\"Bricolage Grotesque\" 24px/32px 800 -0.36px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "stats.value.1": {
+    "rect": [
+     96.2,
+     152,
+     49.2,
+     32
+    ],
+    "text": "21",
+    "font": "\"Bricolage Grotesque\" 24px/32px 800 -0.36px",
+    "color": "rgb(255, 176, 0)"
+   },
+   "stats.value.2": {
+    "rect": [
+     185.4,
+     152,
+     99,
+     32
+    ],
+    "text": "2",
+    "font": "\"Bricolage Grotesque\" 24px/32px 800 -0.36px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "chart": {
+    "rect": [
+     0,
+     200,
+     412,
+     200
+    ],
+    "text": "0\n1\n2\n3\n4",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.0": {
+    "rect": [
+     0,
+     416,
+     412,
+     83
+    ],
+    "text": "Top chatters\nlaingerxeshear\n2 messages",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(13, 12, 15)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "panel.0.title": {
+    "rect": [
+     1,
+     417,
+     410,
+     41
+    ],
+    "text": "Top chatters",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "panel.0.row": {
+    "rect": [
+     1,
+     458,
+     410,
+     40
+    ],
+    "text": "laingerxeshear\n2 messages",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.0.picture": {
+    "rect": [
+     17,
+     466,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "panel.0.name": {
+    "rect": [
+     49,
+     468,
+     96.3,
+     20
+    ],
+    "text": "laingerxeshear",
+    "font": "\"Instrument Sans\" 14px/20px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.0.value": {
+    "rect": [
+     319.7,
+     468,
+     75.3,
+     20
+    ],
+    "text": "2 messages",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "panel.1": {
+    "rect": [
+     0,
+     511,
+     412,
+     83
+    ],
+    "text": "Top zappers\nเอาสบื่อมาถือหมู\n21 sats",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(13, 12, 15)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "panel.1.title": {
+    "rect": [
+     1,
+     512,
+     410,
+     41
+    ],
+    "text": "Top zappers",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "panel.1.row": {
+    "rect": [
+     1,
+     553,
+     410,
+     40
+    ],
+    "text": "เอาสบื่อมาถือหมู\n21 sats",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.1.picture": {
+    "rect": [
+     17,
+     561,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "panel.1.name": {
+    "rect": [
+     49,
+     563,
+     134.4,
+     20
+    ],
+    "text": "เอาสบื่อมาถือหมู",
+    "font": "\"Instrument Sans\" 14px/20px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.1.value": {
+    "rect": [
+     352,
+     563,
+     43,
+     20
+    ],
+    "text": "21 sats",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   }
+  },
+  "390x844": {
+   "title": {
+    "rect": [
+     0,
+     56,
+     390,
+     32
+    ],
+    "text": "Lain's first stream",
+    "font": "\"Bricolage Grotesque\" 24px/32px 700 -0.36px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "text": {
+    "rect": [
+     0,
+     92,
+     390,
+     24
+    ],
+    "text": "count as debut?",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "stats": {
+    "rect": [
+     0,
+     132,
+     390,
+     52
+    ],
+    "text": "Duration\n34m\nZapped\n21\nChat messages\n2",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "stats.label.0": {
+    "rect": [
+     0,
+     132,
+     56.2,
+     20
+    ],
+    "text": "Duration",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "stats.label.1": {
+    "rect": [
+     96.2,
+     132,
+     49.2,
+     20
+    ],
+    "text": "Zapped",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "stats.label.2": {
+    "rect": [
+     185.4,
+     132,
+     99,
+     20
+    ],
+    "text": "Chat messages",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "stats.value.0": {
+    "rect": [
+     0,
+     152,
+     56.2,
+     32
+    ],
+    "text": "34m",
+    "font": "\"Bricolage Grotesque\" 24px/32px 800 -0.36px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "stats.value.1": {
+    "rect": [
+     96.2,
+     152,
+     49.2,
+     32
+    ],
+    "text": "21",
+    "font": "\"Bricolage Grotesque\" 24px/32px 800 -0.36px",
+    "color": "rgb(255, 176, 0)"
+   },
+   "stats.value.2": {
+    "rect": [
+     185.4,
+     152,
+     99,
+     32
+    ],
+    "text": "2",
+    "font": "\"Bricolage Grotesque\" 24px/32px 800 -0.36px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "chart": {
+    "rect": [
+     0,
+     200,
+     390,
+     200
+    ],
+    "text": "0\n1\n2\n3\n4",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.0": {
+    "rect": [
+     0,
+     416,
+     390,
+     83
+    ],
+    "text": "Top chatters\nlaingerxeshear\n2 messages",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(13, 12, 15)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "panel.0.title": {
+    "rect": [
+     1,
+     417,
+     388,
+     41
+    ],
+    "text": "Top chatters",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "panel.0.row": {
+    "rect": [
+     1,
+     458,
+     388,
+     40
+    ],
+    "text": "laingerxeshear\n2 messages",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.0.picture": {
+    "rect": [
+     17,
+     466,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "panel.0.name": {
+    "rect": [
+     49,
+     468,
+     96.3,
+     20
+    ],
+    "text": "laingerxeshear",
+    "font": "\"Instrument Sans\" 14px/20px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.0.value": {
+    "rect": [
+     297.7,
+     468,
+     75.3,
+     20
+    ],
+    "text": "2 messages",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "panel.1": {
+    "rect": [
+     0,
+     511,
+     390,
+     83
+    ],
+    "text": "Top zappers\nเอาสบื่อมาถือหมู\n21 sats",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(13, 12, 15)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "panel.1.title": {
+    "rect": [
+     1,
+     512,
+     388,
+     41
+    ],
+    "text": "Top zappers",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "panel.1.row": {
+    "rect": [
+     1,
+     553,
+     388,
+     40
+    ],
+    "text": "เอาสบื่อมาถือหมู\n21 sats",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.1.picture": {
+    "rect": [
+     17,
+     561,
+     24,
+     24
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "panel.1.name": {
+    "rect": [
+     49,
+     563,
+     134.4,
+     20
+    ],
+    "text": "เอาสบื่อมาถือหมู",
+    "font": "\"Instrument Sans\" 14px/20px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.1.value": {
+    "rect": [
+     330,
+     563,
+     43,
+     20
+    ],
+    "text": "21 sats",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   }
+  }
+ }
+}

@@ -1,0 +1,3726 @@
+{
+ "url": "https://zap.stream/p/npub1mapwq05fcwe2qk5ftd7qeerwpswwzpgcjfkum8w23csruj2dyjwq6lu3y5",
+ "now": 1798386622,
+ "sizes": {
+  "1280x800": {
+   "banner": {
+    "rect": [
+     208,
+     56,
+     1072,
+     260
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)"
+   },
+   "picture.0": {
+    "rect": [
+     240,
+     236,
+     132,
+     132
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px",
+    "border": "4,4,4,4 rgb(255, 176, 0)"
+   },
+   "picture.1": {
+    "rect": [
+     957,
+     876.3,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "picture.2": {
+    "rect": [
+     957,
+     925.3,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "picture.3": {
+    "rect": [
+     957,
+     974.3,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "picture.4": {
+    "rect": [
+     957,
+     1023.3,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "picture.5": {
+    "rect": [
+     957,
+     1072.3,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "picture.6": {
+    "rect": [
+     957,
+     1121.3,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "picture.7": {
+    "rect": [
+     957,
+     1170.3,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "picture.8": {
+    "rect": [
+     957,
+     1219.3,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "picture.9": {
+    "rect": [
+     957,
+     1268.3,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "picture.10": {
+    "rect": [
+     957,
+     1317.3,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "picture.live": {
+    "rect": [
+     284.5,
+     352,
+     43,
+     24
+    ],
+    "text": "Live",
+    "font": "\"Instrument Sans\" 14px/20px 700 normal",
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "6px"
+   },
+   "name": {
+    "rect": [
+     396,
+     288,
+     751.4,
+     48
+    ],
+    "text": "twentyonesports",
+    "font": "\"Bricolage Grotesque\" 48px/48px 800 -0.72px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "handle.0": {
+    "rect": [
+     396,
+     344,
+     248.7,
+     20
+    ],
+    "text": "esports@esports.einundzwanzig.space",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "handle.1": {
+    "rect": [
+     660.7,
+     344,
+     188.3,
+     20
+    ],
+    "text": "esports.einundzwanzig.space",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "zap.0": {
+    "rect": [
+     1171.4,
+     332,
+     76.6,
+     32
+    ],
+    "text": "Zap",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "zap.1": {
+    "rect": [
+     1171.4,
+     332,
+     76.6,
+     32
+    ],
+    "text": "Zap",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "12px"
+   },
+   "about.0": {
+    "rect": [
+     208,
+     384,
+     767.2,
+     96
+    ],
+    "text": "The esports arm of the German-speaking Bitcoin community EINUNDZWANZIG. Ladders, weekly highscores and tournaments for Bitcoiners at esports.einundzwanzig.space. Login via Nostr. This channel streams 24/7; zaps go to the league pool for prizes.\n\nDer Esports-Zweig der deutschsprachigen Bitcoin-Community EINUNDZWANZIG.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "about.1": {
+    "rect": [
+     208,
+     480,
+     1072,
+     940.3
+    ],
+    "text": "Sats received\n56K\nSupporters\n22\nPast streams\n1\nLive now\nBlockfill: the weekly highscore chase in the browser\n0 watching\nWatch stream\nPast streams\nVideos\nClips\nTWENTY ONE ESPORT LIVE\nStreamed on 10/11/2026\nTop supporters\n1\nmarkusturm\n25K\n2\nDannheuldochsuse-nostr\n4K\n3\nWels\n4K\n4\nTheGrincher\n4K\n5\nmx12art\n2K\n6\nbusch21\n2K\n7\nxXxecutor\n2K\n8\nBitUcation.com\n2K\n9\nDerCaddy\n2K\n10\nnidan21\n2K",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "stats": {
+    "rect": [
+     240,
+     480,
+     1008,
+     105
+    ],
+    "text": "Sats received\n56K\nSupporters\n22\nPast streams\n1",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "stats.label.0": {
+    "rect": [
+     240,
+     504,
+     85.4,
+     20
+    ],
+    "text": "Sats received",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "stats.label.1": {
+    "rect": [
+     365.4,
+     504,
+     72,
+     20
+    ],
+    "text": "Supporters",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "stats.label.2": {
+    "rect": [
+     477.4,
+     504,
+     82.7,
+     20
+    ],
+    "text": "Past streams",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "stats.value.0": {
+    "rect": [
+     240,
+     524,
+     85.4,
+     36
+    ],
+    "text": "56K",
+    "font": "\"Bricolage Grotesque\" 30px/36px 800 -0.45px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "stats.value.1": {
+    "rect": [
+     365.4,
+     524,
+     72,
+     36
+    ],
+    "text": "22",
+    "font": "\"Bricolage Grotesque\" 30px/36px 800 -0.45px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "stats.value.2": {
+    "rect": [
+     477.4,
+     524,
+     82.7,
+     36
+    ],
+    "text": "1",
+    "font": "\"Bricolage Grotesque\" 30px/36px 800 -0.45px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "live": {
+    "rect": [
+     240,
+     617,
+     1008,
+     170
+    ],
+    "text": "Live now\nBlockfill: the weekly highscore chase in the browser\n0 watching\nWatch stream",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "oklab(0.812423 0.0401273 0.165604 / 0.05)",
+    "radius": "16px",
+    "border": "1,1,1,1 oklab(0.812423 0.0401273 0.165604 / 0.4)"
+   },
+   "live.thumb": {
+    "rect": [
+     253,
+     630,
+     256,
+     144
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "live.flag": {
+    "rect": [
+     525,
+     646,
+     547.9,
+     20
+    ],
+    "text": "Live now",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "live.title": {
+    "rect": [
+     525,
+     670,
+     547.9,
+     64
+    ],
+    "text": "Blockfill: the weekly highscore chase in the browser",
+    "font": "\"Bricolage Grotesque\" 24px/32px 700 -0.36px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "live.sub": {
+    "rect": [
+     525,
+     738,
+     547.9,
+     20
+    ],
+    "text": "0 watching",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "live.watch": {
+    "rect": [
+     1088.9,
+     680,
+     138.1,
+     44
+    ],
+    "text": "Watch stream",
+    "font": "\"Instrument Sans\" 16px/24px 600 normal",
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "12px"
+   },
+   "tabs": {
+    "rect": [
+     240,
+     819,
+     636,
+     38
+    ],
+    "text": "Past streams\nVideos\nClips",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "tabs.item.0": {
+    "rect": [
+     240,
+     819,
+     96.1,
+     38
+    ],
+    "text": "Past streams",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,2,0 rgb(255, 176, 0)"
+   },
+   "tabs.item.1": {
+    "rect": [
+     360.1,
+     819,
+     51.6,
+     38
+    ],
+    "text": "Videos",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(154, 149, 163)",
+    "border": "0,0,2,0 rgba(0, 0, 0, 0)"
+   },
+   "tabs.item.2": {
+    "rect": [
+     435.6,
+     819,
+     37.5,
+     38
+    ],
+    "text": "Clips",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(154, 149, 163)",
+    "border": "0,0,2,0 rgba(0, 0, 0, 0)"
+   },
+   "aside.panel": {
+    "rect": [
+     908,
+     819,
+     340,
+     537.3
+    ],
+    "text": "Top supporters\n1\nmarkusturm\n25K\n2\nDannheuldochsuse-nostr\n4K\n3\nWels\n4K\n4\nTheGrincher\n4K\n5\nmx12art\n2K\n6\nbusch21\n2K\n7\nxXxecutor\n2K\n8\nBitUcation.com\n2K\n9\nDerCaddy\n2K\n10\nnidan21\n2K",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "aside.title": {
+    "rect": [
+     909,
+     820,
+     338,
+     46.3
+    ],
+    "text": "Top supporters",
+    "font": "\"Instrument Sans\" 15px/17.25px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "supporter.0": {
+    "rect": [
+     909,
+     866.3,
+     338,
+     49
+    ],
+    "text": "1\nmarkusturm\n25K",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "supporter.0.rank": {
+    "rect": [
+     925,
+     880.3,
+     20,
+     20
+    ],
+    "text": "1",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "supporter.0.picture": {
+    "rect": [
+     957,
+     876.3,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "supporter.0.name": {
+    "rect": [
+     993,
+     878.3,
+     92.1,
+     24
+    ],
+    "text": "markusturm",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "supporter.0.sats": {
+    "rect": [
+     1184.4,
+     878.3,
+     46.6,
+     24
+    ],
+    "text": "25K",
+    "font": "\"Instrument Sans\" 16px/24px 600 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "supporter.1": {
+    "rect": [
+     909,
+     915.3,
+     338,
+     49
+    ],
+    "text": "2\nDannheuldochsuse-nostr\n4K",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "supporter.1.rank": {
+    "rect": [
+     925,
+     929.3,
+     20,
+     20
+    ],
+    "text": "2",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "supporter.1.picture": {
+    "rect": [
+     957,
+     925.3,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "supporter.1.name": {
+    "rect": [
+     993,
+     927.3,
+     191.3,
+     24
+    ],
+    "text": "Dannheuldochsuse-nostr",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "supporter.1.sats": {
+    "rect": [
+     1194,
+     927.3,
+     37,
+     24
+    ],
+    "text": "4K",
+    "font": "\"Instrument Sans\" 16px/24px 600 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "supporter.2": {
+    "rect": [
+     909,
+     964.3,
+     338,
+     49
+    ],
+    "text": "3\nWels\n4K",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "supporter.2.rank": {
+    "rect": [
+     925,
+     978.3,
+     20,
+     20
+    ],
+    "text": "3",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "supporter.2.picture": {
+    "rect": [
+     957,
+     974.3,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "supporter.2.name": {
+    "rect": [
+     993,
+     976.3,
+     37.3,
+     24
+    ],
+    "text": "Wels",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "supporter.2.sats": {
+    "rect": [
+     1194,
+     976.3,
+     37,
+     24
+    ],
+    "text": "4K",
+    "font": "\"Instrument Sans\" 16px/24px 600 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "supporter.3": {
+    "rect": [
+     909,
+     1013.3,
+     338,
+     49
+    ],
+    "text": "4\nTheGrincher\n4K",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "supporter.3.rank": {
+    "rect": [
+     925,
+     1027.3,
+     20,
+     20
+    ],
+    "text": "4",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "supporter.3.picture": {
+    "rect": [
+     957,
+     1023.3,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "supporter.3.name": {
+    "rect": [
+     993,
+     1025.3,
+     94.7,
+     24
+    ],
+    "text": "TheGrincher",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "supporter.3.sats": {
+    "rect": [
+     1194,
+     1025.3,
+     37,
+     24
+    ],
+    "text": "4K",
+    "font": "\"Instrument Sans\" 16px/24px 600 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "supporter.4": {
+    "rect": [
+     909,
+     1062.3,
+     338,
+     49
+    ],
+    "text": "5\nmx12art\n2K",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "supporter.4.rank": {
+    "rect": [
+     925,
+     1076.3,
+     20,
+     20
+    ],
+    "text": "5",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "supporter.4.picture": {
+    "rect": [
+     957,
+     1072.3,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "supporter.4.name": {
+    "rect": [
+     993,
+     1074.3,
+     59.9,
+     24
+    ],
+    "text": "mx12art",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "supporter.4.sats": {
+    "rect": [
+     1194,
+     1074.3,
+     37,
+     24
+    ],
+    "text": "2K",
+    "font": "\"Instrument Sans\" 16px/24px 600 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "supporter.5": {
+    "rect": [
+     909,
+     1111.3,
+     338,
+     49
+    ],
+    "text": "6\nbusch21\n2K",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "supporter.5.rank": {
+    "rect": [
+     925,
+     1125.3,
+     20,
+     20
+    ],
+    "text": "6",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "supporter.5.picture": {
+    "rect": [
+     957,
+     1121.3,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "supporter.5.name": {
+    "rect": [
+     993,
+     1123.3,
+     60.8,
+     24
+    ],
+    "text": "busch21",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "supporter.5.sats": {
+    "rect": [
+     1194,
+     1123.3,
+     37,
+     24
+    ],
+    "text": "2K",
+    "font": "\"Instrument Sans\" 16px/24px 600 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "supporter.6": {
+    "rect": [
+     909,
+     1160.3,
+     338,
+     49
+    ],
+    "text": "7\nxXxecutor\n2K",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "supporter.6.rank": {
+    "rect": [
+     925,
+     1174.3,
+     20,
+     20
+    ],
+    "text": "7",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "supporter.6.picture": {
+    "rect": [
+     957,
+     1170.3,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "supporter.6.name": {
+    "rect": [
+     993,
+     1172.3,
+     77.3,
+     24
+    ],
+    "text": "xXxecutor",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "supporter.6.sats": {
+    "rect": [
+     1194,
+     1172.3,
+     37,
+     24
+    ],
+    "text": "2K",
+    "font": "\"Instrument Sans\" 16px/24px 600 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "supporter.7": {
+    "rect": [
+     909,
+     1209.3,
+     338,
+     49
+    ],
+    "text": "8\nBitUcation.com\n2K",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "supporter.7.rank": {
+    "rect": [
+     925,
+     1223.3,
+     20,
+     20
+    ],
+    "text": "8",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "supporter.7.picture": {
+    "rect": [
+     957,
+     1219.3,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "supporter.7.name": {
+    "rect": [
+     993,
+     1221.3,
+     113.9,
+     24
+    ],
+    "text": "BitUcation.com",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "supporter.7.sats": {
+    "rect": [
+     1194,
+     1221.3,
+     37,
+     24
+    ],
+    "text": "2K",
+    "font": "\"Instrument Sans\" 16px/24px 600 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "card.0": {
+    "rect": [
+     240,
+     881,
+     308,
+     209
+    ],
+    "text": "TWENTY ONE ESPORT LIVE",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.0.thumb": {
+    "rect": [
+     240,
+     881,
+     308,
+     173.3
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "card.0.title": {
+    "rect": [
+     240,
+     1066.3,
+     239.3,
+     23.8
+    ],
+    "text": "TWENTY ONE ESPORT LIVE",
+    "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
+    "color": "rgb(242, 238, 232)"
+   }
+  },
+  "1920x1080": {
+   "banner": {
+    "rect": [
+     208,
+     56,
+     1712,
+     260
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)"
+   },
+   "picture.0": {
+    "rect": [
+     240,
+     236,
+     132,
+     132
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px",
+    "border": "4,4,4,4 rgb(255, 176, 0)"
+   },
+   "picture.1": {
+    "rect": [
+     1445,
+     876.3,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "picture.2": {
+    "rect": [
+     1445,
+     925.3,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "picture.3": {
+    "rect": [
+     1445,
+     974.3,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "picture.4": {
+    "rect": [
+     1445,
+     1023.3,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "picture.5": {
+    "rect": [
+     1445,
+     1072.3,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "picture.6": {
+    "rect": [
+     1445,
+     1121.3,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "picture.7": {
+    "rect": [
+     1445,
+     1170.3,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "picture.8": {
+    "rect": [
+     1445,
+     1219.3,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "picture.9": {
+    "rect": [
+     1445,
+     1268.3,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "picture.10": {
+    "rect": [
+     1445,
+     1317.3,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "picture.live": {
+    "rect": [
+     284.5,
+     352,
+     43,
+     24
+    ],
+    "text": "Live",
+    "font": "\"Instrument Sans\" 14px/20px 700 normal",
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "6px"
+   },
+   "name": {
+    "rect": [
+     396,
+     288,
+     1239.4,
+     48
+    ],
+    "text": "twentyonesports",
+    "font": "\"Bricolage Grotesque\" 48px/48px 800 -0.72px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "handle.0": {
+    "rect": [
+     396,
+     344,
+     248.7,
+     20
+    ],
+    "text": "esports@esports.einundzwanzig.space",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "handle.1": {
+    "rect": [
+     660.7,
+     344,
+     188.3,
+     20
+    ],
+    "text": "esports.einundzwanzig.space",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "zap.0": {
+    "rect": [
+     1659.4,
+     332,
+     76.6,
+     32
+    ],
+    "text": "Zap",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "zap.1": {
+    "rect": [
+     1659.4,
+     332,
+     76.6,
+     32
+    ],
+    "text": "Zap",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "12px"
+   },
+   "about.0": {
+    "rect": [
+     208,
+     384,
+     767.2,
+     96
+    ],
+    "text": "The esports arm of the German-speaking Bitcoin community EINUNDZWANZIG. Ladders, weekly highscores and tournaments for Bitcoiners at esports.einundzwanzig.space. Login via Nostr. This channel streams 24/7; zaps go to the league pool for prizes.\n\nDer Esports-Zweig der deutschsprachigen Bitcoin-Community EINUNDZWANZIG.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "about.1": {
+    "rect": [
+     208,
+     480,
+     1560,
+     940.3
+    ],
+    "text": "Sats received\n56K\nSupporters\n22\nPast streams\n1\nLive now\nBlockfill: the weekly highscore chase in the browser\n0 watching\nWatch stream\nPast streams\nVideos\nClips\nTWENTY ONE ESPORT LIVE\nStreamed on 10/11/2026\nTop supporters\n1\nmarkusturm\n25K\n2\nDannheuldochsuse-nostr\n4K\n3\nWels\n4K\n4\nTheGrincher\n4K\n5\nmx12art\n2K\n6\nbusch21\n2K\n7\nxXxecutor\n2K\n8\nBitUcation.com\n2K\n9\nDerCaddy\n2K\n10\nnidan21\n2K",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "stats": {
+    "rect": [
+     240,
+     480,
+     1496,
+     105
+    ],
+    "text": "Sats received\n56K\nSupporters\n22\nPast streams\n1",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "stats.label.0": {
+    "rect": [
+     240,
+     504,
+     85.4,
+     20
+    ],
+    "text": "Sats received",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "stats.label.1": {
+    "rect": [
+     365.4,
+     504,
+     72,
+     20
+    ],
+    "text": "Supporters",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "stats.label.2": {
+    "rect": [
+     477.4,
+     504,
+     82.7,
+     20
+    ],
+    "text": "Past streams",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "stats.value.0": {
+    "rect": [
+     240,
+     524,
+     85.4,
+     36
+    ],
+    "text": "56K",
+    "font": "\"Bricolage Grotesque\" 30px/36px 800 -0.45px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "stats.value.1": {
+    "rect": [
+     365.4,
+     524,
+     72,
+     36
+    ],
+    "text": "22",
+    "font": "\"Bricolage Grotesque\" 30px/36px 800 -0.45px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "stats.value.2": {
+    "rect": [
+     477.4,
+     524,
+     82.7,
+     36
+    ],
+    "text": "1",
+    "font": "\"Bricolage Grotesque\" 30px/36px 800 -0.45px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "live": {
+    "rect": [
+     240,
+     617,
+     1496,
+     170
+    ],
+    "text": "Live now\nBlockfill: the weekly highscore chase in the browser\n0 watching\nWatch stream",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "oklab(0.812423 0.0401273 0.165604 / 0.05)",
+    "radius": "16px",
+    "border": "1,1,1,1 oklab(0.812423 0.0401273 0.165604 / 0.4)"
+   },
+   "live.thumb": {
+    "rect": [
+     253,
+     630,
+     256,
+     144
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "live.flag": {
+    "rect": [
+     525,
+     662,
+     1035.9,
+     20
+    ],
+    "text": "Live now",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "live.title": {
+    "rect": [
+     525,
+     686,
+     1035.9,
+     32
+    ],
+    "text": "Blockfill: the weekly highscore chase in the browser",
+    "font": "\"Bricolage Grotesque\" 24px/32px 700 -0.36px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "live.sub": {
+    "rect": [
+     525,
+     722,
+     1035.9,
+     20
+    ],
+    "text": "0 watching",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "live.watch": {
+    "rect": [
+     1576.9,
+     680,
+     138.1,
+     44
+    ],
+    "text": "Watch stream",
+    "font": "\"Instrument Sans\" 16px/24px 600 normal",
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "12px"
+   },
+   "tabs": {
+    "rect": [
+     240,
+     819,
+     1124,
+     38
+    ],
+    "text": "Past streams\nVideos\nClips",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "tabs.item.0": {
+    "rect": [
+     240,
+     819,
+     96.1,
+     38
+    ],
+    "text": "Past streams",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,2,0 rgb(255, 176, 0)"
+   },
+   "tabs.item.1": {
+    "rect": [
+     360.1,
+     819,
+     51.6,
+     38
+    ],
+    "text": "Videos",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(154, 149, 163)",
+    "border": "0,0,2,0 rgba(0, 0, 0, 0)"
+   },
+   "tabs.item.2": {
+    "rect": [
+     435.6,
+     819,
+     37.5,
+     38
+    ],
+    "text": "Clips",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(154, 149, 163)",
+    "border": "0,0,2,0 rgba(0, 0, 0, 0)"
+   },
+   "aside.panel": {
+    "rect": [
+     1396,
+     819,
+     340,
+     537.3
+    ],
+    "text": "Top supporters\n1\nmarkusturm\n25K\n2\nDannheuldochsuse-nostr\n4K\n3\nWels\n4K\n4\nTheGrincher\n4K\n5\nmx12art\n2K\n6\nbusch21\n2K\n7\nxXxecutor\n2K\n8\nBitUcation.com\n2K\n9\nDerCaddy\n2K\n10\nnidan21\n2K",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "aside.title": {
+    "rect": [
+     1397,
+     820,
+     338,
+     46.3
+    ],
+    "text": "Top supporters",
+    "font": "\"Instrument Sans\" 15px/17.25px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "supporter.0": {
+    "rect": [
+     1397,
+     866.3,
+     338,
+     49
+    ],
+    "text": "1\nmarkusturm\n25K",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "supporter.0.rank": {
+    "rect": [
+     1413,
+     880.3,
+     20,
+     20
+    ],
+    "text": "1",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "supporter.0.picture": {
+    "rect": [
+     1445,
+     876.3,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "supporter.0.name": {
+    "rect": [
+     1481,
+     878.3,
+     92.1,
+     24
+    ],
+    "text": "markusturm",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "supporter.0.sats": {
+    "rect": [
+     1672.4,
+     878.3,
+     46.6,
+     24
+    ],
+    "text": "25K",
+    "font": "\"Instrument Sans\" 16px/24px 600 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "supporter.1": {
+    "rect": [
+     1397,
+     915.3,
+     338,
+     49
+    ],
+    "text": "2\nDannheuldochsuse-nostr\n4K",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "supporter.1.rank": {
+    "rect": [
+     1413,
+     929.3,
+     20,
+     20
+    ],
+    "text": "2",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "supporter.1.picture": {
+    "rect": [
+     1445,
+     925.3,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "supporter.1.name": {
+    "rect": [
+     1481,
+     927.3,
+     191.3,
+     24
+    ],
+    "text": "Dannheuldochsuse-nostr",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "supporter.1.sats": {
+    "rect": [
+     1682,
+     927.3,
+     37,
+     24
+    ],
+    "text": "4K",
+    "font": "\"Instrument Sans\" 16px/24px 600 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "supporter.2": {
+    "rect": [
+     1397,
+     964.3,
+     338,
+     49
+    ],
+    "text": "3\nWels\n4K",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "supporter.2.rank": {
+    "rect": [
+     1413,
+     978.3,
+     20,
+     20
+    ],
+    "text": "3",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "supporter.2.picture": {
+    "rect": [
+     1445,
+     974.3,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "supporter.2.name": {
+    "rect": [
+     1481,
+     976.3,
+     37.3,
+     24
+    ],
+    "text": "Wels",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "supporter.2.sats": {
+    "rect": [
+     1682,
+     976.3,
+     37,
+     24
+    ],
+    "text": "4K",
+    "font": "\"Instrument Sans\" 16px/24px 600 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "supporter.3": {
+    "rect": [
+     1397,
+     1013.3,
+     338,
+     49
+    ],
+    "text": "4\nTheGrincher\n4K",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "supporter.3.rank": {
+    "rect": [
+     1413,
+     1027.3,
+     20,
+     20
+    ],
+    "text": "4",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "supporter.3.picture": {
+    "rect": [
+     1445,
+     1023.3,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "supporter.3.name": {
+    "rect": [
+     1481,
+     1025.3,
+     94.7,
+     24
+    ],
+    "text": "TheGrincher",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "supporter.3.sats": {
+    "rect": [
+     1682,
+     1025.3,
+     37,
+     24
+    ],
+    "text": "4K",
+    "font": "\"Instrument Sans\" 16px/24px 600 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "supporter.4": {
+    "rect": [
+     1397,
+     1062.3,
+     338,
+     49
+    ],
+    "text": "5\nmx12art\n2K",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "supporter.4.rank": {
+    "rect": [
+     1413,
+     1076.3,
+     20,
+     20
+    ],
+    "text": "5",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "supporter.4.picture": {
+    "rect": [
+     1445,
+     1072.3,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "supporter.4.name": {
+    "rect": [
+     1481,
+     1074.3,
+     59.9,
+     24
+    ],
+    "text": "mx12art",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "supporter.4.sats": {
+    "rect": [
+     1682,
+     1074.3,
+     37,
+     24
+    ],
+    "text": "2K",
+    "font": "\"Instrument Sans\" 16px/24px 600 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "supporter.5": {
+    "rect": [
+     1397,
+     1111.3,
+     338,
+     49
+    ],
+    "text": "6\nbusch21\n2K",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "supporter.5.rank": {
+    "rect": [
+     1413,
+     1125.3,
+     20,
+     20
+    ],
+    "text": "6",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "supporter.5.picture": {
+    "rect": [
+     1445,
+     1121.3,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "supporter.5.name": {
+    "rect": [
+     1481,
+     1123.3,
+     60.8,
+     24
+    ],
+    "text": "busch21",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "supporter.5.sats": {
+    "rect": [
+     1682,
+     1123.3,
+     37,
+     24
+    ],
+    "text": "2K",
+    "font": "\"Instrument Sans\" 16px/24px 600 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "supporter.6": {
+    "rect": [
+     1397,
+     1160.3,
+     338,
+     49
+    ],
+    "text": "7\nxXxecutor\n2K",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "supporter.6.rank": {
+    "rect": [
+     1413,
+     1174.3,
+     20,
+     20
+    ],
+    "text": "7",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "supporter.6.picture": {
+    "rect": [
+     1445,
+     1170.3,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "supporter.6.name": {
+    "rect": [
+     1481,
+     1172.3,
+     77.3,
+     24
+    ],
+    "text": "xXxecutor",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "supporter.6.sats": {
+    "rect": [
+     1682,
+     1172.3,
+     37,
+     24
+    ],
+    "text": "2K",
+    "font": "\"Instrument Sans\" 16px/24px 600 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "supporter.7": {
+    "rect": [
+     1397,
+     1209.3,
+     338,
+     49
+    ],
+    "text": "8\nBitUcation.com\n2K",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "supporter.7.rank": {
+    "rect": [
+     1413,
+     1223.3,
+     20,
+     20
+    ],
+    "text": "8",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "supporter.7.picture": {
+    "rect": [
+     1445,
+     1219.3,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "supporter.7.name": {
+    "rect": [
+     1481,
+     1221.3,
+     113.9,
+     24
+    ],
+    "text": "BitUcation.com",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "supporter.7.sats": {
+    "rect": [
+     1682,
+     1221.3,
+     37,
+     24
+    ],
+    "text": "2K",
+    "font": "\"Instrument Sans\" 16px/24px 600 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "card.0": {
+    "rect": [
+     240,
+     881,
+     361.3,
+     239
+    ],
+    "text": "TWENTY ONE ESPORT LIVE",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.0.thumb": {
+    "rect": [
+     240,
+     881,
+     361.3,
+     203.2
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "card.0.title": {
+    "rect": [
+     240,
+     1096.2,
+     239.3,
+     23.8
+    ],
+    "text": "TWENTY ONE ESPORT LIVE",
+    "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
+    "color": "rgb(242, 238, 232)"
+   }
+  },
+  "412x900": {
+   "banner": {
+    "rect": [
+     0,
+     56,
+     412,
+     180
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)"
+   },
+   "picture.0": {
+    "rect": [
+     16,
+     172,
+     132,
+     132
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px",
+    "border": "4,4,4,4 rgb(255, 176, 0)"
+   },
+   "picture.1": {
+    "rect": [
+     65,
+     1572.9,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "picture.2": {
+    "rect": [
+     65,
+     1621.9,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "picture.3": {
+    "rect": [
+     65,
+     1670.9,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "picture.4": {
+    "rect": [
+     65,
+     1719.9,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "picture.5": {
+    "rect": [
+     65,
+     1768.9,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "picture.6": {
+    "rect": [
+     65,
+     1817.9,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "picture.7": {
+    "rect": [
+     65,
+     1866.9,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "picture.8": {
+    "rect": [
+     65,
+     1915.9,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "picture.9": {
+    "rect": [
+     65,
+     1964.9,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "picture.10": {
+    "rect": [
+     65,
+     2013.9,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "picture.live": {
+    "rect": [
+     60.5,
+     288,
+     43,
+     24
+    ],
+    "text": "Live",
+    "font": "\"Instrument Sans\" 14px/20px 700 normal",
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "6px"
+   },
+   "name": {
+    "rect": [
+     16,
+     320,
+     380,
+     30
+    ],
+    "text": "twentyonesports",
+    "font": "\"Bricolage Grotesque\" 30px/30px 800 -0.45px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "handle.0": {
+    "rect": [
+     16,
+     358,
+     248.7,
+     20
+    ],
+    "text": "esports@esports.einundzwanzig.space",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "handle.1": {
+    "rect": [
+     16,
+     382,
+     188.3,
+     20
+    ],
+    "text": "esports.einundzwanzig.space",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "zap.0": {
+    "rect": [
+     16,
+     422,
+     380,
+     28
+    ],
+    "text": "Zap",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "zap.1": {
+    "rect": [
+     169.5,
+     422,
+     73,
+     28
+    ],
+    "text": "Zap",
+    "font": "\"Instrument Sans\" 14px/14px 600 normal",
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "12px"
+   },
+   "about.0": {
+    "rect": [
+     0,
+     470,
+     412,
+     96
+    ],
+    "text": "The esports arm of the German-speaking Bitcoin community EINUNDZWANZIG. Ladders, weekly highscores and tournaments for Bitcoiners at esports.einundzwanzig.space. Login via Nostr. This channel streams 24/7; zaps go to the league pool for prizes.\n\nDer Esports-Zweig der deutschsprachigen Bitcoin-Community EINUNDZWANZIG.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "about.1": {
+    "rect": [
+     0,
+     566,
+     412,
+     1550.9
+    ],
+    "text": "Sats received\n56K\nSupporters\n22\nPast streams\n1\nLive now\nBlockfill: the weekly highscore chase in the browser\n0 watching\nWatch stream\nPast streams\nVideos\nClips\nTWENTY ONE ESPORT LIVE\nStreamed on 10/11/2026\nTop supporters\n1\nmarkusturm\n25K\n2\nDannheuldochsuse-nostr\n4K\n3\nWels\n4K\n4\nTheGrincher\n4K\n5\nmx12art\n2K\n6\nbusch21\n2K\n7\nxXxecutor\n2K\n8\nBitUcation.com\n2K\n9\nDerCaddy\n2K\n10\nnidan21\n2K",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "stats": {
+    "rect": [
+     16,
+     566,
+     380,
+     105
+    ],
+    "text": "Sats received\n56K\nSupporters\n22\nPast streams\n1",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "stats.label.0": {
+    "rect": [
+     16,
+     590,
+     85.4,
+     20
+    ],
+    "text": "Sats received",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "stats.label.1": {
+    "rect": [
+     141.4,
+     590,
+     72,
+     20
+    ],
+    "text": "Supporters",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "stats.label.2": {
+    "rect": [
+     253.4,
+     590,
+     82.7,
+     20
+    ],
+    "text": "Past streams",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "stats.value.0": {
+    "rect": [
+     16,
+     610,
+     85.4,
+     36
+    ],
+    "text": "56K",
+    "font": "\"Bricolage Grotesque\" 30px/36px 800 -0.45px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "stats.value.1": {
+    "rect": [
+     141.4,
+     610,
+     72,
+     36
+    ],
+    "text": "22",
+    "font": "\"Bricolage Grotesque\" 30px/36px 800 -0.45px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "stats.value.2": {
+    "rect": [
+     253.4,
+     610,
+     82.7,
+     36
+    ],
+    "text": "1",
+    "font": "\"Bricolage Grotesque\" 30px/36px 800 -0.45px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "live": {
+    "rect": [
+     16,
+     703,
+     380,
+     413.1
+    ],
+    "text": "Live now\nBlockfill: the weekly highscore chase in the browser\n0 watching\nWatch stream",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "oklab(0.812423 0.0401273 0.165604 / 0.05)",
+    "radius": "16px",
+    "border": "1,1,1,1 oklab(0.812423 0.0401273 0.165604 / 0.4)"
+   },
+   "live.thumb": {
+    "rect": [
+     29,
+     716,
+     354,
+     199.1
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "live.flag": {
+    "rect": [
+     29,
+     931.1,
+     354,
+     20
+    ],
+    "text": "Live now",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "live.title": {
+    "rect": [
+     29,
+     955.1,
+     354,
+     64
+    ],
+    "text": "Blockfill: the weekly highscore chase in the browser",
+    "font": "\"Bricolage Grotesque\" 24px/32px 700 -0.36px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "live.sub": {
+    "rect": [
+     29,
+     1023.1,
+     354,
+     20
+    ],
+    "text": "0 watching",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "live.watch": {
+    "rect": [
+     29,
+     1059.1,
+     354,
+     44
+    ],
+    "text": "Watch stream",
+    "font": "\"Instrument Sans\" 16px/24px 600 normal",
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "12px"
+   },
+   "tabs": {
+    "rect": [
+     16,
+     1148.1,
+     380,
+     38
+    ],
+    "text": "Past streams\nVideos\nClips",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "tabs.item.0": {
+    "rect": [
+     16,
+     1148.1,
+     96.1,
+     38
+    ],
+    "text": "Past streams",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,2,0 rgb(255, 176, 0)"
+   },
+   "tabs.item.1": {
+    "rect": [
+     136.1,
+     1148.1,
+     51.6,
+     38
+    ],
+    "text": "Videos",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(154, 149, 163)",
+    "border": "0,0,2,0 rgba(0, 0, 0, 0)"
+   },
+   "tabs.item.2": {
+    "rect": [
+     211.6,
+     1148.1,
+     37.5,
+     38
+    ],
+    "text": "Clips",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(154, 149, 163)",
+    "border": "0,0,2,0 rgba(0, 0, 0, 0)"
+   },
+   "aside.panel": {
+    "rect": [
+     16,
+     1515.6,
+     380,
+     537.3
+    ],
+    "text": "Top supporters\n1\nmarkusturm\n25K\n2\nDannheuldochsuse-nostr\n4K\n3\nWels\n4K\n4\nTheGrincher\n4K\n5\nmx12art\n2K\n6\nbusch21\n2K\n7\nxXxecutor\n2K\n8\nBitUcation.com\n2K\n9\nDerCaddy\n2K\n10\nnidan21\n2K",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "aside.title": {
+    "rect": [
+     17,
+     1516.6,
+     378,
+     46.3
+    ],
+    "text": "Top supporters",
+    "font": "\"Instrument Sans\" 15px/17.25px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "supporter.0": {
+    "rect": [
+     17,
+     1562.9,
+     378,
+     49
+    ],
+    "text": "1\nmarkusturm\n25K",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "supporter.0.rank": {
+    "rect": [
+     33,
+     1576.9,
+     20,
+     20
+    ],
+    "text": "1",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "supporter.0.picture": {
+    "rect": [
+     65,
+     1572.9,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "supporter.0.name": {
+    "rect": [
+     101,
+     1574.9,
+     92.1,
+     24
+    ],
+    "text": "markusturm",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "supporter.0.sats": {
+    "rect": [
+     332.4,
+     1574.9,
+     46.6,
+     24
+    ],
+    "text": "25K",
+    "font": "\"Instrument Sans\" 16px/24px 600 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "supporter.1": {
+    "rect": [
+     17,
+     1611.9,
+     378,
+     49
+    ],
+    "text": "2\nDannheuldochsuse-nostr\n4K",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "supporter.1.rank": {
+    "rect": [
+     33,
+     1625.9,
+     20,
+     20
+    ],
+    "text": "2",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "supporter.1.picture": {
+    "rect": [
+     65,
+     1621.9,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "supporter.1.name": {
+    "rect": [
+     101,
+     1623.9,
+     191.3,
+     24
+    ],
+    "text": "Dannheuldochsuse-nostr",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "supporter.1.sats": {
+    "rect": [
+     342,
+     1623.9,
+     37,
+     24
+    ],
+    "text": "4K",
+    "font": "\"Instrument Sans\" 16px/24px 600 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "supporter.2": {
+    "rect": [
+     17,
+     1660.9,
+     378,
+     49
+    ],
+    "text": "3\nWels\n4K",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "supporter.2.rank": {
+    "rect": [
+     33,
+     1674.9,
+     20,
+     20
+    ],
+    "text": "3",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "supporter.2.picture": {
+    "rect": [
+     65,
+     1670.9,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "supporter.2.name": {
+    "rect": [
+     101,
+     1672.9,
+     37.3,
+     24
+    ],
+    "text": "Wels",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "supporter.2.sats": {
+    "rect": [
+     342,
+     1672.9,
+     37,
+     24
+    ],
+    "text": "4K",
+    "font": "\"Instrument Sans\" 16px/24px 600 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "supporter.3": {
+    "rect": [
+     17,
+     1709.9,
+     378,
+     49
+    ],
+    "text": "4\nTheGrincher\n4K",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "supporter.3.rank": {
+    "rect": [
+     33,
+     1723.9,
+     20,
+     20
+    ],
+    "text": "4",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "supporter.3.picture": {
+    "rect": [
+     65,
+     1719.9,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "supporter.3.name": {
+    "rect": [
+     101,
+     1721.9,
+     94.7,
+     24
+    ],
+    "text": "TheGrincher",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "supporter.3.sats": {
+    "rect": [
+     342,
+     1721.9,
+     37,
+     24
+    ],
+    "text": "4K",
+    "font": "\"Instrument Sans\" 16px/24px 600 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "supporter.4": {
+    "rect": [
+     17,
+     1758.9,
+     378,
+     49
+    ],
+    "text": "5\nmx12art\n2K",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "supporter.4.rank": {
+    "rect": [
+     33,
+     1772.9,
+     20,
+     20
+    ],
+    "text": "5",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "supporter.4.picture": {
+    "rect": [
+     65,
+     1768.9,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "supporter.4.name": {
+    "rect": [
+     101,
+     1770.9,
+     59.9,
+     24
+    ],
+    "text": "mx12art",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "supporter.4.sats": {
+    "rect": [
+     342,
+     1770.9,
+     37,
+     24
+    ],
+    "text": "2K",
+    "font": "\"Instrument Sans\" 16px/24px 600 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "supporter.5": {
+    "rect": [
+     17,
+     1807.9,
+     378,
+     49
+    ],
+    "text": "6\nbusch21\n2K",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "supporter.5.rank": {
+    "rect": [
+     33,
+     1821.9,
+     20,
+     20
+    ],
+    "text": "6",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "supporter.5.picture": {
+    "rect": [
+     65,
+     1817.9,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "supporter.5.name": {
+    "rect": [
+     101,
+     1819.9,
+     60.8,
+     24
+    ],
+    "text": "busch21",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "supporter.5.sats": {
+    "rect": [
+     342,
+     1819.9,
+     37,
+     24
+    ],
+    "text": "2K",
+    "font": "\"Instrument Sans\" 16px/24px 600 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "supporter.6": {
+    "rect": [
+     17,
+     1856.9,
+     378,
+     49
+    ],
+    "text": "7\nxXxecutor\n2K",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "supporter.6.rank": {
+    "rect": [
+     33,
+     1870.9,
+     20,
+     20
+    ],
+    "text": "7",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "supporter.6.picture": {
+    "rect": [
+     65,
+     1866.9,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "supporter.6.name": {
+    "rect": [
+     101,
+     1868.9,
+     77.3,
+     24
+    ],
+    "text": "xXxecutor",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "supporter.6.sats": {
+    "rect": [
+     342,
+     1868.9,
+     37,
+     24
+    ],
+    "text": "2K",
+    "font": "\"Instrument Sans\" 16px/24px 600 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "supporter.7": {
+    "rect": [
+     17,
+     1905.9,
+     378,
+     49
+    ],
+    "text": "8\nBitUcation.com\n2K",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "supporter.7.rank": {
+    "rect": [
+     33,
+     1919.9,
+     20,
+     20
+    ],
+    "text": "8",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "supporter.7.picture": {
+    "rect": [
+     65,
+     1915.9,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "supporter.7.name": {
+    "rect": [
+     101,
+     1917.9,
+     113.9,
+     24
+    ],
+    "text": "BitUcation.com",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "supporter.7.sats": {
+    "rect": [
+     342,
+     1917.9,
+     37,
+     24
+    ],
+    "text": "2K",
+    "font": "\"Instrument Sans\" 16px/24px 600 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "card.0": {
+    "rect": [
+     16,
+     1210.1,
+     380,
+     249.5
+    ],
+    "text": "TWENTY ONE ESPORT LIVE",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.0.thumb": {
+    "rect": [
+     16,
+     1210.1,
+     380,
+     213.8
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "card.0.title": {
+    "rect": [
+     16,
+     1435.9,
+     239.3,
+     23.8
+    ],
+    "text": "TWENTY ONE ESPORT LIVE",
+    "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
+    "color": "rgb(242, 238, 232)"
+   }
+  },
+  "390x844": {
+   "banner": {
+    "rect": [
+     0,
+     56,
+     390,
+     180
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)"
+   },
+   "picture.0": {
+    "rect": [
+     16,
+     172,
+     132,
+     132
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px",
+    "border": "4,4,4,4 rgb(255, 176, 0)"
+   },
+   "picture.1": {
+    "rect": [
+     65,
+     1548.1,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "picture.2": {
+    "rect": [
+     65,
+     1597.1,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "picture.3": {
+    "rect": [
+     65,
+     1646.1,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "picture.4": {
+    "rect": [
+     65,
+     1695.1,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "picture.5": {
+    "rect": [
+     65,
+     1744.1,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "picture.6": {
+    "rect": [
+     65,
+     1793.1,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "picture.7": {
+    "rect": [
+     65,
+     1842.1,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "picture.8": {
+    "rect": [
+     65,
+     1891.1,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "picture.9": {
+    "rect": [
+     65,
+     1940.1,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "picture.10": {
+    "rect": [
+     65,
+     1989.1,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "picture.live": {
+    "rect": [
+     60.5,
+     288,
+     43,
+     24
+    ],
+    "text": "Live",
+    "font": "\"Instrument Sans\" 14px/20px 700 normal",
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "6px"
+   },
+   "name": {
+    "rect": [
+     16,
+     320,
+     358,
+     30
+    ],
+    "text": "twentyonesports",
+    "font": "\"Bricolage Grotesque\" 30px/30px 800 -0.45px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "handle.0": {
+    "rect": [
+     16,
+     358,
+     248.7,
+     20
+    ],
+    "text": "esports@esports.einundzwanzig.space",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "handle.1": {
+    "rect": [
+     16,
+     382,
+     188.3,
+     20
+    ],
+    "text": "esports.einundzwanzig.space",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "zap.0": {
+    "rect": [
+     16,
+     422,
+     358,
+     28
+    ],
+    "text": "Zap",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "zap.1": {
+    "rect": [
+     158.5,
+     422,
+     73,
+     28
+    ],
+    "text": "Zap",
+    "font": "\"Instrument Sans\" 14px/14px 600 normal",
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "12px"
+   },
+   "about.0": {
+    "rect": [
+     0,
+     470,
+     390,
+     96
+    ],
+    "text": "The esports arm of the German-speaking Bitcoin community EINUNDZWANZIG. Ladders, weekly highscores and tournaments for Bitcoiners at esports.einundzwanzig.space. Login via Nostr. This channel streams 24/7; zaps go to the league pool for prizes.\n\nDer Esports-Zweig der deutschsprachigen Bitcoin-Community EINUNDZWANZIG.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "about.1": {
+    "rect": [
+     0,
+     566,
+     390,
+     1526.1
+    ],
+    "text": "Sats received\n56K\nSupporters\n22\nPast streams\n1\nLive now\nBlockfill: the weekly highscore chase in the browser\n0 watching\nWatch stream\nPast streams\nVideos\nClips\nTWENTY ONE ESPORT LIVE\nStreamed on 10/11/2026\nTop supporters\n1\nmarkusturm\n25K\n2\nDannheuldochsuse-nostr\n4K\n3\nWels\n4K\n4\nTheGrincher\n4K\n5\nmx12art\n2K\n6\nbusch21\n2K\n7\nxXxecutor\n2K\n8\nBitUcation.com\n2K\n9\nDerCaddy\n2K\n10\nnidan21\n2K",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "stats": {
+    "rect": [
+     16,
+     566,
+     358,
+     105
+    ],
+    "text": "Sats received\n56K\nSupporters\n22\nPast streams\n1",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "stats.label.0": {
+    "rect": [
+     16,
+     590,
+     85.4,
+     20
+    ],
+    "text": "Sats received",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "stats.label.1": {
+    "rect": [
+     141.4,
+     590,
+     72,
+     20
+    ],
+    "text": "Supporters",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "stats.label.2": {
+    "rect": [
+     253.4,
+     590,
+     82.7,
+     20
+    ],
+    "text": "Past streams",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "stats.value.0": {
+    "rect": [
+     16,
+     610,
+     85.4,
+     36
+    ],
+    "text": "56K",
+    "font": "\"Bricolage Grotesque\" 30px/36px 800 -0.45px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "stats.value.1": {
+    "rect": [
+     141.4,
+     610,
+     72,
+     36
+    ],
+    "text": "22",
+    "font": "\"Bricolage Grotesque\" 30px/36px 800 -0.45px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "stats.value.2": {
+    "rect": [
+     253.4,
+     610,
+     82.7,
+     36
+    ],
+    "text": "1",
+    "font": "\"Bricolage Grotesque\" 30px/36px 800 -0.45px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "live": {
+    "rect": [
+     16,
+     703,
+     358,
+     400.8
+    ],
+    "text": "Live now\nBlockfill: the weekly highscore chase in the browser\n0 watching\nWatch stream",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "oklab(0.812423 0.0401273 0.165604 / 0.05)",
+    "radius": "16px",
+    "border": "1,1,1,1 oklab(0.812423 0.0401273 0.165604 / 0.4)"
+   },
+   "live.thumb": {
+    "rect": [
+     29,
+     716,
+     332,
+     186.8
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "live.flag": {
+    "rect": [
+     29,
+     918.8,
+     332,
+     20
+    ],
+    "text": "Live now",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "live.title": {
+    "rect": [
+     29,
+     942.8,
+     332,
+     64
+    ],
+    "text": "Blockfill: the weekly highscore chase in the browser",
+    "font": "\"Bricolage Grotesque\" 24px/32px 700 -0.36px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "live.sub": {
+    "rect": [
+     29,
+     1010.8,
+     332,
+     20
+    ],
+    "text": "0 watching",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "live.watch": {
+    "rect": [
+     29,
+     1046.8,
+     332,
+     44
+    ],
+    "text": "Watch stream",
+    "font": "\"Instrument Sans\" 16px/24px 600 normal",
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "12px"
+   },
+   "tabs": {
+    "rect": [
+     16,
+     1135.8,
+     358,
+     38
+    ],
+    "text": "Past streams\nVideos\nClips",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "tabs.item.0": {
+    "rect": [
+     16,
+     1135.8,
+     96.1,
+     38
+    ],
+    "text": "Past streams",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,2,0 rgb(255, 176, 0)"
+   },
+   "tabs.item.1": {
+    "rect": [
+     136.1,
+     1135.8,
+     51.6,
+     38
+    ],
+    "text": "Videos",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(154, 149, 163)",
+    "border": "0,0,2,0 rgba(0, 0, 0, 0)"
+   },
+   "tabs.item.2": {
+    "rect": [
+     211.6,
+     1135.8,
+     37.5,
+     38
+    ],
+    "text": "Clips",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(154, 149, 163)",
+    "border": "0,0,2,0 rgba(0, 0, 0, 0)"
+   },
+   "aside.panel": {
+    "rect": [
+     16,
+     1490.9,
+     358,
+     537.3
+    ],
+    "text": "Top supporters\n1\nmarkusturm\n25K\n2\nDannheuldochsuse-nostr\n4K\n3\nWels\n4K\n4\nTheGrincher\n4K\n5\nmx12art\n2K\n6\nbusch21\n2K\n7\nxXxecutor\n2K\n8\nBitUcation.com\n2K\n9\nDerCaddy\n2K\n10\nnidan21\n2K",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "aside.title": {
+    "rect": [
+     17,
+     1491.9,
+     356,
+     46.3
+    ],
+    "text": "Top supporters",
+    "font": "\"Instrument Sans\" 15px/17.25px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "supporter.0": {
+    "rect": [
+     17,
+     1538.1,
+     356,
+     49
+    ],
+    "text": "1\nmarkusturm\n25K",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "supporter.0.rank": {
+    "rect": [
+     33,
+     1552.1,
+     20,
+     20
+    ],
+    "text": "1",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "supporter.0.picture": {
+    "rect": [
+     65,
+     1548.1,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "supporter.0.name": {
+    "rect": [
+     101,
+     1550.1,
+     92.1,
+     24
+    ],
+    "text": "markusturm",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "supporter.0.sats": {
+    "rect": [
+     310.4,
+     1550.1,
+     46.6,
+     24
+    ],
+    "text": "25K",
+    "font": "\"Instrument Sans\" 16px/24px 600 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "supporter.1": {
+    "rect": [
+     17,
+     1587.1,
+     356,
+     49
+    ],
+    "text": "2\nDannheuldochsuse-nostr\n4K",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "supporter.1.rank": {
+    "rect": [
+     33,
+     1601.1,
+     20,
+     20
+    ],
+    "text": "2",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "supporter.1.picture": {
+    "rect": [
+     65,
+     1597.1,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "supporter.1.name": {
+    "rect": [
+     101,
+     1599.1,
+     191.3,
+     24
+    ],
+    "text": "Dannheuldochsuse-nostr",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "supporter.1.sats": {
+    "rect": [
+     320,
+     1599.1,
+     37,
+     24
+    ],
+    "text": "4K",
+    "font": "\"Instrument Sans\" 16px/24px 600 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "supporter.2": {
+    "rect": [
+     17,
+     1636.1,
+     356,
+     49
+    ],
+    "text": "3\nWels\n4K",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "supporter.2.rank": {
+    "rect": [
+     33,
+     1650.1,
+     20,
+     20
+    ],
+    "text": "3",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "supporter.2.picture": {
+    "rect": [
+     65,
+     1646.1,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "supporter.2.name": {
+    "rect": [
+     101,
+     1648.1,
+     37.3,
+     24
+    ],
+    "text": "Wels",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "supporter.2.sats": {
+    "rect": [
+     320,
+     1648.1,
+     37,
+     24
+    ],
+    "text": "4K",
+    "font": "\"Instrument Sans\" 16px/24px 600 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "supporter.3": {
+    "rect": [
+     17,
+     1685.1,
+     356,
+     49
+    ],
+    "text": "4\nTheGrincher\n4K",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "supporter.3.rank": {
+    "rect": [
+     33,
+     1699.1,
+     20,
+     20
+    ],
+    "text": "4",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "supporter.3.picture": {
+    "rect": [
+     65,
+     1695.1,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "supporter.3.name": {
+    "rect": [
+     101,
+     1697.1,
+     94.7,
+     24
+    ],
+    "text": "TheGrincher",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "supporter.3.sats": {
+    "rect": [
+     320,
+     1697.1,
+     37,
+     24
+    ],
+    "text": "4K",
+    "font": "\"Instrument Sans\" 16px/24px 600 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "supporter.4": {
+    "rect": [
+     17,
+     1734.1,
+     356,
+     49
+    ],
+    "text": "5\nmx12art\n2K",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "supporter.4.rank": {
+    "rect": [
+     33,
+     1748.1,
+     20,
+     20
+    ],
+    "text": "5",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "supporter.4.picture": {
+    "rect": [
+     65,
+     1744.1,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "supporter.4.name": {
+    "rect": [
+     101,
+     1746.1,
+     59.9,
+     24
+    ],
+    "text": "mx12art",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "supporter.4.sats": {
+    "rect": [
+     320,
+     1746.1,
+     37,
+     24
+    ],
+    "text": "2K",
+    "font": "\"Instrument Sans\" 16px/24px 600 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "supporter.5": {
+    "rect": [
+     17,
+     1783.1,
+     356,
+     49
+    ],
+    "text": "6\nbusch21\n2K",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "supporter.5.rank": {
+    "rect": [
+     33,
+     1797.1,
+     20,
+     20
+    ],
+    "text": "6",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "supporter.5.picture": {
+    "rect": [
+     65,
+     1793.1,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "supporter.5.name": {
+    "rect": [
+     101,
+     1795.1,
+     60.8,
+     24
+    ],
+    "text": "busch21",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "supporter.5.sats": {
+    "rect": [
+     320,
+     1795.1,
+     37,
+     24
+    ],
+    "text": "2K",
+    "font": "\"Instrument Sans\" 16px/24px 600 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "supporter.6": {
+    "rect": [
+     17,
+     1832.1,
+     356,
+     49
+    ],
+    "text": "7\nxXxecutor\n2K",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "supporter.6.rank": {
+    "rect": [
+     33,
+     1846.1,
+     20,
+     20
+    ],
+    "text": "7",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "supporter.6.picture": {
+    "rect": [
+     65,
+     1842.1,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "supporter.6.name": {
+    "rect": [
+     101,
+     1844.1,
+     77.3,
+     24
+    ],
+    "text": "xXxecutor",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "supporter.6.sats": {
+    "rect": [
+     320,
+     1844.1,
+     37,
+     24
+    ],
+    "text": "2K",
+    "font": "\"Instrument Sans\" 16px/24px 600 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "supporter.7": {
+    "rect": [
+     17,
+     1881.1,
+     356,
+     49
+    ],
+    "text": "8\nBitUcation.com\n2K",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "supporter.7.rank": {
+    "rect": [
+     33,
+     1895.1,
+     20,
+     20
+    ],
+    "text": "8",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "supporter.7.picture": {
+    "rect": [
+     65,
+     1891.1,
+     28,
+     28
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "supporter.7.name": {
+    "rect": [
+     101,
+     1893.1,
+     113.9,
+     24
+    ],
+    "text": "BitUcation.com",
+    "font": "\"Instrument Sans\" 16px/24px 500 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "supporter.7.sats": {
+    "rect": [
+     320,
+     1893.1,
+     37,
+     24
+    ],
+    "text": "2K",
+    "font": "\"Instrument Sans\" 16px/24px 600 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "card.0": {
+    "rect": [
+     16,
+     1197.8,
+     358,
+     237.1
+    ],
+    "text": "TWENTY ONE ESPORT LIVE",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.0.thumb": {
+    "rect": [
+     16,
+     1197.8,
+     358,
+     201.4
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "card.0.title": {
+    "rect": [
+     16,
+     1411.1,
+     239.3,
+     23.8
+    ],
+    "text": "TWENTY ONE ESPORT LIVE",
+    "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
+    "color": "rgb(242, 238, 232)"
+   }
+  }
+ }
+}

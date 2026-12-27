@@ -1,0 +1,198 @@
+{
+ "url": "https://zap.stream/nope/nope",
+ "now": 1798387434,
+ "sizes": {
+  "1280x800": {
+   "code": {
+    "rect": [
+     240,
+     120,
+     109.6,
+     60
+    ],
+    "text": "404",
+    "font": "\"Bricolage Grotesque\" 60px/60px 800 -0.9px",
+    "color": "rgb(255, 176, 0)"
+   },
+   "title": {
+    "rect": [
+     240,
+     192,
+     196.3,
+     35.2
+    ],
+    "text": "Nothing here",
+    "font": "\"Bricolage Grotesque\" 32px/35.2px 800 -0.48px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "text": {
+    "rect": [
+     240,
+     239.2,
+     445.7,
+     24
+    ],
+    "text": "This page does not exist, or the stream it pointed to has gone.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "button": {
+    "rect": [
+     240,
+     283.2,
+     160,
+     36
+    ],
+    "text": "Back to streams",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   }
+  },
+  "1920x1080": {
+   "code": {
+    "rect": [
+     240,
+     120,
+     109.6,
+     60
+    ],
+    "text": "404",
+    "font": "\"Bricolage Grotesque\" 60px/60px 800 -0.9px",
+    "color": "rgb(255, 176, 0)"
+   },
+   "title": {
+    "rect": [
+     240,
+     192,
+     196.3,
+     35.2
+    ],
+    "text": "Nothing here",
+    "font": "\"Bricolage Grotesque\" 32px/35.2px 800 -0.48px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "text": {
+    "rect": [
+     240,
+     239.2,
+     445.7,
+     24
+    ],
+    "text": "This page does not exist, or the stream it pointed to has gone.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "button": {
+    "rect": [
+     240,
+     283.2,
+     160,
+     36
+    ],
+    "text": "Back to streams",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   }
+  },
+  "412x900": {
+   "code": {
+    "rect": [
+     16,
+     72,
+     109.6,
+     60
+    ],
+    "text": "404",
+    "font": "\"Bricolage Grotesque\" 60px/60px 800 -0.9px",
+    "color": "rgb(255, 176, 0)"
+   },
+   "title": {
+    "rect": [
+     16,
+     144,
+     196.3,
+     35.2
+    ],
+    "text": "Nothing here",
+    "font": "\"Bricolage Grotesque\" 32px/35.2px 800 -0.48px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "text": {
+    "rect": [
+     16,
+     191.2,
+     380,
+     48
+    ],
+    "text": "This page does not exist, or the stream it pointed to has gone.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "button": {
+    "rect": [
+     16,
+     259.2,
+     160,
+     36
+    ],
+    "text": "Back to streams",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   }
+  },
+  "390x844": {
+   "code": {
+    "rect": [
+     16,
+     72,
+     109.6,
+     60
+    ],
+    "text": "404",
+    "font": "\"Bricolage Grotesque\" 60px/60px 800 -0.9px",
+    "color": "rgb(255, 176, 0)"
+   },
+   "title": {
+    "rect": [
+     16,
+     144,
+     196.3,
+     35.2
+    ],
+    "text": "Nothing here",
+    "font": "\"Bricolage Grotesque\" 32px/35.2px 800 -0.48px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "text": {
+    "rect": [
+     16,
+     191.2,
+     358,
+     48
+    ],
+    "text": "This page does not exist, or the stream it pointed to has gone.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "button": {
+    "rect": [
+     16,
+     259.2,
+     160,
+     36
+    ],
+    "text": "Back to streams",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   }
+  }
+ }
+}

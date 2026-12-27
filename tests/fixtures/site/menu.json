@@ -1,0 +1,423 @@
+{
+ "url": "https://zap.stream/",
+ "now": 1798388046,
+ "viewer": "8497e100157ddd312fd9cc8c1f45a979b5dc54658407d4c9c05e45424bd2fdd5",
+ "sizes": {
+  "1280x800": {
+   "header.golive": {
+    "rect": [
+     1064.6,
+     9.5,
+     107.4,
+     36
+    ],
+    "text": "Go Live",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "header.create": {
+    "rect": [
+     1180,
+     9.5,
+     44,
+     36
+    ],
+    "color": "rgb(242, 238, 232)",
+    "radius": "12px"
+   },
+   "header.avatar": {
+    "rect": [
+     1232,
+     11.5,
+     32,
+     32
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "menu": {
+    "rect": [
+     1104,
+     48.5,
+     160,
+     346
+    ],
+    "text": "Profile\nSettings\nFAQ\nChat\nLogout",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "menu.item.0": {
+    "rect": [
+     1105,
+     61.5,
+     158,
+     48
+    ],
+    "text": "Profile",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.1": {
+    "rect": [
+     1105,
+     109.5,
+     158,
+     48
+    ],
+    "text": "Settings",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.2": {
+    "rect": [
+     1105,
+     197.5,
+     158,
+     48
+    ],
+    "text": "FAQ",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.3": {
+    "rect": [
+     1105,
+     245.5,
+     158,
+     48
+    ],
+    "text": "Chat",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.4": {
+    "rect": [
+     1105,
+     333.5,
+     158,
+     48
+    ],
+    "text": "Logout",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   }
+  },
+  "1920x1080": {
+   "header.golive": {
+    "rect": [
+     1704.6,
+     9.5,
+     107.4,
+     36
+    ],
+    "text": "Go Live",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "header.create": {
+    "rect": [
+     1820,
+     9.5,
+     44,
+     36
+    ],
+    "color": "rgb(242, 238, 232)",
+    "radius": "12px"
+   },
+   "header.avatar": {
+    "rect": [
+     1872,
+     11.5,
+     32,
+     32
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "menu": {
+    "rect": [
+     1744,
+     48.5,
+     160,
+     346
+    ],
+    "text": "Profile\nSettings\nFAQ\nChat\nLogout",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "menu.item.0": {
+    "rect": [
+     1745,
+     61.5,
+     158,
+     48
+    ],
+    "text": "Profile",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.1": {
+    "rect": [
+     1745,
+     109.5,
+     158,
+     48
+    ],
+    "text": "Settings",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.2": {
+    "rect": [
+     1745,
+     197.5,
+     158,
+     48
+    ],
+    "text": "FAQ",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.3": {
+    "rect": [
+     1745,
+     245.5,
+     158,
+     48
+    ],
+    "text": "Chat",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.4": {
+    "rect": [
+     1745,
+     333.5,
+     158,
+     48
+    ],
+    "text": "Logout",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   }
+  },
+  "412x900": {
+   "header.golive": {
+    "rect": [
+     260,
+     11.5,
+     44,
+     32
+    ],
+    "color": "rgb(242, 238, 232)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "header.create": {
+    "rect": [
+     312,
+     9.5,
+     44,
+     36
+    ],
+    "color": "rgb(242, 238, 232)",
+    "radius": "12px"
+   },
+   "header.avatar": {
+    "rect": [
+     364,
+     11.5,
+     32,
+     32
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "menu": {
+    "rect": [
+     236,
+     48.5,
+     160,
+     346
+    ],
+    "text": "Profile\nSettings\nFAQ\nChat\nLogout",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "menu.item.0": {
+    "rect": [
+     237,
+     61.5,
+     158,
+     48
+    ],
+    "text": "Profile",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.1": {
+    "rect": [
+     237,
+     109.5,
+     158,
+     48
+    ],
+    "text": "Settings",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.2": {
+    "rect": [
+     237,
+     197.5,
+     158,
+     48
+    ],
+    "text": "FAQ",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.3": {
+    "rect": [
+     237,
+     245.5,
+     158,
+     48
+    ],
+    "text": "Chat",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.4": {
+    "rect": [
+     237,
+     333.5,
+     158,
+     48
+    ],
+    "text": "Logout",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   }
+  },
+  "390x844": {
+   "header.golive": {
+    "rect": [
+     238,
+     11.5,
+     44,
+     32
+    ],
+    "color": "rgb(242, 238, 232)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "header.create": {
+    "rect": [
+     290,
+     9.5,
+     44,
+     36
+    ],
+    "color": "rgb(242, 238, 232)",
+    "radius": "12px"
+   },
+   "header.avatar": {
+    "rect": [
+     342,
+     11.5,
+     32,
+     32
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "3.35544e+07px"
+   },
+   "menu": {
+    "rect": [
+     214,
+     48.5,
+     160,
+     346
+    ],
+    "text": "Profile\nSettings\nFAQ\nChat\nLogout",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "menu.item.0": {
+    "rect": [
+     215,
+     61.5,
+     158,
+     48
+    ],
+    "text": "Profile",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.1": {
+    "rect": [
+     215,
+     109.5,
+     158,
+     48
+    ],
+    "text": "Settings",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.2": {
+    "rect": [
+     215,
+     197.5,
+     158,
+     48
+    ],
+    "text": "FAQ",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.3": {
+    "rect": [
+     215,
+     245.5,
+     158,
+     48
+    ],
+    "text": "Chat",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.4": {
+    "rect": [
+     215,
+     333.5,
+     158,
+     48
+    ],
+    "text": "Logout",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   }
+  }
+ }
+}

@@ -1,0 +1,1575 @@
+{
+ "url": "https://zap.stream/widgets",
+ "now": 1798387757,
+ "viewer": "6561ba408962d9f9dd6e885e0ca81cf50dbc2c1fcf35c8ba0240cff48171d3e6",
+ "sizes": {
+  "1280x800": {
+   "title": {
+    "rect": [
+     232,
+     80,
+     1024,
+     41.6
+    ],
+    "text": "Stream widgets",
+    "font": "\"Bricolage Grotesque\" 33.28px/41.6px 800 -0.4992px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "subtitle": {
+    "rect": [
+     232,
+     125.6,
+     1024,
+     24
+    ],
+    "text": "Add these to OBS as a Browser Source. Each one follows whichever stream you are live on.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "panel.0": {
+    "rect": [
+     232,
+     169.6,
+     502,
+     387.3
+    ],
+    "text": "Zap alert\n\nPops up for 10 seconds each time someone zaps your stream.\n\nINCOMING ZAP\nnpub1v4sm5sy zapped 21K sats\nTEXT TO SPEECH\n\nText to speech is not available in this browser.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "panel.0.head": {
+    "rect": [
+     233,
+     170.6,
+     500,
+     42.3
+    ],
+    "text": "Zap alert",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "panel.0.title": {
+    "rect": [
+     249,
+     182.6,
+     62.7,
+     17.3
+    ],
+    "text": "Zap alert",
+    "font": "\"Instrument Sans\" 15px/17.25px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.0.text.0": {
+    "rect": [
+     249,
+     228.8,
+     468,
+     20
+    ],
+    "text": "Pops up for 10 seconds each time someone zaps your stream.",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "panel.0.text.1": {
+    "rect": [
+     249,
+     519.8,
+     468,
+     20
+    ],
+    "text": "Text to speech is not available in this browser.",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "panel.0.input": {
+    "rect": [
+     250,
+     265.8,
+     440,
+     36
+    ],
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.1": {
+    "rect": [
+     232,
+     576.8,
+     502,
+     278.3
+    ],
+    "text": "Viewer count\n\nHow many people are watching right now.\n\nShows here while you are live",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "panel.1.head": {
+    "rect": [
+     233,
+     577.8,
+     500,
+     42.3
+    ],
+    "text": "Viewer count",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "panel.1.title": {
+    "rect": [
+     249,
+     589.8,
+     93.4,
+     17.3
+    ],
+    "text": "Viewer count",
+    "font": "\"Instrument Sans\" 15px/17.25px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.1.text": {
+    "rect": [
+     249,
+     636.1,
+     468,
+     20
+    ],
+    "text": "How many people are watching right now.",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "panel.1.input": {
+    "rect": [
+     250,
+     673.1,
+     440,
+     36
+    ],
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.2": {
+    "rect": [
+     232,
+     875.1,
+     502,
+     278.3
+    ],
+    "text": "Now playing\n\nThe track from your music status, for music apps that publish one.\n\nShows here while you are live",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "panel.2.head": {
+    "rect": [
+     233,
+     876.1,
+     500,
+     42.3
+    ],
+    "text": "Now playing",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "panel.2.title": {
+    "rect": [
+     249,
+     888.1,
+     86,
+     17.3
+    ],
+    "text": "Now playing",
+    "font": "\"Instrument Sans\" 15px/17.25px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.2.text": {
+    "rect": [
+     249,
+     934.3,
+     468,
+     20
+    ],
+    "text": "The track from your music status, for music apps that publish one.",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "panel.2.input": {
+    "rect": [
+     250,
+     971.3,
+     440,
+     36
+    ],
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.3": {
+    "rect": [
+     754,
+     169.6,
+     502,
+     511.3
+    ],
+    "text": "Chat\n\nYour zap.stream chat, merged with any accounts you link below.\n\nKeep this link private. It holds the login tokens of your linked accounts.\n\nShow badges\nHide messages after (seconds)\nLINKED ACCOUNTS\nConnect Twitch\nConnect YouTube\nConnect",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "panel.3.head": {
+    "rect": [
+     755,
+     170.6,
+     500,
+     42.3
+    ],
+    "text": "Chat",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "panel.3.title": {
+    "rect": [
+     771,
+     182.6,
+     34.3,
+     17.3
+    ],
+    "text": "Chat",
+    "font": "\"Instrument Sans\" 15px/17.25px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.3.text.0": {
+    "rect": [
+     771,
+     228.8,
+     468,
+     20
+    ],
+    "text": "Your zap.stream chat, merged with any accounts you link below.",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "panel.3.text.1": {
+    "rect": [
+     771,
+     318.8,
+     468,
+     20
+    ],
+    "text": "Keep this link private. It holds the login tokens of your linked accounts.",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(255, 86, 63)"
+   },
+   "panel.3.input.0": {
+    "rect": [
+     772,
+     265.8,
+     440,
+     36
+    ],
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.3.input.1": {
+    "rect": [
+     771,
+     430.8,
+     468,
+     40
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "panel.3.input.2": {
+    "rect": [
+     771,
+     623.8,
+     370.5,
+     40
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "panel.3.button.0": {
+    "rect": [
+     771,
+     535.8,
+     468,
+     36
+    ],
+    "text": "Connect Twitch",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "oklch(0.269 0 none)",
+    "radius": "3.35544e+07px"
+   },
+   "panel.3.button.1": {
+    "rect": [
+     771,
+     579.8,
+     468,
+     36
+    ],
+    "text": "Connect YouTube",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "oklch(0.269 0 none)",
+    "radius": "3.35544e+07px"
+   },
+   "panel.3.button.2": {
+    "rect": [
+     1149.5,
+     627.8,
+     89.5,
+     32
+    ],
+    "text": "Connect",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "oklch(0.269 0 none)",
+    "radius": "3.35544e+07px"
+   },
+   "panel.4": {
+    "rect": [
+     754,
+     700.8,
+     502,
+     278.3
+    ],
+    "text": "Top zappers\n\nThe three biggest zappers on your current stream.\n\nShows here while you are live",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "panel.4.head": {
+    "rect": [
+     755,
+     701.8,
+     500,
+     42.3
+    ],
+    "text": "Top zappers",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "panel.4.title": {
+    "rect": [
+     771,
+     713.8,
+     85.7,
+     17.3
+    ],
+    "text": "Top zappers",
+    "font": "\"Instrument Sans\" 15px/17.25px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.4.text": {
+    "rect": [
+     771,
+     760.1,
+     468,
+     20
+    ],
+    "text": "The three biggest zappers on your current stream.",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "panel.4.input": {
+    "rect": [
+     772,
+     797.1,
+     440,
+     36
+    ],
+    "color": "rgb(242, 238, 232)"
+   }
+  },
+  "1920x1080": {
+   "title": {
+    "rect": [
+     232,
+     80,
+     1512,
+     42.5
+    ],
+    "text": "Stream widgets",
+    "font": "\"Bricolage Grotesque\" 34px/42.5px 800 -0.51px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "subtitle": {
+    "rect": [
+     232,
+     126.5,
+     1512,
+     24
+    ],
+    "text": "Add these to OBS as a Browser Source. Each one follows whichever stream you are live on.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "panel.0": {
+    "rect": [
+     232,
+     170.5,
+     746,
+     367.3
+    ],
+    "text": "Zap alert\n\nPops up for 10 seconds each time someone zaps your stream.\n\nINCOMING ZAP\nnpub1v4sm5sy zapped 21K sats\nTEXT TO SPEECH\n\nText to speech is not available in this browser.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "panel.0.head": {
+    "rect": [
+     233,
+     171.5,
+     744,
+     42.3
+    ],
+    "text": "Zap alert",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "panel.0.title": {
+    "rect": [
+     249,
+     183.5,
+     62.7,
+     17.3
+    ],
+    "text": "Zap alert",
+    "font": "\"Instrument Sans\" 15px/17.25px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.0.text.0": {
+    "rect": [
+     249,
+     229.8,
+     712,
+     20
+    ],
+    "text": "Pops up for 10 seconds each time someone zaps your stream.",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "panel.0.text.1": {
+    "rect": [
+     249,
+     500.8,
+     712,
+     20
+    ],
+    "text": "Text to speech is not available in this browser.",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "panel.0.input": {
+    "rect": [
+     250,
+     266.8,
+     684,
+     36
+    ],
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.1": {
+    "rect": [
+     232,
+     557.8,
+     746,
+     278.3
+    ],
+    "text": "Viewer count\n\nHow many people are watching right now.\n\nShows here while you are live",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "panel.1.head": {
+    "rect": [
+     233,
+     558.8,
+     744,
+     42.3
+    ],
+    "text": "Viewer count",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "panel.1.title": {
+    "rect": [
+     249,
+     570.8,
+     93.4,
+     17.3
+    ],
+    "text": "Viewer count",
+    "font": "\"Instrument Sans\" 15px/17.25px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.1.text": {
+    "rect": [
+     249,
+     617,
+     712,
+     20
+    ],
+    "text": "How many people are watching right now.",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "panel.1.input": {
+    "rect": [
+     250,
+     654,
+     684,
+     36
+    ],
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.2": {
+    "rect": [
+     232,
+     856,
+     746,
+     278.3
+    ],
+    "text": "Now playing\n\nThe track from your music status, for music apps that publish one.\n\nShows here while you are live",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "panel.2.head": {
+    "rect": [
+     233,
+     857,
+     744,
+     42.3
+    ],
+    "text": "Now playing",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "panel.2.title": {
+    "rect": [
+     249,
+     869,
+     86,
+     17.3
+    ],
+    "text": "Now playing",
+    "font": "\"Instrument Sans\" 15px/17.25px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.2.text": {
+    "rect": [
+     249,
+     915.3,
+     712,
+     20
+    ],
+    "text": "The track from your music status, for music apps that publish one.",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "panel.2.input": {
+    "rect": [
+     250,
+     952.3,
+     684,
+     36
+    ],
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.3": {
+    "rect": [
+     998,
+     170.5,
+     746,
+     511.3
+    ],
+    "text": "Chat\n\nYour zap.stream chat, merged with any accounts you link below.\n\nKeep this link private. It holds the login tokens of your linked accounts.\n\nShow badges\nHide messages after (seconds)\nLINKED ACCOUNTS\nConnect Twitch\nConnect YouTube\nConnect",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "panel.3.head": {
+    "rect": [
+     999,
+     171.5,
+     744,
+     42.3
+    ],
+    "text": "Chat",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "panel.3.title": {
+    "rect": [
+     1015,
+     183.5,
+     34.3,
+     17.3
+    ],
+    "text": "Chat",
+    "font": "\"Instrument Sans\" 15px/17.25px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.3.text.0": {
+    "rect": [
+     1015,
+     229.8,
+     712,
+     20
+    ],
+    "text": "Your zap.stream chat, merged with any accounts you link below.",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "panel.3.text.1": {
+    "rect": [
+     1015,
+     319.8,
+     712,
+     20
+    ],
+    "text": "Keep this link private. It holds the login tokens of your linked accounts.",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(255, 86, 63)"
+   },
+   "panel.3.input.0": {
+    "rect": [
+     1016,
+     266.8,
+     684,
+     36
+    ],
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.3.input.1": {
+    "rect": [
+     1015,
+     431.8,
+     712,
+     40
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "panel.3.input.2": {
+    "rect": [
+     1015,
+     624.8,
+     614.5,
+     40
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "panel.3.button.0": {
+    "rect": [
+     1015,
+     536.8,
+     712,
+     36
+    ],
+    "text": "Connect Twitch",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "oklch(0.269 0 none)",
+    "radius": "3.35544e+07px"
+   },
+   "panel.3.button.1": {
+    "rect": [
+     1015,
+     580.8,
+     712,
+     36
+    ],
+    "text": "Connect YouTube",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "oklch(0.269 0 none)",
+    "radius": "3.35544e+07px"
+   },
+   "panel.3.button.2": {
+    "rect": [
+     1637.5,
+     628.8,
+     89.5,
+     32
+    ],
+    "text": "Connect",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "oklch(0.269 0 none)",
+    "radius": "3.35544e+07px"
+   },
+   "panel.4": {
+    "rect": [
+     998,
+     701.8,
+     746,
+     278.3
+    ],
+    "text": "Top zappers\n\nThe three biggest zappers on your current stream.\n\nShows here while you are live",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "panel.4.head": {
+    "rect": [
+     999,
+     702.8,
+     744,
+     42.3
+    ],
+    "text": "Top zappers",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "panel.4.title": {
+    "rect": [
+     1015,
+     714.8,
+     85.7,
+     17.3
+    ],
+    "text": "Top zappers",
+    "font": "\"Instrument Sans\" 15px/17.25px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.4.text": {
+    "rect": [
+     1015,
+     761,
+     712,
+     20
+    ],
+    "text": "The three biggest zappers on your current stream.",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "panel.4.input": {
+    "rect": [
+     1016,
+     798,
+     684,
+     36
+    ],
+    "color": "rgb(242, 238, 232)"
+   }
+  },
+  "412x900": {
+   "title": {
+    "rect": [
+     16,
+     72,
+     380,
+     30
+    ],
+    "text": "Stream widgets",
+    "font": "\"Bricolage Grotesque\" 24px/30px 800 -0.36px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "subtitle": {
+    "rect": [
+     16,
+     106,
+     380,
+     48
+    ],
+    "text": "Add these to OBS as a Browser Source. Each one follows whichever stream you are live on.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "panel.0": {
+    "rect": [
+     16,
+     174,
+     380,
+     407.3
+    ],
+    "text": "Zap alert\n\nPops up for 10 seconds each time someone zaps your stream.\n\nINCOMING ZAP\nnpub1v4sm5sy zapped 21K sats\nTEXT TO SPEECH\n\nText to speech is not available in this browser.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "panel.0.head": {
+    "rect": [
+     17,
+     175,
+     378,
+     42.3
+    ],
+    "text": "Zap alert",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "panel.0.title": {
+    "rect": [
+     33,
+     187,
+     62.7,
+     17.3
+    ],
+    "text": "Zap alert",
+    "font": "\"Instrument Sans\" 15px/17.25px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.0.text.0": {
+    "rect": [
+     33,
+     233.3,
+     346,
+     40
+    ],
+    "text": "Pops up for 10 seconds each time someone zaps your stream.",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "panel.0.text.1": {
+    "rect": [
+     33,
+     544.3,
+     346,
+     20
+    ],
+    "text": "Text to speech is not available in this browser.",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "panel.0.input": {
+    "rect": [
+     34,
+     290.3,
+     318,
+     36
+    ],
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.1": {
+    "rect": [
+     16,
+     601.3,
+     380,
+     278.3
+    ],
+    "text": "Viewer count\n\nHow many people are watching right now.\n\nShows here while you are live",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "panel.1.head": {
+    "rect": [
+     17,
+     602.3,
+     378,
+     42.3
+    ],
+    "text": "Viewer count",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "panel.1.title": {
+    "rect": [
+     33,
+     614.3,
+     93.4,
+     17.3
+    ],
+    "text": "Viewer count",
+    "font": "\"Instrument Sans\" 15px/17.25px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.1.text": {
+    "rect": [
+     33,
+     660.5,
+     346,
+     20
+    ],
+    "text": "How many people are watching right now.",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "panel.1.input": {
+    "rect": [
+     34,
+     697.5,
+     318,
+     36
+    ],
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.2": {
+    "rect": [
+     16,
+     899.5,
+     380,
+     298.3
+    ],
+    "text": "Now playing\n\nThe track from your music status, for music apps that publish one.\n\nShows here while you are live",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "panel.2.head": {
+    "rect": [
+     17,
+     900.5,
+     378,
+     42.3
+    ],
+    "text": "Now playing",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "panel.2.title": {
+    "rect": [
+     33,
+     912.5,
+     86,
+     17.3
+    ],
+    "text": "Now playing",
+    "font": "\"Instrument Sans\" 15px/17.25px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.2.text": {
+    "rect": [
+     33,
+     958.8,
+     346,
+     40
+    ],
+    "text": "The track from your music status, for music apps that publish one.",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "panel.2.input": {
+    "rect": [
+     34,
+     1015.8,
+     318,
+     36
+    ],
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.3": {
+    "rect": [
+     16,
+     1217.8,
+     380,
+     547.3
+    ],
+    "text": "Chat\n\nYour zap.stream chat, merged with any accounts you link below.\n\nKeep this link private. It holds the login tokens of your linked accounts.\n\nShow badges\nHide messages after (seconds)\nLINKED ACCOUNTS\nConnect Twitch\nConnect YouTube\nConnect",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "panel.3.head": {
+    "rect": [
+     17,
+     1218.8,
+     378,
+     42.3
+    ],
+    "text": "Chat",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "panel.3.title": {
+    "rect": [
+     33,
+     1230.8,
+     34.3,
+     17.3
+    ],
+    "text": "Chat",
+    "font": "\"Instrument Sans\" 15px/17.25px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.3.text.0": {
+    "rect": [
+     33,
+     1277,
+     346,
+     40
+    ],
+    "text": "Your zap.stream chat, merged with any accounts you link below.",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "panel.3.text.1": {
+    "rect": [
+     33,
+     1387,
+     346,
+     40
+    ],
+    "text": "Keep this link private. It holds the login tokens of your linked accounts.",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(255, 86, 63)"
+   },
+   "panel.3.input.0": {
+    "rect": [
+     34,
+     1334,
+     318,
+     36
+    ],
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.3.input.1": {
+    "rect": [
+     33,
+     1519,
+     346,
+     40
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "panel.3.input.2": {
+    "rect": [
+     33,
+     1708,
+     256.6,
+     40
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "panel.3.button.0": {
+    "rect": [
+     33,
+     1624,
+     346,
+     34
+    ],
+    "text": "Connect Twitch",
+    "font": "\"Instrument Sans\" 14px/14px 600 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "oklch(0.269 0 none)",
+    "radius": "3.35544e+07px"
+   },
+   "panel.3.button.1": {
+    "rect": [
+     33,
+     1666,
+     346,
+     34
+    ],
+    "text": "Connect YouTube",
+    "font": "\"Instrument Sans\" 14px/14px 600 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "oklch(0.269 0 none)",
+    "radius": "3.35544e+07px"
+   },
+   "panel.3.button.2": {
+    "rect": [
+     297.6,
+     1715,
+     81.4,
+     26
+    ],
+    "text": "Connect",
+    "font": "\"Instrument Sans\" 14px/14px 600 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "oklch(0.269 0 none)",
+    "radius": "3.35544e+07px"
+   },
+   "panel.4": {
+    "rect": [
+     16,
+     1785,
+     380,
+     278.3
+    ],
+    "text": "Top zappers\n\nThe three biggest zappers on your current stream.\n\nShows here while you are live",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "panel.4.head": {
+    "rect": [
+     17,
+     1786,
+     378,
+     42.3
+    ],
+    "text": "Top zappers",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "panel.4.title": {
+    "rect": [
+     33,
+     1798,
+     85.7,
+     17.3
+    ],
+    "text": "Top zappers",
+    "font": "\"Instrument Sans\" 15px/17.25px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.4.text": {
+    "rect": [
+     33,
+     1844.3,
+     346,
+     20
+    ],
+    "text": "The three biggest zappers on your current stream.",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "panel.4.input": {
+    "rect": [
+     34,
+     1881.3,
+     318,
+     36
+    ],
+    "color": "rgb(242, 238, 232)"
+   }
+  },
+  "390x844": {
+   "title": {
+    "rect": [
+     16,
+     72,
+     358,
+     30
+    ],
+    "text": "Stream widgets",
+    "font": "\"Bricolage Grotesque\" 24px/30px 800 -0.36px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "subtitle": {
+    "rect": [
+     16,
+     106,
+     358,
+     48
+    ],
+    "text": "Add these to OBS as a Browser Source. Each one follows whichever stream you are live on.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "panel.0": {
+    "rect": [
+     16,
+     174,
+     358,
+     437.3
+    ],
+    "text": "Zap alert\n\nPops up for 10 seconds each time someone zaps your stream.\n\nINCOMING ZAP\nnpub1v4sm5sy zapped 21K sats\nTEXT TO SPEECH\n\nText to speech is not available in this browser.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "panel.0.head": {
+    "rect": [
+     17,
+     175,
+     356,
+     42.3
+    ],
+    "text": "Zap alert",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "panel.0.title": {
+    "rect": [
+     33,
+     187,
+     62.7,
+     17.3
+    ],
+    "text": "Zap alert",
+    "font": "\"Instrument Sans\" 15px/17.25px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.0.text.0": {
+    "rect": [
+     33,
+     233.3,
+     324,
+     40
+    ],
+    "text": "Pops up for 10 seconds each time someone zaps your stream.",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "panel.0.text.1": {
+    "rect": [
+     33,
+     574.3,
+     324,
+     20
+    ],
+    "text": "Text to speech is not available in this browser.",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "panel.0.input": {
+    "rect": [
+     34,
+     290.3,
+     296,
+     36
+    ],
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.1": {
+    "rect": [
+     16,
+     631.3,
+     358,
+     278.3
+    ],
+    "text": "Viewer count\n\nHow many people are watching right now.\n\nShows here while you are live",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "panel.1.head": {
+    "rect": [
+     17,
+     632.3,
+     356,
+     42.3
+    ],
+    "text": "Viewer count",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "panel.1.title": {
+    "rect": [
+     33,
+     644.3,
+     93.4,
+     17.3
+    ],
+    "text": "Viewer count",
+    "font": "\"Instrument Sans\" 15px/17.25px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.1.text": {
+    "rect": [
+     33,
+     690.5,
+     324,
+     20
+    ],
+    "text": "How many people are watching right now.",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "panel.1.input": {
+    "rect": [
+     34,
+     727.5,
+     296,
+     36
+    ],
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.2": {
+    "rect": [
+     16,
+     929.5,
+     358,
+     298.3
+    ],
+    "text": "Now playing\n\nThe track from your music status, for music apps that publish one.\n\nShows here while you are live",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "panel.2.head": {
+    "rect": [
+     17,
+     930.5,
+     356,
+     42.3
+    ],
+    "text": "Now playing",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "panel.2.title": {
+    "rect": [
+     33,
+     942.5,
+     86,
+     17.3
+    ],
+    "text": "Now playing",
+    "font": "\"Instrument Sans\" 15px/17.25px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.2.text": {
+    "rect": [
+     33,
+     988.8,
+     324,
+     40
+    ],
+    "text": "The track from your music status, for music apps that publish one.",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "panel.2.input": {
+    "rect": [
+     34,
+     1045.8,
+     296,
+     36
+    ],
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.3": {
+    "rect": [
+     16,
+     1247.8,
+     358,
+     547.3
+    ],
+    "text": "Chat\n\nYour zap.stream chat, merged with any accounts you link below.\n\nKeep this link private. It holds the login tokens of your linked accounts.\n\nShow badges\nHide messages after (seconds)\nLINKED ACCOUNTS\nConnect Twitch\nConnect YouTube\nConnect",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "panel.3.head": {
+    "rect": [
+     17,
+     1248.8,
+     356,
+     42.3
+    ],
+    "text": "Chat",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "panel.3.title": {
+    "rect": [
+     33,
+     1260.8,
+     34.3,
+     17.3
+    ],
+    "text": "Chat",
+    "font": "\"Instrument Sans\" 15px/17.25px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.3.text.0": {
+    "rect": [
+     33,
+     1307,
+     324,
+     40
+    ],
+    "text": "Your zap.stream chat, merged with any accounts you link below.",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "panel.3.text.1": {
+    "rect": [
+     33,
+     1417,
+     324,
+     40
+    ],
+    "text": "Keep this link private. It holds the login tokens of your linked accounts.",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(255, 86, 63)"
+   },
+   "panel.3.input.0": {
+    "rect": [
+     34,
+     1364,
+     296,
+     36
+    ],
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.3.input.1": {
+    "rect": [
+     33,
+     1549,
+     324,
+     40
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "panel.3.input.2": {
+    "rect": [
+     33,
+     1738,
+     234.6,
+     40
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "panel.3.button.0": {
+    "rect": [
+     33,
+     1654,
+     324,
+     34
+    ],
+    "text": "Connect Twitch",
+    "font": "\"Instrument Sans\" 14px/14px 600 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "oklch(0.269 0 none)",
+    "radius": "3.35544e+07px"
+   },
+   "panel.3.button.1": {
+    "rect": [
+     33,
+     1696,
+     324,
+     34
+    ],
+    "text": "Connect YouTube",
+    "font": "\"Instrument Sans\" 14px/14px 600 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "oklch(0.269 0 none)",
+    "radius": "3.35544e+07px"
+   },
+   "panel.3.button.2": {
+    "rect": [
+     275.6,
+     1745,
+     81.4,
+     26
+    ],
+    "text": "Connect",
+    "font": "\"Instrument Sans\" 14px/14px 600 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "oklch(0.269 0 none)",
+    "radius": "3.35544e+07px"
+   },
+   "panel.4": {
+    "rect": [
+     16,
+     1815,
+     358,
+     278.3
+    ],
+    "text": "Top zappers\n\nThe three biggest zappers on your current stream.\n\nShows here while you are live",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "panel.4.head": {
+    "rect": [
+     17,
+     1816,
+     356,
+     42.3
+    ],
+    "text": "Top zappers",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "panel.4.title": {
+    "rect": [
+     33,
+     1828,
+     85.7,
+     17.3
+    ],
+    "text": "Top zappers",
+    "font": "\"Instrument Sans\" 15px/17.25px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.4.text": {
+    "rect": [
+     33,
+     1874.3,
+     324,
+     20
+    ],
+    "text": "The three biggest zappers on your current stream.",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "panel.4.input": {
+    "rect": [
+     34,
+     1911.3,
+     296,
+     36
+    ],
+    "color": "rgb(242, 238, 232)"
+   }
+  }
+ }
+}

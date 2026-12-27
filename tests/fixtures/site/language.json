@@ -1,0 +1,953 @@
+{
+ "url": "https://zap.stream/",
+ "now": 1798387957,
+ "sizes": {
+  "1280x800": {
+   "menu": {
+    "rect": [
+     877.3,
+     0,
+     308.4,
+     994
+    ],
+    "text": "العربية (المملكة العربية السعودية)\nБългарски (България)\nবাংলা (বাংলাদেশ)\nDansk (Danmark)\nDeutsch (Deutschland)\nAmerican English\nEspañol De España\nفارسی (ایران)\nSuomi (Suomi)\nFrançais (France)\nMagyar (Magyarország)\nItaliano (Italia)\n日本語 (日本)\n한국어(대한민국)\nNederlands (Nederland)\nPortuguês (Brasil)\nРусский (Россия)\nSvenska (Sverige)\nKiswahili (Kenya)\nไทย (ไทย)\n中文（中国）\n中文（台灣）",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "menu.item.0": {
+    "rect": [
+     878.3,
+     13,
+     306.4,
+     44
+    ],
+    "text": "العربية (المملكة العربية السعودية)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "rgb(44, 41, 51)"
+   },
+   "menu.item.1": {
+    "rect": [
+     878.3,
+     57,
+     306.4,
+     44
+    ],
+    "text": "Български (България)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.2": {
+    "rect": [
+     878.3,
+     101,
+     306.4,
+     44
+    ],
+    "text": "বাংলা (বাংলাদেশ)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.3": {
+    "rect": [
+     878.3,
+     145,
+     306.4,
+     44
+    ],
+    "text": "Dansk (Danmark)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.4": {
+    "rect": [
+     878.3,
+     189,
+     306.4,
+     44
+    ],
+    "text": "Deutsch (Deutschland)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.5": {
+    "rect": [
+     878.3,
+     233,
+     306.4,
+     44
+    ],
+    "text": "American English",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.6": {
+    "rect": [
+     878.3,
+     277,
+     306.4,
+     44
+    ],
+    "text": "Español De España",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.7": {
+    "rect": [
+     878.3,
+     321,
+     306.4,
+     44
+    ],
+    "text": "فارسی (ایران)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.8": {
+    "rect": [
+     878.3,
+     365,
+     306.4,
+     44
+    ],
+    "text": "Suomi (Suomi)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.9": {
+    "rect": [
+     878.3,
+     409,
+     306.4,
+     44
+    ],
+    "text": "Français (France)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.10": {
+    "rect": [
+     878.3,
+     453,
+     306.4,
+     44
+    ],
+    "text": "Magyar (Magyarország)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.11": {
+    "rect": [
+     878.3,
+     497,
+     306.4,
+     44
+    ],
+    "text": "Italiano (Italia)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.12": {
+    "rect": [
+     878.3,
+     541,
+     306.4,
+     44
+    ],
+    "text": "日本語 (日本)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.13": {
+    "rect": [
+     878.3,
+     585,
+     306.4,
+     44
+    ],
+    "text": "한국어(대한민국)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.14": {
+    "rect": [
+     878.3,
+     629,
+     306.4,
+     44
+    ],
+    "text": "Nederlands (Nederland)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.15": {
+    "rect": [
+     878.3,
+     673,
+     306.4,
+     44
+    ],
+    "text": "Português (Brasil)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.16": {
+    "rect": [
+     878.3,
+     717,
+     306.4,
+     44
+    ],
+    "text": "Русский (Россия)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.17": {
+    "rect": [
+     878.3,
+     761,
+     306.4,
+     44
+    ],
+    "text": "Svenska (Sverige)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.18": {
+    "rect": [
+     878.3,
+     805,
+     306.4,
+     44
+    ],
+    "text": "Kiswahili (Kenya)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.19": {
+    "rect": [
+     878.3,
+     849,
+     306.4,
+     44
+    ],
+    "text": "ไทย (ไทย)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   }
+  },
+  "1920x1080": {
+   "menu": {
+    "rect": [
+     1517.3,
+     44.5,
+     308.4,
+     994
+    ],
+    "text": "العربية (المملكة العربية السعودية)\nБългарски (България)\nবাংলা (বাংলাদেশ)\nDansk (Danmark)\nDeutsch (Deutschland)\nAmerican English\nEspañol De España\nفارسی (ایران)\nSuomi (Suomi)\nFrançais (France)\nMagyar (Magyarország)\nItaliano (Italia)\n日本語 (日本)\n한국어(대한민국)\nNederlands (Nederland)\nPortuguês (Brasil)\nРусский (Россия)\nSvenska (Sverige)\nKiswahili (Kenya)\nไทย (ไทย)\n中文（中国）\n中文（台灣）",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "menu.item.0": {
+    "rect": [
+     1518.3,
+     57.5,
+     306.4,
+     44
+    ],
+    "text": "العربية (المملكة العربية السعودية)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.1": {
+    "rect": [
+     1518.3,
+     101.5,
+     306.4,
+     44
+    ],
+    "text": "Български (България)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.2": {
+    "rect": [
+     1518.3,
+     145.5,
+     306.4,
+     44
+    ],
+    "text": "বাংলা (বাংলাদেশ)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.3": {
+    "rect": [
+     1518.3,
+     189.5,
+     306.4,
+     44
+    ],
+    "text": "Dansk (Danmark)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.4": {
+    "rect": [
+     1518.3,
+     233.5,
+     306.4,
+     44
+    ],
+    "text": "Deutsch (Deutschland)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.5": {
+    "rect": [
+     1518.3,
+     277.5,
+     306.4,
+     44
+    ],
+    "text": "American English",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.6": {
+    "rect": [
+     1518.3,
+     321.5,
+     306.4,
+     44
+    ],
+    "text": "Español De España",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.7": {
+    "rect": [
+     1518.3,
+     365.5,
+     306.4,
+     44
+    ],
+    "text": "فارسی (ایران)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.8": {
+    "rect": [
+     1518.3,
+     409.5,
+     306.4,
+     44
+    ],
+    "text": "Suomi (Suomi)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.9": {
+    "rect": [
+     1518.3,
+     453.5,
+     306.4,
+     44
+    ],
+    "text": "Français (France)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.10": {
+    "rect": [
+     1518.3,
+     497.5,
+     306.4,
+     44
+    ],
+    "text": "Magyar (Magyarország)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.11": {
+    "rect": [
+     1518.3,
+     541.5,
+     306.4,
+     44
+    ],
+    "text": "Italiano (Italia)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.12": {
+    "rect": [
+     1518.3,
+     585.5,
+     306.4,
+     44
+    ],
+    "text": "日本語 (日本)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.13": {
+    "rect": [
+     1518.3,
+     629.5,
+     306.4,
+     44
+    ],
+    "text": "한국어(대한민국)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.14": {
+    "rect": [
+     1518.3,
+     673.5,
+     306.4,
+     44
+    ],
+    "text": "Nederlands (Nederland)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.15": {
+    "rect": [
+     1518.3,
+     717.5,
+     306.4,
+     44
+    ],
+    "text": "Português (Brasil)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.16": {
+    "rect": [
+     1518.3,
+     761.5,
+     306.4,
+     44
+    ],
+    "text": "Русский (Россия)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.17": {
+    "rect": [
+     1518.3,
+     805.5,
+     306.4,
+     44
+    ],
+    "text": "Svenska (Sverige)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.18": {
+    "rect": [
+     1518.3,
+     849.5,
+     306.4,
+     44
+    ],
+    "text": "Kiswahili (Kenya)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.19": {
+    "rect": [
+     1518.3,
+     893.5,
+     306.4,
+     44
+    ],
+    "text": "ไทย (ไทย)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   }
+  },
+  "412x900": {
+   "menu": {
+    "rect": [
+     14.6,
+     0,
+     308.4,
+     994
+    ],
+    "text": "العربية (المملكة العربية السعودية)\nБългарски (България)\nবাংলা (বাংলাদেশ)\nDansk (Danmark)\nDeutsch (Deutschland)\nAmerican English\nEspañol De España\nفارسی (ایران)\nSuomi (Suomi)\nFrançais (France)\nMagyar (Magyarország)\nItaliano (Italia)\n日本語 (日本)\n한국어(대한민국)\nNederlands (Nederland)\nPortuguês (Brasil)\nРусский (Россия)\nSvenska (Sverige)\nKiswahili (Kenya)\nไทย (ไทย)\n中文（中国）\n中文（台灣）",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "menu.item.0": {
+    "rect": [
+     15.6,
+     13,
+     306.4,
+     44
+    ],
+    "text": "العربية (المملكة العربية السعودية)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "rgb(44, 41, 51)"
+   },
+   "menu.item.1": {
+    "rect": [
+     15.6,
+     57,
+     306.4,
+     44
+    ],
+    "text": "Български (България)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.2": {
+    "rect": [
+     15.6,
+     101,
+     306.4,
+     44
+    ],
+    "text": "বাংলা (বাংলাদেশ)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.3": {
+    "rect": [
+     15.6,
+     145,
+     306.4,
+     44
+    ],
+    "text": "Dansk (Danmark)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.4": {
+    "rect": [
+     15.6,
+     189,
+     306.4,
+     44
+    ],
+    "text": "Deutsch (Deutschland)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.5": {
+    "rect": [
+     15.6,
+     233,
+     306.4,
+     44
+    ],
+    "text": "American English",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.6": {
+    "rect": [
+     15.6,
+     277,
+     306.4,
+     44
+    ],
+    "text": "Español De España",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.7": {
+    "rect": [
+     15.6,
+     321,
+     306.4,
+     44
+    ],
+    "text": "فارسی (ایران)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.8": {
+    "rect": [
+     15.6,
+     365,
+     306.4,
+     44
+    ],
+    "text": "Suomi (Suomi)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.9": {
+    "rect": [
+     15.6,
+     409,
+     306.4,
+     44
+    ],
+    "text": "Français (France)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.10": {
+    "rect": [
+     15.6,
+     453,
+     306.4,
+     44
+    ],
+    "text": "Magyar (Magyarország)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.11": {
+    "rect": [
+     15.6,
+     497,
+     306.4,
+     44
+    ],
+    "text": "Italiano (Italia)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.12": {
+    "rect": [
+     15.6,
+     541,
+     306.4,
+     44
+    ],
+    "text": "日本語 (日本)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.13": {
+    "rect": [
+     15.6,
+     585,
+     306.4,
+     44
+    ],
+    "text": "한국어(대한민국)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.14": {
+    "rect": [
+     15.6,
+     629,
+     306.4,
+     44
+    ],
+    "text": "Nederlands (Nederland)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.15": {
+    "rect": [
+     15.6,
+     673,
+     306.4,
+     44
+    ],
+    "text": "Português (Brasil)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.16": {
+    "rect": [
+     15.6,
+     717,
+     306.4,
+     44
+    ],
+    "text": "Русский (Россия)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.17": {
+    "rect": [
+     15.6,
+     761,
+     306.4,
+     44
+    ],
+    "text": "Svenska (Sverige)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.18": {
+    "rect": [
+     15.6,
+     805,
+     306.4,
+     44
+    ],
+    "text": "Kiswahili (Kenya)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.19": {
+    "rect": [
+     15.6,
+     849,
+     306.4,
+     44
+    ],
+    "text": "ไทย (ไทย)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   }
+  },
+  "390x844": {
+   "menu": {
+    "rect": [
+     0,
+     0,
+     308.4,
+     994
+    ],
+    "text": "العربية (المملكة العربية السعودية)\nБългарски (България)\nবাংলা (বাংলাদেশ)\nDansk (Danmark)\nDeutsch (Deutschland)\nAmerican English\nEspañol De España\nفارسی (ایران)\nSuomi (Suomi)\nFrançais (France)\nMagyar (Magyarország)\nItaliano (Italia)\n日本語 (日本)\n한국어(대한민국)\nNederlands (Nederland)\nPortuguês (Brasil)\nРусский (Россия)\nSvenska (Sverige)\nKiswahili (Kenya)\nไทย (ไทย)\n中文（中国）\n中文（台灣）",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "menu.item.0": {
+    "rect": [
+     1,
+     13,
+     306.4,
+     44
+    ],
+    "text": "العربية (المملكة العربية السعودية)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "rgb(44, 41, 51)"
+   },
+   "menu.item.1": {
+    "rect": [
+     1,
+     57,
+     306.4,
+     44
+    ],
+    "text": "Български (България)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.2": {
+    "rect": [
+     1,
+     101,
+     306.4,
+     44
+    ],
+    "text": "বাংলা (বাংলাদেশ)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.3": {
+    "rect": [
+     1,
+     145,
+     306.4,
+     44
+    ],
+    "text": "Dansk (Danmark)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.4": {
+    "rect": [
+     1,
+     189,
+     306.4,
+     44
+    ],
+    "text": "Deutsch (Deutschland)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.5": {
+    "rect": [
+     1,
+     233,
+     306.4,
+     44
+    ],
+    "text": "American English",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.6": {
+    "rect": [
+     1,
+     277,
+     306.4,
+     44
+    ],
+    "text": "Español De España",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.7": {
+    "rect": [
+     1,
+     321,
+     306.4,
+     44
+    ],
+    "text": "فارسی (ایران)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.8": {
+    "rect": [
+     1,
+     365,
+     306.4,
+     44
+    ],
+    "text": "Suomi (Suomi)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.9": {
+    "rect": [
+     1,
+     409,
+     306.4,
+     44
+    ],
+    "text": "Français (France)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.10": {
+    "rect": [
+     1,
+     453,
+     306.4,
+     44
+    ],
+    "text": "Magyar (Magyarország)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.11": {
+    "rect": [
+     1,
+     497,
+     306.4,
+     44
+    ],
+    "text": "Italiano (Italia)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.12": {
+    "rect": [
+     1,
+     541,
+     306.4,
+     44
+    ],
+    "text": "日本語 (日本)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.13": {
+    "rect": [
+     1,
+     585,
+     306.4,
+     44
+    ],
+    "text": "한국어(대한민국)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.14": {
+    "rect": [
+     1,
+     629,
+     306.4,
+     44
+    ],
+    "text": "Nederlands (Nederland)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.15": {
+    "rect": [
+     1,
+     673,
+     306.4,
+     44
+    ],
+    "text": "Português (Brasil)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.16": {
+    "rect": [
+     1,
+     717,
+     306.4,
+     44
+    ],
+    "text": "Русский (Россия)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.17": {
+    "rect": [
+     1,
+     761,
+     306.4,
+     44
+    ],
+    "text": "Svenska (Sverige)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.18": {
+    "rect": [
+     1,
+     805,
+     306.4,
+     44
+    ],
+    "text": "Kiswahili (Kenya)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   },
+   "menu.item.19": {
+    "rect": [
+     1,
+     849,
+     306.4,
+     44
+    ],
+    "text": "ไทย (ไทย)",
+    "font": "\"Instrument Sans\" 16px/20px 700 normal",
+    "color": "rgb(255, 255, 255)"
+   }
+  }
+ }
+}

@@ -1,0 +1,1475 @@
+{
+ "url": "https://zap.stream/dashboard",
+ "now": 1798387131,
+ "viewer": "dec26023a3853aa2efb1cd54d13fb8f84d550506f97186291c7fb5dce58bcd55",
+ "sizes": {
+  "1280x800": {
+   "dialog": {
+    "rect": [
+     420,
+     307,
+     440,
+     186
+    ],
+    "text": "Accept the terms of service to continue\n\nI have read and agree with zap.stream's terms and conditions.\n\nNo thanks\nAccept",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(32, 29, 38)"
+   },
+   "dialog.title": {
+    "rect": [
+     445,
+     328,
+     390,
+     24
+    ],
+    "text": "Accept the terms of service to continue",
+    "font": "\"Bricolage Grotesque\" 20px/24px 700 -0.3px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "dialog.text": {
+    "rect": [
+     466,
+     368,
+     369,
+     48
+    ],
+    "text": "I have read and agree with zap.stream's terms and conditions.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "dialog.label": {
+    "rect": [
+     445,
+     368,
+     390,
+     48
+    ],
+    "text": "I have read and agree with zap.stream's terms and conditions.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "dialog.input": {
+    "rect": [
+     445,
+     368,
+     13,
+     48
+    ],
+    "color": "rgb(242, 238, 232)"
+   },
+   "status": {
+    "rect": [
+     232,
+     80,
+     296.5,
+     20
+    ],
+    "text": "Offline",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "title": {
+    "rect": [
+     232,
+     104,
+     296.5,
+     41.6
+    ],
+    "text": "Creator dashboard",
+    "font": "\"Bricolage Grotesque\" 33.28px/41.6px 800 -0.4992px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "header.button.0": {
+    "rect": [
+     993.5,
+     113.6,
+     142.5,
+     32
+    ],
+    "text": "Edit stream info",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "oklch(0.269 0 none)",
+    "radius": "3.35544e+07px"
+   },
+   "header.button.1": {
+    "rect": [
+     1144,
+     113.6,
+     112,
+     32
+    ],
+    "text": "Settings",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "oklch(0.269 0 none)",
+    "radius": "3.35544e+07px"
+   },
+   "tos.check": {
+    "rect": [
+     445,
+     368,
+     13,
+     48
+    ],
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.0": {
+    "rect": [
+     232,
+     165.6,
+     400,
+     454.8
+    ],
+    "text": "Go live\n\nPaste the server URL and stream key into your streaming software, then start streaming. We recommend OBS.\n\nQuality\nGood2160p\n150 sats/hour\nBasicas sent\n0.6 sats/hour\nServer URL\nStream key\nI have my own stream host",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "panel.0.head": {
+    "rect": [
+     233,
+     166.6,
+     398,
+     42.3
+    ],
+    "text": "Go live",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "panel.0.title": {
+    "rect": [
+     249,
+     178.6,
+     47.4,
+     17.3
+    ],
+    "text": "Go live",
+    "font": "\"Instrument Sans\" 15px/17.25px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.0.text": {
+    "rect": [
+     249,
+     224.8,
+     366,
+     67.5
+    ],
+    "text": "Paste the server URL and stream key into your streaming software, then start streaming. We recommend OBS.",
+    "font": "\"Instrument Sans\" 15px/22.5px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "panel.0.label.0": {
+    "rect": [
+     249,
+     308.3,
+     46.3,
+     26
+    ],
+    "text": "Quality",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "panel.0.label.1": {
+    "rect": [
+     262,
+     371.3,
+     153,
+     20
+    ],
+    "text": "150 sats/hour",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "panel.0.label.2": {
+    "rect": [
+     449,
+     371.3,
+     153,
+     20
+    ],
+    "text": "0.6 sats/hour",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "panel.0.label.3": {
+    "rect": [
+     249,
+     418.3,
+     366,
+     20
+    ],
+    "text": "Server URL",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "panel.0.label.4": {
+    "rect": [
+     249,
+     494.3,
+     366,
+     20
+    ],
+    "text": "Stream key",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "panel.0.input.0": {
+    "rect": [
+     250,
+     445.3,
+     338,
+     36
+    ],
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.0.input.1": {
+    "rect": [
+     250,
+     521.3,
+     338,
+     36
+    ],
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.0.button": {
+    "rect": [
+     249,
+     579.3,
+     192.9,
+     24
+    ],
+    "text": "I have my own stream host",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "panel.1": {
+    "rect": [
+     232,
+     640.3,
+     400,
+     208
+    ],
+    "text": "Wallet\nzap.stream\n0sats\nAbout 0 hours of Good streaming\nTopup\nRecent activity\nSee all\n\nNo balance changes yet.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "panel.1.head": {
+    "rect": [
+     233,
+     641.3,
+     398,
+     45
+    ],
+    "text": "Wallet\nzap.stream",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "panel.1.title": {
+    "rect": [
+     249,
+     654.7,
+     45.9,
+     17.3
+    ],
+    "text": "Wallet",
+    "font": "\"Instrument Sans\" 15px/17.25px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.1.text": {
+    "rect": [
+     249,
+     811.3,
+     366,
+     20
+    ],
+    "text": "No balance changes yet.",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "panel.1.button.0": {
+    "rect": [
+     543.1,
+     726.3,
+     71.9,
+     32
+    ],
+    "text": "Topup",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "oklch(0.269 0 none)",
+    "radius": "3.35544e+07px"
+   },
+   "panel.1.button.1": {
+    "rect": [
+     573.7,
+     791.3,
+     41.3,
+     20
+    ],
+    "text": "See all",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "panel.2": {
+    "rect": [
+     652,
+     165.6,
+     604,
+     100.3
+    ],
+    "text": "Last stream\n\nYour stream stats will show up here after your first stream.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "panel.2.head": {
+    "rect": [
+     653,
+     166.6,
+     602,
+     42.3
+    ],
+    "text": "Last stream",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "panel.2.title": {
+    "rect": [
+     669,
+     178.6,
+     83.2,
+     17.3
+    ],
+    "text": "Last stream",
+    "font": "\"Instrument Sans\" 15px/17.25px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.2.text": {
+    "rect": [
+     669,
+     224.8,
+     570,
+     24
+    ],
+    "text": "Your stream stats will show up here after your first stream.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   }
+  },
+  "1920x1080": {
+   "dialog": {
+    "rect": [
+     740,
+     447,
+     440,
+     186
+    ],
+    "text": "Accept the terms of service to continue\n\nI have read and agree with zap.stream's terms and conditions.\n\nNo thanks\nAccept",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(32, 29, 38)"
+   },
+   "dialog.title": {
+    "rect": [
+     765,
+     468,
+     390,
+     24
+    ],
+    "text": "Accept the terms of service to continue",
+    "font": "\"Bricolage Grotesque\" 20px/24px 700 -0.3px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "dialog.text": {
+    "rect": [
+     786,
+     508,
+     369,
+     48
+    ],
+    "text": "I have read and agree with zap.stream's terms and conditions.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "dialog.label": {
+    "rect": [
+     765,
+     508,
+     390,
+     48
+    ],
+    "text": "I have read and agree with zap.stream's terms and conditions.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "dialog.input": {
+    "rect": [
+     765,
+     508,
+     13,
+     48
+    ],
+    "color": "rgb(242, 238, 232)"
+   },
+   "status": {
+    "rect": [
+     232,
+     80,
+     302.8,
+     20
+    ],
+    "text": "Offline",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "title": {
+    "rect": [
+     232,
+     104,
+     302.8,
+     42.5
+    ],
+    "text": "Creator dashboard",
+    "font": "\"Bricolage Grotesque\" 34px/42.5px 800 -0.51px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "header.button.0": {
+    "rect": [
+     1633.5,
+     114.5,
+     142.5,
+     32
+    ],
+    "text": "Edit stream info",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "oklch(0.269 0 none)",
+    "radius": "3.35544e+07px"
+   },
+   "header.button.1": {
+    "rect": [
+     1784,
+     114.5,
+     112,
+     32
+    ],
+    "text": "Settings",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "oklch(0.269 0 none)",
+    "radius": "3.35544e+07px"
+   },
+   "tos.check": {
+    "rect": [
+     765,
+     508,
+     13,
+     48
+    ],
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.0": {
+    "rect": [
+     232,
+     166.5,
+     400,
+     454.8
+    ],
+    "text": "Go live\n\nPaste the server URL and stream key into your streaming software, then start streaming. We recommend OBS.\n\nQuality\nGood2160p\n150 sats/hour\nBasicas sent\n0.6 sats/hour\nServer URL\nStream key\nI have my own stream host",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "panel.0.head": {
+    "rect": [
+     233,
+     167.5,
+     398,
+     42.3
+    ],
+    "text": "Go live",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "panel.0.title": {
+    "rect": [
+     249,
+     179.5,
+     47.4,
+     17.3
+    ],
+    "text": "Go live",
+    "font": "\"Instrument Sans\" 15px/17.25px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.0.text": {
+    "rect": [
+     249,
+     225.8,
+     366,
+     67.5
+    ],
+    "text": "Paste the server URL and stream key into your streaming software, then start streaming. We recommend OBS.",
+    "font": "\"Instrument Sans\" 15px/22.5px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "panel.0.label.0": {
+    "rect": [
+     249,
+     309.3,
+     46.3,
+     26
+    ],
+    "text": "Quality",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "panel.0.label.1": {
+    "rect": [
+     262,
+     372.3,
+     153,
+     20
+    ],
+    "text": "150 sats/hour",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "panel.0.label.2": {
+    "rect": [
+     449,
+     372.3,
+     153,
+     20
+    ],
+    "text": "0.6 sats/hour",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "panel.0.label.3": {
+    "rect": [
+     249,
+     419.3,
+     366,
+     20
+    ],
+    "text": "Server URL",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "panel.0.label.4": {
+    "rect": [
+     249,
+     495.3,
+     366,
+     20
+    ],
+    "text": "Stream key",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "panel.0.input.0": {
+    "rect": [
+     250,
+     446.3,
+     338,
+     36
+    ],
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.0.input.1": {
+    "rect": [
+     250,
+     522.3,
+     338,
+     36
+    ],
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.0.button": {
+    "rect": [
+     249,
+     580.3,
+     192.9,
+     24
+    ],
+    "text": "I have my own stream host",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "panel.1": {
+    "rect": [
+     232,
+     641.3,
+     400,
+     208
+    ],
+    "text": "Wallet\nzap.stream\n0sats\nAbout 0 hours of Good streaming\nTopup\nRecent activity\nSee all\n\nNo balance changes yet.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "panel.1.head": {
+    "rect": [
+     233,
+     642.3,
+     398,
+     45
+    ],
+    "text": "Wallet\nzap.stream",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "panel.1.title": {
+    "rect": [
+     249,
+     655.6,
+     45.9,
+     17.3
+    ],
+    "text": "Wallet",
+    "font": "\"Instrument Sans\" 15px/17.25px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.1.text": {
+    "rect": [
+     249,
+     812.3,
+     366,
+     20
+    ],
+    "text": "No balance changes yet.",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "panel.1.button.0": {
+    "rect": [
+     543.1,
+     727.3,
+     71.9,
+     32
+    ],
+    "text": "Topup",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "oklch(0.269 0 none)",
+    "radius": "3.35544e+07px"
+   },
+   "panel.1.button.1": {
+    "rect": [
+     573.7,
+     792.3,
+     41.3,
+     20
+    ],
+    "text": "See all",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "panel.2": {
+    "rect": [
+     652,
+     166.5,
+     1244,
+     100.3
+    ],
+    "text": "Last stream\n\nYour stream stats will show up here after your first stream.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "panel.2.head": {
+    "rect": [
+     653,
+     167.5,
+     1242,
+     42.3
+    ],
+    "text": "Last stream",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "panel.2.title": {
+    "rect": [
+     669,
+     179.5,
+     83.2,
+     17.3
+    ],
+    "text": "Last stream",
+    "font": "\"Instrument Sans\" 15px/17.25px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.2.text": {
+    "rect": [
+     669,
+     225.8,
+     1210,
+     24
+    ],
+    "text": "Your stream stats will show up here after your first stream.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   }
+  },
+  "412x900": {
+   "dialog": {
+    "rect": [
+     0,
+     720,
+     412,
+     180
+    ],
+    "text": "Accept the terms of service to continue\n\nI have read and agree with zap.stream's terms and conditions.\n\nNo thanks\nAccept",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px 16px 0px 0px",
+    "border": "1,1,1,1 rgb(32, 29, 38)"
+   },
+   "dialog.title": {
+    "rect": [
+     25,
+     741,
+     362,
+     24
+    ],
+    "text": "Accept the terms of service to continue",
+    "font": "\"Bricolage Grotesque\" 20px/24px 700 -0.3px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "dialog.text": {
+    "rect": [
+     46,
+     781,
+     341,
+     48
+    ],
+    "text": "I have read and agree with zap.stream's terms and conditions.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "dialog.label": {
+    "rect": [
+     25,
+     781,
+     362,
+     48
+    ],
+    "text": "I have read and agree with zap.stream's terms and conditions.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "dialog.input": {
+    "rect": [
+     25,
+     781,
+     13,
+     48
+    ],
+    "color": "rgb(242, 238, 232)"
+   },
+   "status": {
+    "rect": [
+     16,
+     72,
+     216.3,
+     20
+    ],
+    "text": "Offline",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "title": {
+    "rect": [
+     16,
+     96,
+     216.3,
+     30
+    ],
+    "text": "Creator dashboard",
+    "font": "\"Bricolage Grotesque\" 24px/30px 800 -0.36px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "header.button.0": {
+    "rect": [
+     16,
+     143,
+     127.7,
+     26
+    ],
+    "text": "Edit stream info",
+    "font": "\"Instrument Sans\" 14px/14px 600 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "oklch(0.269 0 none)",
+    "radius": "3.35544e+07px"
+   },
+   "header.button.1": {
+    "rect": [
+     151.7,
+     142,
+     104,
+     28
+    ],
+    "text": "Settings",
+    "font": "\"Instrument Sans\" 14px/14px 600 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "oklch(0.269 0 none)",
+    "radius": "3.35544e+07px"
+   },
+   "tos.check": {
+    "rect": [
+     25,
+     781,
+     13,
+     48
+    ],
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.0": {
+    "rect": [
+     16,
+     190,
+     380,
+     454.8
+    ],
+    "text": "Go live\n\nPaste the server URL and stream key into your streaming software, then start streaming. We recommend OBS.\n\nQuality\nGood2160p\n150 sats/hour\nBasicas sent\n0.6 sats/hour\nServer URL\nStream key\nI have my own stream host",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "panel.0.head": {
+    "rect": [
+     17,
+     191,
+     378,
+     42.3
+    ],
+    "text": "Go live",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "panel.0.title": {
+    "rect": [
+     33,
+     203,
+     47.4,
+     17.3
+    ],
+    "text": "Go live",
+    "font": "\"Instrument Sans\" 15px/17.25px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.0.text": {
+    "rect": [
+     33,
+     249.3,
+     346,
+     67.5
+    ],
+    "text": "Paste the server URL and stream key into your streaming software, then start streaming. We recommend OBS.",
+    "font": "\"Instrument Sans\" 15px/22.5px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "panel.0.label.0": {
+    "rect": [
+     33,
+     332.8,
+     46.3,
+     26
+    ],
+    "text": "Quality",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "panel.0.label.1": {
+    "rect": [
+     46,
+     395.8,
+     143,
+     20
+    ],
+    "text": "150 sats/hour",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "panel.0.label.2": {
+    "rect": [
+     223,
+     395.8,
+     143,
+     20
+    ],
+    "text": "0.6 sats/hour",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "panel.0.label.3": {
+    "rect": [
+     33,
+     442.8,
+     346,
+     20
+    ],
+    "text": "Server URL",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "panel.0.label.4": {
+    "rect": [
+     33,
+     518.8,
+     346,
+     20
+    ],
+    "text": "Stream key",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "panel.0.input.0": {
+    "rect": [
+     34,
+     469.8,
+     318,
+     36
+    ],
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.0.input.1": {
+    "rect": [
+     34,
+     545.8,
+     318,
+     36
+    ],
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.0.button": {
+    "rect": [
+     33,
+     603.8,
+     192.9,
+     24
+    ],
+    "text": "I have my own stream host",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "panel.1": {
+    "rect": [
+     16,
+     664.8,
+     380,
+     208
+    ],
+    "text": "Wallet\nzap.stream\n0sats\nAbout 0 hours of Good streaming\nTopup\nRecent activity\nSee all\n\nNo balance changes yet.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "panel.1.head": {
+    "rect": [
+     17,
+     665.8,
+     378,
+     45
+    ],
+    "text": "Wallet\nzap.stream",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "panel.1.title": {
+    "rect": [
+     33,
+     679.1,
+     45.9,
+     17.3
+    ],
+    "text": "Wallet",
+    "font": "\"Instrument Sans\" 15px/17.25px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.1.text": {
+    "rect": [
+     33,
+     835.8,
+     346,
+     20
+    ],
+    "text": "No balance changes yet.",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "panel.1.button.0": {
+    "rect": [
+     313.1,
+     756.8,
+     65.9,
+     26
+    ],
+    "text": "Topup",
+    "font": "\"Instrument Sans\" 14px/14px 600 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "oklch(0.269 0 none)",
+    "radius": "3.35544e+07px"
+   },
+   "panel.1.button.1": {
+    "rect": [
+     337.7,
+     815.8,
+     41.3,
+     20
+    ],
+    "text": "See all",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "panel.2": {
+    "rect": [
+     16,
+     892.8,
+     380,
+     124.3
+    ],
+    "text": "Last stream\n\nYour stream stats will show up here after your first stream.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "panel.2.head": {
+    "rect": [
+     17,
+     893.8,
+     378,
+     42.3
+    ],
+    "text": "Last stream",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "panel.2.title": {
+    "rect": [
+     33,
+     905.8,
+     83.2,
+     17.3
+    ],
+    "text": "Last stream",
+    "font": "\"Instrument Sans\" 15px/17.25px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.2.text": {
+    "rect": [
+     33,
+     952,
+     346,
+     48
+    ],
+    "text": "Your stream stats will show up here after your first stream.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   }
+  },
+  "390x844": {
+   "dialog": {
+    "rect": [
+     0,
+     664,
+     390,
+     180
+    ],
+    "text": "Accept the terms of service to continue\n\nI have read and agree with zap.stream's terms and conditions.\n\nNo thanks\nAccept",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px 16px 0px 0px",
+    "border": "1,1,1,1 rgb(32, 29, 38)"
+   },
+   "dialog.title": {
+    "rect": [
+     25,
+     685,
+     340,
+     24
+    ],
+    "text": "Accept the terms of service to continue",
+    "font": "\"Bricolage Grotesque\" 20px/24px 700 -0.3px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "dialog.text": {
+    "rect": [
+     46,
+     725,
+     319,
+     48
+    ],
+    "text": "I have read and agree with zap.stream's terms and conditions.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "dialog.label": {
+    "rect": [
+     25,
+     725,
+     340,
+     48
+    ],
+    "text": "I have read and agree with zap.stream's terms and conditions.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "dialog.input": {
+    "rect": [
+     25,
+     725,
+     13,
+     48
+    ],
+    "color": "rgb(242, 238, 232)"
+   },
+   "status": {
+    "rect": [
+     16,
+     72,
+     216.3,
+     20
+    ],
+    "text": "Offline",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "title": {
+    "rect": [
+     16,
+     96,
+     216.3,
+     30
+    ],
+    "text": "Creator dashboard",
+    "font": "\"Bricolage Grotesque\" 24px/30px 800 -0.36px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "header.button.0": {
+    "rect": [
+     16,
+     143,
+     127.7,
+     26
+    ],
+    "text": "Edit stream info",
+    "font": "\"Instrument Sans\" 14px/14px 600 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "oklch(0.269 0 none)",
+    "radius": "3.35544e+07px"
+   },
+   "header.button.1": {
+    "rect": [
+     151.7,
+     142,
+     104,
+     28
+    ],
+    "text": "Settings",
+    "font": "\"Instrument Sans\" 14px/14px 600 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "oklch(0.269 0 none)",
+    "radius": "3.35544e+07px"
+   },
+   "tos.check": {
+    "rect": [
+     25,
+     725,
+     13,
+     48
+    ],
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.0": {
+    "rect": [
+     16,
+     190,
+     358,
+     454.8
+    ],
+    "text": "Go live\n\nPaste the server URL and stream key into your streaming software, then start streaming. We recommend OBS.\n\nQuality\nGood2160p\n150 sats/hour\nBasicas sent\n0.6 sats/hour\nServer URL\nStream key\nI have my own stream host",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "panel.0.head": {
+    "rect": [
+     17,
+     191,
+     356,
+     42.3
+    ],
+    "text": "Go live",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "panel.0.title": {
+    "rect": [
+     33,
+     203,
+     47.4,
+     17.3
+    ],
+    "text": "Go live",
+    "font": "\"Instrument Sans\" 15px/17.25px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.0.text": {
+    "rect": [
+     33,
+     249.3,
+     324,
+     67.5
+    ],
+    "text": "Paste the server URL and stream key into your streaming software, then start streaming. We recommend OBS.",
+    "font": "\"Instrument Sans\" 15px/22.5px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "panel.0.label.0": {
+    "rect": [
+     33,
+     332.8,
+     46.3,
+     26
+    ],
+    "text": "Quality",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "panel.0.label.1": {
+    "rect": [
+     46,
+     395.8,
+     132,
+     20
+    ],
+    "text": "150 sats/hour",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "panel.0.label.2": {
+    "rect": [
+     212,
+     395.8,
+     132,
+     20
+    ],
+    "text": "0.6 sats/hour",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "panel.0.label.3": {
+    "rect": [
+     33,
+     442.8,
+     324,
+     20
+    ],
+    "text": "Server URL",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "panel.0.label.4": {
+    "rect": [
+     33,
+     518.8,
+     324,
+     20
+    ],
+    "text": "Stream key",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "panel.0.input.0": {
+    "rect": [
+     34,
+     469.8,
+     296,
+     36
+    ],
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.0.input.1": {
+    "rect": [
+     34,
+     545.8,
+     296,
+     36
+    ],
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.0.button": {
+    "rect": [
+     33,
+     603.8,
+     192.9,
+     24
+    ],
+    "text": "I have my own stream host",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "panel.1": {
+    "rect": [
+     16,
+     664.8,
+     358,
+     208
+    ],
+    "text": "Wallet\nzap.stream\n0sats\nAbout 0 hours of Good streaming\nTopup\nRecent activity\nSee all\n\nNo balance changes yet.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "panel.1.head": {
+    "rect": [
+     17,
+     665.8,
+     356,
+     45
+    ],
+    "text": "Wallet\nzap.stream",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "panel.1.title": {
+    "rect": [
+     33,
+     679.1,
+     45.9,
+     17.3
+    ],
+    "text": "Wallet",
+    "font": "\"Instrument Sans\" 15px/17.25px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.1.text": {
+    "rect": [
+     33,
+     835.8,
+     324,
+     20
+    ],
+    "text": "No balance changes yet.",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "panel.1.button.0": {
+    "rect": [
+     291.1,
+     756.8,
+     65.9,
+     26
+    ],
+    "text": "Topup",
+    "font": "\"Instrument Sans\" 14px/14px 600 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "oklch(0.269 0 none)",
+    "radius": "3.35544e+07px"
+   },
+   "panel.1.button.1": {
+    "rect": [
+     315.7,
+     815.8,
+     41.3,
+     20
+    ],
+    "text": "See all",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(255, 176, 0)"
+   },
+   "panel.2": {
+    "rect": [
+     16,
+     892.8,
+     358,
+     124.3
+    ],
+    "text": "Last stream\n\nYour stream stats will show up here after your first stream.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "panel.2.head": {
+    "rect": [
+     17,
+     893.8,
+     356,
+     42.3
+    ],
+    "text": "Last stream",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "panel.2.title": {
+    "rect": [
+     33,
+     905.8,
+     83.2,
+     17.3
+    ],
+    "text": "Last stream",
+    "font": "\"Instrument Sans\" 15px/17.25px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.2.text": {
+    "rect": [
+     33,
+     952,
+     324,
+     48
+    ],
+    "text": "Your stream stats will show up here after your first stream.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   }
+  }
+ }
+}

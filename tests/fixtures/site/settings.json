@@ -1,0 +1,1315 @@
+{
+ "url": "https://zap.stream/settings",
+ "now": 1798386983,
+ "viewer": "70f676ea11f90e5a093b28e4d035dfad15bd202831ff01e9c579cf110ce1ccba",
+ "sizes": {
+  "1280x800": {
+   "title": {
+    "rect": [
+     232,
+     80,
+     712,
+     41.6
+    ],
+    "text": "Settings",
+    "font": "\"Bricolage Grotesque\" 33.28px/41.6px 800 -0.4992px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "tabs": {
+    "rect": [
+     232,
+     141.6,
+     712,
+     36
+    ],
+    "text": "Account\nProfile",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "tab.0": {
+    "rect": [
+     232,
+     141.6,
+     80,
+     36
+    ],
+    "text": "Account",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,2,0 rgb(255, 176, 0)"
+   },
+   "tab.1": {
+    "rect": [
+     316,
+     141.6,
+     67.2,
+     36
+    ],
+    "text": "Profile",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(154, 149, 163)",
+    "border": "0,0,2,0 rgba(0, 0, 0, 0)"
+   },
+   "panel.0": {
+    "rect": [
+     232,
+     197.6,
+     712,
+     217.3
+    ],
+    "text": "Account\nPublic key\nPrivate key\nAnyone with this key can post as you. Keep it in a password manager.\nCopy",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "panel.0.head": {
+    "rect": [
+     233,
+     198.6,
+     710,
+     42.3
+    ],
+    "text": "Account",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "panel.0.title": {
+    "rect": [
+     249,
+     210.6,
+     60,
+     17.3
+    ],
+    "text": "Account",
+    "font": "\"Instrument Sans\" 15px/17.25px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.0.label": {
+    "rect": [
+     249,
+     256.8,
+     678,
+     20
+    ],
+    "text": "Public key",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "panel.0.input": {
+    "rect": [
+     250,
+     283.8,
+     650,
+     36
+    ],
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.0.button": {
+    "rect": [
+     841.3,
+     359.8,
+     85.8,
+     32
+    ],
+    "text": "Copy",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "oklch(0.269 0 none)",
+    "radius": "3.35544e+07px"
+   },
+   "panel.1": {
+    "rect": [
+     232,
+     434.8,
+     712,
+     155
+    ],
+    "text": "Theme\nLIVE\n\nAccent colour for buttons, live badges and highlights.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "panel.1.head": {
+    "rect": [
+     233,
+     435.8,
+     710,
+     53
+    ],
+    "text": "Theme\nLIVE",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "panel.1.title": {
+    "rect": [
+     249,
+     453.2,
+     50.4,
+     17.3
+    ],
+    "text": "Theme",
+    "font": "\"Instrument Sans\" 15px/17.25px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.1.text": {
+    "rect": [
+     249,
+     504.8,
+     678,
+     20
+    ],
+    "text": "Accent colour for buttons, live badges and highlights.",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "panel.1.button.0": {
+    "rect": [
+     249,
+     540.8,
+     32,
+     32
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   },
+   "panel.1.button.1": {
+    "rect": [
+     293,
+     540.8,
+     32,
+     32
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(127, 0, 106)",
+    "radius": "3.35544e+07px"
+   },
+   "panel.1.button.2": {
+    "rect": [
+     337,
+     540.8,
+     32,
+     32
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(226, 6, 191)",
+    "radius": "3.35544e+07px"
+   },
+   "panel.1.button.3": {
+    "rect": [
+     381,
+     540.8,
+     32,
+     32
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(116, 6, 226)",
+    "radius": "3.35544e+07px"
+   },
+   "panel.1.button.4": {
+    "rect": [
+     425,
+     540.8,
+     32,
+     32
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(63, 6, 226)",
+    "radius": "3.35544e+07px"
+   },
+   "panel.1.button.5": {
+    "rect": [
+     469,
+     540.8,
+     32,
+     32
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(57, 57, 57)",
+    "radius": "3.35544e+07px"
+   },
+   "panel.1.button.6": {
+    "rect": [
+     513,
+     540.8,
+     32,
+     32
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(255, 86, 63)",
+    "radius": "3.35544e+07px"
+   },
+   "panel.1.button.7": {
+    "rect": [
+     557,
+     540.8,
+     32,
+     32
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(255, 141, 43)",
+    "radius": "3.35544e+07px"
+   },
+   "panel.2": {
+    "rect": [
+     232,
+     609.8,
+     712,
+     148.3
+    ],
+    "text": "Wallet\n\nConnect a Nostr Wallet Connect wallet to zap without leaving the stream.\n\nConnect",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "panel.2.head": {
+    "rect": [
+     233,
+     610.8,
+     710,
+     42.3
+    ],
+    "text": "Wallet",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "panel.2.title": {
+    "rect": [
+     249,
+     622.8,
+     45.9,
+     17.3
+    ],
+    "text": "Wallet",
+    "font": "\"Instrument Sans\" 15px/17.25px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.2.text": {
+    "rect": [
+     249,
+     669.1,
+     678,
+     20
+    ],
+    "text": "Connect a Nostr Wallet Connect wallet to zap without leaving the stream.",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "panel.2.input": {
+    "rect": [
+     249,
+     701.1,
+     580.5,
+     40
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "panel.2.button": {
+    "rect": [
+     837.5,
+     701.1,
+     89.5,
+     40
+    ],
+    "text": "Connect",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   }
+  },
+  "1920x1080": {
+   "title": {
+    "rect": [
+     232,
+     80,
+     712,
+     42.5
+    ],
+    "text": "Settings",
+    "font": "\"Bricolage Grotesque\" 34px/42.5px 800 -0.51px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "tabs": {
+    "rect": [
+     232,
+     142.5,
+     712,
+     36
+    ],
+    "text": "Account\nProfile",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "tab.0": {
+    "rect": [
+     232,
+     142.5,
+     80,
+     36
+    ],
+    "text": "Account",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,2,0 rgb(255, 176, 0)"
+   },
+   "tab.1": {
+    "rect": [
+     316,
+     142.5,
+     67.2,
+     36
+    ],
+    "text": "Profile",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(154, 149, 163)",
+    "border": "0,0,2,0 rgba(0, 0, 0, 0)"
+   },
+   "panel.0": {
+    "rect": [
+     232,
+     198.5,
+     712,
+     217.3
+    ],
+    "text": "Account\nPublic key\nPrivate key\nAnyone with this key can post as you. Keep it in a password manager.\nCopy",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "panel.0.head": {
+    "rect": [
+     233,
+     199.5,
+     710,
+     42.3
+    ],
+    "text": "Account",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "panel.0.title": {
+    "rect": [
+     249,
+     211.5,
+     60,
+     17.3
+    ],
+    "text": "Account",
+    "font": "\"Instrument Sans\" 15px/17.25px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.0.label": {
+    "rect": [
+     249,
+     257.8,
+     678,
+     20
+    ],
+    "text": "Public key",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "panel.0.input": {
+    "rect": [
+     250,
+     284.8,
+     650,
+     36
+    ],
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.0.button": {
+    "rect": [
+     841.3,
+     360.8,
+     85.8,
+     32
+    ],
+    "text": "Copy",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "oklch(0.269 0 none)",
+    "radius": "3.35544e+07px"
+   },
+   "panel.1": {
+    "rect": [
+     232,
+     435.8,
+     712,
+     155
+    ],
+    "text": "Theme\nLIVE\n\nAccent colour for buttons, live badges and highlights.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "panel.1.head": {
+    "rect": [
+     233,
+     436.8,
+     710,
+     53
+    ],
+    "text": "Theme\nLIVE",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "panel.1.title": {
+    "rect": [
+     249,
+     454.1,
+     50.4,
+     17.3
+    ],
+    "text": "Theme",
+    "font": "\"Instrument Sans\" 15px/17.25px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.1.text": {
+    "rect": [
+     249,
+     505.8,
+     678,
+     20
+    ],
+    "text": "Accent colour for buttons, live badges and highlights.",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "panel.1.button.0": {
+    "rect": [
+     249,
+     541.8,
+     32,
+     32
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   },
+   "panel.1.button.1": {
+    "rect": [
+     293,
+     541.8,
+     32,
+     32
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(127, 0, 106)",
+    "radius": "3.35544e+07px"
+   },
+   "panel.1.button.2": {
+    "rect": [
+     337,
+     541.8,
+     32,
+     32
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(226, 6, 191)",
+    "radius": "3.35544e+07px"
+   },
+   "panel.1.button.3": {
+    "rect": [
+     381,
+     541.8,
+     32,
+     32
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(116, 6, 226)",
+    "radius": "3.35544e+07px"
+   },
+   "panel.1.button.4": {
+    "rect": [
+     425,
+     541.8,
+     32,
+     32
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(63, 6, 226)",
+    "radius": "3.35544e+07px"
+   },
+   "panel.1.button.5": {
+    "rect": [
+     469,
+     541.8,
+     32,
+     32
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(57, 57, 57)",
+    "radius": "3.35544e+07px"
+   },
+   "panel.1.button.6": {
+    "rect": [
+     513,
+     541.8,
+     32,
+     32
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(255, 86, 63)",
+    "radius": "3.35544e+07px"
+   },
+   "panel.1.button.7": {
+    "rect": [
+     557,
+     541.8,
+     32,
+     32
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(255, 141, 43)",
+    "radius": "3.35544e+07px"
+   },
+   "panel.2": {
+    "rect": [
+     232,
+     610.8,
+     712,
+     148.3
+    ],
+    "text": "Wallet\n\nConnect a Nostr Wallet Connect wallet to zap without leaving the stream.\n\nConnect",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "panel.2.head": {
+    "rect": [
+     233,
+     611.8,
+     710,
+     42.3
+    ],
+    "text": "Wallet",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "panel.2.title": {
+    "rect": [
+     249,
+     623.8,
+     45.9,
+     17.3
+    ],
+    "text": "Wallet",
+    "font": "\"Instrument Sans\" 15px/17.25px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.2.text": {
+    "rect": [
+     249,
+     670,
+     678,
+     20
+    ],
+    "text": "Connect a Nostr Wallet Connect wallet to zap without leaving the stream.",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "panel.2.input": {
+    "rect": [
+     249,
+     702,
+     580.5,
+     40
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "panel.2.button": {
+    "rect": [
+     837.5,
+     702,
+     89.5,
+     40
+    ],
+    "text": "Connect",
+    "font": "\"Instrument Sans\" 16px/16px 600 normal",
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   }
+  },
+  "412x900": {
+   "title": {
+    "rect": [
+     16,
+     72,
+     380,
+     30
+    ],
+    "text": "Settings",
+    "font": "\"Bricolage Grotesque\" 24px/30px 800 -0.36px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "tabs": {
+    "rect": [
+     16,
+     122,
+     380,
+     36
+    ],
+    "text": "Account\nProfile",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "tab.0": {
+    "rect": [
+     16,
+     122,
+     80,
+     36
+    ],
+    "text": "Account",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,2,0 rgb(255, 176, 0)"
+   },
+   "tab.1": {
+    "rect": [
+     100,
+     122,
+     67.2,
+     36
+    ],
+    "text": "Profile",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(154, 149, 163)",
+    "border": "0,0,2,0 rgba(0, 0, 0, 0)"
+   },
+   "panel.0": {
+    "rect": [
+     16,
+     178,
+     380,
+     275.3
+    ],
+    "text": "Account\nPublic key\nPrivate key\nAnyone with this key can post as you. Keep it in a password manager.\nCopy",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "panel.0.head": {
+    "rect": [
+     17,
+     179,
+     378,
+     42.3
+    ],
+    "text": "Account",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "panel.0.title": {
+    "rect": [
+     33,
+     191,
+     60,
+     17.3
+    ],
+    "text": "Account",
+    "font": "\"Instrument Sans\" 15px/17.25px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.0.label": {
+    "rect": [
+     33,
+     237.3,
+     346,
+     20
+    ],
+    "text": "Public key",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "panel.0.input": {
+    "rect": [
+     34,
+     264.3,
+     318,
+     36
+    ],
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.0.button": {
+    "rect": [
+     33,
+     410.3,
+     80.8,
+     26
+    ],
+    "text": "Copy",
+    "font": "\"Instrument Sans\" 14px/14px 600 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "oklch(0.269 0 none)",
+    "radius": "3.35544e+07px"
+   },
+   "panel.1": {
+    "rect": [
+     16,
+     473.3,
+     380,
+     199
+    ],
+    "text": "Theme\nLIVE\n\nAccent colour for buttons, live badges and highlights.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "panel.1.head": {
+    "rect": [
+     17,
+     474.3,
+     378,
+     53
+    ],
+    "text": "Theme\nLIVE",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "panel.1.title": {
+    "rect": [
+     33,
+     491.6,
+     50.4,
+     17.3
+    ],
+    "text": "Theme",
+    "font": "\"Instrument Sans\" 15px/17.25px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.1.text": {
+    "rect": [
+     33,
+     543.3,
+     346,
+     20
+    ],
+    "text": "Accent colour for buttons, live badges and highlights.",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "panel.1.button.0": {
+    "rect": [
+     33,
+     579.3,
+     32,
+     32
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   },
+   "panel.1.button.1": {
+    "rect": [
+     77,
+     579.3,
+     32,
+     32
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(127, 0, 106)",
+    "radius": "3.35544e+07px"
+   },
+   "panel.1.button.2": {
+    "rect": [
+     121,
+     579.3,
+     32,
+     32
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(226, 6, 191)",
+    "radius": "3.35544e+07px"
+   },
+   "panel.1.button.3": {
+    "rect": [
+     165,
+     579.3,
+     32,
+     32
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(116, 6, 226)",
+    "radius": "3.35544e+07px"
+   },
+   "panel.1.button.4": {
+    "rect": [
+     209,
+     579.3,
+     32,
+     32
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(63, 6, 226)",
+    "radius": "3.35544e+07px"
+   },
+   "panel.1.button.5": {
+    "rect": [
+     253,
+     579.3,
+     32,
+     32
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(57, 57, 57)",
+    "radius": "3.35544e+07px"
+   },
+   "panel.1.button.6": {
+    "rect": [
+     297,
+     579.3,
+     32,
+     32
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(255, 86, 63)",
+    "radius": "3.35544e+07px"
+   },
+   "panel.1.button.7": {
+    "rect": [
+     341,
+     579.3,
+     32,
+     32
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(255, 141, 43)",
+    "radius": "3.35544e+07px"
+   },
+   "panel.2": {
+    "rect": [
+     16,
+     692.3,
+     380,
+     168.3
+    ],
+    "text": "Wallet\n\nConnect a Nostr Wallet Connect wallet to zap without leaving the stream.\n\nConnect",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "panel.2.head": {
+    "rect": [
+     17,
+     693.3,
+     378,
+     42.3
+    ],
+    "text": "Wallet",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "panel.2.title": {
+    "rect": [
+     33,
+     705.3,
+     45.9,
+     17.3
+    ],
+    "text": "Wallet",
+    "font": "\"Instrument Sans\" 15px/17.25px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.2.text": {
+    "rect": [
+     33,
+     751.5,
+     346,
+     40
+    ],
+    "text": "Connect a Nostr Wallet Connect wallet to zap without leaving the stream.",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "panel.2.input": {
+    "rect": [
+     33,
+     803.5,
+     256.6,
+     40
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "panel.2.button": {
+    "rect": [
+     297.6,
+     803.5,
+     81.4,
+     40
+    ],
+    "text": "Connect",
+    "font": "\"Instrument Sans\" 14px/14px 600 normal",
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   }
+  },
+  "390x844": {
+   "title": {
+    "rect": [
+     16,
+     72,
+     358,
+     30
+    ],
+    "text": "Settings",
+    "font": "\"Bricolage Grotesque\" 24px/30px 800 -0.36px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "tabs": {
+    "rect": [
+     16,
+     122,
+     358,
+     36
+    ],
+    "text": "Account\nProfile",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "tab.0": {
+    "rect": [
+     16,
+     122,
+     80,
+     36
+    ],
+    "text": "Account",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,2,0 rgb(255, 176, 0)"
+   },
+   "tab.1": {
+    "rect": [
+     100,
+     122,
+     67.2,
+     36
+    ],
+    "text": "Profile",
+    "font": "\"Instrument Sans\" 14px/20px 600 normal",
+    "color": "rgb(154, 149, 163)",
+    "border": "0,0,2,0 rgba(0, 0, 0, 0)"
+   },
+   "panel.0": {
+    "rect": [
+     16,
+     178,
+     358,
+     275.3
+    ],
+    "text": "Account\nPublic key\nPrivate key\nAnyone with this key can post as you. Keep it in a password manager.\nCopy",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "panel.0.head": {
+    "rect": [
+     17,
+     179,
+     356,
+     42.3
+    ],
+    "text": "Account",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "panel.0.title": {
+    "rect": [
+     33,
+     191,
+     60,
+     17.3
+    ],
+    "text": "Account",
+    "font": "\"Instrument Sans\" 15px/17.25px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.0.label": {
+    "rect": [
+     33,
+     237.3,
+     324,
+     20
+    ],
+    "text": "Public key",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(154, 149, 163)"
+   },
+   "panel.0.input": {
+    "rect": [
+     34,
+     264.3,
+     296,
+     36
+    ],
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.0.button": {
+    "rect": [
+     33,
+     410.3,
+     80.8,
+     26
+    ],
+    "text": "Copy",
+    "font": "\"Instrument Sans\" 14px/14px 600 normal",
+    "color": "rgb(255, 255, 255)",
+    "bg": "oklch(0.269 0 none)",
+    "radius": "3.35544e+07px"
+   },
+   "panel.1": {
+    "rect": [
+     16,
+     473.3,
+     358,
+     219
+    ],
+    "text": "Theme\nLIVE\n\nAccent colour for buttons, live badges and highlights.",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "panel.1.head": {
+    "rect": [
+     17,
+     474.3,
+     356,
+     53
+    ],
+    "text": "Theme\nLIVE",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "panel.1.title": {
+    "rect": [
+     33,
+     491.6,
+     50.4,
+     17.3
+    ],
+    "text": "Theme",
+    "font": "\"Instrument Sans\" 15px/17.25px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.1.text": {
+    "rect": [
+     33,
+     543.3,
+     324,
+     40
+    ],
+    "text": "Accent colour for buttons, live badges and highlights.",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "panel.1.button.0": {
+    "rect": [
+     33,
+     599.3,
+     32,
+     32
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   },
+   "panel.1.button.1": {
+    "rect": [
+     77,
+     599.3,
+     32,
+     32
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(127, 0, 106)",
+    "radius": "3.35544e+07px"
+   },
+   "panel.1.button.2": {
+    "rect": [
+     121,
+     599.3,
+     32,
+     32
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(226, 6, 191)",
+    "radius": "3.35544e+07px"
+   },
+   "panel.1.button.3": {
+    "rect": [
+     165,
+     599.3,
+     32,
+     32
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(116, 6, 226)",
+    "radius": "3.35544e+07px"
+   },
+   "panel.1.button.4": {
+    "rect": [
+     209,
+     599.3,
+     32,
+     32
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(63, 6, 226)",
+    "radius": "3.35544e+07px"
+   },
+   "panel.1.button.5": {
+    "rect": [
+     253,
+     599.3,
+     32,
+     32
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(57, 57, 57)",
+    "radius": "3.35544e+07px"
+   },
+   "panel.1.button.6": {
+    "rect": [
+     297,
+     599.3,
+     32,
+     32
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(255, 86, 63)",
+    "radius": "3.35544e+07px"
+   },
+   "panel.1.button.7": {
+    "rect": [
+     33,
+     643.3,
+     32,
+     32
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(255, 141, 43)",
+    "radius": "3.35544e+07px"
+   },
+   "panel.2": {
+    "rect": [
+     16,
+     712.3,
+     358,
+     168.3
+    ],
+    "text": "Wallet\n\nConnect a Nostr Wallet Connect wallet to zap without leaving the stream.\n\nConnect",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "16px",
+    "border": "1,1,1,1 rgb(44, 41, 51)"
+   },
+   "panel.2.head": {
+    "rect": [
+     17,
+     713.3,
+     356,
+     42.3
+    ],
+    "text": "Wallet",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "border": "0,0,1,0 rgb(44, 41, 51)"
+   },
+   "panel.2.title": {
+    "rect": [
+     33,
+     725.3,
+     45.9,
+     17.3
+    ],
+    "text": "Wallet",
+    "font": "\"Instrument Sans\" 15px/17.25px 600 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "panel.2.text": {
+    "rect": [
+     33,
+     771.5,
+     324,
+     40
+    ],
+    "text": "Connect a Nostr Wallet Connect wallet to zap without leaving the stream.",
+    "font": "\"Instrument Sans\" 14px/20px 400 normal",
+    "color": "rgb(201, 196, 204)"
+   },
+   "panel.2.input": {
+    "rect": [
+     33,
+     823.5,
+     234.6,
+     40
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(32, 29, 38)",
+    "radius": "12px"
+   },
+   "panel.2.button": {
+    "rect": [
+     275.6,
+     823.5,
+     81.4,
+     40
+    ],
+    "text": "Connect",
+    "font": "\"Instrument Sans\" 14px/14px 600 normal",
+    "color": "rgb(26, 17, 0)",
+    "bg": "rgb(255, 176, 0)",
+    "radius": "3.35544e+07px"
+   }
+  }
+ }
+}

@@ -5,5 +5,8 @@
   "dependencies": {
     "playwright-core": "^1.58.0",
     "subset-font": "^2.4.0"
+  },
+  "devDependencies": {
+    "nostr-tools": "^2.27.0"
   }
 }

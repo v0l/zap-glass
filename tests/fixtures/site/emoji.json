@@ -1,0 +1,91 @@
+{
+ "url": "https://zap.stream/naddr1qqxhgam9de68jmmwv5knydphqgsd7shq86yu8v4qt2y4klqvu3hqc88pq5vfymwdnh9gugp7f9xjf8qrqsqqqan8m3cqcq",
+ "now": 1798386831,
+ "viewer": "84c22af4245c487f42c71a3755497a99e6c3abb292587d7f19aca135ece3b949",
+ "sizes": {
+  "1280x800": {
+   "picker": {
+    "rect": [
+     873,
+     408,
+     280,
+     300
+    ],
+    "color": "rgb(242, 238, 232)",
+    "radius": "10px"
+   },
+   "picker.box": {
+    "rect": [
+     873,
+     408,
+     280,
+     300
+    ],
+    "color": "rgb(242, 238, 232)"
+   }
+  },
+  "1920x1080": {
+   "picker": {
+    "rect": [
+     1473,
+     688,
+     280,
+     300
+    ],
+    "color": "rgb(242, 238, 232)",
+    "radius": "10px"
+   },
+   "picker.box": {
+    "rect": [
+     1473,
+     688,
+     280,
+     300
+    ],
+    "color": "rgb(242, 238, 232)"
+   }
+  },
+  "412x900": {
+   "picker": {
+    "rect": [
+     12,
+     533,
+     280,
+     300
+    ],
+    "color": "rgb(242, 238, 232)",
+    "radius": "10px"
+   },
+   "picker.box": {
+    "rect": [
+     12,
+     533,
+     280,
+     300
+    ],
+    "color": "rgb(242, 238, 232)"
+   }
+  },
+  "390x844": {
+   "picker": {
+    "rect": [
+     12,
+     477,
+     280,
+     300
+    ],
+    "color": "rgb(242, 238, 232)",
+    "radius": "10px"
+   },
+   "picker.box": {
+    "rect": [
+     12,
+     477,
+     280,
+     300
+    ],
+    "color": "rgb(242, 238, 232)"
+   }
+  }
+ }
+}
