@@ -1,18 +1,16 @@
 use std::collections::BTreeMap;
-use std::sync::Arc;
 
 use glass_bench::Theme;
 use glass_bench::core::SizeClass;
-use glass_bench::core::text_focus::KeyboardHint;
 use glass_bench::widgets::{Align, Id, Metrics, Query, Responses, Space, Tree};
 
 use crate::account_screen::AccountScreen;
 use crate::browse::{Social, compact_sats};
+use crate::home;
 use crate::model::{
     CATEGORIES, FEED_WINDOW_SECS, Sorted, Status, Stream, category, category_live_count,
     coordinate, pick_featured, sort_streams,
 };
-use crate::site::{El, HEADER_DP, Paint, Site, has_side};
 use glass_bench::ui::BadgeMark as Mark;
 
 pub const PAGE_NAMES: [&str; 10] = [
@@ -158,7 +156,7 @@ pub struct View {
     pub size_dp: (f32, f32),
     pub social: Social,
     pub theme: Theme,
-    pub site: Arc<Site>,
+    pub previewing: bool,
     pub avatar: Option<String>,
     pub signed_in: bool,
 }
@@ -177,7 +175,7 @@ impl View {
             size_dp: (0.0, 0.0),
             social: Social::default(),
             theme: Theme::cinema(),
-            site: Arc::default(),
+            previewing: false,
             avatar: None,
             signed_in: false,
         }
@@ -348,17 +346,14 @@ pub fn drawer_panel() -> Id {
 pub fn drawer_close() -> Id {
     Id::new("drawer-close")
 }
+pub fn notice(relay: &str) -> Id {
+    Id::new("notice").child(relay)
+}
 pub fn root() -> Id {
     Id::new("shell-root")
 }
-pub fn home_body() -> Id {
-    Id::new("home-body")
-}
 pub fn tabs_scroll() -> Id {
     Id::new("tabs-scroll")
-}
-pub fn tabs_body() -> Id {
-    Id::new("tabs-body")
 }
 pub fn nav_entry(i: usize) -> Id {
     Id::new("nav-entry").index(i as u32)
@@ -413,9 +408,6 @@ pub fn cat_thumb(i: usize) -> Id {
 }
 pub fn featured() -> Id {
     Id::new("featured")
-}
-pub fn featured_thumb() -> Id {
-    Id::new("featured-thumb")
 }
 
 pub struct Pane<'a> {
@@ -526,27 +518,24 @@ impl Shell {
         pane.thumbs.clear();
         view.page = self.page.clone();
         let view = &*view;
-        let (width, height) = view.size_dp;
-        if has_side(width) {
+        let desk = home::has_side(view.size_dp.0);
+        if desk {
             self.flyout = false;
         }
-        let main_x = view.site.main_x;
-        t.stack()
+        t.col()
             .id(root())
             .align_self(Align::Stretch, Align::Stretch)
             .align(Align::Stretch);
-        t.col()
-            .at(main_x, HEADER_DP)
-            .w((width - main_x).max(0.0))
-            .h((height - HEADER_DP).max(0.0))
-            .align(Align::Stretch);
+        home::header(t, view);
+        t.row().expand().align(Align::Stretch);
+        if desk {
+            home::side(t, view, pane.thumbs);
+        }
         self.main(t, input, class, view, pane);
         t.end();
-        self.chrome(t, view, &view.site.side, pane.thumbs);
-        self.chrome(t, view, &view.site.header, pane.thumbs);
         t.end();
         if self.flyout {
-            self.drawer(t, view, pane.thumbs);
+            home::drawer(t, view, pane.thumbs);
         }
         if let (Page::Stream(_), Some(chat)) = (&view.page, pane.chat) {
             chat.sheet(t, class);
@@ -578,7 +567,7 @@ impl Shell {
                 class,
                 size_dp: view.size_dp,
                 keyboard_dp: view.keyboard_dp,
-                rail_dp: view.site.main_x,
+                rail_dp: home::side_width(view),
                 avatar_dp: view.theme.avatar_metrics().size,
             };
             let stream = view.streams.iter().find(|s| &s.id == id);
@@ -627,7 +616,7 @@ impl Shell {
             return;
         }
         if matches!(view.page, Page::Home | Page::Streams) {
-            self.home_body(t, q, view, thumbs);
+            home::page(t, q, view, thumbs);
             t.end();
             return;
         }
@@ -919,110 +908,6 @@ impl Shell {
         }
         t.end();
         start + items.len()
-    }
-
-    fn chrome(&self, t: &mut Tree, view: &View, els: &[El], thumbs: &mut Vec<Thumb>) {
-        for el in els {
-            if el.name == "header.search.input" {
-                let md = Metrics::of(&view.theme).md;
-                t.field(search_field(), "Search")
-                    .keyboard(KeyboardHint::Search)
-                    .surface_none()
-                    .text_size(16.0)
-                    .at(el.rect.x - md, el.rect.y - 9.0)
-                    .w(el.rect.w + md + 8.0)
-                    .h(el.rect.h + 18.0);
-                continue;
-            }
-            let here = el.id == Some(nav_entry(view.page.nav_index()));
-            place(t, el, (0.0, 0.0), here, thumbs);
-        }
-    }
-
-    fn home_body(&self, t: &mut Tree, q: &Query, view: &View, thumbs: &mut Vec<Thumb>) {
-        let site = &view.site;
-        let origin = (site.main_x, HEADER_DP);
-        let width = (view.size_dp.0 - site.main_x).max(0.0);
-        let height = view.size_dp.1;
-        let offset = q.offset(list());
-        let near = |el: &El| {
-            let y = el.rect.y - HEADER_DP - offset;
-            y < height * 1.5 && y + el.rect.h > -height * 0.5
-        };
-        t.scroll(list()).expand();
-        t.stack()
-            .id(home_body())
-            .w(width)
-            .h(site.home_height)
-            .align_self(Align::Start, Align::Start);
-        for clickable in [false, true] {
-            for el in &site.home {
-                if el.click == clickable && near(el) {
-                    place(t, el, origin, false, thumbs);
-                }
-            }
-        }
-        let strip = site.tabs_rect;
-        t.scroll_x(tabs_scroll())
-            .at(strip.x - origin.0, strip.y - origin.1)
-            .w(strip.w)
-            .h(strip.h);
-        t.stack()
-            .id(tabs_body())
-            .w(site.tabs_width.max(strip.w))
-            .h(strip.h);
-        for el in &site.tabs {
-            place(t, el, (strip.x, strip.y), false, thumbs);
-        }
-        t.end();
-        t.end();
-        t.end();
-        t.end();
-    }
-
-    fn drawer(&self, t: &mut Tree, view: &View, thumbs: &mut Vec<Thumb>) {
-        t.dialog(nav_dialog()).dismissable().scrim(0.0);
-        if let Some(panel) = view.site.drawer.first() {
-            t.stack()
-                .id(drawer_panel())
-                .at(0.0, 0.0)
-                .w(panel.rect.w)
-                .h(panel.rect.h);
-            for el in &view.site.drawer {
-                place(t, el, (0.0, 0.0), false, thumbs);
-            }
-            t.end();
-        }
-        t.end();
-    }
-}
-
-fn place(t: &mut Tree, el: &El, origin: (f32, f32), focus_first: bool, thumbs: &mut Vec<Thumb>) {
-    if let Paint::Image { url: Some(url), .. } = &el.paint {
-        thumbs.push(
-            Thumb::new(el.node_id(), ThumbSource::Stream(Some(url.clone())), None)
-                .layer(ThumbLayer::Site),
-        );
-    }
-    let Some(id) = el.id else {
-        return;
-    };
-    if let Some(stream) = &el.open {
-        thumbs.push(
-            Thumb::new(id, ThumbSource::Stream(None), Some((id, stream.clone())))
-                .layer(ThumbLayer::Site),
-        );
-    }
-    let mut node = t
-        .custom(id, 0.0, 0.0)
-        .at(el.rect.x - origin.0, el.rect.y - origin.1)
-        .w(el.rect.w)
-        .h(el.rect.h);
-    if el.click {
-        node = node.focusable();
-        if focus_first {
-            node.default_focus();
-        }
     }
 }
 

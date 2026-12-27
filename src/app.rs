@@ -10,11 +10,12 @@ use glass_bench::core::text_field::TextState;
 use glass_bench::core::text_focus::{KeyboardHint, KeyboardRequest};
 use glass_bench::render::image_out::write_png;
 use glass_bench::widgets::{
-    BackKind, DrawOp, FrameInfo, Id, Kind, Look, Measurer, Query, Responses, Tree, Ui, replay_ops,
+    BackKind, FrameInfo, Id, Kind, Look, Measurer, Query, Responses, Tree, Ui, replay_ops_with,
 };
 use glass_bench::{Color, Gpu, Painter, Rect, Renderer, Scale};
 
 use crate::account_screen::{AccountScreen, qr_node};
+use crate::artwork::{Artwork, Paints, load_fonts};
 use crate::chat::{ChatLog, Scope};
 use crate::chat_net::ChatFeed;
 use crate::chat_screen::{self, ChatIntent, ChatScreen};
@@ -27,8 +28,6 @@ use crate::player_state::Event as PlayEvent;
 use crate::preview::{self, Preview};
 use crate::screen::{Page, Pane, Shell, Thumb, ThumbLayer, ThumbSource, View, list};
 use crate::session::{ChatContext, Controller};
-use crate::site::{self, SIDE_DP, has_side};
-use crate::site_paint::{Canvas, Icons};
 use crate::stream_page::{self, Watch};
 use glass_bench::ui::qr::{QrModules, paint_qr, qr_size};
 
@@ -59,8 +58,7 @@ pub struct App {
     pub ui: Ui,
     pub nav: NavStack<Page>,
     leave: bool,
-    keyed: bool,
-    icons: Icons,
+    artwork: Artwork,
     preview: Preview,
     pub shell: Shell,
     pub view: View,
@@ -118,8 +116,7 @@ impl App {
             ui: Ui::new(look, scale),
             nav: history::start(&page),
             leave: false,
-            keyed: false,
-            icons: Icons::default(),
+            artwork: Artwork::default(),
             preview: Preview::default(),
             shell: Shell::new(page),
             view,
@@ -360,7 +357,7 @@ impl App {
 
     pub fn drive(&mut self, events: &[Event], dt: f32, r: &mut Renderer) -> FrameInfo {
         self.adopt_gpu(r);
-        site::load_fonts(&mut r.text);
+        load_fonts(&mut r.text);
         self.ensure_player(&r.gpu);
         if self.images.is_none()
             && let Some((dir, wait)) = &self.image_cache
@@ -388,12 +385,16 @@ impl App {
         if !self.preview.has_picture() || !matches!(self.view.page, Page::Home | Page::Streams) {
             return None;
         }
-        let hero = self.view.site.home.iter().find(|e| e.name == "hero")?.rect;
-        let k = self.ui.scale.factor;
-        let safe = self.ui.safe;
-        let x = ((hero.x + safe[0]) * k).round();
-        let y = ((hero.y + safe[1] - self.ui.offset(list())) * k).round();
-        let card = Rect::new(x, y, (hero.w * k).round(), (hero.h * k).round());
+        let hero = self.node_px(crate::screen::featured());
+        if hero.w <= 0.0 {
+            return None;
+        }
+        let card = Rect::new(
+            hero.x.round(),
+            hero.y.round(),
+            hero.w.round(),
+            hero.h.round(),
+        );
         let seen = card.intersect(&self.clip_px(list()).intersect(&self.node_px(list()))?)?;
         Some((card, seen))
     }
@@ -414,7 +415,7 @@ impl App {
             images.rebind(r);
         }
         self.canned_tex = None;
-        self.icons = Icons::default();
+        self.artwork = Artwork::default();
         self.preview.rebind();
         self.player_failed = false;
         if let Some(p) = self.player.as_mut()
@@ -454,7 +455,7 @@ impl App {
     pub fn tile_width_dp(&self) -> f32 {
         let class = self.class();
         let w = self.ui.scale.width_dp;
-        let rail = if has_side(w) { SIDE_DP } else { 0.0 };
+        let rail = crate::home::side_width(&self.view);
         let content = (w - rail).min(crate::screen::CONTENT_MAX_DP);
         let pad = 2.0 * 16.0;
         let gap = 12.0;
@@ -462,32 +463,16 @@ impl App {
         ((content - pad - gap * (cols - 1.0)) / cols).max(60.0)
     }
 
-    pub fn site_inputs(&self) -> site::Inputs {
-        let picture = Some(self.account.profile.picture.clone()).filter(|p| !p.is_empty());
-        site::Inputs {
-            size: self.view.size_dp,
-            signed_in: self.view.signed_in,
-            avatar: picture,
-        }
-    }
-
     pub fn frame(&mut self, events: &[Event], dt: f32, meas: &mut dyn Measurer) -> FrameInfo {
-        for e in events {
-            match e {
-                Event::Key { .. } => self.keyed = true,
-                Event::PointerButton { .. } | Event::Touch { .. } => self.keyed = false,
-                _ => {}
-            }
-        }
         let events = self.take_suggestion_keys(events);
         let events = &self.take_in_page_back(events);
         let class = self.class();
-        self.view.tile_w = self.tile_width_dp();
         let safe = self.ui.safe;
         self.view.size_dp = (
             (self.ui.scale.width_dp - safe[0] - safe[2]).max(0.0),
             (self.ui.scale.height_dp - safe[1] - safe[3]).max(0.0),
         );
+        self.view.tile_w = self.tile_width_dp();
         self.view.keyboard_dp = self.ui.keyboard_raised().then_some(self.ui.safe[3]);
         self.drive_loader();
         self.follow_stream();
@@ -506,8 +491,9 @@ impl App {
         }
         self.view.signed_in = self.view.social.signed_in || self.account.session.is_some();
         self.view.page = self.shell.page.clone();
-        let inputs = self.site_inputs();
-        self.view.site = Arc::new(site::layout(&self.view, &inputs, meas));
+        let picture = &self.account.profile.picture;
+        self.view.avatar = Some(picture.clone()).filter(|p| !p.is_empty());
+        self.view.previewing = self.preview.has_picture();
         let shell = &mut self.shell;
         let view = &mut self.view;
         let thumbs = &mut self.thumbs;
@@ -976,117 +962,35 @@ impl App {
             None => p.fill(full, 0.0, ink),
         }
         p.snapshot_backdrop();
-        self.paint_chrome(&mut p, r.as_deref_mut());
         p.push_clip(self.clip_px(stream_page::video_area()));
         self.paint_video_backdrop(&mut p);
         p.pop_clip();
         self.ui.paint_ops();
-        let split = self.scrim_op().unwrap_or(self.ui.ops.len());
-        let factor = self.ui.scale.factor;
-        replay_ops(&self.ui.ops[..split], &self.ui.ops_text, &mut p, factor);
+        let split = self.ui.dialog_op.unwrap_or(self.ui.ops.len());
+        self.replay(&mut p, r.as_deref_mut(), 0..split);
         self.paint_thumbs(&mut p, r.as_deref_mut(), false);
-        self.paint_home(&mut p, r.as_deref_mut());
         self.paint_chat_images(&mut p, r.as_deref_mut(), false);
         p.push_clip(self.clip_px(stream_page::video_area()));
         self.paint_video(&mut p, r.as_deref_mut());
         p.pop_clip();
         self.paint_qr(&mut p, false);
-        replay_ops(&self.ui.ops[split..], &self.ui.ops_text, &mut p, factor);
+        self.replay(&mut p, r.as_deref_mut(), split..self.ui.ops.len());
         self.paint_thumbs(&mut p, r.as_deref_mut(), true);
-        self.paint_chat_images(&mut p, r.as_deref_mut(), true);
-        let r_drawer = r;
+        self.paint_chat_images(&mut p, r, true);
         self.paint_qr(&mut p, true);
-        self.paint_drawer(&mut p, r_drawer);
         p
     }
 
-    fn nav_state(&self) -> site::State {
-        site::State {
-            here: Some(self.view.page.nav_index()),
-            hovered: self.ui.hovered(),
-            focused: self.ui.focus().filter(|_| self.keyed),
-            typing: self.ui.focus() == Some(crate::screen::search_field()),
-        }
-    }
-
-    fn paint_els(
-        &mut self,
-        p: &mut Painter,
-        r: Option<&mut Renderer>,
-        els: &[site::El],
-        offset: (f32, f32),
-        clip: Rect,
-    ) {
-        let lit = site::styled(els, self.nav_state());
-        Canvas {
-            icons: &mut self.icons,
+    fn replay(&mut self, p: &mut Painter, r: Option<&mut Renderer>, run: std::ops::Range<usize>) {
+        let scale = self.ui.scale.factor;
+        let mut paints = Paints {
+            artwork: &mut self.artwork,
             images: self.images.as_mut(),
             renderer: r,
-            k: self.ui.scale.factor,
-        }
-        .paint(p, &lit, offset, clip);
-    }
-
-    fn window_dp(&self) -> Rect {
-        Rect::new(0.0, 0.0, self.ui.scale.width_dp, self.ui.scale.height_dp)
-    }
-
-    fn safe_origin(&self) -> (f32, f32) {
-        (-self.ui.safe[0], -self.ui.safe[1])
-    }
-
-    fn paint_chrome(&mut self, p: &mut Painter, mut r: Option<&mut Renderer>) {
-        let site = self.view.site.clone();
-        let window = self.window_dp();
-        let origin = self.safe_origin();
-        self.paint_els(p, r.as_deref_mut(), &site.side, origin, window);
-        self.paint_els(p, r, &site.header, origin, window);
-    }
-
-    fn paint_home(&mut self, p: &mut Painter, mut r: Option<&mut Renderer>) {
-        if !matches!(self.view.page, Page::Home | Page::Streams) {
-            return;
-        }
-        let site = self.view.site.clone();
-        let view = self.node_rect(list());
-        let scroll = self.ui.offset(list());
-        let (left, top) = self.safe_origin();
-        let mut home = site.home.clone();
-        if let Some((card, _)) = self.hero_px() {
-            for el in home.iter_mut().filter(|e| e.name == "hero") {
-                el.paint = site::Paint::None;
-            }
-            p.push_clip(self.node_px(list()));
-            preview::round_corners(p, card, preview::RADIUS_DP * self.ui.scale.factor);
-            p.pop_clip();
-        }
-        self.paint_els(p, r.as_deref_mut(), &home, (left, scroll + top), view);
-        let strip = self.node_rect(crate::screen::tabs_scroll());
-        let across = self.ui.offset(crate::screen::tabs_scroll());
-        let clip = view
-            .intersect(&strip)
-            .unwrap_or(Rect::new(0.0, 0.0, 0.0, 0.0));
-        self.paint_els(p, r, &site.tabs, (across + left, scroll + top), clip);
-    }
-
-    fn paint_drawer(&mut self, p: &mut Painter, r: Option<&mut Renderer>) {
-        if !self.shell.flyout {
-            return;
-        }
-        let site = self.view.site.clone();
-        let window = self.window_dp();
-        let origin = self.safe_origin();
-        self.paint_els(p, r, &site.drawer, origin, window);
-    }
-
-    fn scrim_op(&self) -> Option<usize> {
-        let dialog = &self.ui.tree.nodes[self.dialog_node()? as usize];
-        let scrim = DrawOp::Rect {
-            rect: Rect::new(0.0, 0.0, self.ui.scale.width_dp, self.ui.scale.height_dp),
-            radius: 0.0,
-            color: self.ui.look.theme.ink.alpha(0.55 * dialog.value),
+            scale,
+            page: self.ui.look.theme.ink,
         };
-        self.ui.ops.iter().position(|op| *op == scrim)
+        replay_ops_with(&self.ui.ops[run], &self.ui.ops_text, p, scale, &mut paints);
     }
 
     fn dialog_node(&self) -> Option<u32> {
@@ -1567,7 +1471,7 @@ pub fn play_live(r: &mut Renderer, app: &mut App, w: u32, h: u32, secs: f64) -> 
 
 pub fn write_still(gpu: Arc<Gpu>, req: StillRequest) -> Result<()> {
     let mut r = Renderer::new(gpu)?;
-    site::load_fonts(&mut r.text);
+    load_fonts(&mut r.text);
     let scale = scale_for(req.width as f32, req.height as f32, req.factor);
     let mut app = App::with_view(look_named(req.theme), scale, req.page, req.streams, req.now);
     app.set_social(req.social);

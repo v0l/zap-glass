@@ -3,6 +3,7 @@ pub mod account_screen;
 #[cfg(target_os = "android")]
 pub mod android;
 pub mod app;
+pub mod artwork;
 pub mod auth;
 pub mod badge;
 pub mod browse;
@@ -17,6 +18,7 @@ pub mod config;
 pub mod fetch;
 pub mod gpu;
 pub mod history;
+pub mod home;
 pub mod images;
 pub mod live_api;
 pub mod live_cli;
@@ -31,11 +33,10 @@ pub mod paths;
 pub mod play;
 pub mod player_state;
 pub mod preview;
+pub mod rects;
 pub mod screen;
 pub mod session;
 pub mod signer;
-pub mod site;
-pub mod site_paint;
 pub mod stream_page;
 pub mod theme;
 pub mod tls;
@@ -153,7 +154,7 @@ fn dispatch(cli: Cli) -> Result<()> {
         } => {
             let events = cli::read_fixtures(&fixture)?;
             let now = now.unwrap_or_else(|| events.iter().map(|e| e.created_at).max().unwrap_or(0));
-            let boxes = site::rects_from(&events, now, (width as f32, height as f32));
+            let boxes = rects::rects_from(&events, now, (width as f32, height as f32));
             println!("{}", serde_json::to_string_pretty(&boxes)?);
             Ok(())
         }

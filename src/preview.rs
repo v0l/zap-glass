@@ -6,9 +6,6 @@ use glass_bench::{Color, Painter, Rect, Renderer};
 use crate::lumina::LuminaPlayer;
 use crate::play::host_of;
 use crate::player_state::{Effect, Event};
-use crate::site::LAYER_0;
-
-pub const RADIUS_DP: f32 = 16.0;
 
 #[derive(Default)]
 pub struct Preview {
@@ -94,7 +91,7 @@ impl Preview {
     }
 }
 
-pub fn round_corners(p: &mut Painter, card_px: Rect, radius_px: f32) {
+pub fn round_corners(p: &mut Painter, card_px: Rect, radius_px: f32, page: Color) {
     let outer = Rect::new(
         card_px.x - radius_px,
         card_px.y - radius_px,
@@ -102,6 +99,6 @@ pub fn round_corners(p: &mut Painter, card_px: Rect, radius_px: f32) {
         card_px.h + radius_px * 2.0,
     );
     p.push_clip(card_px);
-    p.ring(outer, radius_px * 2.0, radius_px, Color::hex(LAYER_0));
+    p.ring(outer, radius_px * 2.0, radius_px, page);
     p.pop_clip();
 }

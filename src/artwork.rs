@@ -1,0 +1,177 @@
+use std::collections::HashMap;
+
+use glass_bench::render::TextEngine;
+use glass_bench::widgets::Media;
+use glass_bench::{Color, Painter, Rect, Renderer, TextureId};
+use glass_bench_svg::{SvgColor, SvgSet};
+
+use crate::images::ImageStore;
+
+const ICON_BUDGET_BYTES: usize = 4 << 20;
+pub const PREVIEW: &str = "preview:";
+pub const COVER: &str = "cover:";
+pub const BODY: &str = "Instrument Sans";
+pub const DISPLAY: &str = "Bricolage Grotesque";
+
+macro_rules! asset {
+    ($dir:literal, $name:literal, $ext:literal) => {
+        include_bytes!(concat!("../assets/", $dir, "/", $name, ".", $ext)) as &[u8]
+    };
+}
+
+const BODY_FACES: [&[u8]; 4] = [
+    asset!("fonts", "InstrumentSans-400", "ttf"),
+    asset!("fonts", "InstrumentSans-500", "ttf"),
+    asset!("fonts", "InstrumentSans-600", "ttf"),
+    asset!("fonts", "InstrumentSans-700", "ttf"),
+];
+
+const DISPLAY_FACES: [(f32, &[u8]); 8] = [
+    (16.0, asset!("fonts", "Bricolage-16-500", "ttf")),
+    (19.0, asset!("fonts", "Bricolage-19-700", "ttf")),
+    (20.0, asset!("fonts", "Bricolage-20-800", "ttf")),
+    (22.0, asset!("fonts", "Bricolage-22-700", "ttf")),
+    (26.0, asset!("fonts", "Bricolage-26-800", "ttf")),
+    (34.0, asset!("fonts", "Bricolage-34-800", "ttf")),
+    (46.0, asset!("fonts", "Bricolage-46-800", "ttf")),
+    (52.0, asset!("fonts", "Bricolage-52-800", "ttf")),
+];
+
+const ICONS: [(&str, SvgColor, &[u8]); 11] = [
+    ("logo", SvgColor::Mono, asset!("icons", "logo", "svg")),
+    ("flag-us", SvgColor::Own, asset!("icons", "flag-us", "svg")),
+    ("signal", SvgColor::Mono, asset!("icons", "signal", "svg")),
+    (
+        "play-circle",
+        SvgColor::Mono,
+        asset!("icons", "play-circle", "svg"),
+    ),
+    ("film", SvgColor::Mono, asset!("icons", "film", "svg")),
+    ("grid", SvgColor::Mono, asset!("icons", "grid", "svg")),
+    ("search", SvgColor::Mono, asset!("icons", "search", "svg")),
+    (
+        "hamburger",
+        SvgColor::Mono,
+        asset!("icons", "hamburger", "svg"),
+    ),
+    ("x", SvgColor::Mono, asset!("icons", "x", "svg")),
+    (
+        "zap-filled",
+        SvgColor::Mono,
+        asset!("icons", "zap-filled", "svg"),
+    ),
+    (
+        "clapperboard",
+        SvgColor::Mono,
+        asset!("icons", "clapperboard", "svg"),
+    ),
+];
+
+const COVERS: [(&str, &[u8]); 5] = [
+    ("irl", asset!("covers", "irl", "jpg")),
+    ("gaming", asset!("covers", "gaming", "jpg")),
+    ("music", asset!("covers", "music", "jpg")),
+    ("talk", asset!("covers", "talk", "jpg")),
+    ("art", asset!("covers", "art", "jpg")),
+];
+
+pub fn has_cover(category: &str) -> bool {
+    COVERS.iter().any(|c| c.0 == category)
+}
+
+pub fn load_fonts(text: &mut TextEngine) {
+    if text.has_family(BODY) {
+        return;
+    }
+    for face in BODY_FACES {
+        text.add_family(BODY, face.to_vec());
+    }
+    for (size, face) in DISPLAY_FACES {
+        text.add_optical(DISPLAY, size, face.to_vec());
+    }
+    text.set_default_family(BODY);
+}
+
+type Picture = (TextureId, (u32, u32));
+
+pub struct Artwork {
+    icons: SvgSet,
+    covers: HashMap<String, Picture>,
+}
+
+impl Default for Artwork {
+    fn default() -> Artwork {
+        let mut icons = SvgSet::new(ICON_BUDGET_BYTES);
+        for (name, color, bytes) in ICONS {
+            if let Err(e) = icons.add(name, bytes, color) {
+                tracing::error!("icon {name}: {e:?}");
+            }
+        }
+        Artwork {
+            icons,
+            covers: HashMap::new(),
+        }
+    }
+}
+
+impl Artwork {
+    fn cover(&mut self, r: &mut Renderer, name: &str) -> Option<Picture> {
+        if let Some(known) = self.covers.get(name) {
+            return Some(*known);
+        }
+        let bytes = COVERS.iter().find(|c| c.0 == name)?.1;
+        let picture = image::load_from_memory(bytes)
+            .inspect_err(|e| tracing::error!("cover {name}: {e}"))
+            .ok()?
+            .into_rgba8();
+        let (w, h) = picture.dimensions();
+        let found = (r.create_texture(w, h, &picture), (w, h));
+        self.covers.insert(name.to_string(), found);
+        Some(found)
+    }
+}
+
+pub struct Paints<'a> {
+    pub artwork: &'a mut Artwork,
+    pub images: Option<&'a mut ImageStore>,
+    pub renderer: Option<&'a mut Renderer>,
+    pub scale: f32,
+    pub page: Color,
+}
+
+impl Media for Paints<'_> {
+    fn picture(&mut self, p: &mut Painter, source: &str, rect: Rect, radius: f32, back: Color) {
+        if source.starts_with(PREVIEW) {
+            crate::preview::round_corners(p, rect, radius, self.page);
+            return;
+        }
+        let found = match (source.strip_prefix(COVER), self.renderer.as_deref_mut()) {
+            (Some(name), Some(r)) => self.artwork.cover(r, name),
+            (None, Some(r)) if !source.is_empty() => self
+                .images
+                .as_deref_mut()
+                .and_then(|store| store.texture(r, source))
+                .map(|t| (t.id, t.size)),
+            _ => None,
+        };
+        match found {
+            Some((id, size)) => {
+                p.image_cover(id, size, rect, radius, (0.5, 0.5), Color::WHITE);
+            }
+            None => p.fill(rect, radius, back),
+        }
+    }
+
+    fn svg(&mut self, p: &mut Painter, name: &str, rect: Rect, radius: f32, color: Color) {
+        let Some(r) = self.renderer.as_deref_mut() else {
+            return;
+        };
+        let drawn = self
+            .artwork
+            .icons
+            .draw(p, r, name, rect, radius, color, self.scale);
+        if let Err(e) = drawn {
+            tracing::error!("icon {name}: {e:?}");
+        }
+    }
+}
