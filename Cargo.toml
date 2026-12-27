@@ -65,13 +65,13 @@ keyring = "4"
 arboard = { version = "3", default-features = false, features = ["wayland-data-control"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
-lumina-video-core = { git = "https://github.com/v0l/lumina-video.git", rev = "2dd27b9ceded8cc765098871d5f099eccd4d9ab8", default-features = false, features = ["ffmpeg", "device-audio", "hwmedia"] }
+lumina-video-core = { git = "https://github.com/v0l/lumina-video.git", rev = "c191fe4ac10a36c1670be0ad3db00d4625cb0cf2", default-features = false, features = ["ffmpeg", "device-audio", "hwmedia"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
-lumina-video-core = { git = "https://github.com/v0l/lumina-video.git", rev = "2dd27b9ceded8cc765098871d5f099eccd4d9ab8", default-features = false, features = ["ffmpeg", "device-audio", "hwmedia"] }
+lumina-video-core = { git = "https://github.com/v0l/lumina-video.git", rev = "c191fe4ac10a36c1670be0ad3db00d4625cb0cf2", default-features = false, features = ["ffmpeg", "device-audio", "hwmedia"] }
 
 [target.'cfg(target_os = "windows")'.dependencies]
-lumina-video-core = { git = "https://github.com/v0l/lumina-video.git", rev = "2dd27b9ceded8cc765098871d5f099eccd4d9ab8", default-features = false, features = ["ffmpeg", "device-audio", "windows-native-video"] }
+lumina-video-core = { git = "https://github.com/v0l/lumina-video.git", rev = "c191fe4ac10a36c1670be0ad3db00d4625cb0cf2", default-features = false, features = ["ffmpeg", "device-audio", "windows-native-video"] }
 
 [target.'cfg(target_os = "ios")'.dependencies]
 keyring-core = "1"

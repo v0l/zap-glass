@@ -2544,7 +2544,7 @@ checksum = "62d75c6c4b2ce8385bdbe2bd2355b3df6a50f75d42b18d460d05c6e094c025b3"
 [[package]]
 name = "hwmedia"
 version = "0.2.0"
-source = "git+https://github.com/v0l/hwmedia?rev=3160464b990efa45232d93f01a78971746e952f1#3160464b990efa45232d93f01a78971746e952f1"
+source = "git+https://github.com/v0l/hwmedia?rev=39c88301a486bbf07d28a46e9e1ac48f1a607605#39c88301a486bbf07d28a46e9e1ac48f1a607605"
 dependencies = [
  "ash",
  "cudarc",
@@ -3203,7 +3203,7 @@ checksum = "4050469837a6ff301cd14c1f8f24f88549e6d548f24f64e2148eb0f72cebc51f"
 [[package]]
 name = "lumina-video-core"
 version = "0.2.2"
-source = "git+https://github.com/v0l/lumina-video.git?rev=2dd27b9ceded8cc765098871d5f099eccd4d9ab8#2dd27b9ceded8cc765098871d5f099eccd4d9ab8"
+source = "git+https://github.com/v0l/lumina-video.git?rev=c191fe4ac10a36c1670be0ad3db00d4625cb0cf2#c191fe4ac10a36c1670be0ad3db00d4625cb0cf2"
 dependencies = [
  "android-activity",
  "ash",
@@ -3225,6 +3225,7 @@ dependencies = [
  "jni 0.21.1",
  "libc",
  "libloading 0.8.9",
+ "m3u8-rs",
  "ndk",
  "ndk-context",
  "ndk-sys",
@@ -3258,6 +3259,16 @@ dependencies = [
  "wgpu",
  "wgpu-hal",
  "windows",
+]
+
+[[package]]
+name = "m3u8-rs"
+version = "6.0.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c94fe25bd0d08c68fd0fac4f9537f747246579cd270658fa9fee3d10af382716"
+dependencies = [
+ "chrono",
+ "nom 7.1.3",
 ]
 
 [[package]]
