@@ -231,12 +231,6 @@ pub fn page(t: &mut Tree, q: &Query, view: &View, opens: &mut Vec<Thumb>) {
     t.col()
         .part(if small { "home_small" } else { "home" })
         .flex(1.0);
-    if sections.is_empty() {
-        for (relay, cause) in &view.failures {
-            let text = format!("Could not load from {relay}: {cause}");
-            t.text("notice", &text).id(screen::notice(relay));
-        }
-    }
     if let Some(s) = view.featured() {
         showcase(t, view, &s, opens);
     }

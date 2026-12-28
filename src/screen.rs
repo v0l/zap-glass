@@ -427,9 +427,6 @@ pub fn drawer_panel() -> Id {
 pub fn drawer_close() -> Id {
     Id::new("drawer-close")
 }
-pub fn notice(relay: &str) -> Id {
-    Id::new("notice").child(relay)
-}
 pub fn root() -> Id {
     Id::new("shell-root")
 }
@@ -862,8 +859,8 @@ impl Shell {
         t.col()
             .part(if small { "page_small" } else { "page" })
             .flex(1.0);
-        self.relay_notice(t, view);
         t.label("Categories").part("page_title_text").named("title");
+        crate::content_pages::note(t, view, "", "");
         t.grid(1)
             .part("covers")
             .auto_fill(CATEGORY_MIN_DP)
