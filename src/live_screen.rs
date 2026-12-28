@@ -1011,7 +1011,7 @@ impl LiveScreen {
         let at = intro_index(self.step).unwrap_or(0);
         let done = |i: usize| self.step != Step::Final && i <= at;
         t.row()
-            .gap(Space::Sm)
+            .gaps(8.0, 8.0)
             .align(Align::Stretch)
             .named("steps")
             .margin(Edges {
@@ -1020,7 +1020,7 @@ impl LiveScreen {
             });
         for (i, (_, name, _)) in INTRO_STEPS.iter().enumerate() {
             t.col()
-                .gap(Space::Sm)
+                .gaps(0.0, 8.0)
                 .flex(1.0)
                 .align(Align::Stretch)
                 .named(&format!("steps.item.{i}"));
@@ -1086,7 +1086,7 @@ impl LiveScreen {
     fn wizard_info(&self, t: &mut Tree, desk: bool) {
         self.input_box(t, title_field(), "Stream Title", "input.0", 40.0, false);
         self.input_box(t, summary_field(), "Description", "input.1", 40.0, false);
-        t.row().gap(Space::Sm).align(Align::Stretch);
+        t.row().gaps(8.0, 8.0).align(Align::Stretch);
         self.input_box(
             t,
             image_field(),
@@ -1123,11 +1123,11 @@ impl LiveScreen {
     }
 
     fn wizard_category(&self, t: &mut Tree, desk: bool) {
-        t.col().gap(Space::Xs).align(Align::Stretch);
+        t.col().gaps(0.0, 4.0).align(Align::Stretch);
         t.label("Category").part("intro_label");
         self.select_box(t, IntroSelect::Category, 40.0, false, None);
         t.end();
-        t.col().gap(Space::Xs).align(Align::Stretch);
+        t.col().gaps(0.0, 4.0).align(Align::Stretch);
         t.label("Tags").part("intro_label");
         self.input_box(t, tags_field(), "Music,DJ,English", "input.1", 38.4, false);
         t.end();
@@ -1139,9 +1139,9 @@ impl LiveScreen {
         t.label(FORWARD_HELP).part("intro_text").wrap_lines(2);
         t.label(FORWARD_HELP_MORE).part("intro_text").wrap_lines(2);
         t.end();
-        t.col().gap(Space::Sm).align(Align::Stretch);
+        t.col().gaps(0.0, 8.0).align(Align::Stretch);
         if desk {
-            t.row().gap(Space::Sm).align(Align::Stretch);
+            t.row().gaps(8.0, 8.0).align(Align::Stretch);
             self.select_box(t, IntroSelect::Platform, 40.0, true, None);
             self.input_box(
                 t,
@@ -1197,7 +1197,7 @@ impl LiveScreen {
         self.select_box(t, IntroSelect::Goal, 38.0, false, None);
         let row_w = if desk { WIZARD_MAX_DP } else { t.width - 32.0 };
         let (num, sel) = goal_amount_widths(row_w);
-        t.row().gap(Space::Sm).align(Align::Stretch);
+        t.row().gaps(8.0, 8.0).align(Align::Stretch);
         self.input_box(t, goal_name_field(), "Goal Name", "input.1", 40.0, true);
         t.row().gap(Space::None).align(Align::Stretch);
         t.col()
@@ -1263,7 +1263,7 @@ impl LiveScreen {
         t.menu(select_menu(), select_trigger(kind));
         t.col()
             .part("intro_menu")
-            .gap(Space::Xs)
+            .gaps(0.0, 4.0)
             .align(Align::Stretch)
             .w(panel);
         for (j, opt) in select_options(kind).iter().enumerate() {

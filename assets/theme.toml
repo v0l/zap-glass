@@ -26,7 +26,7 @@ tab_pad = 24.0
 tab_gap = 8.0
 button_height = 44.0
 button_pad = 16.0
-pill_gap = 8.0
+pill_gap = 10.0
 message_gap = 8.0
 toast_max_w = 360.0
 
@@ -123,6 +123,7 @@ primary = "#ffb000"
 primary_bright = "#ffc200"
 on_primary = "#1a1100"
 signal = "#4d7cff"
+white = "#ffffff"
 
 [parts.app_bar]
 height = 56
@@ -134,6 +135,9 @@ fill = "layer_0"
 
 [parts.bar_group]
 gap = [0, 12]
+
+[parts.bar_account]
+gap = [0, 8]
 
 [parts.home_link]
 hit = 44
@@ -185,7 +189,7 @@ hit = 44
 width = 32
 height = 32
 radius = 16
-fill = "layer_3"
+fill = "layer_1"
 
 [parts."avatar:focus"]
 outline = "signal"
@@ -272,8 +276,8 @@ leading = 1
 
 [parts.button_outline]
 hit = 44
-height = 32
-pad = [0, 12]
+height = 36
+pad = [8, 12]
 gap = [0, 8]
 radius = 12
 line = "layer_3"
@@ -292,6 +296,79 @@ outline_offset = 2
 size = 16
 weight = 600
 leading = 1
+
+[parts.button_outline_small]
+hit = 44
+height = 32
+pad = [6, 12]
+gap = [0, 8]
+radius = 12
+line = "layer_3"
+line_width = 1
+color = "text"
+
+[parts."button_outline_small:hover"]
+line = "layer_4"
+
+[parts."button_outline_small:focus"]
+outline = "signal"
+outline_width = 2
+outline_offset = 2
+
+[parts.button_outline_small_text]
+size = 14
+weight = 600
+leading = 1
+
+[parts.button_create]
+hit = 44
+width = 44
+height = 36
+radius = 12
+color = "text"
+
+[parts."button_create:hover"]
+fill = "layer_2"
+
+[parts."button_create:focus"]
+outline = "signal"
+outline_width = 2
+outline_offset = 2
+
+[parts.button_create_icon]
+width = 20
+height = 20
+
+[parts.menu]
+width = 160
+pad = [12, 0]
+radius = 12
+fill = "layer_2"
+line = "layer_3"
+line_width = 1
+
+[parts.menu_item]
+hit = 44
+pad = [12, 24]
+gap = [0, 16]
+
+[parts."menu_item:hover"]
+fill = "layer_3"
+
+[parts.menu_icon]
+width = 24
+height = 24
+
+[parts.menu_text]
+size = 16
+weight = 700
+leading = 1.25
+color = "white"
+
+[parts.menu_divider]
+height = 24
+margin = [8, 0]
+fill = "#0000001f"
 
 [parts.button_icon]
 width = 18

@@ -14,6 +14,16 @@ use crate::stream_page::clock;
 
 pub(crate) const SIDE_MIN_DP: f32 = 1280.0;
 const MD_DP: f32 = 768.0;
+const XL_DP: f32 = 1280.0;
+
+pub const MENU_ITEMS: [(&str, &str); 5] = [
+    ("Profile", "user"),
+    ("Settings", "settings"),
+    ("FAQ", "message-circle"),
+    ("Chat", "message-circle"),
+    ("Logout", "logout"),
+];
+const MENU_DIVIDERS: [usize; 2] = [2, 4];
 pub const SM_DP: f32 = 640.0;
 const PANEL_BESIDE_MIN_DP: f32 = 1100.0;
 const CARD_MIN_DP: f32 = 268.0;
@@ -86,17 +96,31 @@ pub fn header(t: &mut Tree, view: &View) {
     t.text("language_text", "EN").named("bar.lang");
     t.end();
     if view.signed_in {
+        t.row().part("bar_account").align(Align::Center);
+        let part = if width >= XL_DP {
+            "button_outline"
+        } else {
+            "button_outline_small"
+        };
         let label = if width >= MD_DP { "Go Live" } else { "" };
         t.action_button(
-            "button_outline",
+            part,
             screen::go_live(),
             "bar.golive",
             Some("clapperboard"),
             label,
         );
+        t.icon_button(
+            "button_create",
+            screen::create(),
+            "bar.create",
+            "plus-circle",
+        );
         t.picture("avatar", view.avatar.as_deref())
             .id(screen::header_profile())
-            .focusable();
+            .focusable()
+            .named("bar.avatar");
+        t.end();
     } else {
         let part = if desk { "button" } else { "button_small" };
         t.action_button(part, screen::login_button(), "bar.login", None, "Login");
@@ -139,6 +163,32 @@ fn navigation(t: &mut Tree, view: &View, name: &str, opens: &mut Vec<Thumb>) {
 pub fn side(t: &mut Tree, view: &View, opens: &mut Vec<Thumb>) {
     t.col().part("side").named("side");
     navigation(t, view, "side", opens);
+    t.end();
+}
+
+pub fn account_menu(t: &mut Tree) {
+    t.menu(screen::account_menu(), screen::header_profile());
+    t.col().part("menu").named("menu");
+    for (i, (label, icon)) in MENU_ITEMS.iter().enumerate() {
+        if MENU_DIVIDERS.contains(&i) {
+            t.col()
+                .part("menu_divider")
+                .id(screen::account_menu_divider(i))
+                .named(&format!("menu.divider.{i}"));
+            t.end();
+        }
+        t.row()
+            .part("menu_item")
+            .align(Align::Center)
+            .id(screen::account_menu_item(i))
+            .focusable()
+            .named(&format!("menu.item.{i}"));
+        t.svg("menu_icon", icon).named(&format!("menu.item.{i}.icon"));
+        t.text("menu_text", label)
+            .named(&format!("menu.item.{i}.text"));
+        t.end();
+    }
+    t.end();
     t.end();
 }
 

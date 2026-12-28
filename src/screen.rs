@@ -331,8 +331,20 @@ impl ThumbSource {
 pub fn go_live() -> Id {
     Id::new("go-live")
 }
+pub fn create() -> Id {
+    Id::new("header-create")
+}
 pub fn header_profile() -> Id {
     Id::new("header-profile")
+}
+pub fn account_menu() -> Id {
+    Id::new("account-menu")
+}
+pub fn account_menu_item(i: usize) -> Id {
+    Id::new("account-menu-item").index(i as u32)
+}
+pub fn account_menu_divider(i: usize) -> Id {
+    Id::new("account-menu-divider").index(i as u32)
 }
 pub fn video_card(i: usize) -> Id {
     Id::new("video-card").index(i as u32)
@@ -447,6 +459,7 @@ pub struct Shell {
     pub page: Page,
     pub search_text: String,
     pub flyout: bool,
+    pub account_menu: bool,
     pub past: (String, usize),
     pub all_videos: Option<Page>,
 }
@@ -460,6 +473,7 @@ impl Shell {
             },
             page,
             flyout: false,
+            account_menu: false,
             past: (String::new(), PAST_PAGE),
             all_videos: None,
         }
@@ -506,8 +520,14 @@ impl Shell {
         if r.clicked(chip(0)) {
             self.page = Page::Streams;
         }
-        if r.clicked(login_button()) || r.clicked(header_profile()) {
+        if r.clicked(login_button()) {
             self.page = Page::Account;
+        }
+        if r.clicked(header_profile()) {
+            self.account_menu = !self.account_menu;
+        }
+        if r.cancelled(account_menu()) {
+            self.account_menu = false;
         }
         if r.clicked(go_live()) {
             self.page = Page::Live;
@@ -534,6 +554,20 @@ impl Shell {
         }
     }
 
+    pub fn apply_menu(&mut self, r: &Responses, account: &mut AccountScreen) {
+        for (i, (label, _)) in home::MENU_ITEMS.iter().enumerate() {
+            if !r.clicked(account_menu_item(i)) {
+                continue;
+            }
+            self.account_menu = false;
+            match *label {
+                "Profile" | "Settings" => self.page = Page::Account,
+                "Logout" => account.intents.push(crate::account_screen::Intent::SignOut),
+                other => tracing::info!(item = other, "account menu item has no page yet"),
+            }
+        }
+    }
+
     pub fn build(
         &mut self,
         t: &mut Tree,
@@ -544,6 +578,7 @@ impl Shell {
     ) {
         let (r, q) = input;
         self.apply(r, q);
+        self.apply_menu(r, pane.account);
         self.open_from(r, pane.thumbs);
         pane.thumbs.clear();
         view.page = self.page.clone();
@@ -570,6 +605,9 @@ impl Shell {
         t.end();
         if self.flyout {
             home::drawer(t, view, pane.thumbs);
+        }
+        if self.account_menu && view.signed_in {
+            home::account_menu(t);
         }
         if let (Page::Stream(_), Some(chat)) = (&view.page, pane.chat) {
             chat.sheet(t, class);
