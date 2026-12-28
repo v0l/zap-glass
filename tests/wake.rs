@@ -122,6 +122,7 @@ fn a_session_result_wakes_the_window() {
             relays: Vec::new(),
             lud16: None,
             emoji: Vec::new(),
+            about: None,
         },
     );
     assert!(hit(&n2), "a chat action result sits unseen");

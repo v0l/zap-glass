@@ -46,7 +46,7 @@ const BADGES: [(&str, &[u8]); 2] = [
     ("obtainium", asset!("badges", "obtainium", "png")),
 ];
 
-const ICONS: [(&str, SvgColor, &[u8]); 46] = [
+const ICONS: [(&str, SvgColor, &[u8]); 52] = [
     ("copy", SvgColor::Mono, asset!("icons", "copy", "svg")),
     ("check", SvgColor::Mono, asset!("icons", "check", "svg")),
     (

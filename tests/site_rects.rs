@@ -107,6 +107,16 @@ fn text_matches(size: &str, name: &str, got: &Value, want: &Value) -> Vec<String
 }
 
 fn page_matches(name: &str, page: &str, view: Option<&str>, prefixes: &[&str]) {
+    page_matches_at(&SIZES, name, page, view, prefixes);
+}
+
+fn page_matches_at(
+    sizes: &[(u32, u32)],
+    name: &str,
+    page: &str,
+    view: Option<&str>,
+    prefixes: &[&str],
+) {
     let dir = format!("{}/tests/fixtures/site", env!("CARGO_MANIFEST_DIR"));
     let site: Value =
         serde_json::from_str(&std::fs::read_to_string(format!("{dir}/{name}.json")).unwrap())
@@ -127,7 +137,7 @@ fn page_matches(name: &str, page: &str, view: Option<&str>, prefixes: &[&str]) {
     };
     let mut wrong = Vec::new();
     let mut checked = 0;
-    for (w, h) in SIZES {
+    for (w, h) in sizes.iter().copied() {
         let size = format!("{w}x{h}");
         let shown = &site["sizes"][&size];
         let page = match shown["player.title"]["text"].as_str() {
@@ -424,6 +434,38 @@ fn videos_and_shorts_pages_match_the_site() {
     }
 }
 
+const VIDEO_PAGE: &str = "video:Lightning node setup";
+
+#[test]
+fn video_page_matches_the_site() {
+    page_matches_at(
+        &SIZES[1..],
+        "video",
+        VIDEO_PAGE,
+        None,
+        &[
+            "player", "title", "host", "action", "summary", "comments", "comment", "more",
+        ],
+    );
+}
+
+#[test]
+fn video_page_fits_the_window_where_the_site_runs_past_its_edge() {
+    let site: Value = serde_json::from_str(include_str!("fixtures/site/video.json")).unwrap();
+    let (w, h) = SIZES[0];
+    let shown = &site["sizes"][format!("{w}x{h}")];
+    let now = site["now"].as_u64().unwrap();
+    let events = fixture("site/video.events.json");
+    let ours = run_rects(&events, &["--page", VIDEO_PAGE], w, h, now);
+    let right = |boxes: &Value| {
+        boxes["rect"][0].as_f64().unwrap() + boxes["rect"][2].as_f64().unwrap()
+    };
+    for key in ["player", "action.1", "more.0"] {
+        assert!(right(&shown[key]) > w as f64, "{key}");
+        assert!(right(&ours[key]) <= w as f64, "{key}");
+    }
+}
+
 #[test]
 fn categories_page_matches_the_site() {
     page_matches(
@@ -485,7 +527,21 @@ fn text_fonts_and_colours_match_the_site() {
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
+fn grey(css: &str) -> Option<String> {
+    let mut parts = css.strip_prefix("oklch(")?.strip_suffix(')')?.split(' ');
+    let light: f64 = parts.next()?.parse().ok()?;
+    if parts.next()? != "0" {
+        return None;
+    }
+    let shade = 1.055 * light.powi(3).powf(1.0 / 2.4) - 0.055;
+    let v = (shade * 255.0).round() as u8;
+    Some(format!("#{v:02x}{v:02x}{v:02x}"))
+}
+
 fn rgb(css: &str) -> Option<String> {
+    if css.starts_with("oklch(") {
+        return grey(css);
+    }
     let v: Vec<u8> = css
         .strip_prefix("rgb(")?
         .strip_suffix(')')?

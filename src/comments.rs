@@ -14,6 +14,7 @@ pub enum Act {
 }
 
 pub const ACTS: [Act; 3] = [Act::Zap, Act::Like, Act::Repost];
+const BLANK_COUNT_DP: f32 = 3.2;
 
 pub fn act(i: usize, act: Act) -> Id {
     let name = match act {
@@ -30,10 +31,6 @@ fn author(i: usize) -> Id {
 
 pub fn of<'a>(view: &'a View, video: &Video) -> Vec<&'a RawEvent> {
     view.social.talk.comments(&video.names())
-}
-
-pub fn count(n: u64) -> String {
-    if n > 0 { compact_sats(n) } else { String::new() }
 }
 
 pub fn prose(
@@ -119,6 +116,7 @@ fn acts(t: &mut Tree, view: &View, i: usize, e: &RawEvent, name: &str) {
             Act::Like => ("heart", "comment_icon", echo.likes.len() as u64),
             Act::Repost => ("repost", "comment_icon", echo.reposts.len() as u64),
         };
+        let shown = compact_sats(n);
         t.row()
             .part("comment_act")
             .id(act(i, what))
@@ -126,7 +124,8 @@ fn acts(t: &mut Tree, view: &View, i: usize, e: &RawEvent, name: &str) {
             .align(Align::Center)
             .named(&format!("{name}.action.{k}"));
         t.svg(tone, icon);
-        t.text("comment_count", &count(n));
+        t.text("comment_count", if n > 0 { &shown } else { "" })
+            .min_w(BLANK_COUNT_DP);
         t.end();
     }
     t.end();

@@ -172,7 +172,11 @@ pub async fn fetch_one(
     (events, report)
 }
 
-pub async fn fetch_all(relays: &[String], filters: Vec<Filter>, wait: Duration) -> Vec<RawEvent> {
+pub async fn read_filters(
+    relays: &[String],
+    filters: Vec<Filter>,
+    wait: Duration,
+) -> Vec<RawEvent> {
     let asks = relays.iter().flat_map(|relay| {
         filters
             .iter()

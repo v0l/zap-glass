@@ -928,7 +928,7 @@ pub fn watched_events(
     let rt = tokio::runtime::Builder::new_multi_thread()
         .enable_all()
         .build()?;
-    Ok(rt.block_on(crate::fetch::fetch_all(&relays, filters, wait)))
+    Ok(rt.block_on(crate::fetch::read_filters(&relays, filters, wait)))
 }
 
 #[derive(Serialize)]

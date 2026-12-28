@@ -455,6 +455,8 @@ fn check_data(app: &App, world: &World) {
         follows,
         signed_in,
         videos,
+        talk: _,
+        viewer: _,
         providers,
     } = social;
     let coordinate = format!("30311:{host}:radio");

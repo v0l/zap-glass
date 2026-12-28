@@ -321,7 +321,8 @@ impl App {
     }
 
     pub fn open(&mut self, page: Page) {
-        history::visit(&mut self.nav, &page, self.scrolled());
+        let left = self.scrolled();
+        history::visit(&mut self.nav, &page, left);
         self.ui.start_scroll(scroll_of(&page), 0.0);
         self.shell.page = page.clone();
         self.view.page = page;

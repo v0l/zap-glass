@@ -49,6 +49,7 @@ fn video(i: usize, short: bool) -> Video {
         short,
         created_at: NOW - i as u64,
         tags: Vec::new(),
+        ..Video::default()
     }
 }
 

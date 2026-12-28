@@ -243,7 +243,7 @@ fn aside(
         t.end();
         t.col()
             .part("clip_card_words")
-            .flex(1.0)
+            .shrinks()
             .align(Align::Stretch);
         t.text("card_title", &v.title)
             .named(&format!("{name}.title"));
