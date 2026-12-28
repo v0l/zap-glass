@@ -21,7 +21,7 @@ pub const WEB_APP_DEFAULT_RELAYS: &str = "wss://relay.snort.social,wss://nos.lol
 
 pub const WEB_APP_SEARCH_RELAYS: &str = "wss://search.nos.today,wss://relay.noswhere.com,wss://relay.ditto.pub,wss://nostr.polyserv.xyz";
 
-pub const SETTINGS_LIST: [Setting; 10] = [
+pub const SETTINGS_LIST: [Setting; 11] = [
     Setting {
         key: "live.api_url",
         default: "https://api-core.zap.stream",
@@ -41,6 +41,11 @@ pub const SETTINGS_LIST: [Setting; 10] = [
         key: "account.search_relays",
         default: WEB_APP_SEARCH_RELAYS,
         help: "comma separated NIP-50 relay URLs that search asks; the default is SearchRelays in the web app src/pages/search.tsx line 10",
+    },
+    Setting {
+        key: "account.provider_relays",
+        default: "wss://relay.ditto.pub",
+        help: "comma separated relay URLs asked for stream providers besides account.relays; the default is PROVIDER_DISCOVERY_RELAYS in the web app src/const.ts",
     },
     Setting {
         key: "account.relay_timeout_secs",
@@ -86,7 +91,9 @@ pub fn validate(key: &str, value: &str) -> Result<()> {
         "ui.theme" if matches!(value, "zap_stream" | "cinema" | "daylight") => Ok(()),
         "ui.theme" => bail!("ui.theme must be zap_stream, cinema or daylight, not {value:?}"),
         "account.relays" => parse_relays(value).map(|_| ()),
-        "account.search_relays" => parse_relay_list("account.search_relays", value).map(|_| ()),
+        "account.search_relays" | "account.provider_relays" => {
+            parse_relay_list(key, value).map(|_| ())
+        }
         "account.relay_timeout_secs" => match value.parse::<u64>() {
             Ok(v) if v > 0 => Ok(()),
             _ => {

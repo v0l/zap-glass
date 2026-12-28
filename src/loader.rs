@@ -14,7 +14,8 @@ use crate::browse::{
 use crate::chat_net::{profile_filter, zap_receipt_filter};
 use crate::fetch::{Nip11Limits, fetch_limits, live_filter, raw, search_filter};
 use crate::model::{
-    FEED_WINDOW_SECS, RawEvent, Stream, category, coordinate as stream_coordinate, streams_from,
+    FEED_WINDOW_SECS, LIVE_EVENT_KIND, PROVIDER_API_TAG, PROVIDER_KIND, RECOMMENDATION_KIND,
+    RawEvent, Stream, category, coordinate as stream_coordinate, streams_from,
 };
 use crate::screen::Page;
 
@@ -22,6 +23,7 @@ use crate::screen::Page;
 pub struct Setup {
     pub relays: Vec<String>,
     pub search_relays: Vec<String>,
+    pub provider_relays: Vec<String>,
     pub wait: Duration,
 }
 
@@ -36,6 +38,8 @@ pub enum Family {
     People,
     Zaps,
     Ranking,
+    Providers,
+    Recommendations,
 }
 
 impl Family {
@@ -50,6 +54,8 @@ impl Family {
             Family::People => "people",
             Family::Zaps => "zaps",
             Family::Ranking => "ranking",
+            Family::Providers => "providers",
+            Family::Recommendations => "recommendations",
         }
     }
 }
@@ -62,6 +68,7 @@ pub enum Need {
     Topic(Vec<String>),
     Category(Vec<String>),
     Search(String),
+    Providers,
 }
 
 impl Need {
@@ -73,7 +80,9 @@ impl Need {
             | Page::Account
             | Page::Live
             | Page::LiveIntro(_)
+            | Page::Download
             | Page::Stream(_) => Need::Live,
+            Page::Providers => Need::Providers,
             Page::Category(id) => match category(id) {
                 Some(c) => Need::Category(c.query_tags()),
                 None => Need::Live,
@@ -93,12 +102,13 @@ impl Need {
             Need::Shorts => Family::Shorts,
             Need::Topic(_) | Need::Category(_) => Family::Topic,
             Need::Search(_) => Family::Search,
+            Need::Providers => Family::Providers,
         }
     }
 
     pub fn key(&self) -> String {
         match self {
-            Need::Live | Need::Videos | Need::Shorts => String::new(),
+            Need::Live | Need::Videos | Need::Shorts | Need::Providers => String::new(),
             Need::Topic(tags) | Need::Category(tags) => tags.join(","),
             Need::Search(t) => t.clone(),
         }
@@ -230,6 +240,7 @@ impl Loader {
             people: BTreeSet::new(),
             zapped: BTreeSet::new(),
             ranked: None,
+            recommended: BTreeSet::new(),
             generation: 0,
         };
         rt.spawn(hub.run(inputs));
@@ -302,6 +313,7 @@ struct Hub {
     people: BTreeSet<String>,
     zapped: BTreeSet<String>,
     ranked: Option<(Vec<String>, BTreeSet<String>)>,
+    recommended: BTreeSet<String>,
     generation: u64,
 }
 
@@ -348,6 +360,7 @@ impl Hub {
                         Query::History(tags.clone())
                     }
                     Need::Search(term) => Query::Search(term.clone()),
+                    Need::Providers => provider_query(),
                 };
                 self.ask(family, key, query);
             }
@@ -400,6 +413,15 @@ impl Hub {
         let generation = self.generation;
         let relays = match family {
             Family::Search => self.setup.search_relays.clone(),
+            Family::Providers | Family::Recommendations => {
+                let mut all = self.setup.relays.clone();
+                for relay in &self.setup.provider_relays {
+                    if !all.contains(relay) {
+                        all.push(relay.clone());
+                    }
+                }
+                all
+            }
             _ => self.setup.relays.clone(),
         };
         self.families.insert(
@@ -468,9 +490,32 @@ impl Hub {
                 self.ask(Family::Ranking, all.len().to_string(), Query::Ranking(all));
             }
         }
+        if self.idle(Family::Recommendations) {
+            let wanted: BTreeSet<String> = social
+                .providers
+                .iter()
+                .map(|p| p.coordinate.clone())
+                .collect();
+            if !wanted.is_subset(&self.recommended) {
+                self.recommended.extend(wanted);
+                let all: Vec<String> = self.recommended.iter().cloned().collect();
+                let filter = Filter::new()
+                    .kind(Kind::Custom(RECOMMENDATION_KIND))
+                    .custom_tags(SingleLetterTag::from_char('a').unwrap(), all.clone());
+                self.ask(
+                    Family::Recommendations,
+                    all.len().to_string(),
+                    Query::Filters(vec![filter]),
+                );
+            }
+        }
         if self.idle(Family::People) {
             let mut wanted: BTreeSet<String> = streams.iter().map(|s| s.host.clone()).collect();
             wanted.extend(social.videos.iter().map(|v| v.host.clone()));
+            for p in &social.providers {
+                wanted.insert(p.pubkey.clone());
+                wanted.extend(p.recommendations.iter().map(|r| r.pubkey.clone()));
+            }
             if let Some((_, asked)) = &self.ranked {
                 wanted.extend(
                     social
@@ -517,6 +562,18 @@ fn address(e: &RawEvent) -> String {
         .find(|t| t.len() > 1 && t[0] == "d")
         .map_or("", |t| t[1].as_str());
     format!("{}:{}:{d}", e.kind, e.pubkey)
+}
+
+fn provider_query() -> Query {
+    Query::Filters(vec![
+        Filter::new()
+            .kind(Kind::Custom(PROVIDER_KIND))
+            .custom_tag(
+                SingleLetterTag::from_char('k').unwrap(),
+                LIVE_EVENT_KIND.to_string(),
+            )
+            .custom_tag(SingleLetterTag::from_char('i').unwrap(), PROVIDER_API_TAG),
+    ])
 }
 
 fn video_query(kinds: [u16; 2]) -> Query {

@@ -12,7 +12,9 @@ use crate::account::Relays;
 use crate::live_api::LiveApi;
 use crate::live_screen::{AccountView, LiveIntent, LiveScreen};
 use crate::live_stream::{StreamState, ZAP_RECEIPT_KIND, stream_state, zap_total_sats};
+use crate::model::Provider;
 use crate::model::{LIVE_EVENT_KIND, RawEvent};
+use crate::providers_page::{Info, ProvidersScreen, api_base};
 use crate::session::Controller;
 
 pub const GOAL_KIND: u16 = 9041;
@@ -30,6 +32,7 @@ pub enum LiveOutcome {
 
 pub struct LiveLink {
     api: Arc<LiveApi>,
+    timeout: Duration,
     pub clipboard: Arc<dyn crate::clipboard::ClipboardSink>,
     tx: crate::wake::Outbox<LiveOutcome>,
     rx: Mutex<Receiver<LiveOutcome>>,
@@ -50,6 +53,7 @@ impl Controller {
         if let Ok(mut slot) = self.live.lock() {
             *slot = Some(LiveLink {
                 api: Arc::new(LiveApi::new(api_url, timeout)),
+                timeout,
                 clipboard,
                 tx: crate::wake::Outbox::new(tx, self.wake.clone()),
                 rx: Mutex::new(rx),
@@ -61,6 +65,49 @@ impl Controller {
         let slot = self.live.lock().ok()?;
         let l = slot.as_ref()?;
         Some((l.api.clone(), l.tx.clone()))
+    }
+
+    pub fn pump_providers(&self, screen: &mut ProvidersScreen, providers: &[Provider]) {
+        let Some((base, timeout)) = self
+            .live
+            .lock()
+            .ok()
+            .and_then(|slot| slot.as_ref().map(|l| (l.api.base().to_string(), l.timeout)))
+        else {
+            return;
+        };
+        screen.current = base;
+        if self.session_view().is_none() {
+            return;
+        }
+        for p in providers {
+            if p.trusted() && !screen.info.contains_key(&p.coordinate) {
+                screen.intents.push(p.coordinate.clone());
+            }
+        }
+        for coordinate in std::mem::take(&mut screen.intents) {
+            let Some(p) = providers.iter().find(|p| p.coordinate == coordinate) else {
+                continue;
+            };
+            screen.info.insert(coordinate.clone(), Info::Loading);
+            let api = LiveApi::new(api_base(&p.url), timeout);
+            let signer = self.signer();
+            let tx = screen.outbox(self.wake.clone());
+            self.rt.spawn(async move {
+                let started = std::time::Instant::now();
+                let result = async {
+                    let info = api.account(&*signer?).await?;
+                    anyhow::Ok(Box::new(AccountView::from(&info)))
+                }
+                .await;
+                let ms = started.elapsed().as_millis() as u64;
+                match &result {
+                    Ok(_) => tracing::info!(api = api.base(), ms, "provider info loaded"),
+                    Err(e) => tracing::warn!(api = api.base(), ms, "provider info: {e:#}"),
+                }
+                let _ = tx.send((coordinate, result.map_err(|e| format!("{e:#}"))));
+            });
+        }
     }
 
     pub fn live_handle(&self, intent: LiveIntent) {

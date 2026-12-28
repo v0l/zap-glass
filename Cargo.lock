@@ -63,7 +63,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ee2b2e91eb5db869ce567ad25f44ac14e1e3d1017d9866214b4314c108909860"
 dependencies = [
  "cfg-if",
- "getrandom 0.3.4",
  "getrandom 0.4.4",
  "once_cell",
  "serde",
@@ -2171,7 +2170,7 @@ dependencies = [
 [[package]]
 name = "glass_bench"
 version = "0.1.0"
-source = "git+https://github.com/v0l/glass_bench?rev=57eb9c05888d3c4db7d2a6dbb07407c53958b415#57eb9c05888d3c4db7d2a6dbb07407c53958b415"
+source = "git+https://github.com/v0l/glass_bench?rev=778c5fb0416bcdd1bb04d130c6e63d36f12f1889#778c5fb0416bcdd1bb04d130c6e63d36f12f1889"
 dependencies = [
  "anyhow",
  "glass_bench_check",
@@ -2188,7 +2187,7 @@ dependencies = [
 [[package]]
 name = "glass_bench_check"
 version = "0.1.0"
-source = "git+https://github.com/v0l/glass_bench?rev=57eb9c05888d3c4db7d2a6dbb07407c53958b415#57eb9c05888d3c4db7d2a6dbb07407c53958b415"
+source = "git+https://github.com/v0l/glass_bench?rev=778c5fb0416bcdd1bb04d130c6e63d36f12f1889#778c5fb0416bcdd1bb04d130c6e63d36f12f1889"
 dependencies = [
  "glass_bench_core",
  "glass_bench_paint",
@@ -2198,9 +2197,10 @@ dependencies = [
 [[package]]
 name = "glass_bench_core"
 version = "0.1.0"
-source = "git+https://github.com/v0l/glass_bench?rev=57eb9c05888d3c4db7d2a6dbb07407c53958b415#57eb9c05888d3c4db7d2a6dbb07407c53958b415"
+source = "git+https://github.com/v0l/glass_bench?rev=778c5fb0416bcdd1bb04d130c6e63d36f12f1889#778c5fb0416bcdd1bb04d130c6e63d36f12f1889"
 dependencies = [
  "libm",
+ "serde",
  "taffy",
  "unicode-segmentation",
 ]
@@ -2208,12 +2208,12 @@ dependencies = [
 [[package]]
 name = "glass_bench_fonts"
 version = "0.1.0"
-source = "git+https://github.com/v0l/glass_bench?rev=57eb9c05888d3c4db7d2a6dbb07407c53958b415#57eb9c05888d3c4db7d2a6dbb07407c53958b415"
+source = "git+https://github.com/v0l/glass_bench?rev=778c5fb0416bcdd1bb04d130c6e63d36f12f1889#778c5fb0416bcdd1bb04d130c6e63d36f12f1889"
 
 [[package]]
 name = "glass_bench_paint"
 version = "0.1.0"
-source = "git+https://github.com/v0l/glass_bench?rev=57eb9c05888d3c4db7d2a6dbb07407c53958b415#57eb9c05888d3c4db7d2a6dbb07407c53958b415"
+source = "git+https://github.com/v0l/glass_bench?rev=778c5fb0416bcdd1bb04d130c6e63d36f12f1889#778c5fb0416bcdd1bb04d130c6e63d36f12f1889"
 dependencies = [
  "bytemuck",
  "glass_bench_core",
@@ -2222,7 +2222,7 @@ dependencies = [
 [[package]]
 name = "glass_bench_render"
 version = "0.1.0"
-source = "git+https://github.com/v0l/glass_bench?rev=57eb9c05888d3c4db7d2a6dbb07407c53958b415#57eb9c05888d3c4db7d2a6dbb07407c53958b415"
+source = "git+https://github.com/v0l/glass_bench?rev=778c5fb0416bcdd1bb04d130c6e63d36f12f1889#778c5fb0416bcdd1bb04d130c6e63d36f12f1889"
 dependencies = [
  "anyhow",
  "bytemuck",
@@ -2241,7 +2241,7 @@ dependencies = [
 [[package]]
 name = "glass_bench_svg"
 version = "0.1.0"
-source = "git+https://github.com/v0l/glass_bench?rev=57eb9c05888d3c4db7d2a6dbb07407c53958b415#57eb9c05888d3c4db7d2a6dbb07407c53958b415"
+source = "git+https://github.com/v0l/glass_bench?rev=778c5fb0416bcdd1bb04d130c6e63d36f12f1889#778c5fb0416bcdd1bb04d130c6e63d36f12f1889"
 dependencies = [
  "glass_bench_paint",
  "log",
@@ -2251,7 +2251,7 @@ dependencies = [
 [[package]]
 name = "glass_bench_ui"
 version = "0.1.0"
-source = "git+https://github.com/v0l/glass_bench?rev=57eb9c05888d3c4db7d2a6dbb07407c53958b415#57eb9c05888d3c4db7d2a6dbb07407c53958b415"
+source = "git+https://github.com/v0l/glass_bench?rev=778c5fb0416bcdd1bb04d130c6e63d36f12f1889#778c5fb0416bcdd1bb04d130c6e63d36f12f1889"
 dependencies = [
  "glass_bench_core",
  "glass_bench_paint",
@@ -2263,7 +2263,7 @@ dependencies = [
 [[package]]
 name = "glass_bench_widgets"
 version = "0.1.0"
-source = "git+https://github.com/v0l/glass_bench?rev=57eb9c05888d3c4db7d2a6dbb07407c53958b415#57eb9c05888d3c4db7d2a6dbb07407c53958b415"
+source = "git+https://github.com/v0l/glass_bench?rev=778c5fb0416bcdd1bb04d130c6e63d36f12f1889#778c5fb0416bcdd1bb04d130c6e63d36f12f1889"
 dependencies = [
  "glass_bench_core",
  "glass_bench_paint",
@@ -4340,7 +4340,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "54a351c59c9045dfd196da7bc84279dbe6d891c2fc0bb19b988de169dd60f1c9"
 dependencies = [
  "libc",
- "windows-sys 0.45.0",
+ "windows-sys 0.101.0",
 ]
 
 [[package]]
@@ -6084,7 +6084,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.3.4",
+ "getrandom 0.4.4",
  "once_cell",
  "rustix 1.1.6",
  "windows-sys 0.61.2",
@@ -7089,6 +7089,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "webbrowser"
+version = "1.2.9"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8c39686b80869b46f4aae7bbd53eaf12c035e30dbc4b4f0840eb94241655f26e"
+dependencies = [
+ "jni 0.22.5",
+ "log",
+ "ndk-context",
+ "objc2 0.6.5",
+ "objc2-app-kit 0.3.2",
+ "objc2-foundation 0.3.2",
+ "url",
+ "web-sys",
+]
+
+[[package]]
 name = "webpki-root-certs"
 version = "1.0.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -7897,6 +7913,7 @@ dependencies = [
  "unicode-segmentation",
  "ureq 3.6.0",
  "url",
+ "webbrowser",
  "wgpu",
  "winit",
  "zap-stream-api-common",

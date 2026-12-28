@@ -125,6 +125,30 @@ fn world(images: &str) -> World {
         ),
         video(21, "A long video"),
         video(22, "A short one"),
+        sign(
+            &maker,
+            EventBuilder::new(
+                Kind::Custom(31990),
+                r#"{"name":"Made up","website":"https://127.0.0.1:1/api/v1"}"#,
+            )
+            .tags([
+                tag(&["d", "made-up"]),
+                tag(&["k", "30311"]),
+                tag(&["i", "api:zap-stream"]),
+            ]),
+            now,
+        ),
+        sign(
+            &zapper,
+            EventBuilder::new(Kind::Custom(31989), "good").tags([
+                tag(&["d", "30311"]),
+                tag(&[
+                    "a",
+                    &format!("31990:{}:made-up", maker.public_key().to_hex()),
+                ]),
+            ]),
+            now,
+        ),
     ];
     World {
         events,
@@ -206,6 +230,7 @@ impl Window {
             loader: Some(Setup {
                 relays: relays.clone(),
                 search_relays: relays,
+                provider_relays: Vec::new(),
                 wait: WAIT,
             }),
             image_cache: cache.path().to_path_buf(),
@@ -364,6 +389,21 @@ fn check_page(win: &mut Window, world: &World, name: &str) {
             assert_eq!(win.app.account.profile.picture, world.picture);
         }
         Page::Live | Page::LiveIntro(_) => assert!(app.live.signed_in),
+        Page::Providers => {
+            win.until("recommendation", |a| {
+                a.view
+                    .social
+                    .providers
+                    .iter()
+                    .any(|p| !p.recommendations.is_empty())
+            });
+            assert!(shown(
+                &win.app,
+                zap_glass::providers_page::owner_picture(0)
+            ));
+            assert!(thumb_urls(&win.app).contains(&world.picture));
+        }
+        Page::Download => assert!(shown(app, zap_glass::download_page::store_plate(0))),
         Page::NotFound => assert!(shown(app, zap_glass::screen::back_streams())),
     }
 }
@@ -395,6 +435,7 @@ fn check_data(app: &App, world: &World) {
         follows,
         signed_in,
         videos,
+        providers,
     } = social;
     let coordinate = format!("30311:{host}:radio");
     assert_eq!(zaps.sats(&coordinate), 21);
@@ -405,6 +446,8 @@ fn check_data(app: &App, world: &World) {
     assert_eq!(follows.into_iter().collect::<Vec<_>>(), [host]);
     assert!(signed_in);
     assert_eq!(videos.len(), 2);
+    assert_eq!(providers.len(), 1);
+    assert_eq!(providers[0].recommendations.len(), 1);
     assert!(videos.iter().all(|v| people.contains_key(&v.host)));
 }
 

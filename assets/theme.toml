@@ -1335,6 +1335,240 @@ pad = [8, 8]
 radius = 8
 hit = 44
 
+[parts.providers]
+max_width = 1560
+pad = [28, 32]
+gap = [24, 0]
+
+[parts.providers_small]
+max_width = 1560
+pad = 16
+gap = [24, 0]
+
+[parts.app_page]
+max_width = 1100
+pad = [28, 32]
+gap = [24, 0]
+
+[parts.app_page_small]
+max_width = 1100
+pad = 16
+gap = [24, 0]
+
+[parts.page_head]
+gap = [4, 0]
+
+[parts.page_subtitle]
+family = "Instrument Sans"
+size = 16
+weight = 400
+leading = 1.5
+lines = 4
+color = "layer_4"
+
+[parts.stores]
+gap = 20
+
+[parts.store_card]
+pad = 20
+gap = [16, 0]
+radius = 16
+fill = "layer_1"
+line = "layer_3"
+line_width = 1
+
+[parts.store_plate]
+width = 272
+height = 272
+pad = 8
+radius = 12
+fill = "white"
+
+[parts."store_plate:focus"]
+outline = "signal"
+outline_width = 2
+outline_offset = 2
+
+[parts.store_qr]
+width = 256
+height = 256
+
+[parts.store_badge]
+hit = 45
+width = 140
+
+[parts."store_badge:focus"]
+outline = "signal"
+outline_width = 2
+outline_offset = 2
+
+[parts.provider_grid]
+gap = 20
+
+[parts.provider_card]
+pad = 16
+radius = 12
+fill = "layer_1"
+line = "layer_2"
+line_width = 1
+
+[parts.provider_card_current]
+pad = 16
+radius = 12
+fill = "layer_1"
+line = "primary"
+line_width = 1
+
+[parts.provider_owner_row]
+gap = [0, 8]
+
+[parts.provider_owner]
+family = "Instrument Sans"
+size = 16
+weight = 500
+leading = 1.5
+color = "text"
+
+[parts.provider_head]
+gap = 0
+
+[parts.provider_head_stacked]
+gap = [8, 0]
+
+[parts.provider_button_small]
+hit = 44
+height = 26
+pad = [0, 12]
+radius = 1000
+fill = "#262626"
+color = "white"
+
+[parts.provider_button_small_text]
+family = "Instrument Sans"
+size = 14
+weight = 600
+leading = 1
+color = "white"
+
+[parts."provider_button_small:hover"]
+alpha = 0.8
+
+[parts."provider_button_small:focus"]
+outline = "signal"
+outline_width = 2
+outline_offset = 2
+
+[parts.provider_actions]
+gap = [0, 8]
+
+[parts.provider_status]
+margin = [12, 0, 0, 0]
+
+[parts.provider_tail]
+height = 12
+
+[parts.provider_title_row]
+gap = [0, 8]
+margin = [8, 0, 0, 0]
+
+[parts.provider_name]
+family = "Bricolage Grotesque"
+size = 16
+weight = 600
+leading = 1.5
+tracking = -0.015
+lines = 6
+color = "text"
+
+[parts.provider_current]
+size = 12
+weight = 400
+leading = 1.333
+radius = 1000
+fill = "primary"
+color = "on_primary"
+pad = [4, 8]
+
+[parts.provider_description]
+family = "Instrument Sans"
+size = 14
+weight = 400
+leading = 1.43
+lines = 20
+color = "layer_5"
+
+[parts.provider_host]
+family = "Instrument Sans"
+size = 14
+weight = 400
+leading = 1.43
+color = "layer_5"
+
+[parts.provider_button]
+hit = 44
+height = 32
+pad = [0, 12]
+radius = 1000
+fill = "#262626"
+color = "white"
+
+[parts.provider_button_text]
+family = "Instrument Sans"
+size = 16
+weight = 600
+leading = 1
+color = "white"
+
+[parts."provider_button:hover"]
+alpha = 0.8
+
+[parts."provider_button:focus"]
+outline = "signal"
+outline_width = 2
+outline_offset = 2
+
+[parts.provider_loading]
+size = 16
+leading = 1.5
+color = "layer_4"
+
+[parts.provider_error]
+size = 16
+leading = 1.5
+lines = 6
+color = "#ff563f"
+
+[parts.provider_facts]
+gap = 16
+
+[parts.provider_fact_label]
+size = 14
+leading = 1.43
+color = "layer_4"
+
+[parts.provider_fact_value]
+size = 14
+leading = 1.43
+lines = 3
+color = "text"
+
+[parts.provider_recommended]
+gap = [12, 0]
+pad = [16, 0, 0, 0]
+margin = [16, 0, 0, 0]
+line = "layer_2"
+line_edges = [1, 0, 0, 0]
+
+[parts.provider_recommended_label]
+family = "Instrument Sans"
+size = 14
+weight = 600
+leading = 1.43
+color = "layer_4"
+
+[parts.provider_avatars]
+gap = [0, 8]
+
 [parts.notfound]
 max_width = 560
 pad = [64, 32]

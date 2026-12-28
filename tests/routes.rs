@@ -8,11 +8,9 @@ const WEB_ONLY: [(&str, &str); 2] = [
     ("/embed/:id", "web only: the embed player runs in an iframe"),
 ];
 
-const MISSING: [(&str, &str); 18] = [
-    ("/app", "#3819"),
+const MISSING: [(&str, &str); 16] = [
     ("/upload", "#3822"),
     ("/widgets", "#3821"),
-    ("/providers", "#3819"),
     ("/p/:id", "#3814"),
     ("/summary/:id", "#3820"),
     ("/chat/:id", "#3820"),
