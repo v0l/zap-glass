@@ -1,0 +1,6 @@
+page = "faq"
+layout = "md"
+
+[[block]]
+type = "h1"
+text = "FAQ"

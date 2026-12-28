@@ -1,0 +1,6 @@
+page = "privacy-youtube"
+layout = "md"
+
+[[block]]
+type = "h1"
+text = "Privacy Policy"

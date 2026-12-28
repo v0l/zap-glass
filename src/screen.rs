@@ -68,6 +68,7 @@ pub enum Page {
     Videos,
     Shorts,
     Stream(String),
+    Doc(String),
     NotFound,
 }
 
@@ -84,6 +85,7 @@ impl Page {
             Page::Live => "live",
             Page::Videos => "videos",
             Page::Shorts => "shorts",
+            Page::Doc(_) => "doc",
             Page::NotFound => "not-found",
         }
     }
@@ -104,6 +106,10 @@ impl Page {
             "videos" => Page::Videos,
             "shorts" => Page::Shorts,
             "stream" => Page::Stream(arg?),
+            "doc" => Page::Doc(arg?),
+            "tos" | "privacy" | "privacy-youtube" | "delete-account" | "faq" => {
+                Page::Doc(name.to_string())
+            }
             "not-found" => Page::NotFound,
             _ => return None,
         })
@@ -629,6 +635,13 @@ impl Shell {
             t.end();
             return;
         }
+        if let Page::Doc(name) = &view.page
+            && let Some(doc) = crate::prose_page::doc(name)
+        {
+            crate::prose_page::build(t, view, &doc);
+            t.end();
+            return;
+        }
         match &view.page {
             Page::Home | Page::Streams => home::page(t, q, view, thumbs),
             Page::CategoryIndex => self.category_index(t, view),
@@ -637,7 +650,7 @@ impl Shell {
             }
             Page::Videos => self.videos_page(t, q, view, false, thumbs),
             Page::Shorts => self.videos_page(t, q, view, true, thumbs),
-            Page::Account | Page::Live | Page::Stream(_) => {}
+            Page::Account | Page::Live | Page::Stream(_) | Page::Doc(_) => {}
             Page::NotFound => not_found(t, view),
         }
         t.end();
@@ -761,6 +774,11 @@ pub fn route(path: &str) -> Option<Page> {
         ["category"] => Some(Page::CategoryIndex),
         ["category", id] => Some(Page::Category(id.to_string())),
         ["settings"] | ["settings", "profile"] => Some(Page::Account),
+        ["tos"] => Some(Page::Doc("tos".to_string())),
+        ["privacy"] => Some(Page::Doc("privacy".to_string())),
+        ["privacy-youtube-widget"] => Some(Page::Doc("privacy-youtube".to_string())),
+        ["delete-account"] => Some(Page::Doc("delete-account".to_string())),
+        ["faq"] => Some(Page::Doc("faq".to_string())),
         [id] if is_stream_id(id) => Some(Page::Stream(id.to_string())),
         _ => Some(Page::NotFound),
     }
