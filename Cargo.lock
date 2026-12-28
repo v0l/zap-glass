@@ -3203,7 +3203,7 @@ checksum = "4050469837a6ff301cd14c1f8f24f88549e6d548f24f64e2148eb0f72cebc51f"
 [[package]]
 name = "lumina-video-core"
 version = "0.2.2"
-source = "git+https://github.com/v0l/lumina-video.git?rev=42ed75751fa4802040412ec001b31d11838ce5b8#42ed75751fa4802040412ec001b31d11838ce5b8"
+source = "git+https://github.com/v0l/lumina-video.git?rev=f7939ba5dcbc38a62dbb06884a4a85f28e45d71f#f7939ba5dcbc38a62dbb06884a4a85f28e45d71f"
 dependencies = [
  "aes 0.8.4",
  "android-activity",
