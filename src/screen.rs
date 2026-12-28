@@ -6,6 +6,7 @@ use crate::account_screen::{AccountScreen, account_tab};
 use crate::artwork::{COVER, has_cover};
 use crate::browse::{Social, compact_sats};
 use crate::content_pages::{PAST_MORE, PAST_PAGE};
+use crate::widgets_page::WidgetsState;
 use crate::home;
 use crate::model::{
     CATEGORIES, FEED_WINDOW_SECS, Sorted, Status, Stream, category, category_live_count,
@@ -14,7 +15,7 @@ use crate::model::{
 use glass_bench::ui::BadgeMark as Mark;
 use glass_bench::widgets::components::{CoverCard, Tag};
 
-pub const PAGE_NAMES: [&str; 15] = [
+pub const PAGE_NAMES: [&str; 16] = [
     "providers",
     "app",
     "home",
@@ -30,6 +31,7 @@ pub const PAGE_NAMES: [&str; 15] = [
     "videos",
     "shorts",
     "not-found",
+    "widgets",
 ];
 pub const SAMPLE_STREAM_ID: &str =
     "12903c1c23ffd5bff499cf4287d034e2b7539dd27ea428d189be7b7c354dc451";
@@ -79,6 +81,7 @@ pub enum Page {
     Summary(String),
     Popout(String),
     Doc(String),
+    Widgets,
     NotFound,
 }
 
@@ -100,6 +103,7 @@ impl Page {
             Page::Providers => "providers",
             Page::Download => "app",
             Page::Doc(_) => "doc",
+            Page::Widgets => "widgets",
             Page::NotFound => "not-found",
         }
     }
@@ -117,6 +121,7 @@ impl Page {
             "search" => Page::Search(arg.unwrap_or_default()),
             "account" if arg.as_deref() == Some("profile") => Page::AccountProfile,
             "account" => Page::Account,
+            "widgets" => Page::Widgets,
             "live" => match arg {
                 Some(a) => Page::LiveIntro(crate::live_screen::intro_step(&a)?),
                 None => Page::Live,
@@ -169,6 +174,7 @@ impl Page {
                 | Page::Download
                 | Page::Summary(_)
                 | Page::Doc(_)
+                | Page::Widgets
         ) {
             return usize::MAX;
         }
@@ -492,6 +498,7 @@ pub struct Shell {
     pub search_text: String,
     pub flyout: bool,
     pub account_menu: bool,
+    pub widgets: WidgetsState,
     pub past: (String, usize),
     pub all_videos: Option<Page>,
     pub open_link: Option<&'static str>,
@@ -507,6 +514,7 @@ impl Shell {
             page,
             flyout: false,
             account_menu: false,
+            widgets: WidgetsState::default(),
             past: (String::new(), PAST_PAGE),
             all_videos: None,
             open_link: None,
@@ -626,6 +634,9 @@ impl Shell {
         let (r, q) = input;
         self.apply(r, q);
         self.apply_menu(r, pane.account);
+        if self.page == Page::Widgets {
+            self.widgets.apply(r, q, pane.account);
+        }
         self.open_from(r, pane.thumbs);
         pane.thumbs.clear();
         view.page = self.page.clone();
@@ -734,6 +745,7 @@ impl Shell {
             return;
         }
         match &view.page {
+            Page::Widgets => crate::widgets_page::build(t, q, view, account, &self.widgets),
             Page::Home | Page::Streams => home::page(t, q, view, thumbs),
             Page::CategoryIndex => self.category_index(t, view),
             Page::Category(_) | Page::Tag(_) | Page::Search(_) => {
@@ -876,6 +888,7 @@ pub fn route(path: &str) -> Option<Page> {
         ["app"] => Some(Page::Download),
         ["category", id] => Some(Page::Category(id.to_string())),
         ["settings"] => Some(Page::Account),
+        ["widgets"] => Some(Page::Widgets),
         ["settings", "profile"] => Some(Page::AccountProfile),
         ["tos"] => Some(Page::Doc("tos".to_string())),
         ["privacy"] => Some(Page::Doc("privacy".to_string())),

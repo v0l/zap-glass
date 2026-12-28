@@ -5,7 +5,6 @@ use glass_bench::render::TextEngine;
 use glass_bench::widgets::{Kind, Ui};
 use serde::Serialize;
 
-use crate::account_screen::SessionView;
 use crate::app::{App, StillView, scale_for};
 use crate::artwork::load_fonts;
 use crate::browse::Social;
@@ -109,14 +108,7 @@ pub fn rects_from(
     if let Some(view) = view {
         app.show(view);
     }
-    if matches!(page, Page::Account | Page::AccountProfile)
-        && let Some(npub) = viewer.and_then(|v| nostr::key::PublicKey::parse(v).ok())
-    {
-        app.account.session = Some(SessionView {
-            method: "local".to_string(),
-            npub: crate::auth::npub(&npub),
-        });
-    }
+    app.sign_in_still(viewer);
     app.ui.inspect = true;
     let mut out = BTreeMap::new();
     let opens: &[Option<bool>] = if home {

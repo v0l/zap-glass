@@ -121,6 +121,8 @@ pad = 16.0
 placeholder_alpha = 0.5
 
 [palette]
+button_neutral = "#262626"
+button_text = "#ffffff"
 layer_0 = "#0d0c0f"
 layer_1 = "#16141b"
 layer_2 = "#201d26"
@@ -2460,6 +2462,278 @@ leading = 1.25
 tracking = -0.015
 color = "text"
 
+[parts.widgets_page]
+max_width = 1560
+pad = 24
+gap = [20, 0]
+
+[parts.widgets_page_small]
+max_width = 1560
+pad = 16
+gap = [20, 0]
+
+[parts.widgets_login]
+family = "Bricolage Grotesque"
+size = 26
+weight = 700
+leading = 1.15
+color = "text"
+
+[parts.widgets_head]
+gap = [4, 0]
+
+[parts.widgets_subtitle]
+size = 16
+leading = 1.5
+lines = 4
+color = "layer_4"
+
+[parts.widgets_columns]
+gap = [0, 20]
+
+[parts.widgets_column]
+gap = [20, 0]
+
+[parts.widgets_url_text]
+family = "Liberation Mono"
+size = 14
+leading = 1.4286
+color = "text"
+
+[parts.widgets_preview]
+radius = 12
+fill = "layer_0"
+line = "layer_3"
+line_width = 1
+line_dash = [3, 3]
+pad = 16
+clip = true
+
+[parts.widgets_muted_small]
+size = 14
+leading = 1.4286
+lines = 3
+color = "layer_4"
+
+[parts.widgets_muted]
+size = 18
+weight = 600
+leading = 1.5556
+color = "layer_4"
+
+[parts.widgets_warning]
+size = 14
+leading = 1.4286
+lines = 4
+color = "#ff563f"
+
+[parts.widgets_check_row]
+hit = 44
+gap = [0, 12]
+
+[parts."widgets_check_row:focus"]
+outline = "signal"
+outline_width = 2
+outline_offset = 2
+
+[parts.widgets_check]
+width = 16
+height = 16
+radius = 3
+fill = "layer_2"
+line = "layer_4"
+line_width = 1
+
+[parts.widgets_check_on]
+width = 16
+height = 16
+radius = 3
+fill = "primary"
+
+[parts.widgets_check_icon]
+width = 12
+height = 12
+color = "on_primary"
+
+[parts.widgets_check_label]
+size = 16
+leading = 1.5
+lines = 3
+color = "text"
+
+[parts.widgets_labelled]
+gap = [12, 0]
+
+[parts.widgets_section]
+pad = [16, 0, 0, 0]
+gap = [12, 0]
+line = "layer_3"
+line_edges = [1, 0, 0, 0]
+
+[parts.widgets_section_title]
+size = 14
+weight = 600
+leading = 1.4286
+tracking = 0.025
+color = "layer_4"
+
+[parts.widgets_accounts]
+gap = [8, 0]
+
+[parts.widgets_connect]
+height = 36
+radius = 18
+fill = "button_neutral/0.2"
+color = "button_text/0.2"
+
+[parts.widgets_connect_text]
+size = 16
+weight = 600
+leading = 1
+
+[parts.widgets_connect_small]
+height = 34
+radius = 17
+fill = "button_neutral/0.2"
+color = "button_text/0.2"
+
+[parts.widgets_connect_small_text]
+size = 14
+weight = 600
+leading = 1
+
+[parts.widgets_channel]
+gap = [0, 8]
+
+[parts.widgets_channel_connect]
+height = 32
+pad = [0, 12]
+radius = 16
+fill = "button_neutral/0.2"
+color = "button_text/0.2"
+
+[parts.widgets_channel_connect_text]
+size = 16
+weight = 600
+leading = 1
+
+[parts.widgets_channel_connect_small]
+height = 26
+pad = [0, 12]
+radius = 13
+fill = "button_neutral/0.2"
+color = "button_text/0.2"
+
+[parts.widgets_channel_connect_small_text]
+size = 14
+weight = 600
+leading = 1
+
+[parts.widgets_alert]
+max_width = 560
+radius = 16
+fill = "layer_1"
+line = "primary/0.4"
+line_width = 1
+pad = [12, 24, 12, 12]
+gap = [0, 16]
+
+[parts.widgets_alert_face]
+width = 56
+height = 56
+radius = 28
+line = "primary"
+line_width = 2
+
+[parts.widgets_alert_body]
+gap = [0, 0]
+
+[parts.widgets_alert_kicker]
+gap = [0, 6]
+
+[parts.widgets_alert_icon]
+width = 14
+height = 14
+color = "primary"
+
+[parts.widgets_alert_label]
+size = 12
+weight = 600
+leading = 1.3333
+tracking = 0.025
+color = "primary"
+
+[parts.widgets_alert_line]
+gap = [0, 6]
+
+[parts.widgets_alert_title]
+family = "Bricolage Grotesque"
+size = 24
+weight = 800
+leading = 1.25
+lines = 3
+color = "text"
+
+[parts.widgets_alert_amount]
+family = "Bricolage Grotesque"
+size = 24
+weight = 800
+leading = 1.25
+color = "primary"
+
+[parts.widgets_overlay]
+radius = 16
+fill = "layer_1"
+line = "layer_3"
+line_width = 1
+pad = [12, 20]
+gap = [8, 12]
+
+[parts.widgets_overlay_label]
+size = 14
+weight = 600
+leading = 1.4286
+color = "layer_4"
+
+[parts.widgets_overlay_text]
+size = 18
+weight = 600
+leading = 1.5556
+color = "text"
+
+[parts.widgets_overlay_count]
+family = "Bricolage Grotesque"
+size = 24
+weight = 800
+leading = 1.3333
+tabular = true
+color = "text"
+
+[parts.widgets_live_dot]
+width = 10
+height = 10
+radius = 5
+fill = "primary"
+halo = "primary/0.22"
+halo_width = 4
+
+[parts.widgets_zapper]
+gap = [0, 8]
+pad = [4, 12, 4, 4]
+radius = 16
+fill = "layer_2"
+
+[parts.widgets_zapper_face]
+width = 24
+height = 24
+radius = 12
+
+[parts.widgets_zapper_text]
+size = 16
+leading = 1.5
+tabular = true
+color = "text"
+
 [parts.settings_tabs]
 height = 36
 
@@ -2563,6 +2837,9 @@ pad = [0, 12, 0, 0]
 [parts.settings_copy_value]
 height = 36
 pad = [0, 12]
+
+[parts.settings_copy_scroll]
+height = 20
 
 [parts.settings_copy_clip]
 clip = true
@@ -2723,7 +3000,7 @@ outline = "signal"
 outline_width = 2
 
 [parts.settings_field]
-hit = 40
+hit = 44
 height = 24
 size = 16
 weight = 500

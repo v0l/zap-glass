@@ -259,6 +259,19 @@ impl App {
         lower
     }
 
+    pub fn sign_in_still(&mut self, viewer: Option<&str>) {
+        let signs_in = matches!(
+            self.shell.page,
+            Page::Account | Page::AccountProfile | Page::Widgets
+        );
+        if signs_in && let Some(key) = viewer.and_then(|v| nostr::key::PublicKey::parse(v).ok()) {
+            self.account.session = Some(crate::account_screen::SessionView {
+                method: "local".to_string(),
+                npub: crate::auth::npub(&key),
+            });
+        }
+    }
+
     pub fn set_accent(&mut self, accent: &str) {
         match crate::theme::accented_look(accent) {
             Ok(look) => {
@@ -1558,6 +1571,7 @@ pub struct StillRequest<'a> {
     pub streams: Vec<Stream>,
     pub events: &'a [RawEvent],
     pub social: crate::browse::Social,
+    pub viewer: Option<&'a str>,
     pub now: u64,
     pub image_dir: Option<&'a Path>,
     pub view: StillView,
@@ -1661,6 +1675,7 @@ pub fn write_still(gpu: Arc<Gpu>, req: StillRequest) -> Result<()> {
         (Some(core), StillView::Live(step)) => show_from_core(&mut r, &mut app, core, step)?,
         _ => app.show(req.view),
     }
+    app.sign_in_still(req.viewer);
     if let Some(dir) = req.image_dir {
         app.images = Some(ImageStore::new(dir, &r));
     }

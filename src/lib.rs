@@ -51,6 +51,7 @@ pub mod theme;
 pub mod tls;
 pub mod vault;
 pub mod wake;
+pub mod widgets_page;
 pub mod window;
 pub mod zap;
 
@@ -367,6 +368,7 @@ fn dispatch(cli: Cli) -> Result<()> {
                     streams,
                     events: &events,
                     social,
+                    viewer: viewer.as_deref(),
                     now,
                     image_dir: images.as_deref(),
                     view,

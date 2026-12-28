@@ -9,7 +9,7 @@ use nostr::nips::nip01::Metadata;
 use tokio::task::JoinHandle;
 
 use crate::account::{self, Profile, Relays};
-use crate::account_screen::{AccountScreen, Field, Intent, SessionView, copy_public, copy_secret};
+use crate::account_screen::{AccountScreen, Field, Intent, SessionView, copy_secret};
 use crate::picker::{PicturePicker, PlatformPicker};
 use crate::profile_check::{self, FieldError};
 use glass_bench::widgets::Id;
@@ -302,8 +302,8 @@ impl Controller {
                     let _ = tx.send(notice_or(out.map(|_| Outcome::SignedIn)));
                 });
             }
-            Intent::Copy(text) => {
-                let _ = tx.send(self.copied(copy_public(), &text));
+            Intent::Copy(id, text) => {
+                let _ = tx.send(self.copied(id, &text));
             }
             Intent::CopySecret => {
                 let out = auth.local_nsec().and_then(|n| {

@@ -240,6 +240,11 @@ fn settings_pages_match_the_site() {
 }
 
 #[test]
+fn widgets_page_matches_the_site() {
+    page_matches("widgets", "widgets", None, &["title", "subtitle", "panel"]);
+}
+
+#[test]
 #[should_panic]
 fn page_matches_fails_when_a_prefix_has_no_keys() {
     page_matches("not-found", "home", None, &["code"]);

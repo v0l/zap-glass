@@ -130,7 +130,7 @@ pub enum Intent {
     SignOut,
     SaveProfile(Profile),
     Reload,
-    Copy(String),
+    Copy(Id, String),
     CopySecret,
     Wallet(String),
     RemoveWallet,
@@ -258,7 +258,8 @@ impl AccountScreen {
         if r.clicked(copy_public())
             && let Some(s) = &self.session
         {
-            self.intents.push(Intent::Copy(s.npub.clone()));
+            self.intents
+                .push(Intent::Copy(copy_public(), s.npub.clone()));
         }
         if r.clicked(copy_secret()) {
             self.intents.push(Intent::CopySecret);
@@ -300,7 +301,7 @@ impl AccountScreen {
         t.end();
     }
 
-    fn notice_line(&self, t: &mut Tree) {
+    pub(crate) fn notice_line(&self, t: &mut Tree) {
         if !self.notice.is_empty() {
             t.label(&self.notice).role(Role::Hint).wrap_lines(3);
         }
@@ -389,24 +390,15 @@ impl AccountScreen {
         t.col().part("settings_field_group");
         t.text("settings_panel_label", "Public key")
             .named("panel.0.label");
-        t.row().part("settings_copy_box").align(Align::Center);
-        t.row()
-            .part("settings_copy_value")
-            .align(Align::Center)
-            .flex(1.0)
-            .named("panel.0.input");
-        t.row().part("settings_copy_clip").flex(1.0);
-        t.text("settings_copy_text", &s.npub);
-        t.end();
-        t.end();
-        let done = self.copied == Some(copy_public());
-        t.stack()
-            .part("settings_copy_icon")
-            .id(copy_public())
-            .focusable();
-        t.svg("settings_icon", if done { "check" } else { "copy" });
-        t.end();
-        t.end();
+        let field = CopyField {
+            part: "settings_copy_text",
+            value: &s.npub,
+            show_end: false,
+            id: copy_public(),
+            done: self.copied == Some(copy_public()),
+            name: "panel.0.input",
+        };
+        copy_field(t, &field);
         t.end();
         if s.method == "local" {
             t.col().part("settings_divided");
@@ -660,7 +652,43 @@ fn tabs(t: &mut Tree, selected: usize) {
     t.end();
 }
 
-fn panel(t: &mut Tree, n: usize, title: &str) {
+pub(crate) struct CopyField<'a> {
+    pub part: &'a str,
+    pub value: &'a str,
+    pub show_end: bool,
+    pub id: Id,
+    pub done: bool,
+    pub name: &'a str,
+}
+
+pub(crate) fn copy_field(t: &mut Tree, field: &CopyField) {
+    t.row().part("settings_copy_box").align(Align::Center);
+    t.row()
+        .part("settings_copy_value")
+        .align(Align::Center)
+        .flex(1.0)
+        .named(field.name);
+    if field.show_end {
+        t.scroll_x(field.id.index(1))
+            .part("settings_copy_scroll")
+            .flex(1.0)
+            .from_end();
+    } else {
+        t.row().part("settings_copy_clip").flex(1.0);
+    }
+    t.text(field.part, field.value);
+    t.end();
+    t.end();
+    t.stack()
+        .part("settings_copy_icon")
+        .id(field.id)
+        .focusable();
+    t.svg("settings_icon", if field.done { "check" } else { "copy" });
+    t.end();
+    t.end();
+}
+
+pub(crate) fn panel(t: &mut Tree, n: usize, title: &str) {
     t.col().part("settings_panel").named(&format!("panel.{n}"));
     t.row()
         .part("settings_panel_head")
@@ -672,7 +700,7 @@ fn panel(t: &mut Tree, n: usize, title: &str) {
     t.col().part("settings_panel_body");
 }
 
-fn end_panel(t: &mut Tree) {
+pub(crate) fn end_panel(t: &mut Tree) {
     t.end();
     t.end();
 }
