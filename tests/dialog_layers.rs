@@ -1,8 +1,10 @@
 mod support;
 
 use glass_bench::SizeClass;
+use glass_bench::core::Color;
 use glass_bench::render::{Item, Painter};
-use glass_bench::widgets::{FixedMeasure, Id, Kind};
+use glass_bench::ui::effects::Cmd;
+use glass_bench::widgets::{DrawOp, FixedMeasure, Id, Kind};
 use support::{VIEWER, app_with};
 use zap_glass::app::{App, StillView};
 use zap_glass::live_screen::Step;
@@ -101,6 +103,49 @@ fn nothing_from_the_page_paints_over_the_open_drawer() {
                 .filter(|r| r[0] + r[2] > panel.w + 1.0 || page.contains(r))
                 .collect();
             assert!(over.is_empty(), "{name} at {w}: {over:?}");
+        }
+    }
+}
+
+#[test]
+fn every_dialog_draws_the_sites_black_scrim_over_a_blurred_page() {
+    let theme = zap_glass::theme::app_theme();
+    assert_eq!(theme.panel.scrim_color, Some(Color::BLACK));
+    assert_eq!(theme.panel.scrim_alpha, 0.7);
+    for (name, view) in [
+        ("stream", Some(StillView::Zap)),
+        ("stream", Some(StillView::ShareCompose)),
+        ("home", None),
+    ] {
+        for (w, h) in [(390.0, 844.0), (1280.0, 800.0)] {
+            let mut app = app_with(name, w, h, Some(VIEWER));
+            match view {
+                Some(view) => app.show(view),
+                None => {
+                    app.show(StillView::Live(Step::Dashboard));
+                    app.live.confirm_key = true;
+                }
+            }
+            settle(&mut app);
+            app.paint(w, h, None);
+            let at = app
+                .ui
+                .dialog_op
+                .unwrap_or_else(|| panic!("{view:?} at {w}: no dialog"));
+            assert!(
+                matches!(
+                    app.ui.ops[at..],
+                    [
+                        DrawOp::Snapshot,
+                        DrawOp::Fx(Cmd::Blur { .. }),
+                        DrawOp::Rect { color, .. },
+                        DrawOp::Snapshot,
+                        ..
+                    ] if color == Color::BLACK.alpha(0.7)
+                ),
+                "{view:?} at {w}: {:?}",
+                &app.ui.ops[at..at + 4]
+            );
         }
     }
 }

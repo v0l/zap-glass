@@ -34,6 +34,11 @@ toast_max_w = 360.0
 track_h = 4.0
 thumb_d = 10.0
 
+[tokens.panel]
+scrim_color = "#000000"
+scrim_alpha = 0.7
+scrim_blur = 1.0
+
 [tokens.header_bar]
 height = 56.0
 pad = 16.0
