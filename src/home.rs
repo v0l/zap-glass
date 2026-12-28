@@ -1,19 +1,20 @@
-use glass_bench::core::flow::Inset;
+use glass_bench::core::flow::{Edges, Inset, Justify};
 use glass_bench::widgets::components::{
     CoverCard, Hero, MediaCard, NavItem, StatPanel, StatRow, Tag,
 };
 use glass_bench::widgets::{Align, Id, Query, Tree};
 
 use crate::artwork::{COVER, PREVIEW, has_cover};
-use crate::browse::compact_sats;
-use crate::model::{CATEGORIES, FEED_WINDOW_SECS, Stream, category, coordinate};
+use crate::browse::{Video, compact_sats, time_ago};
+use crate::model::{CATEGORIES, FEED_WINDOW_SECS, Status, Stream, category, coordinate};
 use crate::screen::{
     self, FOLLOWING_ROWS, NAV_ENTRIES, Thumb, ThumbLayer, ThumbSource, View, grouped,
 };
+use crate::stream_page::clock;
 
-const SIDE_MIN_DP: f32 = 1280.0;
+pub(crate) const SIDE_MIN_DP: f32 = 1280.0;
 const MD_DP: f32 = 768.0;
-const SM_DP: f32 = 640.0;
+pub const SM_DP: f32 = 640.0;
 const PANEL_BESIDE_MIN_DP: f32 = 1100.0;
 const CARD_MIN_DP: f32 = 268.0;
 const COVER_MIN_DP: f32 = 150.0;
@@ -271,7 +272,16 @@ fn tabs(t: &mut Tree) {
             selected: i == 0,
         })
         .collect();
+    t.col()
+        .margin(Edges {
+            left: 0.0,
+            top: 40.0,
+            right: 0.0,
+            bottom: 24.0,
+        })
+        .gaps(0.0, 0.0);
     t.tab_strip(screen::tabs_scroll(), &tabs);
+    t.end();
 }
 
 fn feed(
@@ -289,7 +299,13 @@ fn feed(
             t.section_title(&format!("section.{title}"), name);
             title += 1;
         }
-        cards(t, q, view, name, items, start, opens);
+        let list = Cards {
+            name,
+            items,
+            start,
+            zapped: true,
+        };
+        cards(t, q, view, list, opens);
         start += items.len();
     }
     if sections.is_empty() {
@@ -308,31 +324,53 @@ fn feed(
     popular(t, &live, title);
 }
 
-fn cards(
-    t: &mut Tree,
-    q: &Query,
-    view: &View,
-    name: &str,
-    items: &[Stream],
-    start: usize,
-    opens: &mut Vec<Thumb>,
-) {
+pub struct Cards<'a> {
+    pub name: &'a str,
+    pub items: &'a [Stream],
+    pub start: usize,
+    pub zapped: bool,
+}
+
+pub fn cards(t: &mut Tree, q: &Query, view: &View, list: Cards, opens: &mut Vec<Thumb>) {
+    let Cards {
+        name,
+        items,
+        start,
+        zapped: zapped_tags,
+    } = list;
     let grid = screen::stream_grid(name);
     let window = q.tile_window(grid, items.len());
     t.tiles(grid, "cards", items.len(), CARD_MIN_DP, window);
     for (k, s) in items.iter().enumerate().take(window.end).skip(window.first) {
         let i = start + k;
-        let status = s.watching.map_or_else(|| "Live".to_string(), watching);
-        let sats = view.social.zaps.sats(&coordinate(s));
+        let live = s.status == Status::Live;
+        let status = match (s.watching, s.status) {
+            (Some(n), _) => watching(n),
+            (None, Status::Live) => "Live".to_string(),
+            (None, Status::Planned) => "Planned".to_string(),
+            (None, Status::Ended) => "Ended".to_string(),
+            (None, Status::Unknown) => "Stream".to_string(),
+        };
+        let sats = if zapped_tags {
+            view.social.zaps.sats(&coordinate(s))
+        } else {
+            0
+        };
         let zapped = compact_sats(sats);
-        let note = game(s).map(|g| format!("in {g}"));
+        let mut note = game(s)
+            .map(|g| format!("\u{200b} in {g}"))
+            .unwrap_or_default();
+        if s.ends > 0 {
+            note.push_str(", ");
+            note.push_str(&time_ago(s.ends, view.now));
+        }
         t.media_card(&MediaCard {
             id: screen::card(i),
             name: &format!("card.{i}"),
             picture: s.image.as_deref(),
             placeholder: "logo",
             left: Some(Tag {
-                part: "tag",
+                part: if live { "tag" } else { "tag_plain" },
                 icon: None,
                 text: &status,
             }),
@@ -343,10 +381,142 @@ fn cards(
             }),
             title: s.display_title(),
             by: &view.social.name(&s.host),
-            note: note.as_deref(),
+            note: (!note.is_empty()).then_some(note.as_str()),
         });
         opens.push(opening(screen::card(i), s, s.image.as_ref()));
     }
+    t.end();
+}
+
+pub struct VideoTiles<'a> {
+    pub name: &'a str,
+    pub items: &'a [&'a Video],
+}
+
+const VIDEO_AVATAR_DP: f32 = 40.0;
+const VIDEO_TITLE_MAX: usize = 50;
+const VIDEO_TITLE_KEPT: usize = 47;
+
+fn video_length(secs: u64) -> String {
+    let full = clock(secs);
+    if secs < 3600 {
+        full[3..].to_string()
+    } else {
+        full
+    }
+}
+
+fn video_title(title: &str) -> String {
+    if title.chars().count() <= VIDEO_TITLE_MAX {
+        return title.to_string();
+    }
+    let kept: String = title.chars().take(VIDEO_TITLE_KEPT).collect();
+    format!("{kept}...")
+}
+
+pub fn video_cards(t: &mut Tree, q: &Query, view: &View, videos: &[&Video], start: usize) {
+    let grid = screen::stream_grid("result videos");
+    let window = q.tile_window(grid, videos.len());
+    t.tiles(grid, "cards", videos.len(), CARD_MIN_DP, window);
+    for (k, v) in videos
+        .iter()
+        .enumerate()
+        .take(window.end)
+        .skip(window.first)
+    {
+        let i = start + k;
+        t.media_card(&MediaCard {
+            id: screen::card(i),
+            name: &format!("card.{i}"),
+            picture: v.image.as_deref(),
+            placeholder: "logo",
+            left: None,
+            right: None,
+            title: &v.title,
+            by: &view.social.name(&v.host),
+            note: None,
+        });
+    }
+    t.end();
+}
+
+pub fn video_tiles(
+    t: &mut Tree,
+    q: &Query,
+    view: &View,
+    list: VideoTiles,
+    thumbs: &mut Vec<Thumb>,
+) {
+    let grid = screen::stream_grid(list.name);
+    let window = q.tile_window(grid, list.items.len());
+    t.tiles(grid, "cards", list.items.len(), CARD_MIN_DP, window);
+    for (i, v) in list
+        .items
+        .iter()
+        .enumerate()
+        .take(window.end)
+        .skip(window.first)
+    {
+        video_tile(t, view, v, i, thumbs);
+    }
+    t.end();
+}
+
+fn video_tile(t: &mut Tree, view: &View, v: &Video, i: usize, thumbs: &mut Vec<Thumb>) {
+    let name = format!("card.{i}");
+    t.col()
+        .part("video_card")
+        .align_self(Align::Stretch, Align::Start)
+        .id(screen::video_card(i))
+        .focusable()
+        .named(&name);
+    t.stack()
+        .part("video_media")
+        .aspect(16.0 / 9.0)
+        .named(&format!("{name}.thumb"));
+    t.picture("video_picture", v.image.as_deref()).inset(FILL);
+    if v.image.is_none() {
+        t.svg("video_placeholder", "logo")
+            .align_self(Align::Center, Align::Stretch);
+    }
+    if let Some(secs) = v.duration {
+        t.row()
+            .part("video_tags")
+            .align(Align::Start)
+            .justify(Justify::End)
+            .inset(FILL);
+        t.tag(
+            &format!("{name}.duration"),
+            Tag {
+                part: "video_duration",
+                icon: None,
+                text: &video_length(secs),
+            },
+        );
+        t.end();
+    }
+    t.end();
+    t.row().part("video_info").align(Align::Start);
+    let avatar = screen::video_avatar(i);
+    let side = VIDEO_AVATAR_DP;
+    t.custom(avatar, side, side)
+        .named(&format!("{name}.avatar"));
+    thumbs.push(Thumb::new(
+        avatar,
+        ThumbSource::avatar(view.social.picture(&v.host)),
+        None,
+    ));
+    t.col().align(Align::Stretch).shrinks();
+    t.text("video_title", &video_title(&v.title))
+        .named(&format!("{name}.title"));
+    let by = format!(
+        "{} \u{b7} {}",
+        view.social.name(&v.host),
+        time_ago(v.created_at, view.now)
+    );
+    t.text("video_by", &by).named(&format!("{name}.by"));
+    t.end();
+    t.end();
     t.end();
 }
 
@@ -394,11 +564,11 @@ fn popular(t: &mut Tree, live: &[Stream], title: usize) {
             name: &format!("category.{i}"),
             cover: &part,
             picture: picture.as_deref(),
-            badge: Tag {
+            badge: Some(Tag {
                 part: "tag",
                 icon: None,
                 text: &format!("{count} live"),
-            },
+            }),
             title: known.map_or(*id, |c| c.name),
             note: &note,
         });
@@ -422,7 +592,7 @@ fn game_id(s: &Stream) -> Option<&str> {
     })
 }
 
-fn game(s: &Stream) -> Option<&'static str> {
+pub(crate) fn game(s: &Stream) -> Option<&'static str> {
     let id = game_id(s)?.strip_prefix("internal:")?;
     category(id).map(|c| c.name)
 }

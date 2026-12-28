@@ -110,7 +110,7 @@ fn page_matches(name: &str, page: &str, view: Option<&str>, prefixes: &[&str]) {
     let site: Value =
         serde_json::from_str(&std::fs::read_to_string(format!("{dir}/{name}.json")).unwrap())
             .unwrap();
-    let now = site["now"].as_u64().unwrap();
+    let measured = site["now"].as_u64().unwrap();
     let events_path = format!("{dir}/{name}.events.json");
     let tmp = tempfile::tempdir().unwrap();
     let empty = tmp.path().join("events.json");
@@ -124,7 +124,15 @@ fn page_matches(name: &str, page: &str, view: Option<&str>, prefixes: &[&str]) {
     let mut checked = 0;
     for (w, h) in SIZES {
         let size = format!("{w}x{h}");
-        let mut extra = vec!["--page", page];
+        let shown = &site["sizes"][&size];
+        let page = match shown["player.title"]["text"].as_str() {
+            Some(title) if page.starts_with("stream:") => format!("stream:{title}"),
+            _ => page.to_string(),
+        };
+        let now = shown["meta.item.2"]["text"]
+            .as_str()
+            .map_or(measured, |clock| started(&events_file) + seconds(clock));
+        let mut extra = vec!["--page", &page];
         if let Some(view) = view {
             extra.extend(["--view", view]);
         }
@@ -163,6 +171,46 @@ fn page_matches(name: &str, page: &str, view: Option<&str>, prefixes: &[&str]) {
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
+fn seconds(clock: &str) -> u64 {
+    clock
+        .split(':')
+        .fold(0, |total, part| total * 60 + part.parse::<u64>().unwrap())
+}
+
+fn started(events: &str) -> u64 {
+    let events: Vec<Value> =
+        serde_json::from_str(&std::fs::read_to_string(events).unwrap()).unwrap();
+    events
+        .iter()
+        .filter(|e| e["kind"] == 30311)
+        .flat_map(|e| e["tags"].as_array().unwrap())
+        .find(|t| t[0] == "starts")
+        .and_then(|t| t[1].as_str()?.parse().ok())
+        .expect("a stream with a start time")
+}
+
+#[test]
+fn stream_page_header_matches_the_site() {
+    page_matches(
+        "stream",
+        "stream:Blockfill: the weekly highscore chase in the browser",
+        None,
+        &["player", "meta", "title", "host", "action", "about"],
+    );
+}
+
+#[test]
+fn stream_page_header_signed_in_matches_the_site() {
+    page_matches(
+        "stream-in",
+        "stream:Tournaments, ladders and highscores · Login via Nostr",
+        None,
+        &[
+            "player", "meta", "title", "host", "follow", "action", "about",
+        ],
+    );
+}
+
 #[test]
 #[should_panic]
 fn page_matches_fails_when_a_prefix_has_no_keys() {
@@ -176,6 +224,40 @@ fn not_found() {
         "not-found",
         None,
         &["code", "title", "text", "button"],
+    );
+}
+
+#[test]
+fn category_tag_and_search_pages_match_the_site() {
+    page_matches(
+        "category",
+        "category:gaming",
+        None,
+        &["tabs", "head", "popular", "card"],
+    );
+    page_matches("tag", "tag:bitcoin", None, &["title", "card"]);
+    page_matches(
+        "search",
+        "search:bitcoin",
+        None,
+        &["title", "section", "card"],
+    );
+}
+
+#[test]
+fn videos_and_shorts_pages_match_the_site() {
+    for page in ["videos", "shorts"] {
+        page_matches(page, page, Some("all"), &["title", "filter", "card"]);
+    }
+}
+
+#[test]
+fn categories_page_matches_the_site() {
+    page_matches(
+        "categories",
+        "category",
+        None,
+        &["title", "grid", "category"],
     );
 }
 

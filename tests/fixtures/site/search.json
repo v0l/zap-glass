@@ -1,6 +1,6 @@
 {
  "url": "https://zap.stream/search/bitcoin",
- "now": 1798386584,
+ "now": 1798415065,
  "sizes": {
   "1280x800": {
    "title": {
@@ -28,7 +28,7 @@
    "section.0": {
     "rect": [
      240,
-     1006.1,
+     735.1,
      1008,
      41.3
     ],
@@ -39,7 +39,7 @@
    "section.1": {
     "rect": [
      240,
-     2246.3,
+     2835.8,
      1008,
      41.3
     ],
@@ -54,7 +54,7 @@
      322.7,
      266.7
     ],
-    "text": "5 watching\n⚡ Lightning Goats ⚡ Live Goat Feeder\nLightningGoats",
+    "text": "Live\nSOVEREIGN DECKS 24/7 — Autonomous Mixxx Radio\nsovereign_decks",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
@@ -65,7 +65,7 @@
      322.7,
      181.5
     ],
-    "text": "5 watching",
+    "text": "Live",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)",
     "bg": "rgb(22, 20, 27)",
@@ -75,10 +75,10 @@
     "rect": [
      250,
      159.6,
-     95.6,
+     53.8,
      23.5
     ],
-    "text": "5 watching",
+    "text": "Live",
     "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
     "color": "rgb(242, 238, 232)",
     "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
@@ -91,7 +91,7 @@
      322.7,
      47.5
     ],
-    "text": "⚡ Lightning Goats ⚡ Live Goat Feeder",
+    "text": "SOVEREIGN DECKS 24/7 — Autonomous Mixxx Radio",
     "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
     "color": "rgb(242, 238, 232)"
    },
@@ -102,18 +102,18 @@
      322.7,
      21.8
     ],
-    "text": "LightningGoats",
+    "text": "sovereign_decks",
     "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
-    "color": "rgb(154, 149, 163)"
+    "color": "rgb(242, 238, 232)"
    },
    "card.1": {
     "rect": [
      582.7,
      149.6,
      322.7,
-     266.8
+     243
     ],
-    "text": "Live\nSOVEREIGN DECKS 24/7 — Autonomous Mixxx Radio\nsovereign_decks",
+    "text": "4 watching\nNoderunners Radio\njukebox",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
@@ -124,7 +124,7 @@
      322.7,
      181.5
     ],
-    "text": "Live",
+    "text": "4 watching",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)",
     "bg": "rgb(22, 20, 27)",
@@ -134,10 +134,10 @@
     "rect": [
      592.7,
      159.6,
-     53.8,
+     96.1,
      23.5
     ],
-    "text": "Live",
+    "text": "4 watching",
     "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
     "color": "rgb(242, 238, 232)",
     "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
@@ -147,32 +147,32 @@
     "rect": [
      582.7,
      343.1,
-     322.7,
-     47.5
+     174.5,
+     23.8
     ],
-    "text": "SOVEREIGN DECKS 24/7 — Autonomous Mixxx Radio",
+    "text": "Noderunners Radio",
     "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
     "color": "rgb(242, 238, 232)"
    },
    "card.1.host": {
     "rect": [
      582.7,
-     394.6,
-     322.7,
+     370.8,
+     174.5,
      21.8
     ],
-    "text": "sovereign_decks",
+    "text": "jukebox",
     "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
-    "color": "rgb(154, 149, 163)"
+    "color": "rgb(242, 238, 232)"
    },
    "card.2": {
     "rect": [
      925.3,
      149.6,
      322.7,
-     266.7
+     243
     ],
-    "text": "8 watching\n[P.A.Z.NIA RADIO NETWORK] Self-Liberation Saturday! Cloak&Dagger + P.A.Z.NIA Monthly News Show LIVE\nStreamRoad",
+    "text": "2 watching\nLightning Goats Live Goat Feeder\nLightningGoats",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
@@ -183,7 +183,7 @@
      322.7,
      181.5
     ],
-    "text": "8 watching",
+    "text": "2 watching",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)",
     "bg": "rgb(22, 20, 27)",
@@ -193,10 +193,10 @@
     "rect": [
      935.3,
      159.6,
-     95.8,
+     95.3,
      23.5
     ],
-    "text": "8 watching",
+    "text": "2 watching",
     "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
     "color": "rgb(242, 238, 232)",
     "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
@@ -206,32 +206,32 @@
     "rect": [
      925.3,
      343.1,
-     322.7,
-     47.5
+     292.4,
+     23.8
     ],
-    "text": "[P.A.Z.NIA RADIO NETWORK] Self-Liberation Saturday! Cloak&Dagger + P.A.Z.NIA Monthly News Show LIVE",
+    "text": "Lightning Goats Live Goat Feeder",
     "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
     "color": "rgb(242, 238, 232)"
    },
    "card.2.host": {
     "rect": [
      925.3,
-     394.6,
-     322.7,
+     370.8,
+     292.4,
      21.8
     ],
-    "text": "StreamRoad",
+    "text": "LightningGoats",
     "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
-    "color": "rgb(154, 149, 163)"
+    "color": "rgb(242, 238, 232)"
    },
    "card.3": {
     "rect": [
      240,
      444.3,
      322.7,
-     243
+     266.7
     ],
-    "text": "1 watching\nNoderunners Radio\njukebox",
+    "text": "2 watching\nBlockfill: the weekly highscore chase in the browser\ntwentyonesports",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
@@ -242,7 +242,7 @@
      322.7,
      181.5
     ],
-    "text": "1 watching",
+    "text": "2 watching",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)",
     "bg": "rgb(22, 20, 27)",
@@ -251,65 +251,6 @@
    "card.3.status": {
     "rect": [
      250,
-     454.3,
-     93.1,
-     23.5
-    ],
-    "text": "1 watching",
-    "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
-    "color": "rgb(242, 238, 232)",
-    "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
-    "radius": "6px"
-   },
-   "card.3.title": {
-    "rect": [
-     240,
-     637.8,
-     174.5,
-     23.8
-    ],
-    "text": "Noderunners Radio",
-    "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
-    "color": "rgb(242, 238, 232)"
-   },
-   "card.3.host": {
-    "rect": [
-     240,
-     665.6,
-     174.5,
-     21.8
-    ],
-    "text": "jukebox",
-    "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
-    "color": "rgb(154, 149, 163)"
-   },
-   "card.4": {
-    "rect": [
-     582.7,
-     444.3,
-     322.7,
-     266.8
-    ],
-    "text": "2 watching\n⚡ Lightning Goats ⚡ Live Goat Feeder\nLightningGoats",
-    "font": "\"Instrument Sans\" 16px/24px 400 normal",
-    "color": "rgb(242, 238, 232)"
-   },
-   "card.4.thumb": {
-    "rect": [
-     582.7,
-     444.3,
-     322.7,
-     181.5
-    ],
-    "text": "2 watching",
-    "font": "\"Instrument Sans\" 16px/24px 400 normal",
-    "color": "rgb(242, 238, 232)",
-    "bg": "rgb(22, 20, 27)",
-    "radius": "12px"
-   },
-   "card.4.status": {
-    "rect": [
-     592.7,
      454.3,
      95.3,
      23.5
@@ -320,68 +261,9 @@
     "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
     "radius": "6px"
    },
-   "card.4.title": {
+   "card.3.title": {
     "rect": [
-     582.7,
-     637.8,
-     322.7,
-     47.5
-    ],
-    "text": "⚡ Lightning Goats ⚡ Live Goat Feeder",
-    "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
-    "color": "rgb(242, 238, 232)"
-   },
-   "card.4.host": {
-    "rect": [
-     582.7,
-     689.3,
-     322.7,
-     21.8
-    ],
-    "text": "LightningGoats",
-    "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
-    "color": "rgb(154, 149, 163)"
-   },
-   "card.5": {
-    "rect": [
-     925.3,
-     444.3,
-     322.7,
-     266.7
-    ],
-    "text": "1 watching\nBlockfill: the weekly highscore chase in the browser\ntwentyonesports",
-    "font": "\"Instrument Sans\" 16px/24px 400 normal",
-    "color": "rgb(242, 238, 232)"
-   },
-   "card.5.thumb": {
-    "rect": [
-     925.3,
-     444.3,
-     322.7,
-     181.5
-    ],
-    "text": "1 watching",
-    "font": "\"Instrument Sans\" 16px/24px 400 normal",
-    "color": "rgb(242, 238, 232)",
-    "bg": "rgb(22, 20, 27)",
-    "radius": "12px"
-   },
-   "card.5.status": {
-    "rect": [
-     935.3,
-     454.3,
-     93.1,
-     23.5
-    ],
-    "text": "1 watching",
-    "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
-    "color": "rgb(242, 238, 232)",
-    "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
-    "radius": "6px"
-   },
-   "card.5.title": {
-    "rect": [
-     925.3,
+     240,
      637.8,
      322.7,
      47.5
@@ -390,21 +272,21 @@
     "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
     "color": "rgb(242, 238, 232)"
    },
-   "card.5.host": {
+   "card.3.host": {
     "rect": [
-     925.3,
+     240,
      689.3,
      322.7,
      21.8
     ],
     "text": "twentyonesports",
     "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
-    "color": "rgb(154, 149, 163)"
+    "color": "rgb(242, 238, 232)"
    },
-   "card.6": {
+   "card.4": {
     "rect": [
-     240,
-     739.1,
+     582.7,
+     444.3,
      322.7,
      243
     ],
@@ -412,10 +294,10 @@
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
-   "card.6.thumb": {
+   "card.4.thumb": {
     "rect": [
-     240,
-     739.1,
+     582.7,
+     444.3,
      322.7,
      181.5
     ],
@@ -425,10 +307,10 @@
     "bg": "rgb(22, 20, 27)",
     "radius": "12px"
    },
-   "card.6.status": {
+   "card.4.status": {
     "rect": [
-     250,
-     749.1,
+     592.7,
+     454.3,
      53.8,
      23.5
     ],
@@ -438,10 +320,10 @@
     "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
     "radius": "6px"
    },
-   "card.6.title": {
+   "card.4.title": {
     "rect": [
-     240,
-     932.6,
+     582.7,
+     637.8,
      294.1,
      23.8
     ],
@@ -449,32 +331,120 @@
     "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
     "color": "rgb(242, 238, 232)"
    },
-   "card.6.host": {
+   "card.4.host": {
     "rect": [
-     240,
-     960.3,
+     582.7,
+     665.6,
      294.1,
      21.8
     ],
     "text": "BootstrapBandit",
     "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
-    "color": "rgb(154, 149, 163)"
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.5": {
+    "rect": [
+     240,
+     800.4,
+     322.7,
+     266.7
+    ],
+    "text": "Bitcoin-Jahresrückblick: Warum 2027 trotzdem gut wird!\nnpub1u9f9utp",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.5.thumb": {
+    "rect": [
+     240,
+     800.4,
+     322.7,
+     181.5
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "card.5.title": {
+    "rect": [
+     240,
+     993.8,
+     322.7,
+     47.5
+    ],
+    "text": "Bitcoin-Jahresrückblick: Warum 2027 trotzdem gut wird!",
+    "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.5.host": {
+    "rect": [
+     240,
+     1045.3,
+     322.7,
+     21.8
+    ],
+    "text": "npub1u9f9utp",
+    "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.6": {
+    "rect": [
+     582.7,
+     800.4,
+     322.7,
+     266.8
+    ],
+    "text": "Schlag mich beim größten Bitcoin-Sport-Event 2027!\nnpub1u9f9utp",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.6.thumb": {
+    "rect": [
+     582.7,
+     800.4,
+     322.7,
+     181.5
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "card.6.title": {
+    "rect": [
+     582.7,
+     993.9,
+     322.7,
+     47.5
+    ],
+    "text": "Schlag mich beim größten Bitcoin-Sport-Event 2027!",
+    "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.6.host": {
+    "rect": [
+     582.7,
+     1045.4,
+     322.7,
+     21.8
+    ],
+    "text": "npub1u9f9utp",
+    "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
+    "color": "rgb(242, 238, 232)"
    },
    "card.7": {
     "rect": [
-     240,
-     1071.4,
+     925.3,
+     800.4,
      322.7,
-     243
+     266.7
     ],
-    "text": "Lightning node setup\nnpub1lhdrhpt",
+    "text": "Le chiavi Bitcoin su un adesivo NFC da 20 centesimi\nAlanbimbati",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
    "card.7.thumb": {
     "rect": [
-     240,
-     1071.4,
+     925.3,
+     800.4,
      322.7,
      181.5
     ],
@@ -484,25 +454,25 @@
    },
    "card.7.title": {
     "rect": [
-     240,
-     1264.9,
-     187.9,
-     23.8
+     925.3,
+     993.8,
+     322.7,
+     47.5
     ],
-    "text": "Lightning node setup",
+    "text": "Le chiavi Bitcoin su un adesivo NFC da 20 centesimi",
     "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
     "color": "rgb(242, 238, 232)"
    },
    "card.7.host": {
     "rect": [
-     240,
-     1292.6,
-     187.9,
+     925.3,
+     1045.3,
+     322.7,
      21.8
     ],
-    "text": "npub1lhdrhpt",
+    "text": "Alanbimbati",
     "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
-    "color": "rgb(154, 149, 163)"
+    "color": "rgb(242, 238, 232)"
    }
   },
   "1920x1080": {
@@ -531,7 +501,7 @@
    "section.0": {
     "rect": [
      240,
-     691.6,
+     419,
      1496,
      41.3
     ],
@@ -542,7 +512,7 @@
    "section.1": {
     "rect": [
      240,
-     1298,
+     1843.1,
      1496,
      41.3
     ],
@@ -557,7 +527,7 @@
      283.2,
      244.5
     ],
-    "text": "4 watching\n⚡ Lightning Goats ⚡ Live Goat Feeder\nLightningGoats",
+    "text": "Live\nSOVEREIGN DECKS 24/7 — Autonomous Mixxx Radio\nsovereign_decks",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
@@ -568,7 +538,7 @@
      283.2,
      159.3
     ],
-    "text": "4 watching",
+    "text": "Live",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)",
     "bg": "rgb(22, 20, 27)",
@@ -578,10 +548,10 @@
     "rect": [
      250,
      160.5,
-     96.1,
+     53.8,
      23.5
     ],
-    "text": "4 watching",
+    "text": "Live",
     "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
     "color": "rgb(242, 238, 232)",
     "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
@@ -594,7 +564,7 @@
      283.2,
      47.5
     ],
-    "text": "⚡ Lightning Goats ⚡ Live Goat Feeder",
+    "text": "SOVEREIGN DECKS 24/7 — Autonomous Mixxx Radio",
     "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
     "color": "rgb(242, 238, 232)"
    },
@@ -605,18 +575,18 @@
      283.2,
      21.8
     ],
-    "text": "LightningGoats",
+    "text": "sovereign_decks",
     "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
-    "color": "rgb(154, 149, 163)"
+    "color": "rgb(242, 238, 232)"
    },
    "card.1": {
     "rect": [
      543.2,
      150.5,
      283.2,
-     244.5
+     220.8
     ],
-    "text": "Live\nSOVEREIGN DECKS 24/7 — Autonomous Mixxx Radio\nsovereign_decks",
+    "text": "4 watching\nNoderunners Radio\njukebox",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
@@ -627,7 +597,7 @@
      283.2,
      159.3
     ],
-    "text": "Live",
+    "text": "4 watching",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)",
     "bg": "rgb(22, 20, 27)",
@@ -637,10 +607,10 @@
     "rect": [
      553.2,
      160.5,
-     53.8,
+     96.1,
      23.5
     ],
-    "text": "Live",
+    "text": "4 watching",
     "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
     "color": "rgb(242, 238, 232)",
     "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
@@ -650,23 +620,23 @@
     "rect": [
      543.2,
      321.8,
-     283.2,
-     47.5
+     174.5,
+     23.8
     ],
-    "text": "SOVEREIGN DECKS 24/7 — Autonomous Mixxx Radio",
+    "text": "Noderunners Radio",
     "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
     "color": "rgb(242, 238, 232)"
    },
    "card.1.host": {
     "rect": [
      543.2,
-     373.3,
-     283.2,
+     349.5,
+     174.5,
      21.8
     ],
-    "text": "sovereign_decks",
+    "text": "jukebox",
     "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
-    "color": "rgb(154, 149, 163)"
+    "color": "rgb(242, 238, 232)"
    },
    "card.2": {
     "rect": [
@@ -675,7 +645,7 @@
      283.2,
      244.5
     ],
-    "text": "10 watching\n[P.A.Z.NIA RADIO NETWORK] Self-Liberation Saturday! Cloak&Dagger + P.A.Z.NIA Monthly News Show LIVE\nStreamRoad",
+    "text": "2 watching\nLightning Goats Live Goat Feeder\nLightningGoats",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
@@ -686,7 +656,7 @@
      283.2,
      159.3
     ],
-    "text": "10 watching",
+    "text": "2 watching",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)",
     "bg": "rgb(22, 20, 27)",
@@ -696,10 +666,10 @@
     "rect": [
      856.4,
      160.5,
-     101.9,
+     95.3,
      23.5
     ],
-    "text": "10 watching",
+    "text": "2 watching",
     "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
     "color": "rgb(242, 238, 232)",
     "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
@@ -712,7 +682,7 @@
      283.2,
      47.5
     ],
-    "text": "[P.A.Z.NIA RADIO NETWORK] Self-Liberation Saturday! Cloak&Dagger + P.A.Z.NIA Monthly News Show LIVE",
+    "text": "Lightning Goats Live Goat Feeder",
     "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
     "color": "rgb(242, 238, 232)"
    },
@@ -723,18 +693,18 @@
      283.2,
      21.8
     ],
-    "text": "StreamRoad",
+    "text": "LightningGoats",
     "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
-    "color": "rgb(154, 149, 163)"
+    "color": "rgb(242, 238, 232)"
    },
    "card.3": {
     "rect": [
      1149.6,
      150.5,
      283.2,
-     220.8
+     244.5
     ],
-    "text": "1 watching\nNoderunners Radio\njukebox",
+    "text": "2 watching\nBlockfill: the weekly highscore chase in the browser\ntwentyonesports",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
@@ -745,7 +715,7 @@
      283.2,
      159.3
     ],
-    "text": "1 watching",
+    "text": "2 watching",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)",
     "bg": "rgb(22, 20, 27)",
@@ -755,10 +725,10 @@
     "rect": [
      1159.6,
      160.5,
-     93.1,
+     95.3,
      23.5
     ],
-    "text": "1 watching",
+    "text": "2 watching",
     "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
     "color": "rgb(242, 238, 232)",
     "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
@@ -768,23 +738,23 @@
     "rect": [
      1149.6,
      321.8,
-     174.5,
-     23.8
+     283.2,
+     47.5
     ],
-    "text": "Noderunners Radio",
+    "text": "Blockfill: the weekly highscore chase in the browser",
     "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
     "color": "rgb(242, 238, 232)"
    },
    "card.3.host": {
     "rect": [
      1149.6,
-     349.5,
-     174.5,
+     373.3,
+     283.2,
      21.8
     ],
-    "text": "jukebox",
+    "text": "twentyonesports",
     "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
-    "color": "rgb(154, 149, 163)"
+    "color": "rgb(242, 238, 232)"
    },
    "card.4": {
     "rect": [
@@ -793,7 +763,7 @@
      283.2,
      244.5
     ],
-    "text": "2 watching\n⚡ Lightning Goats ⚡ Live Goat Feeder\nLightningGoats",
+    "text": "Live\nBTCRadio - 24/7 Bitcoin Podcasts\nBootstrapBandit",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
@@ -804,7 +774,7 @@
      283.2,
      159.3
     ],
-    "text": "2 watching",
+    "text": "Live",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)",
     "bg": "rgb(22, 20, 27)",
@@ -814,10 +784,10 @@
     "rect": [
      1462.8,
      160.5,
-     95.3,
+     53.8,
      23.5
     ],
-    "text": "2 watching",
+    "text": "Live",
     "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
     "color": "rgb(242, 238, 232)",
     "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
@@ -830,7 +800,7 @@
      283.2,
      47.5
     ],
-    "text": "⚡ Lightning Goats ⚡ Live Goat Feeder",
+    "text": "BTCRadio - 24/7 Bitcoin Podcasts",
     "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
     "color": "rgb(242, 238, 232)"
    },
@@ -841,143 +811,113 @@
      283.2,
      21.8
     ],
-    "text": "LightningGoats",
+    "text": "BootstrapBandit",
     "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
-    "color": "rgb(154, 149, 163)"
+    "color": "rgb(242, 238, 232)"
    },
    "card.5": {
     "rect": [
      240,
-     423,
+     484.3,
      283.2,
      244.5
     ],
-    "text": "1 watching\nBlockfill: the weekly highscore chase in the browser\ntwentyonesports",
+    "text": "Bitcoin-Jahresrückblick: Warum 2027 trotzdem gut wird!\nnpub1u9f9utp",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
    "card.5.thumb": {
     "rect": [
      240,
-     423,
+     484.3,
      283.2,
      159.3
     ],
-    "text": "1 watching",
-    "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)",
     "bg": "rgb(22, 20, 27)",
     "radius": "12px"
    },
-   "card.5.status": {
-    "rect": [
-     250,
-     433,
-     93.1,
-     23.5
-    ],
-    "text": "1 watching",
-    "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
-    "color": "rgb(242, 238, 232)",
-    "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
-    "radius": "6px"
-   },
    "card.5.title": {
     "rect": [
      240,
-     594.3,
+     655.6,
      283.2,
      47.5
     ],
-    "text": "Blockfill: the weekly highscore chase in the browser",
+    "text": "Bitcoin-Jahresrückblick: Warum 2027 trotzdem gut wird!",
     "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
     "color": "rgb(242, 238, 232)"
    },
    "card.5.host": {
     "rect": [
      240,
-     645.8,
+     707.1,
      283.2,
      21.8
     ],
-    "text": "twentyonesports",
+    "text": "npub1u9f9utp",
     "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
-    "color": "rgb(154, 149, 163)"
+    "color": "rgb(242, 238, 232)"
    },
    "card.6": {
     "rect": [
      543.2,
-     423,
+     484.3,
      283.2,
      244.5
     ],
-    "text": "Live\nBTCRadio - 24/7 Bitcoin Podcasts\nBootstrapBandit",
+    "text": "Schlag mich beim größten Bitcoin-Sport-Event 2027!\nnpub1u9f9utp",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
    "card.6.thumb": {
     "rect": [
      543.2,
-     423,
+     484.3,
      283.2,
      159.3
     ],
-    "text": "Live",
-    "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)",
     "bg": "rgb(22, 20, 27)",
     "radius": "12px"
    },
-   "card.6.status": {
-    "rect": [
-     553.2,
-     433,
-     53.8,
-     23.5
-    ],
-    "text": "Live",
-    "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
-    "color": "rgb(242, 238, 232)",
-    "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
-    "radius": "6px"
-   },
    "card.6.title": {
     "rect": [
      543.2,
-     594.3,
+     655.6,
      283.2,
      47.5
     ],
-    "text": "BTCRadio - 24/7 Bitcoin Podcasts",
+    "text": "Schlag mich beim größten Bitcoin-Sport-Event 2027!",
     "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
     "color": "rgb(242, 238, 232)"
    },
    "card.6.host": {
     "rect": [
      543.2,
-     645.8,
+     707.1,
      283.2,
      21.8
     ],
-    "text": "BootstrapBandit",
+    "text": "npub1u9f9utp",
     "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
-    "color": "rgb(154, 149, 163)"
+    "color": "rgb(242, 238, 232)"
    },
    "card.7": {
     "rect": [
-     240,
-     756.9,
+     846.4,
+     484.3,
      283.2,
-     220.8
+     244.5
     ],
-    "text": "Lightning node setup\nnpub1lhdrhpt",
+    "text": "Le chiavi Bitcoin su un adesivo NFC da 20 centesimi\nAlanbimbati",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
    "card.7.thumb": {
     "rect": [
-     240,
-     756.9,
+     846.4,
+     484.3,
      283.2,
      159.3
     ],
@@ -987,25 +927,25 @@
    },
    "card.7.title": {
     "rect": [
-     240,
-     928.2,
-     187.9,
-     23.8
+     846.4,
+     655.6,
+     283.2,
+     47.5
     ],
-    "text": "Lightning node setup",
+    "text": "Le chiavi Bitcoin su un adesivo NFC da 20 centesimi",
     "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
     "color": "rgb(242, 238, 232)"
    },
    "card.7.host": {
     "rect": [
-     240,
-     955.9,
-     187.9,
+     846.4,
+     707.1,
+     283.2,
      21.8
     ],
-    "text": "npub1lhdrhpt",
+    "text": "Alanbimbati",
     "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
-    "color": "rgb(154, 149, 163)"
+    "color": "rgb(242, 238, 232)"
    }
   },
   "412x900": {
@@ -1034,7 +974,7 @@
    "section.0": {
     "rect": [
      16,
-     2388,
+     1757.8,
      380,
      41.3
     ],
@@ -1045,7 +985,7 @@
    "section.1": {
     "rect": [
      16,
-     5576.8,
+     8472.3,
      380,
      41.3
     ],
@@ -1058,9 +998,9 @@
      16,
      198,
      380,
-     275.3
+     299
     ],
-    "text": "4 watching\n⚡ Lightning Goats ⚡ Live Goat Feeder\nLightningGoats",
+    "text": "Live\nSOVEREIGN DECKS 24/7 — Autonomous Mixxx Radio\nsovereign_decks",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
@@ -1071,7 +1011,7 @@
      380,
      213.8
     ],
-    "text": "4 watching",
+    "text": "Live",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)",
     "bg": "rgb(22, 20, 27)",
@@ -1081,65 +1021,6 @@
     "rect": [
      26,
      208,
-     96.1,
-     23.5
-    ],
-    "text": "4 watching",
-    "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
-    "color": "rgb(242, 238, 232)",
-    "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
-    "radius": "6px"
-   },
-   "card.0.title": {
-    "rect": [
-     16,
-     423.8,
-     326.7,
-     23.8
-    ],
-    "text": "⚡ Lightning Goats ⚡ Live Goat Feeder",
-    "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
-    "color": "rgb(242, 238, 232)"
-   },
-   "card.0.host": {
-    "rect": [
-     16,
-     451.5,
-     326.7,
-     21.8
-    ],
-    "text": "LightningGoats",
-    "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
-    "color": "rgb(154, 149, 163)"
-   },
-   "card.1": {
-    "rect": [
-     16,
-     501.3,
-     380,
-     299
-    ],
-    "text": "Live\nSOVEREIGN DECKS 24/7 — Autonomous Mixxx Radio\nsovereign_decks",
-    "font": "\"Instrument Sans\" 16px/24px 400 normal",
-    "color": "rgb(242, 238, 232)"
-   },
-   "card.1.thumb": {
-    "rect": [
-     16,
-     501.3,
-     380,
-     213.8
-    ],
-    "text": "Live",
-    "font": "\"Instrument Sans\" 16px/24px 400 normal",
-    "color": "rgb(242, 238, 232)",
-    "bg": "rgb(22, 20, 27)",
-    "radius": "12px"
-   },
-   "card.1.status": {
-    "rect": [
-     26,
-     511.3,
      53.8,
      23.5
     ],
@@ -1149,10 +1030,10 @@
     "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
     "radius": "6px"
    },
-   "card.1.title": {
+   "card.0.title": {
     "rect": [
      16,
-     727,
+     423.8,
      380,
      47.5
     ],
@@ -1160,25 +1041,84 @@
     "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
     "color": "rgb(242, 238, 232)"
    },
-   "card.1.host": {
+   "card.0.host": {
     "rect": [
      16,
-     778.5,
+     475.3,
      380,
      21.8
     ],
     "text": "sovereign_decks",
     "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
-    "color": "rgb(154, 149, 163)"
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.1": {
+    "rect": [
+     16,
+     525,
+     380,
+     275.3
+    ],
+    "text": "4 watching\nNoderunners Radio\njukebox",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.1.thumb": {
+    "rect": [
+     16,
+     525,
+     380,
+     213.8
+    ],
+    "text": "4 watching",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "card.1.status": {
+    "rect": [
+     26,
+     535,
+     96.1,
+     23.5
+    ],
+    "text": "4 watching",
+    "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
+    "radius": "6px"
+   },
+   "card.1.title": {
+    "rect": [
+     16,
+     750.8,
+     174.5,
+     23.8
+    ],
+    "text": "Noderunners Radio",
+    "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.1.host": {
+    "rect": [
+     16,
+     778.5,
+     174.5,
+     21.8
+    ],
+    "text": "jukebox",
+    "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
+    "color": "rgb(242, 238, 232)"
    },
    "card.2": {
     "rect": [
      16,
      828.3,
      380,
-     299
+     275.3
     ],
-    "text": "10 watching\n[P.A.Z.NIA RADIO NETWORK] Self-Liberation Saturday! Cloak&Dagger + P.A.Z.NIA Monthly News Show LIVE\nStreamRoad",
+    "text": "2 watching\nLightning Goats Live Goat Feeder\nLightningGoats",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
@@ -1189,7 +1129,7 @@
      380,
      213.8
     ],
-    "text": "10 watching",
+    "text": "2 watching",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)",
     "bg": "rgb(22, 20, 27)",
@@ -1199,10 +1139,10 @@
     "rect": [
      26,
      838.3,
-     101.9,
+     95.3,
      23.5
     ],
-    "text": "10 watching",
+    "text": "2 watching",
     "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
     "color": "rgb(242, 238, 232)",
     "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
@@ -1212,43 +1152,43 @@
     "rect": [
      16,
      1054,
-     380,
-     47.5
+     292.4,
+     23.8
     ],
-    "text": "[P.A.Z.NIA RADIO NETWORK] Self-Liberation Saturday! Cloak&Dagger + P.A.Z.NIA Monthly News Show LIVE",
+    "text": "Lightning Goats Live Goat Feeder",
     "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
     "color": "rgb(242, 238, 232)"
    },
    "card.2.host": {
     "rect": [
      16,
-     1105.5,
-     380,
+     1081.8,
+     292.4,
      21.8
     ],
-    "text": "StreamRoad",
+    "text": "LightningGoats",
     "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
-    "color": "rgb(154, 149, 163)"
+    "color": "rgb(242, 238, 232)"
    },
    "card.3": {
     "rect": [
      16,
-     1155.3,
+     1131.5,
      380,
-     275.3
+     299
     ],
-    "text": "1 watching\nNoderunners Radio\njukebox",
+    "text": "2 watching\nBlockfill: the weekly highscore chase in the browser\ntwentyonesports",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
    "card.3.thumb": {
     "rect": [
      16,
-     1155.3,
+     1131.5,
      380,
      213.8
     ],
-    "text": "1 watching",
+    "text": "2 watching",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)",
     "bg": "rgb(22, 20, 27)",
@@ -1257,11 +1197,11 @@
    "card.3.status": {
     "rect": [
      26,
-     1165.3,
-     93.1,
+     1141.5,
+     95.3,
      23.5
     ],
-    "text": "1 watching",
+    "text": "2 watching",
     "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
     "color": "rgb(242, 238, 232)",
     "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
@@ -1270,11 +1210,11 @@
    "card.3.title": {
     "rect": [
      16,
-     1381,
-     174.5,
-     23.8
+     1357.3,
+     380,
+     47.5
     ],
-    "text": "Noderunners Radio",
+    "text": "Blockfill: the weekly highscore chase in the browser",
     "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
     "color": "rgb(242, 238, 232)"
    },
@@ -1282,12 +1222,12 @@
     "rect": [
      16,
      1408.8,
-     174.5,
+     380,
      21.8
     ],
-    "text": "jukebox",
+    "text": "twentyonesports",
     "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
-    "color": "rgb(154, 149, 163)"
+    "color": "rgb(242, 238, 232)"
    },
    "card.4": {
     "rect": [
@@ -1296,7 +1236,7 @@
      380,
      275.3
     ],
-    "text": "2 watching\n⚡ Lightning Goats ⚡ Live Goat Feeder\nLightningGoats",
+    "text": "Live\nBTCRadio - 24/7 Bitcoin Podcasts\nBootstrapBandit",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
@@ -1307,7 +1247,7 @@
      380,
      213.8
     ],
-    "text": "2 watching",
+    "text": "Live",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)",
     "bg": "rgb(22, 20, 27)",
@@ -1317,124 +1257,6 @@
     "rect": [
      26,
      1468.5,
-     95.3,
-     23.5
-    ],
-    "text": "2 watching",
-    "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
-    "color": "rgb(242, 238, 232)",
-    "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
-    "radius": "6px"
-   },
-   "card.4.title": {
-    "rect": [
-     16,
-     1684.3,
-     326.7,
-     23.8
-    ],
-    "text": "⚡ Lightning Goats ⚡ Live Goat Feeder",
-    "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
-    "color": "rgb(242, 238, 232)"
-   },
-   "card.4.host": {
-    "rect": [
-     16,
-     1712,
-     326.7,
-     21.8
-    ],
-    "text": "LightningGoats",
-    "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
-    "color": "rgb(154, 149, 163)"
-   },
-   "card.5": {
-    "rect": [
-     16,
-     1761.8,
-     380,
-     299
-    ],
-    "text": "1 watching\nBlockfill: the weekly highscore chase in the browser\ntwentyonesports",
-    "font": "\"Instrument Sans\" 16px/24px 400 normal",
-    "color": "rgb(242, 238, 232)"
-   },
-   "card.5.thumb": {
-    "rect": [
-     16,
-     1761.8,
-     380,
-     213.8
-    ],
-    "text": "1 watching",
-    "font": "\"Instrument Sans\" 16px/24px 400 normal",
-    "color": "rgb(242, 238, 232)",
-    "bg": "rgb(22, 20, 27)",
-    "radius": "12px"
-   },
-   "card.5.status": {
-    "rect": [
-     26,
-     1771.8,
-     93.1,
-     23.5
-    ],
-    "text": "1 watching",
-    "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
-    "color": "rgb(242, 238, 232)",
-    "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
-    "radius": "6px"
-   },
-   "card.5.title": {
-    "rect": [
-     16,
-     1987.5,
-     380,
-     47.5
-    ],
-    "text": "Blockfill: the weekly highscore chase in the browser",
-    "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
-    "color": "rgb(242, 238, 232)"
-   },
-   "card.5.host": {
-    "rect": [
-     16,
-     2039,
-     380,
-     21.8
-    ],
-    "text": "twentyonesports",
-    "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
-    "color": "rgb(154, 149, 163)"
-   },
-   "card.6": {
-    "rect": [
-     16,
-     2088.8,
-     380,
-     275.3
-    ],
-    "text": "Live\nBTCRadio - 24/7 Bitcoin Podcasts\nBootstrapBandit",
-    "font": "\"Instrument Sans\" 16px/24px 400 normal",
-    "color": "rgb(242, 238, 232)"
-   },
-   "card.6.thumb": {
-    "rect": [
-     16,
-     2088.8,
-     380,
-     213.8
-    ],
-    "text": "Live",
-    "font": "\"Instrument Sans\" 16px/24px 400 normal",
-    "color": "rgb(242, 238, 232)",
-    "bg": "rgb(22, 20, 27)",
-    "radius": "12px"
-   },
-   "card.6.status": {
-    "rect": [
-     26,
-     2098.8,
      53.8,
      23.5
     ],
@@ -1444,10 +1266,10 @@
     "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
     "radius": "6px"
    },
-   "card.6.title": {
+   "card.4.title": {
     "rect": [
      16,
-     2314.5,
+     1684.3,
      294.1,
      23.8
     ],
@@ -1455,32 +1277,120 @@
     "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
     "color": "rgb(242, 238, 232)"
    },
-   "card.6.host": {
+   "card.4.host": {
     "rect": [
      16,
-     2342.3,
+     1712,
      294.1,
      21.8
     ],
     "text": "BootstrapBandit",
     "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
-    "color": "rgb(154, 149, 163)"
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.5": {
+    "rect": [
+     16,
+     1823,
+     380,
+     299
+    ],
+    "text": "Bitcoin-Jahresrückblick: Warum 2027 trotzdem gut wird!\nnpub1u9f9utp",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.5.thumb": {
+    "rect": [
+     16,
+     1823,
+     380,
+     213.8
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "card.5.title": {
+    "rect": [
+     16,
+     2048.8,
+     380,
+     47.5
+    ],
+    "text": "Bitcoin-Jahresrückblick: Warum 2027 trotzdem gut wird!",
+    "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.5.host": {
+    "rect": [
+     16,
+     2100.3,
+     380,
+     21.8
+    ],
+    "text": "npub1u9f9utp",
+    "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.6": {
+    "rect": [
+     16,
+     2150,
+     380,
+     299
+    ],
+    "text": "Schlag mich beim größten Bitcoin-Sport-Event 2027!\nnpub1u9f9utp",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.6.thumb": {
+    "rect": [
+     16,
+     2150,
+     380,
+     213.8
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "card.6.title": {
+    "rect": [
+     16,
+     2375.8,
+     380,
+     47.5
+    ],
+    "text": "Schlag mich beim größten Bitcoin-Sport-Event 2027!",
+    "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.6.host": {
+    "rect": [
+     16,
+     2427.3,
+     380,
+     21.8
+    ],
+    "text": "npub1u9f9utp",
+    "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
+    "color": "rgb(242, 238, 232)"
    },
    "card.7": {
     "rect": [
      16,
-     2453.3,
+     2477,
      380,
-     275.3
+     299
     ],
-    "text": "Lightning node setup\nnpub1lhdrhpt",
+    "text": "Le chiavi Bitcoin su un adesivo NFC da 20 centesimi\nAlanbimbati",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
    "card.7.thumb": {
     "rect": [
      16,
-     2453.3,
+     2477,
      380,
      213.8
     ],
@@ -1491,24 +1401,24 @@
    "card.7.title": {
     "rect": [
      16,
-     2679,
-     187.9,
-     23.8
+     2702.8,
+     380,
+     47.5
     ],
-    "text": "Lightning node setup",
+    "text": "Le chiavi Bitcoin su un adesivo NFC da 20 centesimi",
     "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
     "color": "rgb(242, 238, 232)"
    },
    "card.7.host": {
     "rect": [
      16,
-     2706.8,
-     187.9,
+     2754.3,
+     380,
      21.8
     ],
-    "text": "npub1lhdrhpt",
+    "text": "Alanbimbati",
     "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
-    "color": "rgb(154, 149, 163)"
+    "color": "rgb(242, 238, 232)"
    }
   },
   "390x844": {
@@ -1537,7 +1447,7 @@
    "section.0": {
     "rect": [
      16,
-     2301.4,
+     1695.9,
      358,
      41.3
     ],
@@ -1548,7 +1458,7 @@
    "section.1": {
     "rect": [
      16,
-     5366.4,
+     8150.5,
      358,
      41.3
     ],
@@ -1561,9 +1471,9 @@
      16,
      198,
      358,
-     262.9
+     286.6
     ],
-    "text": "4 watching\n⚡ Lightning Goats ⚡ Live Goat Feeder\nLightningGoats",
+    "text": "Live\nSOVEREIGN DECKS 24/7 — Autonomous Mixxx Radio\nsovereign_decks",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
@@ -1574,7 +1484,7 @@
      358,
      201.4
     ],
-    "text": "4 watching",
+    "text": "Live",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)",
     "bg": "rgb(22, 20, 27)",
@@ -1584,65 +1494,6 @@
     "rect": [
      26,
      208,
-     96.1,
-     23.5
-    ],
-    "text": "4 watching",
-    "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
-    "color": "rgb(242, 238, 232)",
-    "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
-    "radius": "6px"
-   },
-   "card.0.title": {
-    "rect": [
-     16,
-     411.4,
-     326.7,
-     23.8
-    ],
-    "text": "⚡ Lightning Goats ⚡ Live Goat Feeder",
-    "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
-    "color": "rgb(242, 238, 232)"
-   },
-   "card.0.host": {
-    "rect": [
-     16,
-     439.1,
-     326.7,
-     21.8
-    ],
-    "text": "LightningGoats",
-    "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
-    "color": "rgb(154, 149, 163)"
-   },
-   "card.1": {
-    "rect": [
-     16,
-     488.9,
-     358,
-     286.6
-    ],
-    "text": "Live\nSOVEREIGN DECKS 24/7 — Autonomous Mixxx Radio\nsovereign_decks",
-    "font": "\"Instrument Sans\" 16px/24px 400 normal",
-    "color": "rgb(242, 238, 232)"
-   },
-   "card.1.thumb": {
-    "rect": [
-     16,
-     488.9,
-     358,
-     201.4
-    ],
-    "text": "Live",
-    "font": "\"Instrument Sans\" 16px/24px 400 normal",
-    "color": "rgb(242, 238, 232)",
-    "bg": "rgb(22, 20, 27)",
-    "radius": "12px"
-   },
-   "card.1.status": {
-    "rect": [
-     26,
-     498.9,
      53.8,
      23.5
     ],
@@ -1652,10 +1503,10 @@
     "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
     "radius": "6px"
    },
-   "card.1.title": {
+   "card.0.title": {
     "rect": [
      16,
-     702.3,
+     411.4,
      358,
      47.5
     ],
@@ -1663,25 +1514,84 @@
     "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
     "color": "rgb(242, 238, 232)"
    },
-   "card.1.host": {
+   "card.0.host": {
     "rect": [
      16,
-     753.8,
+     462.9,
      358,
      21.8
     ],
     "text": "sovereign_decks",
     "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
-    "color": "rgb(154, 149, 163)"
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.1": {
+    "rect": [
+     16,
+     512.6,
+     358,
+     262.9
+    ],
+    "text": "4 watching\nNoderunners Radio\njukebox",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.1.thumb": {
+    "rect": [
+     16,
+     512.6,
+     358,
+     201.4
+    ],
+    "text": "4 watching",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "card.1.status": {
+    "rect": [
+     26,
+     522.6,
+     96.1,
+     23.5
+    ],
+    "text": "4 watching",
+    "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
+    "color": "rgb(242, 238, 232)",
+    "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
+    "radius": "6px"
+   },
+   "card.1.title": {
+    "rect": [
+     16,
+     726,
+     174.5,
+     23.8
+    ],
+    "text": "Noderunners Radio",
+    "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.1.host": {
+    "rect": [
+     16,
+     753.8,
+     174.5,
+     21.8
+    ],
+    "text": "jukebox",
+    "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
+    "color": "rgb(242, 238, 232)"
    },
    "card.2": {
     "rect": [
      16,
      803.5,
      358,
-     286.6
+     262.9
     ],
-    "text": "10 watching\n[P.A.Z.NIA RADIO NETWORK] Self-Liberation Saturday! Cloak&Dagger + P.A.Z.NIA Monthly News Show LIVE\nStreamRoad",
+    "text": "2 watching\nLightning Goats Live Goat Feeder\nLightningGoats",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
@@ -1692,7 +1602,7 @@
      358,
      201.4
     ],
-    "text": "10 watching",
+    "text": "2 watching",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)",
     "bg": "rgb(22, 20, 27)",
@@ -1702,10 +1612,10 @@
     "rect": [
      26,
      813.5,
-     101.9,
+     95.3,
      23.5
     ],
-    "text": "10 watching",
+    "text": "2 watching",
     "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
     "color": "rgb(242, 238, 232)",
     "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
@@ -1715,43 +1625,43 @@
     "rect": [
      16,
      1016.9,
-     358,
-     47.5
+     292.4,
+     23.8
     ],
-    "text": "[P.A.Z.NIA RADIO NETWORK] Self-Liberation Saturday! Cloak&Dagger + P.A.Z.NIA Monthly News Show LIVE",
+    "text": "Lightning Goats Live Goat Feeder",
     "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
     "color": "rgb(242, 238, 232)"
    },
    "card.2.host": {
     "rect": [
      16,
-     1068.4,
-     358,
+     1044.6,
+     292.4,
      21.8
     ],
-    "text": "StreamRoad",
+    "text": "LightningGoats",
     "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
-    "color": "rgb(154, 149, 163)"
+    "color": "rgb(242, 238, 232)"
    },
    "card.3": {
     "rect": [
      16,
-     1118.1,
+     1094.4,
      358,
-     262.9
+     286.6
     ],
-    "text": "1 watching\nNoderunners Radio\njukebox",
+    "text": "2 watching\nBlockfill: the weekly highscore chase in the browser\ntwentyonesports",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
    "card.3.thumb": {
     "rect": [
      16,
-     1118.1,
+     1094.4,
      358,
      201.4
     ],
-    "text": "1 watching",
+    "text": "2 watching",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)",
     "bg": "rgb(22, 20, 27)",
@@ -1760,11 +1670,11 @@
    "card.3.status": {
     "rect": [
      26,
-     1128.1,
-     93.1,
+     1104.4,
+     95.3,
      23.5
     ],
-    "text": "1 watching",
+    "text": "2 watching",
     "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
     "color": "rgb(242, 238, 232)",
     "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
@@ -1773,11 +1683,11 @@
    "card.3.title": {
     "rect": [
      16,
-     1331.5,
-     174.5,
-     23.8
+     1307.8,
+     358,
+     47.5
     ],
-    "text": "Noderunners Radio",
+    "text": "Blockfill: the weekly highscore chase in the browser",
     "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
     "color": "rgb(242, 238, 232)"
    },
@@ -1785,12 +1695,12 @@
     "rect": [
      16,
      1359.3,
-     174.5,
+     358,
      21.8
     ],
-    "text": "jukebox",
+    "text": "twentyonesports",
     "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
-    "color": "rgb(154, 149, 163)"
+    "color": "rgb(242, 238, 232)"
    },
    "card.4": {
     "rect": [
@@ -1799,7 +1709,7 @@
      358,
      262.9
     ],
-    "text": "2 watching\n⚡ Lightning Goats ⚡ Live Goat Feeder\nLightningGoats",
+    "text": "Live\nBTCRadio - 24/7 Bitcoin Podcasts\nBootstrapBandit",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
@@ -1810,7 +1720,7 @@
      358,
      201.4
     ],
-    "text": "2 watching",
+    "text": "Live",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)",
     "bg": "rgb(22, 20, 27)",
@@ -1820,124 +1730,6 @@
     "rect": [
      26,
      1419,
-     95.3,
-     23.5
-    ],
-    "text": "2 watching",
-    "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
-    "color": "rgb(242, 238, 232)",
-    "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
-    "radius": "6px"
-   },
-   "card.4.title": {
-    "rect": [
-     16,
-     1622.4,
-     326.7,
-     23.8
-    ],
-    "text": "⚡ Lightning Goats ⚡ Live Goat Feeder",
-    "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
-    "color": "rgb(242, 238, 232)"
-   },
-   "card.4.host": {
-    "rect": [
-     16,
-     1650.1,
-     326.7,
-     21.8
-    ],
-    "text": "LightningGoats",
-    "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
-    "color": "rgb(154, 149, 163)"
-   },
-   "card.5": {
-    "rect": [
-     16,
-     1699.9,
-     358,
-     286.6
-    ],
-    "text": "1 watching\nBlockfill: the weekly highscore chase in the browser\ntwentyonesports",
-    "font": "\"Instrument Sans\" 16px/24px 400 normal",
-    "color": "rgb(242, 238, 232)"
-   },
-   "card.5.thumb": {
-    "rect": [
-     16,
-     1699.9,
-     358,
-     201.4
-    ],
-    "text": "1 watching",
-    "font": "\"Instrument Sans\" 16px/24px 400 normal",
-    "color": "rgb(242, 238, 232)",
-    "bg": "rgb(22, 20, 27)",
-    "radius": "12px"
-   },
-   "card.5.status": {
-    "rect": [
-     26,
-     1709.9,
-     93.1,
-     23.5
-    ],
-    "text": "1 watching",
-    "font": "\"Instrument Sans\" 13px/19.5px 600 normal",
-    "color": "rgb(242, 238, 232)",
-    "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
-    "radius": "6px"
-   },
-   "card.5.title": {
-    "rect": [
-     16,
-     1913.3,
-     358,
-     47.5
-    ],
-    "text": "Blockfill: the weekly highscore chase in the browser",
-    "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
-    "color": "rgb(242, 238, 232)"
-   },
-   "card.5.host": {
-    "rect": [
-     16,
-     1964.8,
-     358,
-     21.8
-    ],
-    "text": "twentyonesports",
-    "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
-    "color": "rgb(154, 149, 163)"
-   },
-   "card.6": {
-    "rect": [
-     16,
-     2014.5,
-     358,
-     262.9
-    ],
-    "text": "Live\nBTCRadio - 24/7 Bitcoin Podcasts\nBootstrapBandit",
-    "font": "\"Instrument Sans\" 16px/24px 400 normal",
-    "color": "rgb(242, 238, 232)"
-   },
-   "card.6.thumb": {
-    "rect": [
-     16,
-     2014.5,
-     358,
-     201.4
-    ],
-    "text": "Live",
-    "font": "\"Instrument Sans\" 16px/24px 400 normal",
-    "color": "rgb(242, 238, 232)",
-    "bg": "rgb(22, 20, 27)",
-    "radius": "12px"
-   },
-   "card.6.status": {
-    "rect": [
-     26,
-     2024.5,
      53.8,
      23.5
     ],
@@ -1947,10 +1739,10 @@
     "bg": "oklab(0.156975 0.00333028 -0.00556534 / 0.8)",
     "radius": "6px"
    },
-   "card.6.title": {
+   "card.4.title": {
     "rect": [
      16,
-     2227.9,
+     1622.4,
      294.1,
      23.8
     ],
@@ -1958,32 +1750,120 @@
     "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
     "color": "rgb(242, 238, 232)"
    },
-   "card.6.host": {
+   "card.4.host": {
     "rect": [
      16,
-     2255.6,
+     1650.1,
      294.1,
      21.8
     ],
     "text": "BootstrapBandit",
     "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
-    "color": "rgb(154, 149, 163)"
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.5": {
+    "rect": [
+     16,
+     1761.2,
+     358,
+     286.6
+    ],
+    "text": "Bitcoin-Jahresrückblick: Warum 2027 trotzdem gut wird!\nnpub1u9f9utp",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.5.thumb": {
+    "rect": [
+     16,
+     1761.2,
+     358,
+     201.4
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "card.5.title": {
+    "rect": [
+     16,
+     1974.5,
+     358,
+     47.5
+    ],
+    "text": "Bitcoin-Jahresrückblick: Warum 2027 trotzdem gut wird!",
+    "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.5.host": {
+    "rect": [
+     16,
+     2026,
+     358,
+     21.8
+    ],
+    "text": "npub1u9f9utp",
+    "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.6": {
+    "rect": [
+     16,
+     2075.8,
+     358,
+     286.6
+    ],
+    "text": "Schlag mich beim größten Bitcoin-Sport-Event 2027!\nnpub1u9f9utp",
+    "font": "\"Instrument Sans\" 16px/24px 400 normal",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.6.thumb": {
+    "rect": [
+     16,
+     2075.8,
+     358,
+     201.4
+    ],
+    "color": "rgb(242, 238, 232)",
+    "bg": "rgb(22, 20, 27)",
+    "radius": "12px"
+   },
+   "card.6.title": {
+    "rect": [
+     16,
+     2289.2,
+     358,
+     47.5
+    ],
+    "text": "Schlag mich beim größten Bitcoin-Sport-Event 2027!",
+    "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
+    "color": "rgb(242, 238, 232)"
+   },
+   "card.6.host": {
+    "rect": [
+     16,
+     2340.7,
+     358,
+     21.8
+    ],
+    "text": "npub1u9f9utp",
+    "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
+    "color": "rgb(242, 238, 232)"
    },
    "card.7": {
     "rect": [
      16,
-     2366.7,
+     2390.4,
      358,
-     262.9
+     286.6
     ],
-    "text": "Lightning node setup\nnpub1lhdrhpt",
+    "text": "Le chiavi Bitcoin su un adesivo NFC da 20 centesimi\nAlanbimbati",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
    "card.7.thumb": {
     "rect": [
      16,
-     2366.7,
+     2390.4,
      358,
      201.4
     ],
@@ -1994,24 +1874,24 @@
    "card.7.title": {
     "rect": [
      16,
-     2580,
-     187.9,
-     23.8
+     2603.8,
+     358,
+     47.5
     ],
-    "text": "Lightning node setup",
+    "text": "Le chiavi Bitcoin su un adesivo NFC da 20 centesimi",
     "font": "\"Bricolage Grotesque\" 19px/23.75px 700 -0.285px",
     "color": "rgb(242, 238, 232)"
    },
    "card.7.host": {
     "rect": [
      16,
-     2607.8,
-     187.9,
+     2655.3,
+     358,
      21.8
     ],
-    "text": "npub1lhdrhpt",
+    "text": "Alanbimbati",
     "font": "\"Instrument Sans\" 14.5px/21.75px 400 normal",
-    "color": "rgb(154, 149, 163)"
+    "color": "rgb(242, 238, 232)"
    }
   }
  }

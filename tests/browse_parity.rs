@@ -5,7 +5,7 @@ use glass_bench::check::{Labelled, overlapping_pairs, tap_target_ok};
 use glass_bench::core::scale::MIN_TOUCH_DP;
 use glass_bench::widgets::{FixedMeasure, Id};
 use support::{SIZES, VIEWER, all_events, app_with, feed_now};
-use zap_glass::app::App;
+use zap_glass::app::{App, StillView};
 use zap_glass::browse::{Social, Zaps, compact_sats};
 use zap_glass::home::has_side;
 use zap_glass::model::{FEED_WINDOW_SECS, coordinate, pick_featured, sort_streams, streams_from};
@@ -202,14 +202,12 @@ fn videos_and_shorts_have_nav_entries_with_icons_on_every_size_class() {
 fn the_videos_and_shorts_pages_list_their_own_kind_in_the_right_shape() {
     for name in ["videos", "shorts"] {
         for (w, h, _) in SIZES {
-            let app = app_with(name, w, h, None);
+            let mut app = app_with(name, w, h, None);
+            app.show(StillView::AllVideos);
+            app.frame(&[], 1.0 / 60.0, &mut FixedMeasure::default());
             assert!(shown(&app, video_card(0)), "{name} empty at {w}");
             let c = rect(&app, video_card(0));
-            if name == "shorts" {
-                assert!(c.h > c.w, "short tile not tall at {w}: {c:?}");
-            } else {
-                assert!(c.w > c.h * 0.9, "video tile too tall at {w}: {c:?}");
-            }
+            assert!(c.w > c.h * 0.9, "{name} tile too tall at {w}: {c:?}");
         }
     }
 }

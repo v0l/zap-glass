@@ -175,12 +175,12 @@ fn painted_texts(app: &mut App, w: f32, h: f32) -> Vec<(String, f32, f32, f32)> 
 fn title_of(name: &str) -> String {
     match name {
         "category" => "Music".to_string(),
-        "tag" => "#music".to_string(),
-        "search" => "Results for radio".to_string(),
+        "tag" => "#".to_string(),
+        "search" => "Results for \u{200b}".to_string(),
         "account" => "Account".to_string(),
         "live" => "Go live".to_string(),
-        "videos" => "Videos".to_string(),
-        "shorts" => "Shorts".to_string(),
+        "videos" => "Latest Videos".to_string(),
+        "shorts" => "Latest Shorts".to_string(),
         "stream" => {
             let id = sample_arg(name).unwrap();
             let streams = streams_from(&fixture_events());
@@ -190,6 +190,31 @@ fn title_of(name: &str) -> String {
         "not-found" => "404".to_string(),
         other => panic!("no title known for page {other}"),
     }
+}
+
+fn assert_category_head_lines_up(app: &mut App, w: f32, h: f32) {
+    app.ui.inspect = true;
+    app.frame(&[], 1.0 / 60.0, &mut FixedMeasure::default());
+    let texts = painted_texts(app, w, h);
+    let part = |name: &str| {
+        let found = app.ui.named_parts().find(|s| s.name == name);
+        found.unwrap_or_else(|| panic!("no {name}")).node.rect
+    };
+    let left = if has_side(w) { SIDE_DP } else { 0.0 };
+    let edge = left + if w < 640.0 { 16.0 } else { 32.0 };
+    let gap = if w < 640.0 { 20.0 } else { 28.0 };
+    let cover = part("head.cover");
+    assert!((cover.x - edge).abs() < 0.5, "{w}: cover {cover:?}");
+    let title = texts
+        .iter()
+        .find(|(t, _, y, _)| t == "Music" && *y > cover.y)
+        .unwrap_or_else(|| panic!("{w}: no category title in {texts:?}"));
+    assert!(
+        (title.1 - cover.right() - gap).abs() < 0.5,
+        "{w}: title at {}, cover ends at {}",
+        title.1,
+        cover.right()
+    );
 }
 
 fn assert_title_lines_up(app: &mut App, title: &str, what: &str, w: f32, h: f32) {
@@ -264,6 +289,91 @@ fn assert_first_content_lines_up(app: &mut App, what: &str, w: f32, h: f32) {
 }
 
 #[test]
+fn tag_and_search_pages_select_no_nav_entry() {
+    for name in ["tag", "search"] {
+        let app = app_at(name, 1280.0, 800.0);
+        for i in 0..NAV_ENTRIES.len() {
+            let node = app.ui.tree.nodes.iter().find(|n| n.id == nav_entry(i));
+            assert_eq!(node.expect("a nav row").value, 0.0, "{name}: row {i}");
+        }
+    }
+}
+
+#[test]
+fn the_two_colours_of_a_page_title_share_a_baseline() {
+    for (name, first, second) in [
+        ("tag", "#", "music"),
+        ("search", "Results for \u{200b}", "radio"),
+    ] {
+        for (w, h) in CHECKED_SIZES {
+            let mut app = app_at(name, w, h);
+            app.paint(w, h, None);
+            let line = |s: &str| {
+                let ops = app.ui.ops.iter().rev().find_map(|op| match op {
+                    DrawOp::Text {
+                        y, s: at, style, ..
+                    } if style.size >= 20.0 => {
+                        let text = &app.ui.ops_text[at.0 as usize..(at.0 + at.1) as usize];
+                        (text == s).then_some((*y, style.size, style.line_height))
+                    }
+                    _ => None,
+                });
+                ops.unwrap_or_else(|| panic!("{name} {w}: no {s:?}"))
+            };
+            assert_eq!(line(first), line(second), "{name} {w}");
+        }
+    }
+}
+
+#[test]
+fn a_search_page_shows_its_term_in_both_search_fields() {
+    let mut app = app_at("search", 390.0, 844.0);
+    let texts = painted_texts(&mut app, 390.0, 844.0);
+    let typed = texts
+        .iter()
+        .filter(|t| t.0 == "radio" && t.3 < 20.0)
+        .count();
+    assert_eq!(typed, 2, "{texts:?}");
+}
+
+#[test]
+fn a_card_keeps_the_space_between_its_host_and_category() {
+    let events: Vec<RawEvent> =
+        serde_json::from_str(include_str!("fixtures/site/category.events.json")).unwrap();
+    let now = events.iter().map(|e| e.created_at).max().unwrap();
+    let mut text = glass_bench::render::TextEngine::new(false);
+    zap_glass::artwork::load_fonts(&mut text);
+    let mut app = App::with_view(
+        zap_glass::theme::app_look(),
+        scale_for(1280.0, 800.0, 1.0),
+        Page::Category("gaming".into()),
+        streams_from(&events),
+        now,
+    );
+    for _ in 0..4 {
+        app.frame(&[], 1.0 / 60.0, &mut text);
+    }
+    app.paint(1280.0, 800.0, None);
+    let (note, style) = app
+        .ui
+        .ops
+        .iter()
+        .find_map(|op| match op {
+            DrawOp::Text { s, style, .. } => {
+                let shown = &app.ui.ops_text[s.0 as usize..(s.0 + s.1) as usize];
+                shown
+                    .contains("in Gaming")
+                    .then(|| (shown.to_string(), *style))
+            }
+            _ => None,
+        })
+        .expect("a card that names its category");
+    let spaced = text.measure(&note, &style).width;
+    let bare = text.measure("in Gaming", &style).width;
+    assert!(spaced > bare + 2.0, "{note:?} {spaced} against {bare}");
+}
+
+#[test]
 fn every_page_title_starts_at_the_content_left_edge() {
     let mut wrong = Vec::new();
     let pages = PAGE_NAMES
@@ -282,6 +392,11 @@ fn every_page_title_starts_at_the_content_left_edge() {
                 }
                 continue;
             }
+            if name == "stream" && !has_side(w) {
+                let v = rect(&app, zap_glass::stream_page::video_area());
+                assert_eq!((v.x, v.y), (0.0, 0.0), "{name} {w}");
+                continue;
+            }
             let title = if name == "category" && arg.is_none() {
                 app.open(Page::CategoryIndex);
                 app.frame(&[], 1.0 / 60.0, &mut FixedMeasure::default());
@@ -291,7 +406,11 @@ fn every_page_title_starts_at_the_content_left_edge() {
                 title_of(name)
             };
             let checked = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                assert_title_lines_up(&mut app, &title, name, w, h)
+                if name == "category" && arg.is_some() {
+                    assert_category_head_lines_up(&mut app, w, h)
+                } else {
+                    assert_title_lines_up(&mut app, &title, name, w, h)
+                }
             }));
             if checked.is_err() {
                 wrong.push(format!("{name} {w}"));
@@ -332,7 +451,8 @@ fn the_rail_is_there_from_1280_and_the_drawer_button_below_it() {
             let entry = rect(&app, nav_entry(0));
             let menu = rect(&app, hamburger());
             assert_eq!(entry.w > 0.0, has_side(w), "{name} {w}");
-            assert_eq!(menu.w > 0.0, !has_side(w), "{name} {w}");
+            let headerless = name == "stream" && !has_side(w);
+            assert_eq!(menu.w > 0.0, !has_side(w) && !headerless, "{name} {w}");
         }
     }
 }
@@ -348,11 +468,21 @@ fn regions_do_not_overlap_and_stay_inside_the_window() {
                 let found = tree.nodes.iter().find(|n| tree.part_of(n) == Some(name));
                 found.map(|n| n.rect)
             };
-            let mut regions = vec![Labelled::new("top bar", part("app_bar").unwrap())];
+            let bar = part("app_bar");
+            assert_eq!(
+                bar.is_none(),
+                name == "stream" && !has_side(w),
+                "{name} top bar at {w}"
+            );
+            let mut regions: Vec<_> = bar
+                .map(|b| Labelled::new("top bar", b))
+                .into_iter()
+                .collect();
             if let Some(side) = part("side") {
                 regions.push(Labelled::new("nav", side));
             }
-            if name != "account" && name != "live" {
+            let phone_stream = name == "stream" && !has_side(w);
+            if name != "account" && name != "live" && !phone_stream {
                 regions.push(Labelled::new("list", rect(&app, list())));
             }
             assert!(
@@ -446,6 +576,10 @@ fn compact_has_no_bottom_nav_and_wide_has_a_side_rail() {
                 assert_eq!(n.y, HEADER_DP, "{name} {w}");
                 assert_eq!(n.bottom(), h, "{name} {w}");
                 assert!(n.w < w / 2.0, "{name} {w}");
+            } else if name == "stream" {
+                assert!(rail.is_none(), "{name} {w}");
+                let v = rect(&app, zap_glass::stream_page::video_area());
+                assert_eq!((v.x, v.y, v.w), (0.0, 0.0, w), "{name} {w}");
             } else {
                 assert!(rail.is_none(), "{name} {w}");
                 assert!(

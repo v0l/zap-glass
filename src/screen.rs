@@ -3,13 +3,16 @@ use glass_bench::core::SizeClass;
 use glass_bench::widgets::{Align, Id, Metrics, Query, Responses, Space, Tree};
 
 use crate::account_screen::AccountScreen;
+use crate::artwork::{COVER, has_cover};
 use crate::browse::{Social, compact_sats};
+use crate::content_pages::{PAST_MORE, PAST_PAGE};
 use crate::home;
 use crate::model::{
     CATEGORIES, FEED_WINDOW_SECS, Sorted, Status, Stream, category, category_live_count,
-    coordinate, pick_featured, sort_streams,
+    pick_featured, sort_streams,
 };
 use glass_bench::ui::BadgeMark as Mark;
+use glass_bench::widgets::components::{CoverCard, Tag};
 
 pub const PAGE_NAMES: [&str; 11] = [
     "home",
@@ -44,28 +47,13 @@ pub const NAV_ENTRIES: [(&str, Dest, &str); 4] = [
 ];
 pub const FOLLOWING_ROWS: usize = 10;
 
-fn column_width(view: &View, class: SizeClass, cols: usize) -> f32 {
-    view.tile_w * class.columns() as f32 / cols as f32
-}
-
-fn card_pitch(theme: &Theme, tile_h: f32) -> f32 {
-    let m = Metrics::of(theme);
-    let line = m.text_body * m.line;
-    let author = theme.avatar_metrics().size.max(line);
-    tile_h + 2.0 * line + author + 2.0 * m.md + 2.0 * m.sm + m.md
-}
-
-pub fn video_grid(shorts: bool) -> Id {
-    Id::new("video-grid").index(shorts as u32)
-}
-
 pub fn stream_grid(heading: &str) -> Id {
     Id::new("stream-grid").child(heading)
 }
 
-pub const SHORT_ASPECT: f32 = 9.0 / 16.0;
 pub const CONTENT_MAX_DP: f32 = 1560.0;
-pub const TILE_ASPECT: f32 = 16.0 / 9.0;
+const CATEGORY_MIN_DP: f32 = 160.0;
+const CATEGORY_MIN_SHARE: f32 = 0.45;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Page {
@@ -144,7 +132,7 @@ impl Page {
     }
 
     pub fn nav_index(&self) -> usize {
-        if matches!(self, Page::NotFound) {
+        if matches!(self, Page::NotFound | Page::Tag(_) | Page::Search(_)) {
             return usize::MAX;
         }
         match self.dest() {
@@ -260,6 +248,12 @@ impl View {
             .collect()
     }
 
+    pub fn subscribed(&self, shorts: bool) -> Vec<&crate::browse::Video> {
+        let mut videos = self.videos(shorts);
+        videos.retain(|v| self.social.follows.contains(&v.host));
+        videos
+    }
+
     pub fn featured(&self) -> Option<Stream> {
         let live = self.sorted(FEED_WINDOW_SECS).live;
         pick_featured(&live, &self.social.zaps).cloned()
@@ -339,8 +333,8 @@ pub fn header_profile() -> Id {
 pub fn video_card(i: usize) -> Id {
     Id::new("video-card").index(i as u32)
 }
-pub fn video_thumb(i: usize) -> Id {
-    Id::new("video-thumb").index(i as u32)
+pub fn video_filter(i: usize) -> Id {
+    Id::new("video-filter").index(i as u32)
 }
 pub fn video_avatar(i: usize) -> Id {
     Id::new("video-avatar").index(i as u32)
@@ -399,6 +393,21 @@ pub fn search_go() -> Id {
 pub fn list() -> Id {
     Id::new("list")
 }
+pub fn show_more() -> Id {
+    Id::new("show-more")
+}
+pub fn page_search() -> Id {
+    Id::new("page-search")
+}
+pub fn page_search_go() -> Id {
+    Id::new("page-search-go")
+}
+pub fn popular_scroll() -> Id {
+    Id::new("popular-scroll")
+}
+pub fn popular_avatar(i: usize) -> Id {
+    Id::new("popular-avatar").index(i as u32)
+}
 pub fn nav() -> Id {
     Id::new("nav")
 }
@@ -417,9 +426,6 @@ pub fn thumb(i: usize) -> Id {
 pub fn tile(i: usize) -> Id {
     Id::new("cat-tile").index(i as u32)
 }
-pub fn cat_thumb(i: usize) -> Id {
-    Id::new("cat-thumb").index(i as u32)
-}
 pub fn featured() -> Id {
     Id::new("featured")
 }
@@ -432,29 +438,13 @@ pub struct Pane<'a> {
     pub chat: Option<&'a crate::chat_screen::ChatScreen>,
 }
 
-pub struct Section<'a> {
-    heading: &'a str,
-    items: &'a [Stream],
-    start: usize,
-    loading: bool,
-}
-
-impl<'a> Section<'a> {
-    pub fn new(heading: &'a str, items: &'a [Stream], start: usize, loading: bool) -> Self {
-        Section {
-            heading,
-            items,
-            start,
-            loading,
-        }
-    }
-}
-
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Shell {
     pub page: Page,
     pub search_text: String,
     pub flyout: bool,
+    pub past: (String, usize),
+    pub all_videos: Option<Page>,
 }
 
 impl Shell {
@@ -466,6 +456,8 @@ impl Shell {
             },
             page,
             flyout: false,
+            past: (String::new(), PAST_PAGE),
+            all_videos: None,
         }
     }
 
@@ -481,6 +473,12 @@ impl Shell {
     }
 
     pub fn apply(&mut self, r: &Responses, q: &Query) {
+        if r.clicked(video_filter(0)) {
+            self.all_videos = Some(self.page.clone());
+        }
+        if r.clicked(video_filter(1)) || self.all_videos.as_ref() != Some(&self.page) {
+            self.all_videos = None;
+        }
         if r.clicked(hamburger()) {
             self.flyout = !self.flyout;
         }
@@ -513,6 +511,17 @@ impl Shell {
         if r.clicked(back_streams()) {
             self.page = Page::Streams;
         }
+        if r.clicked(show_more())
+            && let Page::Category(id) = &self.page
+        {
+            self.past = (id.clone(), self.past_shown(id) + PAST_MORE);
+        }
+        if r.clicked(page_search_go()) || r.activated(page_search()) {
+            let text = q.field_text(page_search()).trim().to_string();
+            if !text.is_empty() {
+                self.page = Page::Search(text);
+            }
+        }
         if r.clicked(search_go()) || r.activated(search_field()) {
             let text = q.field_text(search_field()).trim().to_string();
             if !text.is_empty() {
@@ -543,7 +552,11 @@ impl Shell {
             .id(root())
             .align_self(Align::Stretch, Align::Stretch)
             .align(Align::Stretch);
-        home::header(t, view);
+        let watching = matches!(&view.page, Page::Stream(id)
+            if view.streams.iter().any(|s| &s.id == id));
+        if desk || !watching {
+            home::header(t, view);
+        }
         t.row().expand().align(Align::Stretch);
         if desk {
             home::side(t, view, pane.thumbs);
@@ -580,30 +593,14 @@ impl Shell {
         } = pane;
         t.col().expand().align(Align::Stretch);
         if let Page::Stream(id) = &view.page {
-            let layout = crate::stream_page::Layout {
-                class,
-                size_dp: view.size_dp,
-                keyboard_dp: view.keyboard_dp,
-                rail_dp: home::side_width(view),
-                avatar_dp: view.theme.avatar_metrics().size,
-            };
             let stream = view.streams.iter().find(|s| &s.id == id);
-            let host = stream
-                .map(|s| view.social.name(&s.host))
-                .unwrap_or_default();
             if stream.is_none() && view.loading {
                 t.col().pad(Space::Md);
                 t.label("Loading stream").dim();
                 t.end();
             } else {
-                crate::stream_page::build(t, &layout, stream, &host, *watch, *chat);
-            }
-            if let Some(s) = stream {
-                thumbs.push(Thumb::new(
-                    crate::stream_page::host_avatar(),
-                    ThumbSource::avatar(view.social.picture(&s.host)),
-                    None,
-                ));
+                let rail = home::side_width(view);
+                crate::stream_page::build(t, view, rail, stream, *watch, *chat);
             }
             t.end();
             return;
@@ -632,304 +629,77 @@ impl Shell {
             t.end();
             return;
         }
-        if matches!(view.page, Page::Home | Page::Streams) {
-            home::page(t, q, view, thumbs);
-            t.end();
-            return;
-        }
-        if view.page == Page::NotFound {
-            not_found(t, view);
-            t.end();
-            return;
-        }
-        t.scroll(list()).expand();
-        t.col()
-            .pad(Space::Md)
-            .gap(Space::Md)
-            .max_w(CONTENT_MAX_DP)
-            .align(Align::Stretch);
-        self.relay_notice(t, view);
         match &view.page {
-            Page::Home | Page::Streams => {}
-            Page::CategoryIndex => self.category_index(t, class, view, thumbs),
-            Page::Category(id) => self.category_detail(t, q, class, view, id, thumbs),
-            Page::Tag(tag) => self.tag_page(t, q, class, view, tag, thumbs),
-            Page::Search(term) => self.search_page(t, q, class, view, term, thumbs),
-            Page::Videos => self.videos_page(t, q, class, view, false, thumbs),
-            Page::Shorts => self.videos_page(t, q, class, view, true, thumbs),
-            Page::Account | Page::Live | Page::Stream(_) | Page::NotFound => {}
-        }
-        t.end();
-        t.end();
-        t.end();
-    }
-
-    fn videos_page(
-        &self,
-        t: &mut Tree,
-        q: &Query,
-        class: SizeClass,
-        view: &View,
-        shorts: bool,
-        thumbs: &mut Vec<Thumb>,
-    ) {
-        t.label(if shorts { "Shorts" } else { "Videos" })
-            .text_size(34.0);
-        let items = view.videos(shorts);
-        if items.is_empty() {
-            t.label(if view.loading {
-                "Loading"
-            } else if view.unreachable {
-                "Could not load from any relay"
-            } else {
-                "Nothing here yet"
-            })
-            .dim();
-            return;
-        }
-        let aspect = if shorts { SHORT_ASPECT } else { TILE_ASPECT };
-        let cols = if shorts {
-            class.columns() * 2
-        } else {
-            class.columns()
-        };
-        let tile_h = (column_width(view, class, cols) / aspect).max(60.0);
-        let grid = video_grid(shorts);
-        let pitch = card_pitch(&view.theme, tile_h);
-        let window = q.grid_window(grid, items.len(), cols, pitch);
-        t.vgrid(grid, items.len(), cols, pitch, window)
-            .gap(Space::Md);
-        for (i, v) in items.iter().enumerate().take(window.1).skip(window.0) {
-            t.card(video_card(i)).gap(Space::Sm).align(Align::Stretch);
-            t.custom(video_thumb(i), 0.0, tile_h).w(-1.0);
-            thumbs.push(Thumb::new(
-                video_thumb(i),
-                ThumbSource::Stream(v.image.clone()),
-                None,
-            ));
-            t.label(if v.title.is_empty() {
-                "Untitled video"
-            } else {
-                &v.title
-            })
-            .wrap_lines(2);
-            self.author(t, view, &v.host, video_avatar(i), thumbs);
-            t.end();
+            Page::Home | Page::Streams => home::page(t, q, view, thumbs),
+            Page::CategoryIndex => self.category_index(t, view),
+            Page::Category(_) | Page::Tag(_) | Page::Search(_) => {
+                self.content_page(t, q, view, thumbs)
+            }
+            Page::Videos => self.videos_page(t, q, view, false, thumbs),
+            Page::Shorts => self.videos_page(t, q, view, true, thumbs),
+            Page::Account | Page::Live | Page::Stream(_) => {}
+            Page::NotFound => not_found(t, view),
         }
         t.end();
     }
 
-    fn author(&self, t: &mut Tree, view: &View, host: &str, avatar: Id, thumbs: &mut Vec<Thumb>) {
-        t.row().gap(Space::Sm).align(Align::Center);
-        let side = view.theme.avatar_metrics().size;
-        t.custom(avatar, side, side);
-        thumbs.push(Thumb::new(
-            avatar,
-            ThumbSource::avatar(view.social.picture(host)),
-            None,
-        ));
-        t.label(&view.social.name(host)).dim().wrap_lines(1);
-        t.end();
-    }
-
-    fn category_index(&self, t: &mut Tree, class: SizeClass, view: &View, thumbs: &mut Vec<Thumb>) {
+    fn category_index(&self, t: &mut Tree, view: &View) {
         let sorted = view.sorted(FEED_WINDOW_SECS);
-        t.label("Categories").text_size(28.0);
-        let cols = class.columns().max(2);
-        let tile_w = column_width(view, class, cols);
-        t.grid(cols as u32).gap(Space::Md);
+        let small = view.size_dp.0 < home::SM_DP;
+        t.scroll(list()).part("page_scroll").expand();
+        t.row();
+        t.col()
+            .part(if small { "page_small" } else { "page" })
+            .flex(1.0);
+        self.relay_notice(t, view);
+        t.label("Categories").part("page_title_text").named("title");
+        t.grid(1)
+            .part("covers")
+            .auto_fill(CATEGORY_MIN_DP)
+            .least_share(CATEGORY_MIN_SHARE)
+            .named("grid");
         for (i, c) in CATEGORIES.iter().enumerate() {
-            let (live, watching) = category_live_count(&sorted.live, c);
-            t.card(tile(i)).gap(Space::Sm).align(Align::Stretch);
-            t.custom(cat_thumb(i), 0.0, (tile_w * 1.3).max(120.0))
-                .w(-1.0);
-            thumbs.push(Thumb::new(
-                cat_thumb(i),
-                ThumbSource::Category(c.gradient),
-                None,
-            ));
-            t.label(c.name);
-            let status = if live == 0 && view.loading {
-                "Loading".to_string()
-            } else if live == 0 {
-                "Nobody live".to_string()
+            let (count, watching) = category_live_count(&sorted.live, c);
+            let cover = if has_cover(c.id) {
+                "cover_plain".to_string()
             } else {
-                format!("{watching} watching")
+                format!("cover_{}", c.id)
             };
-            t.label(&status).dim();
-            t.end();
-        }
-        t.end();
-    }
-
-    fn category_detail(
-        &self,
-        t: &mut Tree,
-        q: &Query,
-        class: SizeClass,
-        view: &View,
-        id: &str,
-        thumbs: &mut Vec<Thumb>,
-    ) {
-        let Some(c) = category(id) else {
-            t.label("Category not found").dim();
-            return;
-        };
-        let sorted = view.sorted(FEED_WINDOW_SECS);
-        self.chips(t, Some(c.id));
-        let (live, watching) = category_live_count(&sorted.live, c);
-        t.label(c.name).text_size(34.0);
-        t.label(&format!("{live} live, {watching} watching")).dim();
-        for (name, items) in view.sections() {
-            self.section(
-                t,
-                q,
-                class,
-                view,
-                Section::new(name, &items, 0, view.loading),
-                thumbs,
-            );
-        }
-    }
-
-    fn tag_page(
-        &self,
-        t: &mut Tree,
-        q: &Query,
-        class: SizeClass,
-        view: &View,
-        tag: &str,
-        thumbs: &mut Vec<Thumb>,
-    ) {
-        t.label(&format!("#{tag}")).text_size(34.0);
-        for (name, items) in view.sections() {
-            self.section(
-                t,
-                q,
-                class,
-                view,
-                Section::new(name, &items, 0, view.loading),
-                thumbs,
-            );
-        }
-    }
-
-    fn relay_notice(&self, t: &mut Tree, view: &View) {
-        for (relay, cause) in &view.failures {
-            t.label(&format!("Could not load from {relay}: {cause}"))
-                .dim()
-                .wrap_lines(3);
-        }
-    }
-
-    fn search_page(
-        &self,
-        t: &mut Tree,
-        q: &Query,
-        class: SizeClass,
-        view: &View,
-        term: &str,
-        thumbs: &mut Vec<Thumb>,
-    ) {
-        t.label(&format!("Results for {term}")).text_size(28.0);
-        let mut at = 0;
-        for (name, items) in view.sections() {
-            if items.is_empty() {
-                continue;
-            }
-            at = self.section(
-                t,
-                q,
-                class,
-                view,
-                Section::new(name, &items, at, false),
-                thumbs,
-            );
-        }
-        if at == 0 {
-            t.label(if view.loading {
-                "Searching"
-            } else if view.unreachable {
-                "Could not load from any relay"
+            let picture = has_cover(c.id).then(|| format!("{COVER}{}", c.id));
+            let badge = format!("{count} live");
+            let note = if count == 0 {
+                "Nobody live".to_string()
+            } else if watching > 0 {
+                format!("{} watching", compact_sats(watching))
             } else {
-                "Nothing found"
-            })
-            .dim();
+                "Live now".to_string()
+            };
+            t.cover_card(&CoverCard {
+                id: Some(tile(i)),
+                name: &format!("category.{i}"),
+                cover: &cover,
+                picture: picture.as_deref(),
+                badge: Some(Tag {
+                    part: if count > 0 { "tag" } else { "tag_none" },
+                    icon: None,
+                    text: if count > 0 { &badge } else { "" },
+                }),
+                title: c.name,
+                note: &note,
+            });
         }
-    }
-
-    fn chips(&self, t: &mut Tree, active: Option<&str>) {
-        t.wrap().gap(Space::Sm);
-        t.button(chip(0), "All live").selected(active.is_none());
-        for (i, c) in CATEGORIES.iter().enumerate() {
-            t.button(chip(i + 1), c.name).selected(active == Some(c.id));
-        }
+        t.end();
+        t.end();
+        t.end();
         t.end();
     }
 
-    fn section(
-        &self,
-        t: &mut Tree,
-        q: &Query,
-        class: SizeClass,
-        view: &View,
-        sec: Section,
-        thumbs: &mut Vec<Thumb>,
-    ) -> usize {
-        let Section {
-            heading,
-            items,
-            start,
-            loading,
-        } = sec;
-        t.label(heading).text_size(22.0);
-        if items.is_empty() {
-            t.label(if loading {
-                "Loading streams"
-            } else if view.unreachable {
-                "Could not load from any relay"
-            } else {
-                "Nobody is live"
-            })
-            .dim();
-            return start;
+    pub(crate) fn past_shown(&self, id: &str) -> usize {
+        if self.past.0 == id {
+            self.past.1
+        } else {
+            PAST_PAGE
         }
-        let cols = class.columns();
-        let tile_h = (view.tile_w / TILE_ASPECT).max(60.0);
-        let grid = stream_grid(heading);
-        let pitch = card_pitch(&view.theme, tile_h);
-        let window = q.grid_window(grid, items.len(), cols, pitch);
-        t.vgrid(grid, items.len(), cols, pitch, window)
-            .gap(Space::Md);
-        for (k, s) in items.iter().enumerate().take(window.1).skip(window.0) {
-            let i = start + k;
-            t.card(card(i)).gap(Space::Sm).align(Align::Stretch);
-            let sats = view.social.zaps.sats(&coordinate(s));
-            t.stack().w(-1.0);
-            t.custom(thumb(i), 0.0, tile_h).w(-1.0);
-            thumbs.push(Thumb::new(
-                thumb(i),
-                ThumbSource::Stream(s.image.clone()),
-                Some((card(i), s.id.clone())),
-            ));
-            if sats > 0 || !badge_text(s).is_empty() {
-                t.custom(zap_badge_icon(i), 0.0, tile_h).w(-1.0);
-                thumbs.push(Thumb::new(
-                    zap_badge_icon(i),
-                    ThumbSource::TileBadges {
-                        left: status_badge(s),
-                        right: (sats > 0).then(|| (crate::badge::zap_mark(), compact_sats(sats))),
-                    },
-                    None,
-                ));
-            }
-            t.end();
-            t.label(s.display_title()).wrap_lines(2);
-            self.author(t, view, &s.host, card_avatar(i), thumbs);
-            t.end();
-        }
-        t.end();
-        start + items.len()
     }
 }
 

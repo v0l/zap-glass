@@ -121,7 +121,7 @@ pub enum Command {
         #[arg(
             long,
             default_value = "home",
-            help = "home, login, account, watch or menu"
+            help = "home, login, account, watch, menu or all (the All tab of videos and shorts)"
         )]
         view: String,
         #[arg(
@@ -183,7 +183,7 @@ pub enum Command {
         #[arg(
             long,
             value_name = "NAME",
-            help = "login, menu, chat, zap, emoji, account or watch"
+            help = "login, menu, chat, zap, emoji, account, watch or all (the All tab of videos and shorts)"
         )]
         view: Option<String>,
     },
@@ -579,7 +579,7 @@ pub fn screen_of(
             rows.iter().map(|r| format!("{} sats", r.sats())).collect(),
         ));
     }
-    for (name, items) in view.sections() {
+    for (name, items) in crate::content_pages::listed(&view) {
         hosts.extend(items.iter().map(|s| s.host.clone()));
         images.extend(items.iter().filter_map(|s| s.image.clone()));
         let titles = items.iter().map(|s| s.display_title().to_string());
@@ -591,16 +591,39 @@ pub fn screen_of(
         images.extend(videos.iter().filter_map(|v| v.image.clone()));
         let titles = videos.iter().map(|v| v.title.clone()).collect();
         sections.push(section_out(page.name(), titles));
+        let subscribed = view.subscribed(*page == Page::Shorts);
+        let titles = subscribed.iter().map(|v| v.title.clone()).collect();
+        sections.push(section_out("Subscriptions", titles));
     }
     if *page == Page::CategoryIndex {
         let live =
             crate::model::sort_streams(&view.streams, view.now, crate::model::FEED_WINDOW_SECS)
                 .live;
         for c in &crate::model::CATEGORIES {
-            let items = live.iter().filter(|s| s.has_any_tag(c.tags));
+            let items = live.iter().filter(|s| c.holds(s));
             let titles = items.map(|s| s.display_title().to_string()).collect();
             sections.push(section_out(c.name, titles));
         }
+    }
+    if let Page::Category(id) = page
+        && let Some(c) = crate::model::category(id)
+    {
+        let held: Vec<String> = view
+            .streams
+            .iter()
+            .filter(|s| c.holds(s))
+            .map(crate::model::coordinate)
+            .collect();
+        let top = view.social.zaps.top_recipients(
+            held.iter().map(String::as_str),
+            crate::browse::TOP_STREAMERS,
+        );
+        hosts.extend(top.iter().map(|(host, _)| host.clone()));
+        let titles = top
+            .iter()
+            .map(|(host, sats)| format!("{} {sats} sats", view.social.name(host)))
+            .collect();
+        sections.push(section_out("Most zapped streamers", titles));
     }
     if let Page::Stream(id) = page {
         let title = view.streams.iter().find(|s| &s.id == id).map(|s| {

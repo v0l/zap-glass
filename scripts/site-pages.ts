@@ -4,6 +4,12 @@ export type Spec = {
   clicks?: string[];
   parts?: Record<string, string>;
   groups?: Record<string, [string, Record<string, string>]>;
+  neutral?: string[];
+  videoKind?: number;
+  keepLive?: boolean;
+  keepAll?: boolean;
+  plain?: boolean;
+  keepZapped?: boolean;
 };
 
 const videoCard: [string, Record<string, string>] = [
@@ -13,7 +19,7 @@ const videoCard: [string, Record<string, string>] = [
     duration: ":scope > a span > div",
     avatar: ":scope > div img",
     title: "span.font-medium",
-    by: "span.text-layer-4",
+    host: "span.text-layer-4",
   },
 ];
 
@@ -29,7 +35,7 @@ const streamCard: [string, Record<string, string>] = [
 
 const videoList: Omit<Spec, "path"> = {
   clicks: ["main button:has-text('All')"],
-  parts: { title: "main h2", filter: "main h2 + div > button" },
+  parts: { title: "main h2", filter: "main h2 ~ div.flex > button" },
   groups: { card: videoCard },
 };
 
@@ -123,10 +129,11 @@ const streamParts: Record<string, string> = {
 };
 
 export const PAGES: Record<string, Spec> = {
-  videos: { path: "/videos", ...videoList },
-  shorts: { path: "/shorts", ...videoList },
+  videos: { path: "/videos", videoKind: 21, ...videoList },
+  shorts: { path: "/shorts", videoKind: 22, ...videoList },
   categories: {
     path: "/category",
+    keepLive: true,
     parts: { title: "main h1", grid: "main div.grid" },
     groups: {
       category: [
@@ -137,15 +144,17 @@ export const PAGES: Record<string, Spec> = {
   },
   category: {
     path: "/category/gaming",
+    keepLive: true,
+    keepZapped: true,
     parts: {
       tabs: "main nav",
-      "tabs.item": "main nav a",
       "head.cover": "main header > div:first-child",
       "head.title": "main header h1",
       "head.meta": "main header p > span",
       "popular.title": "main section > h2",
     },
     groups: {
+      tabs: ["main nav a", {}],
       popular: ["main section h2 + div > a", { picture: "img", name: "span span:first-child", sats: "span span:last-child" }],
       card: streamCard,
     },
@@ -153,6 +162,8 @@ export const PAGES: Record<string, Spec> = {
   tag: { path: "/t/bitcoin", parts: { title: "main h1", "title.hash": "main h1 > span" }, groups: { card: streamCard } },
   search: {
     path: "/search/bitcoin",
+    keepAll: true,
+    plain: true,
     parts: { title: "main h1", "title.term": "main h1 > span", section: "main h2" },
     groups: { card: streamCard },
   },
@@ -348,6 +359,7 @@ export const PAGES: Record<string, Spec> = {
       "chat.message": "div.flex-col-reverse > div",
       "chat.composer": "div.w-screen div.border-t",
     },
+    neutral: ["div.flex-col-reverse > div"],
   },
   tos: { path: "/tos", ...prose },
   privacy: { path: "/privacy", ...prose },

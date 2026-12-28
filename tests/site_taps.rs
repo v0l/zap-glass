@@ -7,7 +7,7 @@ use support::app_with;
 use zap_glass::app::App;
 use zap_glass::screen::{
     Page, card, chip, drawer_close, featured_watch, hamburger, login_button, logo, nav_dialog,
-    nav_entry, search_field,
+    nav_entry, search_field, show_more, video_card, video_filter,
 };
 
 #[test]
@@ -20,6 +20,53 @@ fn a_failed_relay_adds_nothing_to_a_home_page_that_has_streams() {
     app.view.streams.clear();
     step(&mut app, &[]);
     assert!(app.ui.tree.find(relay).is_some());
+}
+
+#[test]
+fn show_more_on_a_category_page_shows_the_next_past_streams() {
+    let mut app = app_with("category", 1280.0, 800.0, None);
+    let template = app
+        .view
+        .streams
+        .iter()
+        .find(|s| s.recording.is_some())
+        .cloned()
+        .expect("a recorded stream in the fixture");
+    app.view.streams = (0..40)
+        .map(|i| {
+            let mut s = template.clone();
+            s.id = format!("past{i}");
+            s.d = format!("past{i}");
+            s.status = zap_glass::model::Status::Ended;
+            s.tags = vec!["music".into()];
+            s
+        })
+        .collect();
+    app.ui.inspect = true;
+    let cards = |app: &mut App| {
+        step(app, &[]);
+        app.ui
+            .named_parts()
+            .filter(|s| s.name.starts_with("card.") && s.name.matches('.').count() == 1)
+            .count()
+    };
+    assert_eq!(cards(&mut app), 12);
+    for _ in 0..30 {
+        step(
+            &mut app,
+            &[
+                Event::PointerMoved(Point { x: 700.0, y: 500.0 }),
+                Event::Wheel {
+                    dx: 0.0,
+                    dy: -2000.0,
+                    lines: false,
+                    mods: Default::default(),
+                },
+            ],
+        );
+    }
+    tap(&mut app, show_more());
+    assert_eq!(cards(&mut app), 36);
 }
 
 #[test]
@@ -88,6 +135,33 @@ fn the_not_found_page_returns_to_streams() {
         assert_eq!(app.page(), &Page::NotFound);
         tap(&mut app, zap_glass::screen::back_streams());
         assert_eq!(app.page(), &Page::Streams);
+    }
+}
+
+#[test]
+fn videos_and_shorts_list_subscriptions_until_all_is_tapped() {
+    for (name, entry) in [("videos", 1), ("shorts", 2)] {
+        let mut app = app_with(name, 1280.0, 800.0, None);
+        assert!(
+            app.ui.tree.find(video_card(0)).is_none(),
+            "{name} signed out"
+        );
+        tap(&mut app, video_filter(0));
+        assert!(app.ui.tree.find(video_card(0)).is_some(), "{name} all");
+        tap(&mut app, video_filter(1));
+        assert!(
+            app.ui.tree.find(video_card(0)).is_none(),
+            "{name} subscriptions"
+        );
+        let host = app.view.videos(name == "shorts")[0].host.clone();
+        app.view.social.follows.insert(host);
+        step(&mut app, &[]);
+        assert!(app.ui.tree.find(video_card(0)).is_some(), "{name} followed");
+        app.view.social.follows.clear();
+        tap(&mut app, video_filter(0));
+        tap(&mut app, logo());
+        tap(&mut app, nav_entry(entry));
+        assert!(app.ui.tree.find(video_card(0)).is_none(), "{name} reopened");
     }
 }
 
