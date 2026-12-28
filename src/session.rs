@@ -9,8 +9,9 @@ use nostr::nips::nip01::Metadata;
 use tokio::task::JoinHandle;
 
 use crate::account::{self, Profile, Relays};
-use crate::account_screen::{AccountScreen, Intent, SessionView};
-use crate::auth::{Auth, npub, parse_secret_key};
+use crate::account_screen::{AccountScreen, Intent, SessionView, copy_public, copy_secret};
+use glass_bench::widgets::Id;
+use crate::auth::{Auth, parse_secret_key};
 use crate::signer::Signer;
 
 pub enum Outcome {
@@ -19,7 +20,10 @@ pub enum Outcome {
     Notice(String),
     Chat(String),
     Zap(ZapUpdate),
-    Profile(Profile, Vec<String>),
+    Profile(Profile),
+    Wallet,
+    Copied(Id),
+    Balance(u64),
     QrEnded(String),
 }
 
@@ -281,10 +285,32 @@ impl Controller {
                     let _ = tx.send(notice_or(out.map(|_| Outcome::SignedIn)));
                 });
             }
+            Intent::Copy(text) => {
+                let _ = tx.send(self.copied(copy_public(), &text));
+            }
+            Intent::CopySecret => {
+                let out = auth.local_nsec().and_then(|n| {
+                    n.ok_or_else(|| anyhow::anyhow!("this login has no private key here"))
+                });
+                let outcome = match out {
+                    Ok(nsec) => self.copied(copy_secret(), &nsec),
+                    Err(e) => Outcome::Notice(format!("{e:#}")),
+                };
+                let _ = tx.send(outcome);
+            }
+            Intent::Wallet(text) => {
+                let out = auth.set_nwc(&text);
+                let _ = tx.send(notice_or(out.map(|_| Outcome::Wallet)));
+            }
+            Intent::RemoveWallet => {
+                let out = auth.clear_nwc();
+                let _ = tx.send(notice_or(out.map(|_| Outcome::Wallet)));
+            }
             Intent::SignOut => {
                 let _ = tx.send(notice_or(auth.logout().map(|_| Outcome::SignedOut)));
             }
             Intent::Reload => {
+                self.load_balance();
                 let signer = self.signer();
                 let relays = self.relays.clone();
                 let wait = self.relay_wait;
@@ -311,6 +337,26 @@ impl Controller {
         }
     }
 
+    fn copied(&self, id: Id, text: &str) -> Outcome {
+        match self.copy_text(text) {
+            done if done == crate::live_session::COPIED => Outcome::Copied(id),
+            problem => Outcome::Notice(problem),
+        }
+    }
+
+    fn load_balance(&self) {
+        let Some(text) = self.auth.nwc().ok().flatten() else {
+            return;
+        };
+        let tx = self.tx.clone();
+        let timeout = self.timeout;
+        self.rt.spawn(async move {
+            let out =
+                async { crate::zap::balance_sats(crate::zap::parse_nwc(&text)?, timeout).await };
+            let _ = tx.send(notice_or(out.await.map(Outcome::Balance)));
+        });
+    }
+
     pub fn pump(&self, screen: &mut AccountScreen) {
         for intent in std::mem::take(&mut screen.intents) {
             self.handle(intent);
@@ -329,16 +375,25 @@ impl Controller {
                     screen.notice.clear();
                 }
                 Outcome::Notice(n) => screen.notice = n,
+                Outcome::Copied(id) => {
+                    screen.notice.clear();
+                    screen.copied = Some(id);
+                }
+                Outcome::Wallet => {
+                    screen.notice.clear();
+                    screen.wallet = self.has_wallet();
+                    screen.balance_sats = None;
+                    self.load_balance();
+                }
+                Outcome::Balance(sats) => screen.balance_sats = Some(sats),
                 Outcome::Chat(_) | Outcome::Zap(_) => {}
                 Outcome::QrEnded(n) => {
                     screen.qr = None;
                     screen.qr_dismissed = true;
                     screen.notice = n;
                 }
-                Outcome::Profile(p, f) => {
-                    screen.follows = f;
+                Outcome::Profile(p) => {
                     screen.set_profile(p);
-                    screen.notice = "Loaded".to_string();
                 }
             }
         }
@@ -435,12 +490,7 @@ async fn load(signer: &dyn Signer, relays: &[String], wait: Duration) -> Result<
         Some(e) => Profile::from_event(&e)?,
         None => Profile::default(),
     };
-    let follows = match pool.follows_event(&who).await? {
-        Some(e) => account::follows_of(&e).iter().map(npub).collect(),
-        None => Vec::new(),
-    };
-    pool.shutdown().await;
-    Ok(Outcome::Profile(profile, follows))
+    Ok(Outcome::Profile(profile))
 }
 
 async fn save(

@@ -233,6 +233,16 @@ pub fn nwc_summary(uri: &NostrWalletConnectUri) -> String {
     )
 }
 
+pub async fn balance_sats(uri: NostrWalletConnectUri, timeout: Duration) -> Result<u64> {
+    let client = nwc::NostrWalletConnect::builder(uri)
+        .timeout(timeout)
+        .build();
+    let result = client.get_balance().await;
+    client.shutdown().await;
+    let msat = result.map_err(|e| anyhow!("wallet balance: {e}"))?;
+    Ok(msat.balance / 1000)
+}
+
 pub async fn pay_with_nwc(
     uri: NostrWalletConnectUri,
     bolt11: &str,

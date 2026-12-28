@@ -422,7 +422,7 @@ fn every_page_title_starts_at_the_content_left_edge() {
 
 #[test]
 fn signed_in_titles_start_at_the_content_left_edge() {
-    let views = std::iter::once((StillView::Account, "Account"))
+    let views = std::iter::once((StillView::Account, "Settings"))
         .chain(STEPS.iter().map(|s| (StillView::Live(*s), "Go live")));
     for (view, title) in views {
         for (w, h) in CHECKED_SIZES {

@@ -174,7 +174,8 @@ pub fn account_menu(t: &mut Tree) {
             .id(screen::account_menu_item(i))
             .focusable()
             .named(&format!("menu.item.{i}"));
-        t.svg("menu_icon", icon).named(&format!("menu.item.{i}.icon"));
+        t.svg("menu_icon", icon)
+            .named(&format!("menu.item.{i}.icon"));
         t.text("menu_text", label)
             .named(&format!("menu.item.{i}.text"));
         t.end();

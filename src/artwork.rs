@@ -12,6 +12,7 @@ pub const PREVIEW: &str = "preview:";
 pub const COVER: &str = "cover:";
 pub const BODY: &str = "Instrument Sans";
 pub const DISPLAY: &str = "Bricolage Grotesque";
+pub const MONO: &str = "Liberation Mono";
 
 macro_rules! asset {
     ($dir:literal, $name:literal, $ext:literal) => {
@@ -39,7 +40,9 @@ const DISPLAY_FACES: [(f32, &[u8]); 10] = [
     (52.0, asset!("fonts", "Bricolage-52-800", "ttf")),
 ];
 
-const ICONS: [(&str, SvgColor, &[u8]); 28] = [
+const ICONS: [(&str, SvgColor, &[u8]); 30] = [
+    ("copy", SvgColor::Mono, asset!("icons", "copy", "svg")),
+    ("check", SvgColor::Mono, asset!("icons", "check", "svg")),
     (
         "settings",
         SvgColor::Mono,
@@ -137,6 +140,7 @@ pub fn load_fonts(text: &mut TextEngine) {
     for face in BODY_FACES {
         text.add_family(BODY, face.to_vec());
     }
+    text.add_family(MONO, asset!("fonts", "LiberationMono-400", "ttf").to_vec());
     for (size, face) in DISPLAY_FACES {
         text.add_optical(DISPLAY, size, face.to_vec());
     }

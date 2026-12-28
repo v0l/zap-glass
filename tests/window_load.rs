@@ -197,6 +197,8 @@ impl Window {
         let cache = tempfile::tempdir().unwrap();
         let mut opts = window::Options {
             theme: "zap_stream".to_string(),
+            accent: "#ffb000".to_string(),
+            settings: None,
             scale_override: Some(1.0),
             software: true,
             size: Some(size),
@@ -358,9 +360,8 @@ fn check_page(win: &mut Window, world: &World, name: &str) {
             );
             assert_eq!(win.app.view.social.name(&host), "Hosty");
         }
-        Page::Account => {
-            win.until("account", |a| !a.account.follows.is_empty());
-            assert_eq!(win.app.account.follows.len(), 1);
+        Page::Account | Page::AccountProfile => {
+            win.until("account", |a| !a.account.profile.picture.is_empty());
             assert_eq!(win.app.account.profile.picture, world.picture);
         }
         Page::Live => assert!(app.live.signed_in),

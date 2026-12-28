@@ -5,8 +5,8 @@ use anyhow::Result;
 use glass_bench::core::SizeClass;
 use glass_bench::core::input::{Event, KeyName};
 use glass_bench::core::nav::NavStack;
-use glass_bench::core::text_field::Edit;
 use glass_bench::core::text_field::TextState;
+use glass_bench::core::text_field::{Edit, TextField};
 use glass_bench::core::text_focus::{KeyboardHint, KeyboardRequest};
 use glass_bench::render::image_out::write_png;
 use glass_bench::widgets::{
@@ -14,11 +14,14 @@ use glass_bench::widgets::{
 };
 use glass_bench::{Color, Gpu, Painter, Rect, Renderer, Scale};
 
-use crate::account_screen::{AccountScreen, qr_node};
+use crate::account_screen::{
+    ABOUT_FIELD, AccountScreen, PROFILE_LIMITS, profile_field, profile_texts, qr_node,
+};
 use crate::artwork::{Artwork, Paints, load_fonts};
 use crate::chat::{ChatLog, Scope};
 use crate::chat_net::ChatFeed;
 use crate::chat_screen::{self, ChatIntent, ChatScreen};
+use crate::config::ConfigStore;
 use crate::history;
 use crate::images::ImageStore;
 use crate::loader::{Loader, Need, Setup};
@@ -63,6 +66,8 @@ pub struct App {
     pub thumbs: Vec<Thumb>,
     pub images: Option<ImageStore>,
     pub account: AccountScreen,
+    pub settings: Option<std::rc::Rc<dyn ConfigStore>>,
+    profile_shown: bool,
     pub live: crate::live_screen::LiveScreen,
     pub controller: Option<Controller>,
     pub watch: Option<Watch>,
@@ -121,6 +126,8 @@ impl App {
             thumbs: Vec::new(),
             images: None,
             account: AccountScreen::default(),
+            settings: None,
+            profile_shown: false,
             live: crate::live_screen::LiveScreen::default(),
             controller: None,
             watch: None,
@@ -151,6 +158,7 @@ impl App {
     pub fn attach(&mut self, controller: Controller) {
         self.account.session = controller.session_view();
         self.account.store_name = controller.auth().store_name().to_string();
+        self.account.wallet = controller.has_wallet();
         if self.account.session.is_some() {
             self.account
                 .intents
@@ -189,14 +197,39 @@ impl App {
             .map(|k| k.to_hex())
     }
 
-    fn viewer_is_live(&self) -> bool {
-        let Some(key) = self.viewer_key() else {
-            return false;
-        };
-        self.view
-            .streams
-            .iter()
-            .any(|s| s.host == key && s.status == crate::model::Status::Live)
+    fn sync_account(&mut self) {
+        if std::mem::take(&mut self.account.accent_picked) {
+            let accent = self.account.accent.clone();
+            self.set_accent(&accent);
+            if let Some(store) = &self.settings
+                && let Err(e) = store.set("ui.accent", &accent)
+            {
+                tracing::error!("saving the accent colour: {e:#}");
+                self.account.notice = format!("Could not save the colour: {e:#}");
+            }
+        }
+        let shown = self.shell.page == Page::AccountProfile && self.account.session.is_some();
+        let fill = self.account.fill.take().is_some();
+        if shown && (fill || !self.profile_shown) {
+            let texts = profile_texts(&self.account.profile);
+            for (i, (text, limit)) in texts.into_iter().zip(PROFILE_LIMITS).enumerate() {
+                let field = self.ui.field_mut(profile_field(i));
+                *field = TextField::new(limit);
+                field.set_multiline(i == ABOUT_FIELD);
+                field.set_text(text);
+            }
+        }
+        self.profile_shown = shown;
+    }
+
+    pub fn set_accent(&mut self, accent: &str) {
+        match crate::theme::accented_look(accent) {
+            Ok(look) => {
+                self.account.accent = accent.to_string();
+                self.ui.look = look;
+            }
+            Err(e) => tracing::error!(accent, "accent colour not applied: {e}"),
+        }
     }
 
     pub fn preview_opens(&self) -> usize {
@@ -502,7 +535,7 @@ impl App {
         self.follow_qr();
         self.view.theme = self.ui.look.theme;
         self.chat.avatar_dp = self.view.theme.avatar_metrics().size;
-        self.account.live = self.viewer_is_live();
+        self.sync_account();
         for (id, text) in std::mem::take(&mut self.live.fill) {
             self.ui.field_mut(id).set_text(&text);
         }
@@ -1097,7 +1130,7 @@ impl App {
                     fade: 1.0,
                     accent: theme.accent,
                 };
-                paint_avatar(p, theme, k, rect, Some(image), false);
+                paint_avatar(p, theme, k, rect, Some(image));
             } else {
                 p.image_contain(t.id, t.size, area, 0.0, Color::new(1.0, 1.0, 1.0, 1.0));
             }
@@ -1181,7 +1214,7 @@ impl App {
             let radius = theme.radii.card * k;
             p.push_clip(Rect::new(clip.x * k, clip.y * k, clip.w * k, clip.h * k));
             match &th.source {
-                ThumbSource::Avatar { url, ringed } => {
+                ThumbSource::Avatar { url } => {
                     let tex = match (url, self.images.as_mut(), r.as_deref_mut()) {
                         (Some(u), Some(store), Some(rend)) => {
                             store.texture_within(rend, u, area.w.max(area.h).ceil() as u32)
@@ -1194,7 +1227,7 @@ impl App {
                         fade: 1.0,
                         accent: theme.accent,
                     });
-                    paint_avatar(p, theme, k, rect, image, *ringed);
+                    paint_avatar(p, theme, k, rect, image);
                 }
                 ThumbSource::Category(g) => {
                     p.gradient(area, radius, Color::hex(g[0]), Color::hex(g[2]), 135.0);
@@ -1293,10 +1326,12 @@ fn paint_avatar(
     k: f32,
     rect: Rect,
     image: Option<glass_bench::ui::CardImage>,
-    ringed: bool,
 ) {
-    let layout = glass_bench::ui::avatar_layout(&theme.avatar_metrics(), rect, ringed);
-    let spec = glass_bench::ui::AvatarSpec { image, ringed };
+    let layout = glass_bench::ui::avatar_layout(&theme.avatar_metrics(), rect, false);
+    let spec = glass_bench::ui::AvatarSpec {
+        image,
+        ringed: false,
+    };
     p.push_scale_about(0.0, 0.0, k);
     glass_bench::ui::avatar(p, &glass_bench::Skin::new(theme), &layout, &spec);
     p.pop_transform();
@@ -1390,8 +1425,10 @@ impl App {
             self.live.topup_qr = QrModules::new("lnbc210n1sampleinvoiceforstills");
             return;
         }
-        self.shell.page = Page::Account;
-        self.view.page = Page::Account;
+        if !(view == StillView::Account && self.shell.page == Page::AccountProfile) {
+            self.shell.page = Page::Account;
+            self.view.page = Page::Account;
+        }
         if view == StillView::Login {
             let sample = vec!["ws://127.0.0.1:7777".to_string()];
             if let Ok((uri, _)) = crate::auth::Auth::client_flow(&sample) {

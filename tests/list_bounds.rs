@@ -7,7 +7,6 @@ use glass_bench::core::input::{Event, Point};
 use glass_bench::core::input::{KeyName, Mods};
 use glass_bench::widgets::{FixedMeasure, Id};
 use support::SIZES;
-use zap_glass::account_screen::{SessionView, follows_list};
 use zap_glass::app::{App, StillView, scale_for};
 use zap_glass::browse::{Social, Video};
 use zap_glass::chat::{ChatLog, Scope, WEB_APP_CHAT_LIMIT_ROWS};
@@ -64,10 +63,9 @@ enum Member {
     FollowingSection,
     Videos,
     Shorts,
-    Follows,
 }
 
-const MEMBERS: [Member; 10] = [
+const MEMBERS: [Member; 9] = [
     Member::Home,
     Member::Streams,
     Member::Category,
@@ -77,7 +75,6 @@ const MEMBERS: [Member; 10] = [
     Member::FollowingSection,
     Member::Videos,
     Member::Shorts,
-    Member::Follows,
 ];
 
 fn page(m: Member) -> Page {
@@ -89,7 +86,6 @@ fn page(m: Member) -> Page {
         Member::SearchLive | Member::SearchEnded => Page::Search("radio".into()),
         Member::Videos => Page::Videos,
         Member::Shorts => Page::Shorts,
-        Member::Follows => Page::Account,
     }
 }
 
@@ -100,14 +96,6 @@ fn fill(app: &mut App, m: Member, n: usize) {
         Member::Videos | Member::Shorts => {
             let short = matches!(m, Member::Shorts);
             social.videos = (0..n).map(|i| video(i, short)).collect();
-        }
-        Member::Follows => {
-            app.account.session = Some(SessionView {
-                method: "a key".into(),
-                npub: "npub1viewer".into(),
-            });
-            app.account.tab = 1;
-            app.account.follows = (0..n).map(|i| format!("npub1follow{i}")).collect();
         }
         _ => {
             let status = if matches!(m, Member::SearchEnded) {
@@ -171,13 +159,6 @@ fn what_is_built_does_not_depend_on_the_length_of_any_list() {
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
-fn scroll_id(m: Member) -> Id {
-    match m {
-        Member::Follows => follows_list(),
-        _ => list(),
-    }
-}
-
 fn wheel(app: &mut App, lines: f32) {
     let (w, h) = (app.ui.scale.width_dp, app.ui.scale.height_dp);
     let events = [
@@ -225,34 +206,11 @@ fn scrolling_to_the_end_reaches_the_last_item() {
             (Member::Streams, card),
         ] {
             let mut a = app(m, w, h, 1001);
-            scroll_to_end(&mut a, scroll_id(m));
+            scroll_to_end(&mut a, list());
             assert!(built(&a, id(1000)), "{m:?} at {w}");
             let r = a.ui.responses.get(id(1000)).rect;
             assert!(r.h > 0.0 && r.bottom() <= h + 1.0, "{m:?} at {w}: {r:?}");
         }
-        let mut a = app(Member::Follows, w, h, 1001);
-        scroll_to_end(&mut a, follows_list());
-        let drawn = a.ui.tree.text.contains("npub1follow1000");
-        assert!(drawn, "the last follow is not drawn at {w}");
-    }
-}
-
-#[test]
-fn follow_rows_stay_one_line_apart() {
-    for (w, h, _) in SIZES {
-        let a = app(Member::Follows, w, h, 100);
-        let tree = &a.ui.tree;
-        let rows: Vec<f32> = tree
-            .nodes
-            .iter()
-            .filter(|n| {
-                let (from, len) = (n.text.0 as usize, n.text.1 as usize);
-                tree.text[from..from + len].starts_with("npub1follow")
-            })
-            .map(|n| n.rect.y)
-            .collect();
-        let pitch = rows[1] - rows[0];
-        assert!(pitch < 32.0, "{pitch} dp between follows at {w}");
     }
 }
 
