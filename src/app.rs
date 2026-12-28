@@ -1344,6 +1344,10 @@ impl App {
             self.shell.flyout = true;
             return;
         }
+        if view == StillView::AccountMenu {
+            self.shell.account_menu = true;
+            return;
+        }
         if view == StillView::AllVideos {
             self.shell.all_videos = Some(self.shell.page.clone());
             return;

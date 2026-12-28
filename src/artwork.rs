@@ -39,7 +39,23 @@ const DISPLAY_FACES: [(f32, &[u8]); 10] = [
     (52.0, asset!("fonts", "Bricolage-52-800", "ttf")),
 ];
 
-const ICONS: [(&str, SvgColor, &[u8]); 24] = [
+const ICONS: [(&str, SvgColor, &[u8]); 28] = [
+    (
+        "settings",
+        SvgColor::Mono,
+        asset!("icons", "settings", "svg"),
+    ),
+    ("logout", SvgColor::Mono, asset!("icons", "logout", "svg")),
+    (
+        "message-circle",
+        SvgColor::Mono,
+        asset!("icons", "message-circle", "svg"),
+    ),
+    (
+        "plus-circle",
+        SvgColor::Mono,
+        asset!("icons", "plus-circle", "svg"),
+    ),
     ("face", SvgColor::Mono, asset!("icons", "face", "svg")),
     ("send", SvgColor::Mono, asset!("icons", "send", "svg")),
     ("play", SvgColor::Mono, asset!("icons", "play", "svg")),
