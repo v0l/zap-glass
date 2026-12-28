@@ -66,6 +66,7 @@ pub enum Page {
     Account,
     AccountProfile,
     Live,
+    LiveIntro(crate::live_screen::Step),
     Videos,
     Shorts,
     Stream(String),
@@ -82,7 +83,7 @@ impl Page {
             Page::Tag(_) => "tag",
             Page::Search(_) => "search",
             Page::Account | Page::AccountProfile => "account",
-            Page::Live => "live",
+            Page::Live | Page::LiveIntro(_) => "live",
             Page::Videos => "videos",
             Page::Shorts => "shorts",
             Page::NotFound => "not-found",
@@ -102,7 +103,10 @@ impl Page {
             "search" => Page::Search(arg.unwrap_or_default()),
             "account" if arg.as_deref() == Some("profile") => Page::AccountProfile,
             "account" => Page::Account,
-            "live" => Page::Live,
+            "live" => match arg {
+                Some(a) => Page::LiveIntro(crate::live_screen::intro_step(&a)?),
+                None => Page::Live,
+            },
             "videos" => Page::Videos,
             "shorts" => Page::Shorts,
             "stream" => Page::Stream(arg?),
@@ -115,7 +119,7 @@ impl Page {
         match self {
             Page::CategoryIndex | Page::Category(_) => Dest::Categories,
             Page::Account | Page::AccountProfile => Dest::Account,
-            Page::Live => Dest::Live,
+            Page::Live | Page::LiveIntro(_) => Dest::Live,
             Page::Videos => Dest::Videos,
             Page::Shorts => Dest::Shorts,
             _ => Dest::Streams,
@@ -614,7 +618,7 @@ impl Shell {
         if let (Page::Stream(_), Some(chat)) = (&view.page, pane.chat) {
             chat.sheet(t, class);
         }
-        if view.page == Page::Live {
+        if matches!(view.page, Page::Live | Page::LiveIntro(_)) {
             pane.live.sheet(t);
         }
     }
@@ -654,7 +658,7 @@ impl Shell {
             t.end();
             return;
         }
-        if view.page == Page::Live {
+        if matches!(view.page, Page::Live | Page::LiveIntro(_)) {
             live.build(t, r, q, class);
             t.end();
             return;
@@ -667,7 +671,11 @@ impl Shell {
             }
             Page::Videos => self.videos_page(t, q, view, false, thumbs),
             Page::Shorts => self.videos_page(t, q, view, true, thumbs),
-            Page::Account | Page::AccountProfile | Page::Live | Page::Stream(_) => {}
+            Page::Account
+            | Page::AccountProfile
+            | Page::Live
+            | Page::LiveIntro(_)
+            | Page::Stream(_) => {}
             Page::NotFound => not_found(t, view),
         }
         t.end();

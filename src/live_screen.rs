@@ -1,4 +1,5 @@
 use glass_bench::core::SizeClass;
+use glass_bench::core::flow::{Edges, Justify};
 use glass_bench::core::text_focus::KeyboardHint;
 use glass_bench::ui::qr::QrModules;
 use glass_bench::widgets::{Align, Id, Query, Responses, Role, Space, Tree};
@@ -12,6 +13,64 @@ pub const COLUMN_GAP_DP: f32 = 24.0;
 pub const QR_SIDE_DP: f32 = 180.0;
 pub const DIALOG_MAX_DP: f32 = 360.0;
 pub const WARNING_TEXT: &str = "nsfw";
+pub const WIZARD_MAX_DP: f32 = 448.0;
+pub const WIZARD_COLUMN_DP: f32 = 480.0;
+
+pub fn goal_amount_widths(row_w: f32) -> (f32, f32) {
+    let num = 34.21 + 0.11022 * row_w;
+    let sel = 44.33 + 0.10833 * row_w;
+    (num, sel)
+}
+pub const INTRO_STEPS: [(&str, &str, &str); 4] = [
+    ("step-1", "Info", "Create Stream"),
+    ("step-2", "Category", "Choose a category"),
+    ("step-3", "Forwarding", "Stream Forwarding (optional)"),
+    ("step-4", "Goal", "Stream Goal (optional)"),
+];
+pub const FINAL_TITLE: &str = "Configure your streaming software";
+pub const FORWARD_PLATFORMS: [&str; 6] = [
+    "Twitch",
+    "Youtube",
+    "Facebook Gaming",
+    "Kick",
+    "Trovo",
+    "Custom",
+];
+pub const FORWARD_HELP: &str =
+    "This allows you to forward your stream to other platforms to reach a wider audience.";
+pub const FORWARD_HELP_MORE: &str =
+    "To get started, grab your stream key from the platform you wish to forward to.";
+pub const GOAL_HELP: &str = "Stream goals encourage viewers to support streamers via donations.Leave blank if you do not wish to set up any goals.";
+pub const FINAL_HELP: &str = "To go live, copy and paste your Server URL and Stream Key below into your streaming software settings and press 'Start Streaming'. We recommend OBS.";
+
+pub fn is_intro(step: Step) -> bool {
+    matches!(
+        step,
+        Step::Info | Step::Category | Step::Forward | Step::Goal | Step::Final
+    )
+}
+
+pub fn intro_index(step: Step) -> Option<usize> {
+    Some(match step {
+        Step::Info => 0,
+        Step::Category => 1,
+        Step::Forward => 2,
+        Step::Goal => 3,
+        Step::Final => 4,
+        _ => return None,
+    })
+}
+
+pub fn intro_title(step: Step) -> &'static str {
+    match step {
+        Step::Final => FINAL_TITLE,
+        step => INTRO_STEPS[intro_index(step).unwrap_or(0)].2,
+    }
+}
+
+pub fn upload_button() -> Id {
+    Id::new("live-upload")
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Step {
@@ -89,6 +148,17 @@ impl Step {
             other => other,
         }
     }
+}
+
+pub fn intro_step(name: &str) -> Option<Step> {
+    Some(match name {
+        "step-1" => Step::Info,
+        "step-2" => Step::Category,
+        "step-3" => Step::Forward,
+        "step-4" => Step::Goal,
+        "final" => Step::Final,
+        _ => return None,
+    })
 }
 
 pub fn title_field() -> Id {
@@ -192,6 +262,44 @@ pub fn open_dashboard() -> Id {
 }
 pub fn page_scroll() -> Id {
     Id::new("live-scroll")
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum IntroSelect {
+    Category,
+    Platform,
+    Goal,
+    Currency,
+}
+
+pub const INTRO_SELECTS: [IntroSelect; 4] = [
+    IntroSelect::Category,
+    IntroSelect::Platform,
+    IntroSelect::Goal,
+    IntroSelect::Currency,
+];
+
+pub fn select_trigger(kind: IntroSelect) -> Id {
+    Id::new("live-select").index(kind as u32)
+}
+
+pub fn select_option(kind: IntroSelect, i: usize) -> Id {
+    Id::new("live-select-option").index(kind as u32 * 32 + i as u32)
+}
+
+pub fn select_menu() -> Id {
+    Id::new("live-select-menu")
+}
+
+pub const CURRENCIES: [&str; 2] = ["SATS", "USD"];
+
+pub fn select_options(kind: IntroSelect) -> Vec<&'static str> {
+    match kind {
+        IntroSelect::Category => CATEGORIES.iter().map(|c| c.name).collect(),
+        IntroSelect::Platform => FORWARD_PLATFORMS.to_vec(),
+        IntroSelect::Goal => vec!["New Goal"],
+        IntroSelect::Currency => CURRENCIES.to_vec(),
+    }
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -408,6 +516,9 @@ pub struct LiveScreen {
     pub fill: Vec<(Id, String)>,
     pub requested: bool,
     pub zaps_requested: Option<String>,
+    pub menu: Option<IntroSelect>,
+    pub platform: usize,
+    pub currency: usize,
 }
 
 impl Default for LiveScreen {
@@ -429,6 +540,9 @@ impl Default for LiveScreen {
             fill: Vec::new(),
             requested: false,
             zaps_requested: None,
+            menu: None,
+            platform: 0,
+            currency: 0,
         }
     }
 }
@@ -530,6 +644,7 @@ impl LiveScreen {
     pub fn go(&mut self, step: Step) {
         self.step = step;
         self.notice.clear();
+        self.menu = None;
         self.queue_fill();
     }
 
@@ -616,6 +731,35 @@ impl LiveScreen {
         for (i, c) in CATEGORIES.iter().enumerate() {
             if r.clicked(category_chip(i)) {
                 self.form.set_category(c.id);
+            }
+        }
+        if r.cancelled(select_menu()) {
+            self.menu = None;
+        }
+        for kind in INTRO_SELECTS {
+            if r.clicked(select_trigger(kind)) {
+                self.menu = if self.menu == Some(kind) {
+                    None
+                } else {
+                    Some(kind)
+                };
+            }
+        }
+        if let Some(kind) = self.menu {
+            for j in 0..select_options(kind).len() {
+                if r.clicked(select_option(kind, j)) {
+                    match kind {
+                        IntroSelect::Category => {
+                            if let Some(c) = CATEGORIES.get(j) {
+                                self.form.set_category(c.id);
+                            }
+                        }
+                        IntroSelect::Platform => self.platform = j,
+                        IntroSelect::Goal => {}
+                        IntroSelect::Currency => self.currency = j,
+                    }
+                    self.menu = None;
+                }
             }
         }
         if r.clicked(save()) {
@@ -708,13 +852,16 @@ impl LiveScreen {
         self.apply(r, q);
         self.follow_summary();
         t.col().expand().align(Align::Stretch);
-        t.row().pad(Space::Md).gap(Space::Sm).align(Align::Center);
-        t.label("Go live").text_size(20.0);
-        t.spacer();
-        if self.signed_in {
-            t.button(refresh(), "Reload");
+        let intro = is_intro(self.step);
+        if !intro {
+            t.row().pad(Space::Md).gap(Space::Sm).align(Align::Center);
+            t.label("Go live").text_size(20.0);
+            t.spacer();
+            if self.signed_in {
+                t.button(refresh(), "Reload");
+            }
+            t.end();
         }
-        t.end();
         if !self.signed_in {
             t.col().pad(Space::Md).gap(Space::Sm).align(Align::Stretch);
             t.label("Sign in first").role(Role::Title);
@@ -738,6 +885,12 @@ impl LiveScreen {
             return;
         }
         t.scroll(page_scroll()).expand();
+        if intro {
+            self.wizard(t, class);
+            t.end();
+            t.end();
+            return;
+        }
         let width = if class.side_nav() {
             2.0 * COLUMN_MAX_DP + COLUMN_GAP_DP
         } else {
@@ -780,98 +933,365 @@ impl LiveScreen {
         t.label(heading).text_size(22.0).wrap_lines(2);
     }
 
-    fn nav_row(&self, t: &mut Tree, step: Step, next: &str) {
-        t.col().gap(Space::Sm).align(Align::Stretch);
-        t.button(next_button(), next);
-        if step != Step::Intro {
-            t.button(back_button(), "Back");
-        }
-        t.end();
-    }
-
     fn setup(&self, t: &mut Tree, step: Step) {
         let Some(a) = self.account.clone() else {
             return;
         };
-        match step {
-            Step::Intro => {
-                self.setup_header(t, step, "Welcome to zap.stream");
-                t.label("Viewers can tip you any amount. Tips go straight to your wallet.")
+        if step == Step::Intro {
+            self.setup_header(t, step, "Welcome to zap.stream");
+            t.label("Viewers can tip you any amount. Tips go straight to your wallet.")
+                .role(Role::Hint)
+                .wrap_lines(4);
+            t.label("Endpoint costs").role(Role::Title);
+            for e in &a.endpoints {
+                t.panel().gap(Space::Xs).align(Align::Stretch);
+                t.label(&e.name).role(Role::Title);
+                t.label(&format!("{} sats per {}", e.cost_rate, e.cost_unit))
+                    .role(Role::Hint);
+                t.label(&e.capabilities.join(", "))
                     .role(Role::Hint)
-                    .wrap_lines(4);
-                t.label("Endpoint costs").role(Role::Title);
-                for e in &a.endpoints {
-                    t.panel().gap(Space::Xs).align(Align::Stretch);
-                    t.label(&e.name).role(Role::Title);
-                    t.label(&format!("{} sats per {}", e.cost_rate, e.cost_unit))
-                        .role(Role::Hint);
-                    t.label(&e.capabilities.join(", "))
-                        .role(Role::Hint)
-                        .wrap_lines(3);
-                    t.end();
-                }
-                if !a.tos_accepted {
-                    t.label("Accept the terms of service to stream")
-                        .role(Role::Hint)
-                        .wrap_lines(2);
-                    t.label(&a.tos_link).role(Role::Caption).wrap_lines(2);
-                    t.button(accept_tos(), "Accept terms");
-                }
-                self.notice_line(t);
-                self.nav_row(t, step, "Create stream");
-            }
-            Step::Info => {
-                self.setup_header(t, step, "Create stream");
-                t.field(title_field(), "Stream title");
-                t.field(summary_field(), "Description");
-                t.field(image_field(), "Cover image URL (optional)")
-                    .keyboard(KeyboardHint::Url);
-                t.label("Recommended size: 1920x1080 (16:9)")
-                    .role(Role::Caption);
-                self.notice_line(t);
-                self.nav_row(t, step, "Continue");
-            }
-            Step::Category => {
-                self.setup_header(t, step, "Choose a category");
-                self.category_chips(t);
-                self.notice_line(t);
-                self.nav_row(t, step, "Continue");
-            }
-            Step::Forward => {
-                self.setup_header(t, step, "Stream forwarding (optional)");
-                t.label("Forward your stream to other platforms to reach a wider audience")
-                    .role(Role::Hint)
-                    .wrap_lines(4);
-                self.forwards(t, &a);
-                self.notice_line(t);
-                self.nav_row(t, step, "Continue");
-            }
-            Step::Goal => {
-                self.setup_header(t, step, "Stream goal (optional)");
-                t.label("Goals encourage viewers to support you. Leave blank for none.")
-                    .role(Role::Hint)
-                    .wrap_lines(4);
-                t.field(goal_field(), "Existing goal event id");
-                t.label("Or make a new goal").role(Role::Hint);
-                t.field(goal_name_field(), "Goal name");
-                t.field(goal_amount_field(), "Amount in sats")
-                    .keyboard(KeyboardHint::Number);
-                self.notice_line(t);
-                self.nav_row(t, step, "Continue");
-            }
-            Step::Final => {
-                self.setup_header(t, step, "Set up your encoder");
-                t.label("Copy the URL and key into OBS")
-                    .role(Role::Hint)
-                    .wrap_lines(5);
-                t.panel().gap(Space::Sm).align(Align::Stretch);
-                self.key_block(t, &a);
+                    .wrap_lines(3);
                 t.end();
-                self.notice_line(t);
-                self.nav_row(t, step, "Go to dashboard");
             }
+            if !a.tos_accepted {
+                t.label("Accept the terms of service to stream")
+                    .role(Role::Hint)
+                    .wrap_lines(2);
+                t.label(&a.tos_link).role(Role::Caption).wrap_lines(2);
+                t.button(accept_tos(), "Accept terms");
+            }
+            self.notice_line(t);
+            t.button(next_button(), "Create stream");
+        }
+    }
+
+    fn wizard(&self, t: &mut Tree, class: SizeClass) {
+        let desk = class.side_nav();
+        let avail = t.width - crate::home::side_width_dp(t.width);
+        let width = avail.min(WIZARD_COLUMN_DP);
+        let top = if desk { 32.0 } else { 16.0 };
+        t.col().align(Align::Stretch).padding(Edges {
+            left: 0.0,
+            right: 0.0,
+            top,
+            bottom: top,
+        });
+        t.col()
+            .align_self(Align::Center, Align::Inherit)
+            .w(width)
+            .align(Align::Stretch)
+            .padding(Edges {
+                left: 16.0,
+                right: 16.0,
+                top: 0.0,
+                bottom: 0.0,
+            });
+        t.col().align(Align::Stretch).gaps(0.0, 16.0);
+        self.step_row(t);
+        let title = self.title();
+        t.label(title).part("intro_title").named("title");
+        match self.step {
+            Step::Info => self.wizard_info(t, desk),
+            Step::Category => self.wizard_category(t, desk),
+            Step::Forward => self.wizard_forward(t, desk),
+            Step::Goal => self.wizard_goal(t, desk),
+            Step::Final => self.wizard_final(t, desk),
             _ => {}
         }
+        t.end();
+        t.end();
+        t.end();
+    }
+
+    fn title(&self) -> &'static str {
+        intro_title(self.step)
+    }
+
+    fn step_row(&self, t: &mut Tree) {
+        let at = intro_index(self.step).unwrap_or(0);
+        let done = |i: usize| self.step != Step::Final && i <= at;
+        t.row()
+            .gaps(8.0, 8.0)
+            .align(Align::Stretch)
+            .named("steps")
+            .margin(Edges {
+                bottom: 24.0,
+                ..Edges::default()
+            });
+        for (i, (_, name, _)) in INTRO_STEPS.iter().enumerate() {
+            t.col()
+                .gaps(0.0, 8.0)
+                .flex(1.0)
+                .align(Align::Stretch)
+                .named(&format!("steps.item.{i}"));
+            t.col()
+                .h(4.0)
+                .part(if done(i) {
+                    "intro_bar_done"
+                } else {
+                    "intro_bar"
+                })
+                .named(&format!("steps.bar.{i}"));
+            t.end();
+            t.label(name).part(if done(i) {
+                "intro_step_done"
+            } else {
+                "intro_step"
+            });
+            t.end();
+        }
+        t.end();
+    }
+
+    fn upload_button(&self, t: &mut Tree, desk: bool) {
+        t.row()
+            .part(if desk {
+                "intro_upload"
+            } else {
+                "intro_upload_small"
+            })
+            .align(Align::Center)
+            .id(upload_button())
+            .focusable()
+            .named("button.0");
+        t.label("Upload").part(if desk {
+            "intro_upload_text"
+        } else {
+            "intro_upload_small_text"
+        });
+        t.svg("intro_upload_icon", "upload");
+        t.end();
+    }
+
+    fn primary_button(&self, t: &mut Tree, desk: bool, id: Id, label: &str, name: &str) {
+        t.row()
+            .part(if desk {
+                "intro_button"
+            } else {
+                "intro_button_small"
+            })
+            .align(Align::Center)
+            .justify(Justify::Center)
+            .id(id)
+            .focusable()
+            .named(name);
+        t.label(label).part(if desk {
+            "intro_button_text"
+        } else {
+            "intro_button_small_text"
+        });
+        t.end();
+    }
+
+    fn wizard_info(&self, t: &mut Tree, desk: bool) {
+        self.input_box(t, title_field(), "Stream Title", "input.0", 40.0, false);
+        self.input_box(t, summary_field(), "Description", "input.1", 40.0, false);
+        t.row().gaps(8.0, 8.0).align(Align::Stretch);
+        self.input_box(
+            t,
+            image_field(),
+            "Cover image URL (optional)",
+            "input.2",
+            40.0,
+            true,
+        );
+        self.upload_button(t, desk);
+        t.end();
+        t.label("Recommended size: 1920x1080 (16:9)")
+            .part("intro_note")
+            .named("note");
+        self.primary_button(t, desk, next_button(), "Continue", "button.1");
+    }
+
+    fn input_box(&self, t: &mut Tree, id: Id, placeholder: &str, name: &str, h: f32, flex: bool) {
+        if flex {
+            t.col()
+                .part("intro_box")
+                .h(h)
+                .flex(1.0)
+                .align(Align::Stretch)
+                .named(name);
+        } else {
+            t.col()
+                .part("intro_box")
+                .h(h)
+                .align(Align::Stretch)
+                .named(name);
+        }
+        t.field(id, placeholder).part("intro_plain").h(h - 16.0);
+        t.end();
+    }
+
+    fn wizard_category(&self, t: &mut Tree, desk: bool) {
+        t.col().gaps(0.0, 4.0).align(Align::Stretch);
+        t.label("Category").part("intro_label");
+        self.select_box(t, IntroSelect::Category, 40.0, false, None);
+        t.end();
+        t.col().gaps(0.0, 4.0).align(Align::Stretch);
+        t.label("Tags").part("intro_label");
+        self.input_box(t, tags_field(), "Music,DJ,English", "input.1", 38.4, false);
+        t.end();
+        self.primary_button(t, desk, next_button(), "Continue", "button");
+    }
+
+    fn wizard_forward(&self, t: &mut Tree, desk: bool) {
+        t.col().gap(Space::None).align(Align::Stretch).named("text");
+        t.label(FORWARD_HELP).part("intro_text").wrap_lines(2);
+        t.label(FORWARD_HELP_MORE).part("intro_text").wrap_lines(2);
+        t.end();
+        t.col().gaps(0.0, 8.0).align(Align::Stretch);
+        if desk {
+            t.row().gaps(8.0, 8.0).align(Align::Stretch);
+            self.select_box(t, IntroSelect::Platform, 40.0, true, None);
+            self.input_box(
+                t,
+                forward_name_field(),
+                "Display name",
+                "input.1",
+                40.0,
+                true,
+            );
+            t.end();
+        } else {
+            self.select_box(t, IntroSelect::Platform, 38.0, false, None);
+            self.input_box(
+                t,
+                forward_name_field(),
+                "Display name",
+                "input.1",
+                40.0,
+                false,
+            );
+        }
+        self.input_box(
+            t,
+            forward_target_field(),
+            "Stream key",
+            "input.2",
+            40.0,
+            false,
+        );
+        t.row()
+            .part(if desk {
+                "intro_forward"
+            } else {
+                "intro_forward_small"
+            })
+            .align(Align::Center)
+            .justify(Justify::Center)
+            .id(forward_add())
+            .focusable()
+            .named("button.0");
+        t.label("Add forward").part(if desk {
+            "intro_forward_text"
+        } else {
+            "intro_forward_small_text"
+        });
+        t.end();
+        t.end();
+        self.primary_button(t, desk, next_button(), "Continue", "button.1");
+    }
+
+    fn wizard_goal(&self, t: &mut Tree, desk: bool) {
+        t.label(GOAL_HELP).part("intro_text").named("text");
+        self.select_box(t, IntroSelect::Goal, 38.0, false, None);
+        let row_w = if desk { WIZARD_MAX_DP } else { t.width - 32.0 };
+        let (num, sel) = goal_amount_widths(row_w);
+        t.row().gaps(8.0, 8.0).align(Align::Stretch);
+        self.input_box(t, goal_name_field(), "Goal Name", "input.1", 40.0, true);
+        t.row().gap(Space::None).align(Align::Stretch);
+        t.col()
+            .part("intro_box")
+            .h(40.0)
+            .w(num)
+            .align(Align::Stretch)
+            .named("input.2");
+        t.field(goal_amount_field(), "")
+            .part("intro_plain")
+            .h(24.0)
+            .keyboard(KeyboardHint::Number);
+        t.end();
+        self.select_box(t, IntroSelect::Currency, 40.0, false, Some(sel));
+        t.end();
+        t.end();
+        self.primary_button(t, desk, next_button(), "Continue", "button");
+    }
+
+    fn select_box(&self, t: &mut Tree, kind: IntroSelect, h: f32, flex: bool, w: Option<f32>) {
+        let name = match kind {
+            IntroSelect::Category | IntroSelect::Platform | IntroSelect::Goal => "input.0",
+            IntroSelect::Currency => "input.3",
+        };
+        let text = match kind {
+            IntroSelect::Category => self.selected_category(),
+            IntroSelect::Platform => {
+                FORWARD_PLATFORMS[self.platform.min(FORWARD_PLATFORMS.len() - 1)].to_string()
+            }
+            IntroSelect::Goal => "New Goal".to_string(),
+            IntroSelect::Currency => {
+                CURRENCIES[self.currency.min(CURRENCIES.len() - 1)].to_string()
+            }
+        };
+        let mut b = t
+            .col()
+            .part("intro_box")
+            .h(h)
+            .align(Align::Stretch)
+            .id(select_trigger(kind))
+            .focusable()
+            .named(name);
+        if let Some(w) = w {
+            b = b.w(w);
+        }
+        if flex {
+            b = b.flex(1.0);
+        }
+        let _ = b;
+        t.label(&text).part("intro_plain").wrap_lines(1);
+        t.end();
+        if self.menu != Some(kind) {
+            return;
+        }
+        let full = (t.width - crate::home::side_width_dp(t.width)).min(WIZARD_COLUMN_DP) - 32.0;
+        let panel = if let Some(w) = w {
+            w
+        } else if flex {
+            (full - 8.0) * 0.5
+        } else {
+            full
+        };
+        t.menu(select_menu(), select_trigger(kind));
+        t.col()
+            .part("intro_menu")
+            .gaps(0.0, 4.0)
+            .align(Align::Stretch)
+            .w(panel);
+        for (j, opt) in select_options(kind).iter().enumerate() {
+            t.row()
+                .part("intro_option")
+                .align(Align::Stretch)
+                .id(select_option(kind, j))
+                .focusable()
+                .named(&format!("{name}.option.{j}"));
+            t.label(opt).part("intro_plain").wrap_lines(1);
+            t.end();
+        }
+        t.end();
+        t.end();
+    }
+
+    fn wizard_final(&self, t: &mut Tree, desk: bool) {
+        t.label(FINAL_HELP).part("intro_text").named("text");
+        self.primary_button(t, desk, open_dashboard(), "Go to Dashboard", "button");
+    }
+
+    pub fn selected_category(&self) -> String {
+        self.form
+            .category_tag()
+            .and_then(|t| t.strip_prefix("internal:"))
+            .and_then(|id| CATEGORIES.iter().find(|c| c.id == id))
+            .map(|c| c.name.to_string())
+            .unwrap_or_else(|| "Select a category".to_string())
     }
 
     fn category_chips(&self, t: &mut Tree) {

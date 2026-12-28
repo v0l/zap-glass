@@ -73,6 +73,7 @@ impl Need {
             | Page::Account
             | Page::AccountProfile
             | Page::Live
+            | Page::LiveIntro(_)
             | Page::Stream(_) => Need::Live,
             Page::Category(id) => match category(id) {
                 Some(c) => Need::Category(c.query_tags()),

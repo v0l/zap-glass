@@ -364,7 +364,7 @@ fn check_page(win: &mut Window, world: &World, name: &str) {
             win.until("account", |a| !a.account.profile.picture.is_empty());
             assert_eq!(win.app.account.profile.picture, world.picture);
         }
-        Page::Live => assert!(app.live.signed_in),
+        Page::Live | Page::LiveIntro(_) => assert!(app.live.signed_in),
         Page::NotFound => assert!(shown(app, zap_glass::screen::back_streams())),
     }
 }

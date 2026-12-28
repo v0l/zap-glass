@@ -40,7 +40,7 @@ const DISPLAY_FACES: [(f32, &[u8]); 10] = [
     (52.0, asset!("fonts", "Bricolage-52-800", "ttf")),
 ];
 
-const ICONS: [(&str, SvgColor, &[u8]); 30] = [
+const ICONS: [(&str, SvgColor, &[u8]); 31] = [
     ("copy", SvgColor::Mono, asset!("icons", "copy", "svg")),
     ("check", SvgColor::Mono, asset!("icons", "check", "svg")),
     (
@@ -119,6 +119,7 @@ const ICONS: [(&str, SvgColor, &[u8]); 30] = [
         SvgColor::Mono,
         asset!("icons", "clapperboard", "svg"),
     ),
+    ("upload", SvgColor::Mono, asset!("icons", "upload", "svg")),
 ];
 
 const COVERS: [(&str, &[u8]); 5] = [
