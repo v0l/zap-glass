@@ -201,6 +201,7 @@ impl App {
         if std::mem::take(&mut self.account.accent_picked) {
             let accent = self.account.accent.clone();
             self.set_accent(&accent);
+            tracing::info!(accent, "accent colour picked");
             if let Some(store) = &self.settings
                 && let Err(e) = store.set("ui.accent", &accent)
             {

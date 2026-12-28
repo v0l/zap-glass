@@ -5,7 +5,7 @@ use glass_bench::ui::qr::QrModules;
 use glass_bench::widgets::{Align, Id, Query, Responses, Role, Space, Tree};
 
 use crate::account::Profile;
-use crate::home::{SM_DP, has_side};
+use crate::home::SM_DP;
 use crate::screen::Page;
 use crate::theme::ACCENTS;
 
@@ -354,7 +354,9 @@ impl AccountScreen {
             .align(Align::Center)
             .flex(1.0)
             .named("panel.0.input");
-        t.text("settings_copy_text", &s.npub).flex(1.0);
+        t.row().part("settings_copy_clip").flex(1.0);
+        t.text("settings_copy_text", &s.npub);
+        t.end();
         t.end();
         let done = self.copied == Some(copy_public());
         t.stack()
@@ -524,11 +526,8 @@ impl AccountScreen {
         t.text("settings_edit_text", "Edit");
         t.end();
         t.end();
-        let pad = if small { 16.0 } else { 24.0 };
-        let rail = if has_side(width) { 208.0 } else { 0.0 };
-        let inner = (width - rail).min(760.0) - 2.0 * pad - 34.0;
         t.text("settings_note", "Click your picture to upload a new one.")
-            .max_w((inner - 116.0).max(1.0))
+            .wrap_lines(3)
             .named("panel.0.text");
         t.end();
         for (i, label) in PROFILE_FIELDS.iter().enumerate() {

@@ -2113,9 +2113,12 @@ pad = [0, 12, 0, 0]
 [parts.settings_copy_value]
 height = 36
 pad = [0, 12]
+
+[parts.settings_copy_clip]
 clip = true
 
 [parts.settings_copy_text]
+width = 560
 family = "Liberation Mono"
 size = 14
 leading = 1.4286
