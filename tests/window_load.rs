@@ -356,6 +356,7 @@ fn check_page(win: &mut Window, world: &World, name: &str) {
             assert_eq!(win.app.account.profile.picture, world.picture);
         }
         Page::Live => assert!(app.live.signed_in),
+        Page::NotFound => assert!(shown(app, zap_glass::screen::back_streams())),
     }
 }
 

@@ -170,6 +170,16 @@ fn page_matches_fails_when_a_prefix_has_no_keys() {
 }
 
 #[test]
+fn not_found() {
+    page_matches(
+        "not-found",
+        "not-found",
+        None,
+        &["code", "title", "text", "button"],
+    );
+}
+
+#[test]
 fn corner_radii_match_the_site() {
     let site = site();
     let now = site["now"].as_u64().unwrap();

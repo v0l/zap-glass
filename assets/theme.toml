@@ -773,3 +773,60 @@ color = "text"
 size = 14
 leading = 1.4286
 color = "layer_4"
+
+[parts.notfound]
+max_width = 560
+pad = [64, 32]
+gap = 12
+
+[parts.notfound_small]
+max_width = 560
+pad = 16
+gap = 12
+
+[parts.notfound_code]
+family = "Bricolage Grotesque"
+size = 60
+weight = 800
+leading = 1
+tracking = -0.015
+color = "primary"
+
+[parts.notfound_title]
+family = "Bricolage Grotesque"
+size = 32
+weight = 800
+leading = 1.1
+tracking = -0.015
+color = "text"
+
+[parts.notfound_text]
+family = "Instrument Sans"
+size = 16
+weight = 400
+leading = 1.5
+lines = 2
+color = "layer_4"
+
+[parts.notfound_button]
+hit = 44
+pad = [10, 20]
+radius = 1000
+fill = "primary"
+color = "on_primary"
+margin = [8, 0, 0, 0]
+
+[parts."notfound_button:hover"]
+alpha = 0.8
+
+[parts."notfound_button:focus"]
+outline = "signal"
+outline_width = 2
+outline_offset = 2
+
+[parts.notfound_button_text]
+family = "Instrument Sans"
+size = 16
+weight = 600
+leading = 1
+color = "on_primary"

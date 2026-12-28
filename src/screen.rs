@@ -11,8 +11,18 @@ use crate::model::{
 };
 use glass_bench::ui::BadgeMark as Mark;
 
-pub const PAGE_NAMES: [&str; 10] = [
-    "home", "category", "tag", "search", "streams", "account", "stream", "live", "videos", "shorts",
+pub const PAGE_NAMES: [&str; 11] = [
+    "home",
+    "category",
+    "tag",
+    "search",
+    "streams",
+    "account",
+    "stream",
+    "live",
+    "videos",
+    "shorts",
+    "not-found",
 ];
 pub const SAMPLE_STREAM_ID: &str =
     "12903c1c23ffd5bff499cf4287d034e2b7539dd27ea428d189be7b7c354dc451";
@@ -70,6 +80,7 @@ pub enum Page {
     Videos,
     Shorts,
     Stream(String),
+    NotFound,
 }
 
 impl Page {
@@ -85,6 +96,7 @@ impl Page {
             Page::Live => "live",
             Page::Videos => "videos",
             Page::Shorts => "shorts",
+            Page::NotFound => "not-found",
         }
     }
 
@@ -104,6 +116,7 @@ impl Page {
             "videos" => Page::Videos,
             "shorts" => Page::Shorts,
             "stream" => Page::Stream(arg?),
+            "not-found" => Page::NotFound,
             _ => return None,
         })
     }
@@ -131,6 +144,9 @@ impl Page {
     }
 
     pub fn nav_index(&self) -> usize {
+        if matches!(self, Page::NotFound) {
+            return usize::MAX;
+        }
         match self.dest() {
             Dest::Streams => 0,
             Dest::Videos => 1,
@@ -494,6 +510,9 @@ impl Shell {
         if r.clicked(go_live()) {
             self.page = Page::Live;
         }
+        if r.clicked(back_streams()) {
+            self.page = Page::Streams;
+        }
         if r.clicked(search_go()) || r.activated(search_field()) {
             let text = q.field_text(search_field()).trim().to_string();
             if !text.is_empty() {
@@ -618,6 +637,11 @@ impl Shell {
             t.end();
             return;
         }
+        if view.page == Page::NotFound {
+            not_found(t, view);
+            t.end();
+            return;
+        }
         t.scroll(list()).expand();
         t.col()
             .pad(Space::Md)
@@ -633,7 +657,7 @@ impl Shell {
             Page::Search(term) => self.search_page(t, q, class, view, term, thumbs),
             Page::Videos => self.videos_page(t, q, class, view, false, thumbs),
             Page::Shorts => self.videos_page(t, q, class, view, true, thumbs),
-            Page::Account | Page::Live | Page::Stream(_) => {}
+            Page::Account | Page::Live | Page::Stream(_) | Page::NotFound => {}
         }
         t.end();
         t.end();
@@ -919,6 +943,61 @@ pub fn grouped(n: u64) -> String {
         out.push(c);
     }
     out
+}
+
+pub fn back_streams() -> Id {
+    Id::new("notfound-back")
+}
+
+pub fn not_found(t: &mut Tree, view: &View) {
+    let small = view.size_dp.0 < 640.0;
+    t.scroll(list()).expand();
+    t.row();
+    t.col()
+        .part(if small { "notfound_small" } else { "notfound" })
+        .align(Align::Start)
+        .named("notfound");
+    t.text("notfound_code", "404").named("code");
+    t.text("notfound_title", "Nothing here").named("title");
+    t.text(
+        "notfound_text",
+        "This page does not exist, or the stream it pointed to has gone.",
+    )
+    .named("text");
+    t.action_button(
+        "notfound_button",
+        back_streams(),
+        "button",
+        None,
+        "Back to streams",
+    );
+    t.end();
+    t.end();
+    t.end();
+}
+
+pub fn route(path: &str) -> Option<Page> {
+    let path = path.split(['?', '#']).next().unwrap_or_default();
+    let seg: Vec<&str> = path.split('/').filter(|s| !s.is_empty()).collect();
+    match seg.as_slice() {
+        [] => Some(Page::Home),
+        ["debug"] | ["embed", _] => None,
+        ["streams"] => Some(Page::Streams),
+        ["videos"] => Some(Page::Videos),
+        ["shorts"] => Some(Page::Shorts),
+        ["t", tag] => Some(Page::Tag(tag.to_string())),
+        ["search"] => Some(Page::Search(String::new())),
+        ["search", term] => Some(Page::Search(term.to_string())),
+        ["category"] => Some(Page::CategoryIndex),
+        ["category", id] => Some(Page::Category(id.to_string())),
+        ["settings"] | ["settings", "profile"] => Some(Page::Account),
+        [id] if is_stream_id(id) => Some(Page::Stream(id.to_string())),
+        _ => Some(Page::NotFound),
+    }
+}
+
+fn is_stream_id(id: &str) -> bool {
+    id.len() == 64 && id.bytes().all(|b| b.is_ascii_hexdigit())
 }
 
 pub fn sample_arg(name: &str) -> Option<&'static str> {
