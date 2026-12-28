@@ -14,6 +14,7 @@ const SIZES = [
 ] as const;
 const DAYS = 22;
 const PER_DAY = 6;
+const PHONE_BAR_KEEPS_ITS_HEIGHT = "@media (max-width: 1279px) { main div:has(> media-controller) { flex-shrink: 0 !important } }";
 
 const chatters = ["viewer one", "a viewer with a much longer name", "dee"].map(name => {
   const key = generateSecretKey();
@@ -60,18 +61,19 @@ const browser = await chromium.launch({ ...(executablePath ? { executablePath } 
 const parts = Object.fromEntries(Object.entries(PAGES.stream!.parts!).filter(([k]) => k === "chat" || k.startsWith("chat.")));
 let shared: any[] | undefined;
 
-for (const name of ["stream", "stream-in"]) {
+for (const name of ["stream", "stream-in", "ended"]) {
   const fixture = await Bun.file(`${FIXTURES}/${name}.json`).json();
   const events: any[] = await Bun.file(`${FIXTURES}/${name}.events.json`).json();
-  const title = fixture.sizes["1280x800"]["player.title"].text;
-  const stream = events.find(e => e.kind === 30311 && e.tags.some((t: string[]) => t[0] === "title" && t[1] === title));
+  const synthetic = name !== "ended";
+  const title = fixture.sizes["1280x800"]["player.title"]?.text;
+  const stream = events.find(e => e.kind === 30311 && (!title || e.tags.some((t: string[]) => t[0] === "title" && t[1] === title)));
   if (!stream) throw new Error(`no stream called ${title} in ${name}`);
   const address = `30311:${stream.pubkey}:${stream.tags.find((t: string[]) => t[0] === "d")[1]}`;
-  shared ??= chat(address, fixture.now);
+  if (synthetic) shared ??= chat(address, fixture.now);
   const kept = events.filter(e => e.kind !== 1311);
   const senders = new Set(kept.filter(e => e.kind === 9735).map(e => JSON.parse(e.tags.find((t: string[]) => t[0] === "description")[1]).pubkey));
   const people = kept.filter(e => e.kind !== 0 || e.pubkey === stream.pubkey || senders.has(e.pubkey));
-  const served = [...people.filter(e => e.kind !== 30311), stream, ...shared];
+  const served = synthetic ? [...people.filter(e => e.kind !== 30311), stream, ...shared!] : events;
 
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, timezoneId: "UTC", locale: "en-US", serviceWorkers: "block" });
   const page = await context.newPage();
@@ -101,6 +103,7 @@ for (const name of ["stream", "stream-in"]) {
   for (const [w, h] of SIZES) {
     await page.setViewportSize({ width: w, height: h });
     await page.goto(fixture.url, { waitUntil: "load" });
+    await page.addStyleTag({ content: PHONE_BAR_KEEPS_ITS_HEIGHT });
     await page.waitForTimeout(9000);
     const boxes = await page.evaluate(parts => {
       const box = (window as any).siteBox;
@@ -121,7 +124,7 @@ for (const name of ["stream", "stream-in"]) {
     console.log(name, size, Object.keys(boxes).length);
   }
   await Bun.write(`${FIXTURES}/${name}.json`, JSON.stringify(fixture, null, 1) + "\n");
-  await Bun.write(`${FIXTURES}/${name}.events.json`, JSON.stringify([...people, ...shared]) + "\n");
+  if (synthetic) await Bun.write(`${FIXTURES}/${name}.events.json`, JSON.stringify([...people, ...shared!]) + "\n");
   await context.close();
 }
 await browser.close();

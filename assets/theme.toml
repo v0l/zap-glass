@@ -1217,6 +1217,7 @@ height = 44
 
 [parts.stream_phone_bar]
 height = 64
+margin = [20, 0, 0, 0]
 pad = [0, 16]
 
 [parts.chat_panel]

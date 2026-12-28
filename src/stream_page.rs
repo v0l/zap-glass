@@ -8,9 +8,7 @@ use crate::model::{Status, Stream};
 use crate::player_state::{Phase, PlayerState, Quality};
 use crate::screen::{View, list};
 
-pub const PHONE_GAP_DP: f32 = 20.0;
-const PHONE_BAR_DP: f32 = 64.0;
-const CHAT_WIDTH_DP: f32 = 400.0;
+pub const CHAT_WIDTH_DP: f32 = 400.0;
 pub const CHAT_WIDTH_WIDE_DP: f32 = 440.0;
 pub const TAILWIND_2XL_MIN_DP: f32 = 1536.0;
 pub const VIDEO_ASPECT: f32 = 16.0 / 9.0;
@@ -174,18 +172,10 @@ pub fn build(
         chat_panel(t, chat, Some(chat_width(view.size_dp.0)));
         t.end();
     } else {
-        t.stack().expand().align(Align::Stretch);
         t.col().expand().align(Align::Stretch);
-        let above = h + PHONE_GAP_DP + PHONE_BAR_DP;
-        let window = view.size_dp.1;
-        t.col()
-            .h(above * window / (above + window))
-            .align(Align::Stretch);
         video(t, Some(h), false, s, w);
-        t.end();
+        phone_bar(t, view, s);
         chat_panel(t, chat, None);
-        t.end();
-        phone_bar(t, view, s, h + PHONE_GAP_DP);
         t.end();
     }
 }
@@ -553,15 +543,9 @@ fn payable(view: &View, s: &Stream) -> bool {
         .is_some_and(|p| p.lud16.is_some())
 }
 
-fn phone_bar(t: &mut Tree, view: &View, s: &Stream, top: f32) {
+fn phone_bar(t: &mut Tree, view: &View, s: &Stream) {
     t.row()
         .part("stream_phone_bar")
-        .inset(Inset {
-            left: Some(0.0),
-            top: Some(top),
-            right: Some(0.0),
-            bottom: None,
-        })
         .justify(Justify::End)
         .align(Align::Center);
     if payable(view, s) {
