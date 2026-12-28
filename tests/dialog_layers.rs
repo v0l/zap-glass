@@ -61,6 +61,10 @@ fn nothing_from_the_page_paints_over_the_open_drawer() {
             let mut app = app_with(name, w, h, Some(VIEWER));
             app.shell.flyout = true;
             settle(&mut app);
+            if name == "popout" {
+                assert!(app.ui.tree.find(nav_dialog()).is_none(), "{name} at {w}");
+                continue;
+            }
             assert!(app.ui.tree.find(nav_dialog()).is_some(), "{name} at {w}");
             let at = app.ui.tree.find(drawer_panel()).unwrap();
             let panel = app.ui.tree.nodes[at as usize].rect;

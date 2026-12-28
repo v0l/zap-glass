@@ -7,6 +7,7 @@ use glass_bench::core::scale::MIN_TOUCH_DP;
 use glass_bench::widgets::FixedMeasure;
 use zap_glass::app::{App, scale_for};
 use zap_glass::browse::Social;
+use zap_glass::chat::{ChatLog, sample_events, sample_scope};
 use zap_glass::home::has_side;
 use zap_glass::model::{RawEvent, streams_from};
 use zap_glass::screen::{PAGE_NAMES, Page, card, featured, sample_arg, tile};
@@ -40,7 +41,13 @@ fn app_on(page: Page, w: f32, h: f32) -> App {
         now,
     );
     let mut m = FixedMeasure::default();
-    for _ in 0..4 {
+    app.frame(&[], 1.0 / 60.0, &mut m);
+    if matches!(app.page(), Page::Popout(_)) {
+        let scope = sample_scope();
+        app.chat.log = ChatLog::new(scope.clone());
+        app.chat.log.ingest_all(sample_events(&scope).iter());
+    }
+    for _ in 0..3 {
         app.frame(&[], 1.0 / 60.0, &mut m);
     }
     app
@@ -212,6 +219,13 @@ fn chrome_controls_stay_inside_the_window_and_do_not_overlap() {
                 assert!(part("app_bar").is_none(), "{name} top bar at {w}");
                 continue;
             }
+            if name == "popout" {
+                assert!(part("app_bar").is_none(), "{name} top bar at {w}");
+                assert!(part("side").is_none(), "{name} side at {w}");
+                let chat = part("chat_popout").unwrap();
+                assert!(chat.w >= w - 0.5, "{name} chat {chat:?} at {w}");
+                continue;
+            }
             let bar = part("app_bar").unwrap();
             assert!(outside(bar, window, 0.5).is_none(), "{name} top bar at {w}");
             let nav =
@@ -257,7 +271,7 @@ fn every_tap_target_is_at_least_the_minimum_touch_size_on_every_page() {
                     );
                 }
             }
-            assert!(seen > 0, "{name}");
+            assert_eq!(seen > 0, name != "popout", "{name} at {w}");
         }
     }
 }

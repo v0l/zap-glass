@@ -42,6 +42,7 @@ pub mod screen;
 pub mod session;
 pub mod signer;
 pub mod stream_page;
+pub mod summary_page;
 pub mod theme;
 pub mod tls;
 pub mod vault;
@@ -196,7 +197,10 @@ fn dispatch(cli: Cli) -> Result<()> {
             };
             let mut events = cli::read_fixtures(&fixture)?;
             let now = now.unwrap_or_else(|| events.iter().map(|e| e.created_at).max().unwrap_or(0));
-            if let screen::Page::Stream(title) = &mut page {
+            if let screen::Page::Stream(title)
+            | screen::Page::Summary(title)
+            | screen::Page::Popout(title) = &mut page
+            {
                 *title = model::show_titled(&mut events, title, now)
                     .context("no stream with that title")?;
             }
@@ -315,7 +319,9 @@ fn dispatch(cli: Cli) -> Result<()> {
                 .with_context(|| format!("unknown page {page:?} or a missing argument"))?;
             let mut events = cli::read_fixtures(&fixture)?;
             let now = now.unwrap_or_else(|| events.iter().map(|e| e.created_at).max().unwrap_or(0));
-            if let screen::Page::Stream(wanted) = &mut page
+            if let screen::Page::Stream(wanted)
+            | screen::Page::Summary(wanted)
+            | screen::Page::Popout(wanted) = &mut page
                 && let Some(id) = model::show_titled(&mut events, wanted, now)
             {
                 *wanted = id;

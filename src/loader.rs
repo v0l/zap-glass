@@ -83,6 +83,8 @@ impl Need {
             | Page::LiveIntro(_)
             | Page::Download
             | Page::Stream(_)
+            | Page::Summary(_)
+            | Page::Popout(_)
             | Page::Doc(_) => Need::Live,
             Page::Providers => Need::Providers,
             Page::Category(id) => match category(id) {

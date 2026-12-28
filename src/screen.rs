@@ -14,7 +14,7 @@ use crate::model::{
 use glass_bench::ui::BadgeMark as Mark;
 use glass_bench::widgets::components::{CoverCard, Tag};
 
-pub const PAGE_NAMES: [&str; 13] = [
+pub const PAGE_NAMES: [&str; 15] = [
     "providers",
     "app",
     "home",
@@ -24,6 +24,8 @@ pub const PAGE_NAMES: [&str; 13] = [
     "streams",
     "account",
     "stream",
+    "summary",
+    "popout",
     "live",
     "videos",
     "shorts",
@@ -74,6 +76,8 @@ pub enum Page {
     Stream(String),
     Providers,
     Download,
+    Summary(String),
+    Popout(String),
     Doc(String),
     NotFound,
 }
@@ -82,6 +86,8 @@ impl Page {
     pub fn name(&self) -> &'static str {
         match self {
             Page::Stream(_) => "stream",
+            Page::Summary(_) => "summary",
+            Page::Popout(_) => "popout",
             Page::Home => "home",
             Page::Streams => "streams",
             Page::CategoryIndex | Page::Category(_) => "category",
@@ -120,6 +126,8 @@ impl Page {
             "stream" => Page::Stream(arg?),
             "providers" => Page::Providers,
             "app" => Page::Download,
+            "summary" => Page::Summary(arg?),
+            "popout" => Page::Popout(arg?),
             "doc" => Page::Doc(arg?),
             "tos" | "privacy" | "privacy-youtube" | "delete-account" | "faq" => {
                 Page::Doc(name.to_string())
@@ -159,6 +167,7 @@ impl Page {
                 | Page::Search(_)
                 | Page::Providers
                 | Page::Download
+                | Page::Summary(_)
                 | Page::Doc(_)
         ) {
             return usize::MAX;
@@ -621,6 +630,20 @@ impl Shell {
         pane.thumbs.clear();
         view.page = self.page.clone();
         let view = &*view;
+        if matches!(view.page, Page::Popout(_)) {
+            t.col()
+                .id(root())
+                .align_self(Align::Stretch, Align::Stretch)
+                .align(Align::Stretch);
+            if let Some(chat) = pane.chat {
+                chat.popout(t);
+            }
+            t.end();
+            if let Some(chat) = pane.chat {
+                chat.sheet(t, class);
+            }
+            return;
+        }
         let desk = home::has_side(view.size_dp.0);
         if desk {
             self.flyout = false;
@@ -688,6 +711,11 @@ impl Shell {
             t.end();
             return;
         }
+        if let Page::Summary(id) = &view.page {
+            crate::summary_page::build(t, view, id, *chat);
+            t.end();
+            return;
+        }
         if matches!(view.page, Page::Account | Page::AccountProfile) {
             account.build(t, (r, q), class, &view.page, view.size_dp.0);
             t.end();
@@ -718,6 +746,8 @@ impl Shell {
             | Page::Live
             | Page::LiveIntro(_)
             | Page::Stream(_)
+            | Page::Summary(_)
+            | Page::Popout(_)
             | Page::Doc(_) => {}
             Page::Providers => self.providers_page(t, view, providers, thumbs),
             Page::Download => crate::download_page::build(t, view),
@@ -853,6 +883,8 @@ pub fn route(path: &str) -> Option<Page> {
         ["delete-account"] => Some(Page::Doc("delete-account".to_string())),
         ["faq"] => Some(Page::Doc("faq".to_string())),
         [id] if is_stream_id(id) => Some(Page::Stream(id.to_string())),
+        ["summary", id] if is_stream_id(id) => Some(Page::Summary(id.to_string())),
+        ["chat", id] if is_stream_id(id) => Some(Page::Popout(id.to_string())),
         _ => Some(Page::NotFound),
     }
 }
@@ -866,7 +898,7 @@ pub fn sample_arg(name: &str) -> Option<&'static str> {
         "category" => Some("music"),
         "tag" => Some("music"),
         "search" => Some("radio"),
-        "stream" => Some(SAMPLE_STREAM_ID),
+        "stream" | "summary" | "popout" => Some(SAMPLE_STREAM_ID),
         _ => None,
     }
 }

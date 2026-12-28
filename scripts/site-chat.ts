@@ -1,7 +1,7 @@
 import { chromium } from "playwright-core";
 import { finalizeEvent, generateSecretKey, getPublicKey } from "nostr-tools/pure";
 import { matchFilters } from "nostr-tools/filter";
-import { npubEncode } from "nostr-tools/nip19";
+import { naddrEncode, npubEncode } from "nostr-tools/nip19";
 import { BOX } from "./site-box";
 import { PAGES } from "./site-pages";
 
@@ -58,29 +58,41 @@ function chat(address: string, now: number) {
 const executablePath = process.env.CHROMIUM;
 const shots = process.argv[2];
 const browser = await chromium.launch({ ...(executablePath ? { executablePath } : { channel: "chromium" }), args: ["--font-render-hinting=none"] });
-const parts = Object.fromEntries(Object.entries(PAGES.stream!.parts!).filter(([k]) => k === "chat" || k.startsWith("chat.")));
+const chatParts = (page: string) => Object.fromEntries(Object.entries(PAGES[page]!.parts!).filter(([k]) => k === "chat" || k.startsWith("chat.")));
+const wanted = process.argv.slice(3);
+const TITLE = "Blockfill: the weekly highscore chase in the browser";
 let shared: any[] | undefined;
 
-for (const name of ["stream", "stream-in", "ended"]) {
+for (const name of ["stream", "stream-in", "ended", "popout"].filter(n => !wanted.length || wanted.includes(n))) {
+  const popout = name === "popout";
+  const source = popout ? "stream" : name;
   const fixture = await Bun.file(`${FIXTURES}/${name}.json`).json();
-  const events: any[] = await Bun.file(`${FIXTURES}/${name}.events.json`).json();
-  const synthetic = name !== "ended";
-  const title = fixture.sizes["1280x800"]["player.title"]?.text;
+  const events: any[] = await Bun.file(`${FIXTURES}/${source}.events.json`).json();
+  const synthetic = name === "stream" || name === "stream-in";
+  const parts = chatParts(popout ? "popout" : "stream");
+  const title = popout ? TITLE : fixture.sizes["1280x800"]["player.title"]?.text;
   const stream = events.find(e => e.kind === 30311 && (!title || e.tags.some((t: string[]) => t[0] === "title" && t[1] === title)));
   if (!stream) throw new Error(`no stream called ${title} in ${name}`);
-  const address = `30311:${stream.pubkey}:${stream.tags.find((t: string[]) => t[0] === "d")[1]}`;
+  const identifier = stream.tags.find((t: string[]) => t[0] === "d")[1];
+  const address = `30311:${stream.pubkey}:${identifier}`;
+  if (popout) {
+    fixture.url = `https://zap.stream/chat/${naddrEncode({ kind: 30311, pubkey: stream.pubkey, identifier })}`;
+    fixture.now = (await Bun.file(`${FIXTURES}/${source}.json`).json()).now;
+  }
   if (synthetic) shared ??= chat(address, fixture.now);
   const kept = events.filter(e => e.kind !== 1311);
   const senders = new Set(kept.filter(e => e.kind === 9735).map(e => JSON.parse(e.tags.find((t: string[]) => t[0] === "description")[1]).pubkey));
   const people = kept.filter(e => e.kind !== 0 || e.pubkey === stream.pubkey || senders.has(e.pubkey));
-  const served = synthetic ? [...people.filter(e => e.kind !== 30311), stream, ...shared!] : events;
+  const own = popout ? [...events.filter(e => e.kind !== 30311), stream] : events;
+  const served = synthetic ? [...people.filter(e => e.kind !== 30311), stream, ...shared!] : own;
 
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, timezoneId: "UTC", locale: "en-US", serviceWorkers: "block" });
   const page = await context.newPage();
   await page.route(fixture.url, async route => {
     const response = await route.fetch();
     const html = await response.text();
-    await route.fulfill({ response, body: html.replace(/<script[^>]*id="ssr-data"[^>]*>[\s\S]*?<\/script>/, "") });
+    const bare = html.replace(/<div id="root">[\s\S]*(?=<script[^>]*id="ssr-data")/, '<div id="root"></div>');
+    await route.fulfill({ response, body: bare.replace(/<script[^>]*id="ssr-data"[^>]*>[\s\S]*?<\/script>/, "") });
   });
   await page.routeWebSocket(/.*/, ws => {
     ws.onMessage(message => {
@@ -125,6 +137,7 @@ for (const name of ["stream", "stream-in", "ended"]) {
   }
   await Bun.write(`${FIXTURES}/${name}.json`, JSON.stringify(fixture, null, 1) + "\n");
   if (synthetic) await Bun.write(`${FIXTURES}/${name}.events.json`, JSON.stringify([...people, ...shared!]) + "\n");
+  if (popout) await Bun.write(`${FIXTURES}/${name}.events.json`, JSON.stringify(own) + "\n");
   await context.close();
 }
 await browser.close();

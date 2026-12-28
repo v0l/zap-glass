@@ -331,7 +331,7 @@ fn check_page(win: &mut Window, world: &World, name: &str) {
         "category" => Some("music".to_string()),
         "tag" => Some("art".to_string()),
         "search" => Some("radio".to_string()),
-        "stream" => Some(stream_id(&win.app)),
+        "stream" | "summary" | "popout" => Some(stream_id(&win.app)),
         _ => None,
     };
     let page = Page::parse(name, arg.as_deref()).unwrap();
@@ -384,6 +384,18 @@ fn check_page(win: &mut Window, world: &World, name: &str) {
                 host_row || zapper_shown
             );
             assert_eq!(win.app.view.social.name(&host), "Hosty");
+        }
+        Page::Summary(_) => {
+            win.until("summary chat", |a| !a.chat.log.is_empty());
+            win.until("summary stats", |a| {
+                a.ui.tree.text.contains("Chat messages")
+            });
+            assert!(win.app.chat.log.messages().count() > 0);
+        }
+        Page::Popout(_) => {
+            win.until("popout chat", |a| !a.chat.log.is_empty());
+            assert!(shown(&win.app, zap_glass::stream_page::chat()));
+            assert!(!shown(&win.app, zap_glass::screen::logo()));
         }
         Page::Account | Page::AccountProfile => {
             win.until("account", |a| !a.account.profile.picture.is_empty());

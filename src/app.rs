@@ -665,7 +665,7 @@ impl App {
     }
 
     fn chat_context(&self) -> Option<ChatContext> {
-        let id = self.watch.as_ref()?.id.clone();
+        let id = self.chat_page()?;
         let s = self.view.streams.iter().find(|s| s.id == id)?;
         let scope = Scope::of(s);
         let relays = self.chat_relays(s);
@@ -688,8 +688,15 @@ impl App {
             .unwrap_or_default()
     }
 
+    fn chat_page(&self) -> Option<String> {
+        match &self.shell.page {
+            Page::Stream(id) | Page::Summary(id) | Page::Popout(id) => Some(id.clone()),
+            _ => None,
+        }
+    }
+
     fn follow_chat(&mut self) {
-        let id = self.watch.as_ref().map(|w| w.id.clone());
+        let id = self.chat_page();
         if id == self.chat_stream {
             return;
         }
@@ -733,10 +740,10 @@ impl App {
     }
 
     pub fn seed_chat(&mut self, events: &[RawEvent], signed_in: bool) {
-        let Page::Stream(id) = &self.shell.page else {
+        let Some(id) = self.chat_page() else {
             return;
         };
-        let Some(s) = self.view.streams.iter().find(|s| &s.id == id) else {
+        let Some(s) = self.view.streams.iter().find(|s| s.id == id) else {
             return;
         };
         let mut log = ChatLog::new(Scope::of(s));
@@ -744,7 +751,7 @@ impl App {
         self.chat_stream = Some(id.clone());
         self.chat = ChatScreen {
             log,
-            stream: Some(id.clone()),
+            stream: Some(id),
             signed_in,
             ..ChatScreen::default()
         };

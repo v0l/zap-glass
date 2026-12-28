@@ -59,6 +59,15 @@ float_inset = 8.0
 rest_shadow_alpha = 0.0
 focus_shadow_alpha = 0.0
 
+[tokens.chart]
+line_mix = 0.0
+target_ticks = 1
+grid_alpha = 0.0
+bar_alpha = 1.0
+bar_radius = 0.0
+bar_gap_ratio = 0.2
+bar_max_w = 4096.0
+
 [tokens.image_card]
 radius = 16.0
 inset = 20.0
@@ -1775,6 +1784,121 @@ line_width = 1
 radius = 16
 gap = [4, 0]
 clip = true
+
+[parts.chat_popout_page]
+pad = [8, 0]
+
+[parts.chat_popout]
+pad = [0, 8]
+gap = [4, 0]
+
+[parts.summary_page]
+gap = [16, 0]
+
+[parts.summary_head]
+gap = [4, 0]
+
+[parts.summary_title]
+family = "Bricolage Grotesque"
+size = 24
+weight = 700
+leading = 1.3333
+tracking = -0.015
+color = "text"
+
+[parts.summary_text]
+size = 16
+leading = 1.5
+lines = 1000
+color = "layer_5"
+
+[parts.summary_stats]
+gap = [12, 40]
+
+[parts.summary_label]
+size = 14
+leading = 1.4286
+color = "layer_4"
+
+[parts.summary_value]
+family = "Bricolage Grotesque"
+size = 24
+weight = 800
+leading = 1.3333
+tracking = -0.015
+tabular = true
+color = "text"
+
+[parts.summary_zapped]
+family = "Bricolage Grotesque"
+size = 24
+weight = 800
+leading = 1.3333
+tracking = -0.015
+tabular = true
+color = "primary"
+
+[parts.summary_chart]
+height = 200
+
+[parts.summary_panels]
+gap = 12
+
+[parts.summary_panel]
+fill = "layer_0"
+line = "layer_3"
+line_width = 1
+radius = 12
+
+[parts.summary_panel_title]
+height = 41
+pad = [0, 16, 1, 16]
+line = "layer_3"
+line_edges = [0, 0, 1, 0]
+
+[parts.summary_panel_heading]
+size = 14
+weight = 600
+leading = 1.4286
+color = "text"
+
+[parts.summary_row]
+height = 40
+pad = [0, 16]
+gap = [0, 12]
+
+[parts.summary_row_ruled]
+height = 41
+pad = [0, 16, 1, 16]
+gap = [0, 12]
+line = "layer_3"
+line_edges = [0, 0, 1, 0]
+
+[parts.summary_who]
+gap = [0, 8]
+
+[parts.summary_face]
+width = 24
+height = 24
+radius = 12
+fill = "layer_1"
+
+[parts.summary_name]
+size = 14
+weight = 500
+leading = 1.4286
+color = "text"
+
+[parts.summary_count]
+size = 14
+leading = 1.4286
+color = "layer_5"
+
+[parts.summary_sats]
+size = 14
+weight = 600
+leading = 1.4286
+color = "primary"
 
 [parts.chat_sheet]
 pad = [0, 12]

@@ -621,7 +621,7 @@ pub fn screen_of(page: &crate::screen::Page, snapshot: &crate::loader::Snapshot)
             .collect();
         sections.push(section_out("Most zapped streamers", titles));
     }
-    if let Page::Stream(id) = page {
+    if let Page::Stream(id) | Page::Summary(id) | Page::Popout(id) = page {
         let title = view.streams.iter().find(|s| &s.id == id).map(|s| {
             hosts.push(s.host.clone());
             images.extend(s.image.clone());
@@ -667,7 +667,7 @@ pub fn screen_pages(wanted: &[String]) -> Result<Vec<(String, crate::screen::Pag
     let specs: Vec<String> = if wanted.is_empty() {
         PAGE_NAMES
             .iter()
-            .filter(|n| !matches!(**n, "stream" | "live"))
+            .filter(|n| !matches!(**n, "stream" | "summary" | "popout" | "live"))
             .map(|n| match (*n, sample_arg(n)) {
                 ("category", _) => "category".to_string(),
                 (n, Some(a)) => format!("{n}:{a}"),
