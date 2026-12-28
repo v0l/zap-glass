@@ -829,6 +829,17 @@ fill = "layer_2"
 radius = 12
 pad = [0, 16]
 
+[parts.intro_box]
+fill = "layer_2"
+radius = 12
+pad = [8, 16]
+
+[parts.intro_plain]
+size = 16
+weight = 500
+leading = 1.5
+color = "text"
+
 [parts.intro_input]
 size = 16
 weight = 500

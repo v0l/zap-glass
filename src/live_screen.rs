@@ -28,14 +28,26 @@ pub const INTRO_STEPS: [(&str, &str, &str); 4] = [
     ("step-4", "Goal", "Stream Goal (optional)"),
 ];
 pub const FINAL_TITLE: &str = "Configure your streaming software";
-pub const FORWARD_PLATFORMS: [&str; 6] = ["Twitch", "Youtube", "Facebook Gaming", "Kick", "Trovo", "Custom"];
-pub const FORWARD_HELP: &str = "This allows you to forward your stream to other platforms to reach a wider audience.";
-pub const FORWARD_HELP_MORE: &str = "To get started, grab your stream key from the platform you wish to forward to.";
+pub const FORWARD_PLATFORMS: [&str; 6] = [
+    "Twitch",
+    "Youtube",
+    "Facebook Gaming",
+    "Kick",
+    "Trovo",
+    "Custom",
+];
+pub const FORWARD_HELP: &str =
+    "This allows you to forward your stream to other platforms to reach a wider audience.";
+pub const FORWARD_HELP_MORE: &str =
+    "To get started, grab your stream key from the platform you wish to forward to.";
 pub const GOAL_HELP: &str = "Stream goals encourage viewers to support streamers via donations.Leave blank if you do not wish to set up any goals.";
 pub const FINAL_HELP: &str = "To go live, copy and paste your Server URL and Stream Key below into your streaming software settings and press 'Start Streaming'. We recommend OBS.";
 
 pub fn is_intro(step: Step) -> bool {
-    matches!(step, Step::Info | Step::Category | Step::Forward | Step::Goal | Step::Final)
+    matches!(
+        step,
+        Step::Info | Step::Category | Step::Forward | Step::Goal | Step::Final
+    )
 }
 
 pub fn intro_index(step: Step) -> Option<usize> {
@@ -998,20 +1010,17 @@ impl LiveScreen {
     }
 
     fn wizard_info(&self, t: &mut Tree, desk: bool) {
-        t.field(title_field(), "Stream Title")
-            .part("intro_input")
-            .h(40.0)
-            .named("input.0");
-        t.field(summary_field(), "Description")
-            .part("intro_input")
-            .h(40.0)
-            .named("input.1");
+        self.input_box(t, title_field(), "Stream Title", "input.0", 40.0, false);
+        self.input_box(t, summary_field(), "Description", "input.1", 40.0, false);
         t.row().gap(Space::Sm).align(Align::Stretch);
-        t.field(image_field(), "Cover image URL (optional)")
-            .part("intro_input")
-            .h(40.0)
-            .flex(1.0)
-            .named("input.2");
+        self.input_box(
+            t,
+            image_field(),
+            "Cover image URL (optional)",
+            "input.2",
+            40.0,
+            true,
+        );
         self.upload_button(t, desk);
         t.end();
         t.label("Recommended size: 1920x1080 (16:9)")
@@ -1020,20 +1029,34 @@ impl LiveScreen {
         self.primary_button(t, desk, next_button(), "Continue", "button.1");
     }
 
+    fn input_box(&self, t: &mut Tree, id: Id, placeholder: &str, name: &str, h: f32, flex: bool) {
+        if flex {
+            t.col()
+                .part("intro_box")
+                .h(h)
+                .flex(1.0)
+                .align(Align::Stretch)
+                .named(name);
+        } else {
+            t.col()
+                .part("intro_box")
+                .h(h)
+                .align(Align::Stretch)
+                .named(name);
+        }
+        t.field(id, placeholder).part("intro_plain").h(h - 16.0);
+        t.end();
+    }
+
     fn wizard_category(&self, t: &mut Tree, desk: bool) {
         t.col().gap(Space::Xs).align(Align::Stretch);
         t.label("Category").part("intro_label");
-        t.label(&self.selected_category())
-            .part("intro_select_text")
-            .h(40.0)
-            .named("input.0");
+        let category = self.selected_category();
+        self.select_box(t, "input.0", &category, 40.0, false, None);
         t.end();
         t.col().gap(Space::Xs).align(Align::Stretch);
         t.label("Tags").part("intro_label");
-        t.field(tags_field(), "Music,DJ,English")
-            .part("intro_input")
-            .h(38.4)
-            .named("input.1");
+        self.input_box(t, tags_field(), "Music,DJ,English", "input.1", 38.4, false);
         t.end();
         self.primary_button(t, desk, next_button(), "Continue", "button");
     }
@@ -1041,41 +1064,40 @@ impl LiveScreen {
     fn wizard_forward(&self, t: &mut Tree, desk: bool) {
         t.col().gap(Space::None).align(Align::Stretch).named("text");
         t.label(FORWARD_HELP).part("intro_text").wrap_lines(2);
-        t.label(FORWARD_HELP_MORE)
-            .part("intro_text")
-            .wrap_lines(2);
+        t.label(FORWARD_HELP_MORE).part("intro_text").wrap_lines(2);
         t.end();
-        t.col().gap(Space::Sm).align(Align::Stretch);
         t.col().gap(Space::Sm).align(Align::Stretch);
         if desk {
             t.row().gap(Space::Sm).align(Align::Stretch);
-            t.label(&self.forward_platform())
-                .part("intro_select_text")
-                .h(40.0)
-                .flex(1.0)
-                .named("input.0");
-            t.field(forward_name_field(), "Display name")
-                .part("intro_input")
-                .h(40.0)
-                .flex(1.0)
-                .named("input.1");
+            self.select_box(t, "input.0", FORWARD_PLATFORMS[0], 40.0, true, None);
+            self.input_box(
+                t,
+                forward_name_field(),
+                "Display name",
+                "input.1",
+                40.0,
+                true,
+            );
             t.end();
         } else {
-            t.label(&self.forward_platform())
-                .part("intro_select_text")
-                .h(38.0)
-                .named("input.0");
-            t.field(forward_name_field(), "Display name")
-                .part("intro_input")
-                .h(40.0)
-                .named("input.1");
+            self.select_box(t, "input.0", FORWARD_PLATFORMS[0], 38.0, false, None);
+            self.input_box(
+                t,
+                forward_name_field(),
+                "Display name",
+                "input.1",
+                40.0,
+                false,
+            );
         }
-        t.field(forward_target_field(), "Stream key")
-            .part("intro_input")
-            .h(40.0)
-            .keyboard(KeyboardHint::Password)
-            .named("input.2");
-        t.end();
+        self.input_box(
+            t,
+            forward_target_field(),
+            "Stream key",
+            "input.2",
+            40.0,
+            false,
+        );
         t.row()
             .part(if desk {
                 "intro_forward"
@@ -1099,37 +1121,45 @@ impl LiveScreen {
 
     fn wizard_goal(&self, t: &mut Tree, desk: bool) {
         t.label(GOAL_HELP).part("intro_text").named("text");
-        t.label("New Goal")
-            .part("intro_select_text")
-            .h(38.0)
-            .named("input.0");
-        let row_w = if desk {
-            WIZARD_MAX_DP
-        } else {
-            t.width - 32.0
-        };
+        self.select_box(t, "input.0", "New Goal", 38.0, false, None);
+        let row_w = if desk { WIZARD_MAX_DP } else { t.width - 32.0 };
         let (num, sel) = goal_amount_widths(row_w);
         t.row().gap(Space::Sm).align(Align::Stretch);
-        t.field(goal_name_field(), "Goal Name")
-            .part("intro_input")
-            .h(40.0)
-            .flex(1.0)
-            .named("input.1");
+        self.input_box(t, goal_name_field(), "Goal Name", "input.1", 40.0, true);
         t.row().gap(Space::None).align(Align::Stretch);
-        t.field(goal_amount_field(), "")
-            .part("intro_input")
+        t.col()
+            .part("intro_box")
             .h(40.0)
             .w(num)
-            .keyboard(KeyboardHint::Number)
+            .align(Align::Stretch)
             .named("input.2");
-        t.label("SATS\nUSD")
-            .part("intro_select_text")
-            .h(40.0)
-            .w(sel)
-            .named("input.3");
+        t.field(goal_amount_field(), "")
+            .part("intro_plain")
+            .h(24.0)
+            .keyboard(KeyboardHint::Number);
+        t.end();
+        self.select_box(t, "input.3", "SATS", 40.0, false, Some(sel));
         t.end();
         t.end();
         self.primary_button(t, desk, next_button(), "Continue", "button");
+    }
+
+    fn select_box(&self, t: &mut Tree, name: &str, text: &str, h: f32, flex: bool, w: Option<f32>) {
+        let mut b = t
+            .col()
+            .part("intro_box")
+            .h(h)
+            .align(Align::Stretch)
+            .named(name);
+        if let Some(w) = w {
+            b = b.w(w);
+        }
+        if flex {
+            b = b.flex(1.0);
+        }
+        let _ = b;
+        t.label(text).part("intro_plain").wrap_lines(1);
+        t.end();
     }
 
     fn wizard_final(&self, t: &mut Tree, desk: bool) {
@@ -1144,10 +1174,6 @@ impl LiveScreen {
             .and_then(|id| CATEGORIES.iter().find(|c| c.id == id))
             .map(|c| c.name.to_string())
             .unwrap_or_else(|| "Select a category".to_string())
-    }
-
-    fn forward_platform(&self) -> String {
-        FORWARD_PLATFORMS.join("\n")
     }
 
     fn category_chips(&self, t: &mut Tree) {
