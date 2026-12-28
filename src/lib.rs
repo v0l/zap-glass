@@ -124,13 +124,14 @@ fn still_view(name: &str) -> Result<app::StillView> {
         "chat-emoji" => app::StillView::Emoji,
         "zap" => app::StillView::Zap,
         "menu" => app::StillView::Menu,
+        "account-menu" => app::StillView::AccountMenu,
         other => match other
             .strip_prefix("live-")
             .and_then(live_screen::Step::parse)
         {
             Some(step) => app::StillView::Live(step),
             None => anyhow::bail!(
-                "unknown view {other:?}, use home, login, account, watch, chat, chat-mention, chat-emoji, zap, menu or live-<step>"
+                "unknown view {other:?}, use home, login, account, watch, chat, chat-mention, chat-emoji, zap, menu, account-menu or live-<step>"
             ),
         },
     })

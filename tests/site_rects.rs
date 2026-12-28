@@ -170,6 +170,11 @@ fn page_matches_fails_when_a_prefix_has_no_keys() {
 }
 
 #[test]
+fn signed_in_header_and_menu_match_the_site() {
+    page_matches("menu", "home", Some("account-menu"), &["header", "menu"]);
+}
+
+#[test]
 fn corner_radii_match_the_site() {
     let site = site();
     let now = site["now"].as_u64().unwrap();

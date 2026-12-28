@@ -1267,6 +1267,7 @@ pub enum StillView {
     Emoji,
     Zap,
     Menu,
+    AccountMenu,
     Live(crate::live_screen::Step),
 }
 
