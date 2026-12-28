@@ -9,8 +9,9 @@ use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
 
 use crate::browse::{
     FOLLOW_LIST_KIND, SHORT_KINDS, Social, TOP_STREAMERS, VIDEO_KINDS, WEB_APP_VIDEO_LIMIT,
-    ZAP_WINDOW_SECS,
+    ZAP_WINDOW_SECS, event_key,
 };
+use crate::chat::{REACTION_KIND, ZAP_RECEIPT_KIND};
 use crate::chat_net::{profile_filter, received_zaps_filter, zap_receipt_filter};
 use crate::fetch::{Nip11Limits, fetch_limits, live_filter, raw, search_filter};
 use crate::model::{
@@ -18,6 +19,9 @@ use crate::model::{
     RawEvent, Stream, category, coordinate as stream_coordinate, streams_from,
 };
 use crate::screen::Page;
+use crate::talk::{NOTE_KIND, REPOST_KIND};
+
+const TALK_KINDS: [u16; 4] = [NOTE_KIND, REACTION_KIND, REPOST_KIND, ZAP_RECEIPT_KIND];
 
 #[derive(Clone, Debug)]
 pub struct Setup {
@@ -41,6 +45,8 @@ pub enum Family {
     Providers,
     Recommendations,
     Profile,
+    Watch,
+    Talk,
 }
 
 impl Family {
@@ -58,6 +64,8 @@ impl Family {
             Family::Providers => "providers",
             Family::Recommendations => "recommendations",
             Family::Profile => "profile",
+            Family::Watch => "watch",
+            Family::Talk => "talk",
         }
     }
 }
@@ -72,6 +80,8 @@ pub enum Need {
     Search(String),
     Providers,
     Profile(String),
+    Video(String),
+    Short(String),
 }
 
 impl Need {
@@ -92,6 +102,8 @@ impl Need {
             | Page::Widgets => Need::Live,
             Page::Providers => Need::Providers,
             Page::Profile(id) => Need::Profile(id.clone()),
+            Page::Video(key) => Need::Video(key.clone()),
+            Page::Short(key) => Need::Short(key.clone()),
             Page::Category(id) => match category(id) {
                 Some(c) => Need::Category(c.query_tags()),
                 None => Need::Live,
@@ -113,6 +125,7 @@ impl Need {
             Need::Search(_) => Family::Search,
             Need::Providers => Family::Providers,
             Need::Profile(_) => Family::Profile,
+            Need::Video(_) | Need::Short(_) => Family::Watch,
         }
     }
 
@@ -121,7 +134,7 @@ impl Need {
             Need::Live | Need::Videos | Need::Shorts | Need::Providers => String::new(),
             Need::Topic(tags) | Need::Category(tags) => tags.join(","),
             Need::Search(t) => t.clone(),
-            Need::Profile(k) => k.clone(),
+            Need::Profile(k) | Need::Video(k) | Need::Short(k) => k.clone(),
         }
     }
 }
@@ -253,6 +266,8 @@ impl Loader {
             ranked: None,
             recommended: BTreeSet::new(),
             profile: None,
+            watched: None,
+            talked: BTreeSet::new(),
             generation: 0,
         };
         rt.spawn(hub.run(inputs));
@@ -327,6 +342,8 @@ struct Hub {
     ranked: Option<(Vec<String>, BTreeSet<String>)>,
     recommended: BTreeSet<String>,
     profile: Option<String>,
+    watched: Option<String>,
+    talked: BTreeSet<String>,
     generation: u64,
 }
 
@@ -365,6 +382,16 @@ impl Hub {
                 }
                 let query = match &need {
                     Need::Live => return,
+                    Need::Video(key) | Need::Short(key) => {
+                        let Some(query) = watch_query(key) else {
+                            return;
+                        };
+                        self.watched = Some(key.clone());
+                        if matches!(need, Need::Short(_)) {
+                            self.take(Input::Need(Need::Shorts));
+                        }
+                        query
+                    }
                     Need::Videos => video_query(VIDEO_KINDS),
                     Need::Shorts => video_query(SHORT_KINDS),
                     Need::Topic(tags) => Query::Live(tags.iter().cloned().map(Some).collect()),
@@ -400,7 +427,7 @@ impl Hub {
                 reply,
             } => {
                 if let Reply::Event(e) = reply {
-                    let held = self.events.entry(address(&e)).or_insert_with(|| e.clone());
+                    let held = self.events.entry(event_key(&e)).or_insert_with(|| e.clone());
                     if held.created_at < e.created_at {
                         *held = e;
                     }
@@ -485,6 +512,8 @@ impl Hub {
     }
 
     fn ask_dependents(&mut self, streams: &[Stream], social: &Social) {
+        self.ask_talk(social);
+        self.ask_people(streams, social);
         if !self.answered(Family::Live) {
             return;
         }
@@ -529,9 +558,57 @@ impl Hub {
                 );
             }
         }
+    }
+
+    fn ask_talk(&mut self, social: &Social) {
+        let Some(video) = self
+            .watched
+            .as_ref()
+            .and_then(|key| social.videos.iter().find(|v| &v.key == key))
+        else {
+            return;
+        };
+        let names = video.names();
+        let comments = social.talk.comments(&names);
+        let wanted: BTreeSet<String> = names
+            .into_iter()
+            .chain(comments.iter().map(|c| c.id.as_str()))
+            .map(str::to_string)
+            .collect();
+        if wanted == self.talked || !self.idle(Family::Talk) {
+            return;
+        }
+        let (ids, addresses): (Vec<String>, Vec<String>) = wanted
+            .iter()
+            .cloned()
+            .partition(|name| EventId::parse(name).is_ok());
+        let tagged = |letter: char, names: Vec<String>| {
+            Filter::new()
+                .kinds(TALK_KINDS.map(Kind::Custom))
+                .custom_tags(SingleLetterTag::from_char(letter).unwrap(), names)
+        };
+        let mut filters = vec![tagged('e', ids)];
+        if !addresses.is_empty() {
+            filters.push(tagged('a', addresses));
+        }
+        if !video.short
+            && let Ok(author) = PublicKey::parse(&video.host)
+        {
+            filters.push(more_filter(author));
+        }
+        let key = video.key.clone();
+        self.talked = wanted;
+        self.ask(Family::Talk, key, Query::Filters(filters));
+    }
+
+    fn ask_people(&mut self, streams: &[Stream], social: &Social) {
+        if !self.answered(Family::Live) && self.watched.is_none() {
+            return;
+        }
         if self.idle(Family::People) {
             let mut wanted: BTreeSet<String> = streams.iter().map(|s| s.host.clone()).collect();
             wanted.extend(social.videos.iter().map(|v| v.host.clone()));
+            wanted.extend(social.talk.authors().map(str::to_string));
             for p in &social.providers {
                 wanted.insert(p.pubkey.clone());
                 wanted.extend(p.recommendations.iter().map(|r| r.pubkey.clone()));
@@ -581,17 +658,28 @@ impl Hub {
     }
 }
 
-fn address(e: &RawEvent) -> String {
-    let kind = Kind::from(e.kind);
-    if !kind.is_addressable() && !kind.is_replaceable() {
-        return e.id.clone();
+fn watch_query(key: &str) -> Option<Query> {
+    watch_filters(key).map(Query::Filters)
+}
+
+pub fn watch_filters(key: &str) -> Option<Vec<Filter>> {
+    if let Ok(id) = EventId::parse(key) {
+        return Some(vec![Filter::new().id(id)]);
     }
-    let d = e
-        .tags
-        .iter()
-        .find(|t| t.len() > 1 && t[0] == "d")
-        .map_or("", |t| t[1].as_str());
-    format!("{}:{}:{d}", e.kind, e.pubkey)
+    let at = nostr::nips::nip01::Coordinate::parse(key).ok()?;
+    Some(vec![
+        Filter::new()
+            .kind(at.kind)
+            .author(at.public_key)
+            .identifier(&at.identifier),
+    ])
+}
+
+fn more_filter(author: PublicKey) -> Filter {
+    Filter::new()
+        .kinds(VIDEO_KINDS.map(Kind::Custom))
+        .author(author)
+        .limit(WEB_APP_VIDEO_LIMIT)
 }
 
 fn profile_query(key: PublicKey) -> Query {

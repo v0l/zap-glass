@@ -11,7 +11,7 @@ mod desktop {
     use glass_bench::Rect;
     use glass_bench::render::{Gpu, SCENE_FORMAT, VideoLayer};
     use lumina_video_core::audio_output::set_null_output;
-    use lumina_video_core::capabilities::note_opened;
+    use lumina_video_core::capabilities::{note_opened, software_decoder_caps};
     use lumina_video_core::frame_queue::{AudioThread, VideoTimeline};
     use lumina_video_core::gpu_video::{ColorParams, VideoRenderer, VideoTexture};
     use lumina_video_core::hls_open::live_target_duration_secs;
@@ -77,6 +77,27 @@ mod desktop {
         }
     }
 
+    pub struct Layers(pub Vec<Arc<dyn VideoLayer + Send + Sync>>);
+
+    impl VideoLayer for Layers {
+        fn active(&self) -> bool {
+            self.0.iter().any(|l| l.active())
+        }
+
+        fn draw(&self, pass: &mut wgpu::RenderPass<'_>, width: f32, height: f32) {
+            for layer in self.0.iter().filter(|l| l.active()) {
+                layer.draw(pass, width, height);
+            }
+        }
+    }
+
+    pub fn decodes() -> Vec<&'static str> {
+        crate::sources::CODECS
+            .into_iter()
+            .filter(|c| software_decoder_caps(c).is_some())
+            .collect()
+    }
+
     struct Probe {
         variants: Vec<Variant>,
         target_duration: Option<f64>,
@@ -104,6 +125,10 @@ mod desktop {
         muted: bool,
         volume: u32,
         null_audio: bool,
+        looped: bool,
+        seeking: Option<Instant>,
+        rewound: bool,
+        frames: u64,
     }
 
     fn quality_of(v: &Variant) -> Quality {
@@ -146,6 +171,10 @@ mod desktop {
                 muted: false,
                 volume: 100,
                 null_audio: std::env::var_os("ZAP_GLASS_NULL_AUDIO").is_some(),
+                looped: false,
+                seeking: None,
+                rewound: false,
+                frames: 0,
             })
         }
 
@@ -196,10 +225,37 @@ mod desktop {
             self.shared.lock().is_ok_and(|s| s.texture.is_some())
         }
 
+        pub fn longest_side(&self) -> u32 {
+            self.gpu.device.limits().max_texture_dimension_2d
+        }
+
+        pub fn seeking(&self) -> bool {
+            self.seeking.is_some()
+        }
+
+        pub fn set_looped(&mut self, on: bool) {
+            self.looped = on;
+        }
+
+        fn seek(&mut self, to: Duration) {
+            let Some(core) = self.core.as_mut() else {
+                return;
+            };
+            core.seek(to);
+            if !self.paused {
+                core.play();
+            }
+            self.ended = false;
+            self.seeking = Some(Instant::now());
+            self.rewound = false;
+            self.last_progress = Instant::now();
+        }
+
         pub fn close(&mut self) {
             let core = self.core.take();
             let audio = self.audio.take();
             if core.is_some() || audio.is_some() {
+                tracing::info!(host = %self.host, frames = self.frames, "player closed");
                 std::thread::spawn(move || {
                     if let Some(mut c) = core {
                         c.stop_and_join_threads();
@@ -226,6 +282,8 @@ mod desktop {
             core.init_decoder();
             self.core = Some(core);
             self.opening = true;
+            self.seeking = None;
+            self.frames = 0;
             self.video = true;
             self.paused = false;
             self.ended = false;
@@ -266,6 +324,15 @@ mod desktop {
             for f in fx {
                 match f {
                     Effect::OpenSource => {}
+                    Effect::Seek(to) => {
+                        tracing::info!(host = %self.host, to_s = to.as_secs_f64(), "seek");
+                        self.seek(to);
+                    }
+                    Effect::SetSpeed(speed) => {
+                        if let Some(c) = self.core.as_mut() {
+                            c.set_speed(speed);
+                        }
+                    }
                     Effect::Reopen { reason } => {
                         tracing::warn!(host = %self.host, %reason, "stream reopen");
                         let url = self.url.clone();
@@ -317,6 +384,8 @@ mod desktop {
         pub fn needs_tick(&self) -> bool {
             self.opening
                 || self.probe.is_some()
+                || self.seeking.is_some()
+                || (self.core.is_some() && self.frames == 0)
                 || (!self.paused && (self.core.is_some() || self.audio.is_some()))
         }
 
@@ -473,6 +542,8 @@ mod desktop {
                             s.texture = Some(t);
                         }
                         self.last_progress = Instant::now();
+                        self.seeking = None;
+                        self.frames += 1;
                         out.push(Event::Frame);
                     }
                     Err(e) => {
@@ -482,8 +553,17 @@ mod desktop {
                     }
                 }
             }
+            if self.seeking.is_none() {
+                out.push(Event::Position {
+                    at: core.position(),
+                    total: core.duration().filter(|d| !d.is_zero()),
+                });
+            }
             let underruns = core.sync_metrics_snapshot().underrun_count;
-            if underruns > self.underruns {
+            let finishing = core.is_eos();
+            if finishing {
+                self.underruns = underruns;
+            } else if underruns > self.underruns {
                 self.underruns = underruns;
                 tracing::warn!(host = %self.host, underruns, "underrun");
                 out.push(Event::Underrun);
@@ -492,7 +572,18 @@ mod desktop {
                 out.push(Event::Failed(crate::play::strip_query(&e.to_string())));
                 return;
             }
-            if core.is_eos() && !self.ended {
+            self.rewound |= !core.is_eos();
+            let rewinding = !self.rewound
+                && self
+                    .seeking
+                    .is_some_and(|since| since.elapsed() < REQUEST_DEADLINE);
+            if core.is_eos() && core.is_queue_empty() && !self.ended && !rewinding {
+                if self.looped && (self.seeking.is_none() || self.rewound) {
+                    tracing::info!(host = %self.host, frames = self.frames, "loop");
+                    self.seek(Duration::ZERO);
+                    return;
+                }
+                self.seeking = None;
                 self.ended = true;
                 tracing::info!(host = %self.host, "end of stream");
                 out.push(Event::EndOfStream);
@@ -552,7 +643,23 @@ mod desktop {
 }
 
 #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
-pub use desktop::LuminaPlayer;
+pub use desktop::{Layers, LuminaPlayer, decodes};
+
+#[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
+pub struct Layers(pub Vec<std::sync::Arc<dyn glass_bench::render::VideoLayer + Send + Sync>>);
+
+#[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
+impl glass_bench::render::VideoLayer for Layers {
+    fn draw(&self, _pass: &mut wgpu::RenderPass<'_>, _width: f32, _height: f32) {}
+    fn active(&self) -> bool {
+        false
+    }
+}
+
+#[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
+pub fn decodes() -> Vec<&'static str> {
+    crate::sources::CODECS.to_vec()
+}
 
 #[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
 pub struct LuminaPlayer;
@@ -567,6 +674,13 @@ impl LuminaPlayer {
     }
     pub fn set_area(&self, _area: glass_bench::Rect) {}
     pub fn set_fill(&self, _fill: bool) {}
+    pub fn seeking(&self) -> bool {
+        false
+    }
+    pub fn set_looped(&mut self, _on: bool) {}
+    pub fn longest_side(&self) -> u32 {
+        0
+    }
     pub fn set_null_audio(&mut self, _on: bool) {}
     pub fn has_picture(&self) -> bool {
         false

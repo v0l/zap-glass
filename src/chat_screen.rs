@@ -128,6 +128,15 @@ pub enum ChatIntent {
     },
     SetWallet(String),
     Copy(String),
+    Repost {
+        id: String,
+        author: String,
+    },
+    Follow {
+        key: String,
+        on: bool,
+        known: usize,
+    },
 }
 
 pub enum ZapState {
@@ -148,6 +157,7 @@ pub struct ZapSheet {
     pub state: ZapState,
     pub custom: bool,
     pub usd: bool,
+    pub to: Option<crate::talk::Subject>,
 }
 
 impl Default for ZapSheet {
@@ -158,6 +168,7 @@ impl Default for ZapSheet {
             state: ZapState::Choose,
             custom: false,
             usd: false,
+            to: None,
         }
     }
 }
@@ -639,31 +650,13 @@ impl ChatScreen {
             id: None,
         }));
         let segs = segments(&m.content, &m.emoji);
-        let mentions: Vec<String> = segs
-            .iter()
-            .filter_map(|s| match s {
-                Seg::Mention(p) => Some(self.name(p)),
-                _ => None,
-            })
-            .collect();
-        let mut mentions = mentions.iter();
+        let names = mentions(&segs, &|p| self.name(p));
         pieces.push(plain(" "));
-        let mut emoji = 0;
-        for s in &segs {
-            pieces.push(match s {
-                Seg::Text(x) | Seg::Unicode(x) => plain(x),
-                Seg::Mention(_) => linked(mentions.next().map_or("", String::as_str)),
-                Seg::Link(u) => linked(u),
-                Seg::Emoji { .. } => {
-                    emoji += 1;
-                    Piece::Picture {
-                        part: "chat_emoji",
-                        source: None,
-                        id: Some(emoji_node(i, emoji - 1)),
-                    }
-                }
-            });
-        }
+        pieces.extend(body(&segs, &names, |k, _| Piece::Picture {
+            part: "chat_emoji",
+            source: None,
+            id: Some(emoji_node(i, k)),
+        }));
         t.inline("chat_text", &pieces);
         let reactions = self.log.reactions_for(&m.id);
         if !reactions.is_empty() {
@@ -741,9 +734,32 @@ impl ChatScreen {
             t.text("chat_login", "Log in to chat.").named("chat.input");
             t.end();
         } else {
-            t.row().part("chat_box").align(Align::Center);
+            self.input_box(t, "Message", (None, inner, "chat.button"));
+        }
+        t.end();
+    }
+
+    pub fn input(&self, t: &mut Tree, placeholder: &str, name: &str) {
+        if self.signed_in {
+            self.suggestions(t);
+            self.emoji.build_anchor(t);
+        }
+        let (outer, button) = (format!("{name}.input"), format!("{name}.button"));
+        self.input_box(t, placeholder, (Some(&outer), None, &button));
+    }
+
+    fn input_box(
+        &self,
+        t: &mut Tree,
+        placeholder: &str,
+        (outer, inner, button): (Option<&str>, Option<&str>, &str),
+    ) {
+            let row = t.row().part("chat_box").align(Align::Center);
+            if let Some(name) = outer {
+                row.named(name);
+            }
             let field = t
-                .field(composer(), "Message")
+                .field(composer(), placeholder)
                 .part("chat_field")
                 .surface_none()
                 .flex(1.0);
@@ -761,13 +777,11 @@ impl ChatScreen {
                     .id(id)
                     .focusable()
                     .align(Align::Center)
-                    .named(&format!("chat.button.{k}"));
+                    .named(&format!("{button}.{k}"));
                 t.svg(&format!("{part}_icon"), icon);
                 t.end();
             }
             t.end();
-        }
-        t.end();
     }
 
     fn suggestions(&self, t: &mut Tree) {
@@ -965,6 +979,35 @@ fn date_label(secs: u64) -> String {
                 .to_string()
         })
         .unwrap_or_default()
+}
+
+pub fn mentions(segs: &[Seg], name: &dyn Fn(&str) -> String) -> Vec<String> {
+    segs.iter()
+        .filter_map(|s| match s {
+            Seg::Mention(p) => Some(name(p)),
+            _ => None,
+        })
+        .collect()
+}
+
+pub fn body<'a>(
+    segs: &'a [Seg],
+    names: &'a [String],
+    emoji: impl Fn(usize, &'a str) -> Piece<'a>,
+) -> Vec<Piece<'a>> {
+    let mut names = names.iter();
+    let mut seen = 0;
+    segs.iter()
+        .map(|s| match s {
+            Seg::Text(x) | Seg::Unicode(x) => plain(x),
+            Seg::Mention(_) => linked(names.next().map_or("", String::as_str)),
+            Seg::Link(u) => linked(u),
+            Seg::Emoji { url, .. } => {
+                seen += 1;
+                emoji(seen - 1, url)
+            }
+        })
+        .collect()
 }
 
 fn plain(text: &str) -> Piece<'_> {

@@ -474,7 +474,14 @@ fn video_title(title: &str) -> String {
     format!("{kept}...")
 }
 
-pub fn video_cards(t: &mut Tree, q: &Query, view: &View, videos: &[&Video], start: usize) {
+pub fn video_cards(
+    t: &mut Tree,
+    q: &Query,
+    view: &View,
+    videos: &[&Video],
+    start: usize,
+    thumbs: &mut Vec<Thumb>,
+) {
     let grid = screen::stream_grid("result videos");
     let window = q.tile_window(grid, videos.len());
     t.tiles(grid, "cards", videos.len(), CARD_MIN_DP, window);
@@ -485,6 +492,7 @@ pub fn video_cards(t: &mut Tree, q: &Query, view: &View, videos: &[&Video], star
         .skip(window.first)
     {
         let i = start + k;
+        thumbs.push(Thumb::link(screen::card(i), screen::Page::watching(v)));
         t.media_card(&MediaCard {
             id: screen::card(i),
             name: &format!("card.{i}"),
@@ -530,6 +538,10 @@ fn video_tile(t: &mut Tree, view: &View, v: &Video, i: usize, thumbs: &mut Vec<T
         .id(screen::video_card(i))
         .focusable()
         .named(&name);
+    thumbs.push(Thumb::link(
+        screen::video_card(i),
+        screen::Page::watching(v),
+    ));
     t.stack()
         .part("video_media")
         .aspect(16.0 / 9.0)

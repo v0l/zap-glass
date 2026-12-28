@@ -8,7 +8,7 @@ use lnurl::lightning_address::LightningAddress;
 use lnurl::lnurl::LnUrl;
 use lnurl::pay::PayResponse;
 use lnurl::{BlockingClient, Builder};
-use nostr::event::{Event, EventBuilder, FinalizeUnsignedEvent, IntoEventBuilder};
+use nostr::event::{Event, EventBuilder, EventId, FinalizeUnsignedEvent, IntoEventBuilder};
 use nostr::key::PublicKey;
 use nostr::nips::nip01::Coordinate;
 use nostr::nips::nip47::{NostrWalletConnectUri, PayInvoiceRequest};
@@ -38,6 +38,7 @@ pub struct ZapRequestPlan {
 pub struct ZapTarget {
     pub recipient: PublicKey,
     pub coordinate: Option<Coordinate>,
+    pub event: Option<EventId>,
     pub pay: String,
     pub relays: Vec<String>,
 }
@@ -152,6 +153,9 @@ pub fn request_builder(plan: &ZapRequestPlan, target: &ZapTarget) -> Result<Even
     }
     if let Some(c) = &target.coordinate {
         data = data.event_coordinate(c.clone());
+    }
+    if let Some(id) = target.event {
+        data = data.event_id(id);
     }
     Ok(data.into_event_builder())
 }

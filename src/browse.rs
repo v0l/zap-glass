@@ -2,6 +2,8 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use crate::chat::{Person, is_receipt, parse_person, parse_zap};
 use crate::model::RawEvent;
+use crate::sources::Source;
+use crate::talk::Talk;
 
 pub const ZAP_WINDOW_SECS: u64 = 24 * 60 * 60;
 pub const VIDEO_KINDS: [u16; 2] = [21, 34235];
@@ -153,9 +155,14 @@ pub fn people_from(events: &[RawEvent]) -> BTreeMap<String, Person> {
         .collect()
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Video {
     pub id: String,
+    pub key: String,
+    pub kind: u16,
+    pub summary: String,
+    pub published_at: u64,
+    pub sources: Vec<Source>,
     pub host: String,
     pub title: String,
     pub image: Option<String>,
@@ -163,6 +170,34 @@ pub struct Video {
     pub duration: Option<u64>,
     pub created_at: u64,
     pub tags: Vec<String>,
+}
+
+impl Video {
+    pub fn names(&self) -> [&str; 2] {
+        [&self.id, &self.key]
+    }
+
+    pub fn aspect(&self) -> Option<f32> {
+        let (w, h) = self.sources.first()?.size?;
+        Some(w as f32 / h as f32)
+    }
+}
+
+pub fn event_key(e: &RawEvent) -> String {
+    let kind = nostr::event::Kind::from(e.kind);
+    if !kind.is_addressable() && !kind.is_replaceable() {
+        return e.id.clone();
+    }
+    format!("{}:{}:{}", e.kind, e.pubkey, tagged(e, "d").unwrap_or(""))
+}
+
+pub fn video_titled(events: &[RawEvent], wanted: &str) -> Option<String> {
+    let videos = videos_from(events);
+    videos
+        .iter()
+        .find(|v| v.key == wanted)
+        .or_else(|| videos.iter().find(|v| v.title == wanted))
+        .map(|v| v.key.clone())
 }
 
 fn https(url: &str) -> Option<String> {
@@ -198,6 +233,13 @@ pub fn video_from(e: &RawEvent) -> Option<Video> {
     };
     Some(Video {
         id: e.id.clone(),
+        key: event_key(e),
+        kind: e.kind,
+        summary: tag("summary").unwrap_or(&e.content).to_string(),
+        published_at: tag("published_at")
+            .and_then(|t| t.parse().ok())
+            .unwrap_or(e.created_at),
+        sources: Source::all(e),
         host: e.pubkey.clone(),
         title: tag("title").unwrap_or_default().to_string(),
         image: tag("image")
@@ -226,7 +268,9 @@ pub struct Social {
     pub people: BTreeMap<String, Person>,
     pub follows: BTreeSet<String>,
     pub signed_in: bool,
+    pub viewer: Option<String>,
     pub videos: Vec<Video>,
+    pub talk: Talk,
     pub providers: Vec<crate::model::Provider>,
 }
 
@@ -240,6 +284,8 @@ impl Social {
             providers: crate::model::providers_from(events, &follows, viewer),
             follows,
             signed_in: viewer.is_some(),
+            viewer: viewer.map(str::to_string),
+            talk: Talk::from_events(events),
             videos: videos_from(events),
         }
     }
@@ -309,6 +355,10 @@ pub fn short_sats(n: u64, decimals: usize) -> String {
 }
 
 pub fn time_ago(then: u64, now: u64) -> String {
+    format!("{} ago", age(then, now))
+}
+
+pub fn age(then: u64, now: u64) -> String {
     const MINUTE: u64 = 60;
     const HOUR: u64 = 60 * MINUTE;
     const DAY: u64 = 24 * HOUR;
@@ -321,8 +371,8 @@ pub fn time_ago(then: u64, now: u64) -> String {
     ];
     let age = now.saturating_sub(then);
     UNITS.iter().find(|(size, _)| age > *size).map_or_else(
-        || format!("{age}s ago"),
-        |(size, unit)| format!("{}{unit} ago", age / size),
+        || format!("{age}s"),
+        |(size, unit)| format!("{}{unit}", age / size),
     )
 }
 

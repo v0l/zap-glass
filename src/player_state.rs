@@ -83,6 +83,12 @@ pub enum Event {
     },
     Failed(String),
     EndOfStream,
+    Position {
+        at: Duration,
+        total: Option<Duration>,
+    },
+    Seek(Duration),
+    SetSpeed(f32),
     Play,
     Pause,
     SetMuted(bool),
@@ -91,9 +97,11 @@ pub enum Event {
     Retry,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq)]
 pub enum Effect {
     OpenSource,
+    Seek(Duration),
+    SetSpeed(f32),
     Reopen { reason: String },
     SetQuality(Option<u32>),
     ApplyAudio { muted: bool, volume: u32 },
@@ -110,6 +118,9 @@ pub struct PlayerState {
     pub reopens: u32,
     pub frames: u64,
     pub wants_play: bool,
+    pub at: Duration,
+    pub total: Option<Duration>,
+    pub speed: f32,
 }
 
 impl Default for PlayerState {
@@ -124,6 +135,9 @@ impl Default for PlayerState {
             reopens: 0,
             frames: 0,
             wants_play: true,
+            at: Duration::ZERO,
+            total: None,
+            speed: 1.0,
         }
     }
 }
@@ -158,11 +172,29 @@ impl PlayerState {
         matches!(self.phase, Phase::Opening | Phase::Buffering { .. })
     }
 
+    pub fn progress(&self) -> f32 {
+        self.total
+            .filter(|t| !t.is_zero())
+            .map_or(0.0, |t| (self.at.as_secs_f32() / t.as_secs_f32()).min(1.0))
+    }
+
     pub fn active(&self) -> bool {
         matches!(
             self.phase,
             Phase::Opening | Phase::Buffering { .. } | Phase::Playing
         )
+    }
+
+    fn resumed(&self) -> Phase {
+        if !self.wants_play {
+            Phase::Paused
+        } else if self.frames > 0 || !self.video {
+            Phase::Playing
+        } else {
+            Phase::Buffering {
+                reason: "waiting for the first frame".to_string(),
+            }
+        }
     }
 
     pub fn apply(&mut self, e: Event) -> Vec<Effect> {
@@ -171,6 +203,8 @@ impl PlayerState {
             Event::Open => {
                 self.phase = Phase::Opening;
                 self.frames = 0;
+                self.at = Duration::ZERO;
+                self.total = None;
                 fx.push(Effect::OpenSource);
             }
             Event::Opened { video, qualities } => {
@@ -198,6 +232,9 @@ impl PlayerState {
                         muted: self.muted,
                         volume: self.volume,
                     });
+                    if self.speed != 1.0 {
+                        fx.push(Effect::SetSpeed(self.speed));
+                    }
                 }
             }
             Event::Ladder(qualities) => {
@@ -259,16 +296,37 @@ impl PlayerState {
                     self.phase = Phase::Ended;
                 }
             }
+            Event::Position { at, total } => {
+                self.at = total.map_or(at, |t| at.min(t));
+                self.total = total;
+            }
+            Event::Seek(to) => {
+                let Some(total) = self.total else {
+                    return fx;
+                };
+                if matches!(
+                    self.phase,
+                    Phase::Idle | Phase::Opening | Phase::Failed { .. }
+                ) {
+                    return fx;
+                }
+                self.at = to.min(total);
+                if self.phase == Phase::Ended {
+                    self.phase = self.resumed();
+                }
+                fx.push(Effect::Seek(self.at));
+            }
+            Event::SetSpeed(speed) => {
+                self.speed = speed;
+                fx.push(Effect::SetSpeed(speed));
+            }
             Event::Play => {
                 self.wants_play = true;
+                if self.phase == Phase::Ended && self.total.is_some() {
+                    return self.apply(Event::Seek(Duration::ZERO));
+                }
                 if matches!(self.phase, Phase::Paused) {
-                    self.phase = if self.frames > 0 || !self.video {
-                        Phase::Playing
-                    } else {
-                        Phase::Buffering {
-                            reason: "waiting for the first frame".to_string(),
-                        }
-                    };
+                    self.phase = self.resumed();
                 }
             }
             Event::Pause => {
@@ -362,6 +420,16 @@ mod tests {
             Event::SelectQuality(None),
             Event::Ladder(ladder()),
             Event::Retry,
+            Event::Position {
+                at: Duration::from_secs(3),
+                total: Some(Duration::from_secs(60)),
+            },
+            Event::Position {
+                at: Duration::from_secs(3),
+                total: None,
+            },
+            Event::Seek(Duration::from_secs(90)),
+            Event::SetSpeed(1.5),
         ]
     }
 
@@ -391,6 +459,7 @@ mod tests {
         if matches!(s.phase, Phase::Idle) {
             assert_eq!(s.frames, 0);
         }
+        assert!((0.0..=1.0).contains(&s.progress()));
         if matches!(s.phase, Phase::Playing) && s.video {
             assert!(s.frames > 0, "playing video with no frame shown");
         }
@@ -444,6 +513,31 @@ mod tests {
         assert_eq!(s.reopens, 1);
         assert!(matches!(&fx[0], Effect::Reopen { reason } if reason.contains("7.5")));
         assert_eq!(s.phase, Phase::Opening);
+    }
+
+    #[test]
+    fn an_ended_clip_plays_again_from_the_start_and_a_live_stream_cannot_seek() {
+        let minute = Some(Duration::from_secs(60));
+        let mut s = PlayerState::default();
+        s.apply(Event::Open);
+        s.apply(Event::Opened {
+            video: true,
+            qualities: Vec::new(),
+        });
+        s.apply(Event::Frame);
+        assert!(s.apply(Event::Seek(Duration::from_secs(5))).is_empty());
+        s.apply(Event::Position {
+            at: Duration::from_secs(60),
+            total: minute,
+        });
+        s.apply(Event::EndOfStream);
+        assert_eq!(s.phase, Phase::Ended);
+        assert_eq!(s.apply(Event::Play), vec![Effect::Seek(Duration::ZERO)]);
+        assert_eq!((s.phase.clone(), s.progress()), (Phase::Playing, 0.0));
+        assert_eq!(
+            s.apply(Event::Seek(Duration::from_secs(90))),
+            vec![Effect::Seek(Duration::from_secs(60))]
+        );
     }
 
     #[test]

@@ -48,6 +48,7 @@ pub struct ChatContext {
     pub relays: Vec<String>,
     pub lud16: Option<String>,
     pub emoji: Vec<(String, String)>,
+    pub about: Option<crate::talk::Subject>,
 }
 
 pub struct Controller {
@@ -240,11 +241,46 @@ impl Controller {
                 });
             }
             ChatIntent::Copy(_) => {}
+            ChatIntent::Repost { id, author } => {
+                self.rt.spawn(async move {
+                    let out = async {
+                        let b = crate::chat::repost_builder(&id, &author)?;
+                        let ev = crate::chat::sign_builder(&*signer?, b).await?;
+                        crate::chat_net::publish(&ctx.relays, &ev, wait).await
+                    }
+                    .await;
+                    let _ = tx.send(Outcome::Chat(publish_notice(out)));
+                });
+            }
+            ChatIntent::Follow { key, on, known } => {
+                self.rt.spawn(async move {
+                    let out = async {
+                        let s = signer?;
+                        let me = s.public_key().await?;
+                        let relays = Relays::connect(&ctx.relays, wait).await?;
+                        let held = relays.follows_event(&me).await;
+                        let whole = relays.all_connected().await;
+                        relays.shutdown().await;
+                        let held = held?;
+                        if held.is_none() && (known > 0 || !whole) {
+                            anyhow::bail!("your follow list could not be read, nothing was changed");
+                        }
+                        let b = crate::chat::follow_builder(held.as_ref(), &key, on)?;
+                        let ev = crate::chat::sign_builder(&*s, b).await?;
+                        crate::chat_net::publish(&ctx.relays, &ev, wait).await
+                    }
+                    .await;
+                    let _ = tx.send(Outcome::Chat(publish_notice(out)));
+                });
+            }
             ChatIntent::Send(text) => {
                 self.rt.spawn(async move {
                     let out = async {
                         let s = signer?;
-                        let b = crate::chat::message_builder(&ctx.scope, &text, &ctx.emoji)?;
+                        let b = match &ctx.about {
+                            Some(about) => crate::chat::comment_builder(about, &text, &ctx.emoji),
+                            None => crate::chat::message_builder(&ctx.scope, &text, &ctx.emoji),
+                        }?;
                         let ev = crate::chat::sign_builder(&*s, b).await?;
                         crate::chat_net::publish(&ctx.relays, &ev, wait).await
                     }
@@ -568,7 +604,17 @@ async fn run_zap(
     let host = PublicKey::parse(&ctx.scope.host)?;
     let target = crate::zap::ZapTarget {
         recipient: host,
-        coordinate: nostr::nips::nip01::Coordinate::parse(&ctx.scope.coordinate).ok(),
+        coordinate: match &ctx.about {
+            Some(about) => about
+                .address()
+                .and_then(|a| nostr::nips::nip01::Coordinate::parse(a).ok()),
+            None => nostr::nips::nip01::Coordinate::parse(&ctx.scope.coordinate).ok(),
+        },
+        event: ctx
+            .about
+            .as_ref()
+            .filter(|about| about.address().is_none())
+            .and_then(|about| nostr::event::EventId::parse(&about.id).ok()),
         pay: lud16.clone(),
         relays: ctx.relays.clone(),
     };

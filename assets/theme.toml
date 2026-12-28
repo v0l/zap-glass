@@ -4616,6 +4616,654 @@ width = 12
 height = 12
 color = "primary"
 
+[parts.clip_rate]
+width = 38.9
+height = 44
+color = "#eeeeee"
+
+[parts.clip_rate_text]
+size = 14
+weight = 600
+leading = 1
+color = "#eeeeee"
+
+[parts."clip_rate:focus"]
+outline = "signal"
+outline_width = 2
+
+[parts.clip_time]
+width = 66.2
+height = 44
+color = "#eeeeee"
+
+[parts.clip_time_text]
+size = 14
+weight = 400
+leading = 1
+color = "#eeeeee"
+
+[parts.clip_poster]
+radius = 0
+
+[parts.clip_page]
+pad = 16
+gap = [0, 8]
+
+[parts.clip_info]
+pad = [14, 0, 0, 0]
+gap = [16, 0]
+
+[parts.clip_info_small]
+pad = [6, 16, 0, 16]
+gap = [16, 0]
+
+[parts.clip_title]
+size = 20
+weight = 500
+leading = 1.4
+lines = 6
+color = "text"
+
+[parts.clip_heading]
+family = "Bricolage Grotesque"
+size = 20
+weight = 700
+leading = 1.2
+tracking = -0.015
+color = "text"
+
+[parts.clip_people]
+gap = [0, 8]
+
+[parts.clip_owner]
+gap = [0, 8]
+
+[parts.clip_host]
+hit = 44
+gap = [0, 8]
+
+[parts."clip_host:focus"]
+outline = "signal"
+outline_width = 2
+outline_offset = 2
+
+[parts.clip_host_picture]
+width = 24
+height = 24
+radius = 12
+fill = "layer_1"
+
+[parts.clip_host_name]
+size = 16
+weight = 500
+leading = 1.5
+color = "text"
+
+[parts.clip_share]
+hit = 44
+height = 36
+pad = [0, 12]
+gap = [0, 8]
+radius = 999
+fill = "#262626"
+color = "#ffffff"
+
+[parts."clip_share:focus"]
+outline = "signal"
+outline_width = 2
+
+[parts."clip_share:hover"]
+alpha = 0.8
+
+[parts.clip_share_icon]
+width = 20
+height = 20
+
+[parts.clip_share_text]
+size = 16
+weight = 600
+leading = 1
+
+[parts.clip_share_small]
+hit = 44
+height = 32
+pad = [0, 12]
+gap = [0, 8]
+radius = 999
+fill = "#262626"
+color = "#ffffff"
+
+[parts."clip_share_small:focus"]
+outline = "signal"
+outline_width = 2
+
+[parts.clip_share_small_icon]
+width = 20
+height = 20
+
+[parts.clip_share_small_text]
+size = 14
+weight = 600
+leading = 1
+
+[parts.clip_zap]
+hit = 44
+height = 36
+pad = [0, 12]
+gap = [0, 8]
+radius = 999
+fill = "primary"
+color = "on_primary"
+
+[parts."clip_zap:focus"]
+outline = "signal"
+outline_width = 2
+
+[parts."clip_zap:hover"]
+alpha = 0.8
+
+[parts.clip_zap_icon]
+width = 16
+height = 16
+
+[parts.clip_zap_text]
+size = 16
+weight = 600
+leading = 1
+
+[parts.clip_zap_small]
+hit = 44
+height = 32
+pad = [0, 12]
+gap = [0, 8]
+radius = 999
+fill = "primary"
+color = "on_primary"
+
+[parts."clip_zap_small:focus"]
+outline = "signal"
+outline_width = 2
+
+[parts.clip_zap_small_icon]
+width = 16
+height = 16
+
+[parts.clip_zap_small_text]
+size = 14
+weight = 600
+leading = 1
+
+[parts.clip_summary]
+size = 16
+leading = 1.5
+lines = 1000
+color = "text"
+
+[parts.clip_more]
+color = "primary"
+
+[parts.clip_aside]
+pad = 8
+gap = [8, 0]
+
+[parts.clip_card]
+gap = [0, 12]
+height = 100
+radius = 12
+
+[parts."clip_card:focus"]
+outline = "signal"
+outline_width = 2
+
+[parts.clip_card_media]
+width = 177.8
+height = 100
+radius = 12
+fill = "layer_1"
+
+[parts.clip_card_words]
+gap = [4, 0]
+
+[parts.comment_list]
+gap = [16, 0]
+
+[parts.comment_row]
+gap = [0, 16]
+
+[parts.comment_picture]
+hit = 44
+width = 40
+height = 40
+radius = 20
+fill = "layer_1"
+
+[parts.comment_body]
+gap = [4, 0]
+
+[parts.comment_head]
+height = 24
+gap = [0, 8]
+
+[parts.comment_name]
+size = 16
+weight = 500
+leading = 1.25
+color = "text"
+
+[parts.comment_age]
+size = 14
+weight = 500
+leading = 1.4286
+color = "#737373"
+
+[parts.comment_text]
+size = 16
+leading = 1.5
+lines = 1000
+color = "text"
+
+[parts.comment_acts]
+gap = [0, 32]
+
+[parts.comment_act]
+hit = 44
+height = 24
+gap = [0, 4]
+color = "#737373"
+
+[parts."comment_act:hover"]
+color = "primary"
+
+[parts."comment_act:focus"]
+outline = "signal"
+outline_width = 2
+
+[parts.comment_icon]
+width = 20
+height = 20
+
+[parts.comment_zapped]
+width = 20
+height = 20
+color = "primary"
+
+[parts.comment_liked]
+width = 20
+height = 20
+color = "#fb2c36"
+
+[parts.comment_count]
+size = 16
+leading = 1.5
+tabular = true
+
+[parts.reel_slot]
+pad = [8, 0, 0, 0]
+
+[parts.reel_stage]
+radius = 12
+
+[parts.reel_stage_phone]
+radius = 0
+
+[parts.reel_blank]
+fill = "#000000"
+radius = 12
+
+[parts.reel_poster]
+radius = 12
+fill = "#000000"
+
+[parts.reel_shade]
+height = 220
+stops = ["#00000000", "#00000033", "#00000099"]
+
+[parts.reel_top]
+height = 80
+pad = [16, 16]
+gap = [0, 8]
+
+[parts.reel_button]
+width = 48
+height = 48
+radius = 24
+fill = "#0000004d"
+color = "#ffffff"
+
+[parts."reel_button:hover"]
+fill = "#00000099"
+
+[parts."reel_button:focus"]
+outline = "signal"
+outline_width = 2
+
+[parts.reel_button_icon]
+width = 24
+height = 24
+
+[parts.reel_words]
+pad = [48, 16, 20, 16]
+gap = [10, 0]
+radius = 12
+stops = ["#00000000", "#00000066", "#00000099"]
+
+[parts.reel_words_phone]
+pad = [0, 0, 20, 16]
+gap = [10, 0]
+
+[parts.reel_who]
+height = 40
+gap = [0, 8]
+
+[parts.reel_owner]
+hit = 44
+gap = [0, 8]
+
+[parts."reel_owner:focus"]
+outline = "signal"
+outline_width = 2
+outline_offset = 2
+
+[parts.reel_picture]
+width = 32
+height = 32
+radius = 16
+fill = "layer_1"
+
+[parts.reel_name]
+size = 14
+weight = 500
+leading = 1.4286
+color = "#ffffff"
+
+[parts.reel_follow]
+hit = 44
+height = 36
+pad = [0, 16]
+radius = 999
+fill = "#f1f1f1"
+color = "#0f0f0f"
+
+[parts."reel_follow:hover"]
+fill = "#d9d9d9"
+
+[parts."reel_follow:focus"]
+outline = "signal"
+outline_width = 2
+
+[parts.reel_follow_text]
+size = 14
+weight = 500
+leading = 1.4286
+
+[parts.reel_followed]
+hit = 44
+height = 36
+pad = [0, 16]
+radius = 999
+fill = "#ffffff33"
+color = "#f1f1f1"
+
+[parts."reel_followed:focus"]
+outline = "signal"
+outline_width = 2
+
+[parts.reel_followed_text]
+size = 14
+weight = 500
+leading = 1.4286
+
+[parts.reel_caption]
+size = 14
+leading = 1.4286
+lines = 2
+color = "#ffffff"
+
+[parts.reel_caption_open]
+size = 14
+leading = 1.4286
+lines = 14
+color = "#ffffff"
+
+[parts.reel_more_row]
+height = 20
+
+[parts."reel_more_row:focus"]
+outline = "signal"
+outline_width = 2
+
+[parts.reel_more]
+size = 14
+weight = 500
+leading = 1.4286
+color = "#ffffffb3"
+
+[parts.reel_seek]
+height = 3
+hit = 20
+fill = "#ffffff4d"
+
+[parts.reel_seek_done]
+fill = "primary"
+
+[parts.reel_centre]
+pad = 16
+gap = [12, 0]
+
+[parts.reel_flash]
+width = 72
+height = 72
+radius = 36
+fill = "#00000080"
+color = "#ffffff"
+
+[parts.reel_flash_icon]
+width = 36
+height = 36
+
+[parts.reel_actions]
+pad = [0, 0, 8, 12]
+gap = [8, 0]
+
+[parts.reel_action_item]
+gap = [4, 0]
+
+[parts.reel_action]
+width = 48
+height = 48
+radius = 24
+fill = "#ffffff1a"
+color = "#f1f1f1"
+
+[parts."reel_action:hover"]
+fill = "#ffffff33"
+
+[parts."reel_action:focus"]
+outline = "signal"
+outline_width = 2
+
+[parts.reel_action_lit]
+width = 48
+height = 48
+radius = 24
+fill = "#ffffff1a"
+color = "#fb2c36"
+
+[parts."reel_action_lit:focus"]
+outline = "signal"
+outline_width = 2
+
+[parts.reel_action_icon]
+width = 24
+height = 24
+
+[parts.reel_action_text]
+size = 12
+leading = 1.5
+lines = 1
+color = "#f1f1f1"
+
+[parts.reel_actions_phone]
+pad = [0, 0, 24, 0]
+gap = [8, 0]
+
+[parts.reel_action_phone_item]
+gap = [0, 0]
+
+[parts.reel_action_phone]
+width = 44
+height = 36
+radius = 18
+color = "#ffffff"
+
+[parts."reel_action_phone:focus"]
+outline = "signal"
+outline_width = 2
+
+[parts.reel_action_phone_lit]
+width = 44
+height = 36
+radius = 18
+color = "#fb2c36"
+
+[parts."reel_action_phone_lit:focus"]
+outline = "signal"
+outline_width = 2
+
+[parts.reel_action_phone_icon]
+width = 24
+height = 24
+
+[parts.reel_action_phone_text]
+size = 12
+weight = 500
+leading = 1.3333
+lines = 1
+color = "#ffffff"
+
+[parts.reel_turns]
+gap = [8, 0]
+
+[parts.reel_turn]
+width = 56
+height = 56
+radius = 28
+fill = "#ffffff1a"
+color = "#f1f1f1"
+
+[parts."reel_turn:hover"]
+fill = "#ffffff33"
+
+[parts."reel_turn:focus"]
+outline = "signal"
+outline_width = 2
+
+[parts.reel_turn_icon]
+width = 24
+height = 24
+
+[parts.reel_turn_gap]
+width = 56
+height = 56
+
+[parts.reel_panel]
+margin = [8, 0, 0, 0]
+radius = 12
+fill = "#0f0f0f"
+line = "#ffffff33"
+line_width = 1
+
+[parts.reel_sheet]
+radius = 12
+fill = "#0f0f0f"
+
+[parts.reel_sheet_foot]
+height = 12
+fill = "#0f0f0f"
+
+[parts.reel_grip]
+width = 40
+height = 4
+margin = [8, 0, 0, 0]
+radius = 2
+fill = "#ffffff33"
+
+[parts.reel_rule]
+height = 1
+fill = "#ffffff33"
+
+[parts.reel_talk_head]
+height = 56
+pad = [0, 8, 0, 16]
+gap = [0, 8]
+
+[parts.reel_talk_title]
+family = "Bricolage Grotesque"
+size = 20
+weight = 700
+leading = 1.4
+color = "#f1f1f1"
+
+[parts.reel_talk_count]
+size = 16
+leading = 1.375
+color = "#aaaaaa"
+
+[parts.reel_talk_close]
+hit = 44
+width = 40
+height = 40
+radius = 20
+color = "#f1f1f1"
+
+[parts."reel_talk_close:focus"]
+outline = "signal"
+outline_width = 2
+
+[parts.reel_talk_close_icon]
+width = 16
+height = 16
+
+[parts.reel_talk_input]
+pad = [12, 16]
+
+[parts.reel_comment_list]
+pad = 16
+gap = [20, 0]
+
+[parts.reel_comment_row]
+gap = [0, 12]
+
+[parts.reel_comment_picture]
+hit = 44
+width = 32
+height = 32
+radius = 16
+fill = "layer_1"
+
+[parts.reel_comment_body]
+gap = [4, 0]
+
+[parts.reel_comment_head]
+gap = [0, 6]
+
+[parts.reel_comment_name]
+size = 12
+weight = 500
+leading = 1.5
+color = "#f1f1f1"
+
+[parts.reel_comment_age]
+size = 12
+leading = 1.5
+color = "#aaaaaa"
+
+[parts.reel_comment_text]
+size = 14
+leading = 1.4286
+lines = 1000
+color = "#f1f1f1"
+
 [parts.profile_supporter_sats_text]
 size = 16
 weight = 600

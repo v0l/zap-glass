@@ -13,9 +13,12 @@ pub mod chat_net;
 pub mod chat_screen;
 pub mod cli;
 pub mod clipboard;
+mod clips;
+pub mod comments;
 pub mod complete;
 pub mod config;
 mod content_pages;
+pub mod deck;
 pub mod dialog;
 pub mod download_page;
 pub mod emoji_picker;
@@ -50,12 +53,16 @@ pub mod rects;
 pub mod screen;
 pub mod session;
 pub mod share;
+pub mod shorts_page;
 pub mod signer;
+pub mod sources;
 pub mod stream_page;
 pub mod summary_page;
+pub mod talk;
 pub mod theme;
 pub mod tls;
 pub mod vault;
+pub mod video_page;
 pub mod wake;
 pub mod widgets_page;
 pub mod window;
@@ -129,6 +136,18 @@ pub fn run_captured(args: Vec<String>, stdin: &str) -> String {
     text
 }
 
+fn open_page(spec: &str) -> Result<screen::Page> {
+    let (name, arg) = match spec.split_once(':') {
+        Some((name, arg)) => (name, Some(arg)),
+        None => (spec, None),
+    };
+    screen::Page::parse(name, arg)
+        .or_else(|| {
+            screen::route(&format!("/{spec}")).filter(|p| *p != screen::Page::NotFound)
+        })
+        .with_context(|| format!("unknown page {spec:?} or a missing argument"))
+}
+
 fn still_view(name: &str) -> Result<app::StillView> {
     Ok(match name {
         "home" => app::StillView::Home,
@@ -139,6 +158,7 @@ fn still_view(name: &str) -> Result<app::StillView> {
         "account" => app::StillView::Account,
         "account-errors" => app::StillView::AccountErrors,
         "watch" => app::StillView::Watch,
+        "comments" => app::StillView::Comments,
         "chat" => app::StillView::Chat,
         "chat-mention" => app::StillView::Mention,
         "chat-emoji" => app::StillView::Emoji,
@@ -156,7 +176,7 @@ fn still_view(name: &str) -> Result<app::StillView> {
         {
             Some(step) => app::StillView::Live(step),
             None => anyhow::bail!(
-                "unknown view {other:?}, use home, login, login-key, login-remote, signup, account, watch, chat, chat-mention, chat-emoji, emoji, share, share-compose, zap, zap-custom, menu, account-menu, all or live-<step>"
+                "unknown view {other:?}, use home, login, login-key, login-remote, signup, account, watch, comments, chat, chat-mention, chat-emoji, emoji, share, share-compose, zap, zap-custom, menu, account-menu, all or live-<step>"
             ),
         },
     })
@@ -170,6 +190,7 @@ fn dispatch(cli: Cli) -> Result<()> {
         seconds: None,
         width: None,
         height: None,
+        page: None,
     });
     match command {
         Command::Check {
@@ -222,6 +243,10 @@ fn dispatch(cli: Cli) -> Result<()> {
             {
                 *title = model::show_titled(&mut events, title, now)
                     .context("no stream with that title")?;
+            }
+            if let screen::Page::Video(title) | screen::Page::Short(title) = &mut page {
+                *title =
+                    browse::video_titled(&events, title).context("no video with that title")?;
             }
             let boxes = rects::rects_from(
                 &events,
@@ -352,6 +377,11 @@ fn dispatch(cli: Cli) -> Result<()> {
             {
                 *wanted = id;
             }
+            if let screen::Page::Video(wanted) | screen::Page::Short(wanted) = &mut page
+                && let Some(key) = browse::video_titled(&events, wanted)
+            {
+                *wanted = key;
+            }
             let social = browse::Social::from_events(&events, now, viewer.as_deref());
             let streams = match &live {
                 Some(u) => vec![app::live_stream(u)],
@@ -401,6 +431,39 @@ fn dispatch(cli: Cli) -> Result<()> {
                 "wrote {} ({width}x{height} px, scale {scale})",
                 out.display()
             );
+            Ok(())
+        }
+        Command::Play {
+            action:
+                cli::PlayCommand::Plan {
+                    page,
+                    fixture,
+                    longest_side,
+                    json,
+                },
+        } => {
+            let page = open_page(&page)?;
+            let key = page.clip().context("play plan takes a video or a short")?;
+            let store = cli::open_store(&paths)?;
+            let level = get_effective(&store, "log.level")?;
+            let _guard = logging::init(&paths.logs(), &level, false)?;
+            let events = if fixture.is_empty() {
+                cli::watched_events(&store, &page)?
+            } else {
+                cli::read_fixtures(&fixture)?
+            };
+            let key = browse::video_titled(&events, key).context("no such video was found")?;
+            let videos = browse::videos_from(&events);
+            let video = videos.iter().find(|v| v.key == key).context("no video")?;
+            let decodes = lumina::decodes();
+            let device = sources::Device {
+                longest_side,
+                decodes: &decodes,
+            };
+            println!("{}", cli::plan_text(video, &device, json)?);
+            if sources::playable(&video.sources, &device).is_empty() {
+                anyhow::bail!("nothing in this video can play here");
+            }
             Ok(())
         }
         Command::Play {
@@ -556,8 +619,10 @@ fn dispatch(cli: Cli) -> Result<()> {
             seconds,
             width,
             height,
+            page,
         } => {
             let size = width.zip(height);
+            let page = page.as_deref().map(open_page).transpose()?;
             run_gui(
                 &paths,
                 GuiArgs {
@@ -566,6 +631,7 @@ fn dispatch(cli: Cli) -> Result<()> {
                     seconds,
                     size,
                     console: true,
+                    page,
                 },
                 None,
             )
@@ -579,6 +645,7 @@ pub struct GuiArgs {
     pub seconds: Option<f32>,
     pub size: Option<(u32, u32)>,
     pub console: bool,
+    pub page: Option<screen::Page>,
 }
 
 pub fn run_gui(
@@ -641,6 +708,7 @@ pub fn run_gui(
             controller: Some(controller),
             loader: Some(loader),
             image_cache: paths.images(),
+            page: args.page,
         },
         event_loop,
     )
@@ -670,6 +738,7 @@ fn android_main(app: winit::platform::android::activity::AndroidApp) {
         seconds: None,
         size: None,
         console: false,
+        page: None,
     };
     if let Err(e) = android::keep_activity(&activity) {
         eprintln!("keeping the activity: {e:#}");

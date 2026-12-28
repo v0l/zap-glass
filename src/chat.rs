@@ -824,12 +824,33 @@ pub fn message_builder(
     content: &str,
     emoji: &[(String, String)],
 ) -> anyhow::Result<nostr::event::EventBuilder> {
-    let mut tags = vec![nostr::event::Tag::parse([
-        "a",
-        scope.coordinate.as_str(),
-        "",
-        "root",
-    ])?];
+    let root = nostr::event::Tag::parse(["a", scope.coordinate.as_str(), "", "root"])?;
+    let kind = nostr::event::Kind::Custom(CHAT_KIND);
+    text_builder(kind, vec![root], content, emoji)
+}
+
+pub fn comment_builder(
+    about: &crate::talk::Subject,
+    content: &str,
+    emoji: &[(String, String)],
+) -> anyhow::Result<nostr::event::EventBuilder> {
+    let (letter, target) = match about.address() {
+        Some(address) => ("a", address),
+        None => ("e", about.id.as_str()),
+    };
+    let tags = vec![
+        nostr::event::Tag::parse([letter, target, "", "root"])?,
+        nostr::event::Tag::parse(["p", about.author.as_str()])?,
+    ];
+    text_builder(nostr::event::Kind::TextNote, tags, content, emoji)
+}
+
+fn text_builder(
+    kind: nostr::event::Kind,
+    mut tags: Vec<nostr::event::Tag>,
+    content: &str,
+    emoji: &[(String, String)],
+) -> anyhow::Result<nostr::event::EventBuilder> {
     let opts = nostr::parser::NostrParserOptions::disable_all()
         .hashtags(true)
         .urls(true);
@@ -858,7 +879,34 @@ pub fn message_builder(
             ])?);
         }
     }
-    Ok(nostr::event::EventBuilder::new(nostr::event::Kind::Custom(CHAT_KIND), content).tags(tags))
+    Ok(nostr::event::EventBuilder::new(kind, content).tags(tags))
+}
+
+pub fn repost_builder(id: &str, author: &str) -> anyhow::Result<nostr::event::EventBuilder> {
+    let tags = [
+        nostr::event::Tag::parse(["e", id])?,
+        nostr::event::Tag::parse(["p", author])?,
+    ];
+    Ok(nostr::event::EventBuilder::new(nostr::event::Kind::Repost, "").tags(tags))
+}
+
+pub fn follow_builder(
+    held: Option<&Event>,
+    key: &str,
+    on: bool,
+) -> anyhow::Result<nostr::event::EventBuilder> {
+    let mut tags: Vec<nostr::event::Tag> = held
+        .map(|e| e.tags.iter().cloned().collect())
+        .unwrap_or_default();
+    tags.retain(|t| {
+        let t = t.as_slice();
+        !(t.len() > 1 && t[0] == "p" && t[1] == key)
+    });
+    if on {
+        tags.push(nostr::event::Tag::parse(["p", key])?);
+    }
+    let content = held.map_or("", |e| e.content.as_str());
+    Ok(nostr::event::EventBuilder::new(nostr::event::Kind::ContactList, content).tags(tags))
 }
 
 pub fn reaction_builder(
@@ -883,8 +931,9 @@ pub fn reaction_builder(
     Ok(nostr::event::EventBuilder::new(nostr::event::Kind::Reaction, content).tags(tags))
 }
 
-pub fn note_builder(content: &str, coordinate: &str) -> anyhow::Result<nostr::event::EventBuilder> {
-    let mention = nostr::event::Tag::parse(["a", coordinate, "", "mention"])?;
+pub fn note_builder(content: &str, target: &str) -> anyhow::Result<nostr::event::EventBuilder> {
+    let letter = if target.contains(':') { "a" } else { "e" };
+    let mention = nostr::event::Tag::parse([letter, target, "", "mention"])?;
     Ok(nostr::event::EventBuilder::new(nostr::event::Kind::TextNote, content).tags([mention]))
 }
 

@@ -115,6 +115,11 @@ impl Relays {
         Ok(Relays { client, wait })
     }
 
+    pub async fn all_connected(&self) -> bool {
+        let relays = self.client.relays().await;
+        !relays.is_empty() && relays.values().all(|r| r.status().is_connected())
+    }
+
     async fn latest(&self, who: &PublicKey, kind: Kind) -> Result<Option<Event>> {
         let filter = Filter::new().author(*who).kind(kind).limit(1);
         let events = self

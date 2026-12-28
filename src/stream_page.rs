@@ -40,6 +40,18 @@ const OVER_BOTTOM: Inset = Inset {
     right: Some(0.0),
     bottom: Some(0.0),
 };
+const OVER_ALL: Inset = Inset {
+    left: Some(0.0),
+    top: Some(0.0),
+    right: Some(0.0),
+    bottom: Some(0.0),
+};
+const OVER_BAR: Inset = Inset {
+    left: Some(0.0),
+    top: Some(0.0),
+    right: Some(0.0),
+    bottom: Some(44.0),
+};
 const OVER_CORNER: Inset = Inset {
     left: None,
     top: None,
@@ -74,6 +86,18 @@ pub fn retry() -> Id {
 pub fn follow() -> Id {
     Id::new("stream-follow")
 }
+pub fn seek() -> Id {
+    Id::new("stream-seek")
+}
+pub fn speed() -> Id {
+    Id::new("stream-speed")
+}
+pub fn wide() -> Id {
+    Id::new("stream-wide")
+}
+pub fn surface() -> Id {
+    Id::new("stream-surface")
+}
 pub fn share() -> Id {
     Id::new("stream-share")
 }
@@ -103,6 +127,31 @@ pub struct Watch {
     pub canned: bool,
     pub opened: bool,
     pub idle_secs: f32,
+    pub source: usize,
+    pub wide: bool,
+    pub scrub: Option<Scrub>,
+    pub urls: Vec<String>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Scrub {
+    pub share: f32,
+    pub quiet: f32,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Timeline {
+    Live,
+    Replay,
+    Clip { sizes: bool },
+}
+
+pub struct Stage<'a> {
+    pub height: Option<f32>,
+    pub rounded: bool,
+    pub title: Option<&'a str>,
+    pub poster: Option<&'a str>,
+    pub timeline: Timeline,
 }
 
 impl Watch {
@@ -116,7 +165,16 @@ impl Watch {
             canned: false,
             opened: false,
             idle_secs: 0.0,
+            source: 0,
+            wide: false,
+            scrub: None,
+            urls: Vec::new(),
         }
+    }
+
+    pub fn progress(&self) -> f32 {
+        self.scrub
+            .map_or_else(|| self.state.progress(), |s| s.share)
     }
 
     pub fn controls_shown(&self) -> bool {
@@ -207,8 +265,30 @@ fn player_box(t: &mut Tree, h: f32, rounded: bool) {
 }
 
 fn video(t: &mut Tree, h: Option<f32>, rounded: bool, s: &Stream, w: &Watch) {
-    match h {
-        Some(h) => player_box(t, h, rounded),
+    let timeline = if s.status == Status::Ended {
+        Timeline::Replay
+    } else {
+        Timeline::Live
+    };
+    let stage = Stage {
+        height: h,
+        rounded,
+        title: Some(s.display_title()),
+        poster: None,
+        timeline,
+    };
+    player(t, &stage, w);
+}
+
+pub fn problem(t: &mut Tree, w: &Watch) {
+    t.label(&w.state.status_line()).wrap_lines(3);
+    t.button(retry(), "Try again");
+}
+
+pub fn player(t: &mut Tree, stage: &Stage, w: &Watch) {
+    let clip = matches!(stage.timeline, Timeline::Clip { .. });
+    match stage.height {
+        Some(h) => player_box(t, h, stage.rounded),
         None => {
             t.stack()
                 .part("stream_player_flush")
@@ -218,7 +298,15 @@ fn video(t: &mut Tree, h: Option<f32>, rounded: bool, s: &Stream, w: &Watch) {
             t.custom(video_area(), 0.0, 0.0).size(-1.0, -1.0);
         }
     }
-    let stopped = matches!(w.state.phase, Phase::Failed { .. } | Phase::Ended);
+    if !w.state.shows_picture() && !w.canned && stage.poster.is_some() {
+        t.picture("clip_poster", stage.poster).inset(OVER_ALL);
+    }
+    let failed = matches!(w.state.phase, Phase::Failed { .. });
+    if clip && !failed {
+        t.stack().id(surface()).focusable().inset(OVER_BAR);
+        t.end();
+    }
+    let stopped = failed || (w.state.phase == Phase::Ended && !clip);
     if !w.state.shows_picture() || w.state.busy() || stopped {
         t.col()
             .pad(Space::Md)
@@ -230,22 +318,25 @@ fn video(t: &mut Tree, h: Option<f32>, rounded: bool, s: &Stream, w: &Watch) {
         if w.state.audio_only() {
             t.label("Audio only").text_size(20.0);
         }
-        t.label(&w.state.status_line()).wrap_lines(3);
         if stopped {
-            t.button(retry(), "Try again");
+            problem(t, w);
+        } else if !clip {
+            t.label(&w.state.status_line()).wrap_lines(3);
         }
         t.end();
     }
     let alpha = if w.controls_shown() { 1.0 } else { 0.0 };
-    t.col()
-        .part("stream_player_title")
-        .inset(OVER_TOP)
-        .alpha(alpha)
-        .named("player.title");
-    t.text("stream_player_title_text", s.display_title())
-        .named("player.title.text");
-    t.end();
-    controls(t, w, alpha, s.status == Status::Ended);
+    if let Some(title) = stage.title {
+        t.col()
+            .part("stream_player_title")
+            .inset(OVER_TOP)
+            .alpha(alpha)
+            .named("player.title");
+        t.text("stream_player_title_text", title)
+            .named("player.title.text");
+        t.end();
+    }
+    controls(t, w, alpha, stage.timeline);
     if w.qualities_open && !w.state.qualities.is_empty() {
         quality_menu(t, &w.state);
     }
@@ -264,7 +355,7 @@ fn icon_control(t: &mut Tree, part: &str, id: Id, i: usize, icon: &str) {
     t.end();
 }
 
-fn controls(t: &mut Tree, w: &Watch, alpha: f32, replay: bool) {
+fn controls(t: &mut Tree, w: &Watch, alpha: f32, timeline: Timeline) {
     let st = &w.state;
     let playing = matches!(
         st.phase,
@@ -284,15 +375,29 @@ fn controls(t: &mut Tree, w: &Watch, alpha: f32, replay: bool) {
         0,
         if playing { "pause" } else { "play" },
     );
-    let after_range = if replay {
-        readout(t, "stream_rate", 1, "1x");
-        seek_range(t);
-        readout(t, "stream_time", 3, "0:00 / 0:00");
-        4
-    } else {
+    let after_range = if timeline == Timeline::Live {
         live_edge(t);
         live_range(t);
         3
+    } else {
+        let (rate, time) = match timeline {
+            Timeline::Clip { .. } => ("clip_rate", "clip_time"),
+            _ => ("stream_rate", "stream_time"),
+        };
+        readout(t, rate, 1, &format!("{}x", st.speed), Some(speed()));
+        t.slider(seek(), w.progress(), 0.0, 1.0, 0.0)
+            .part("stream_seek")
+            .flex(1.0)
+            .named("player.control.2")
+            .shrinks();
+        let total = st.total.unwrap_or_default().as_secs();
+        let shown = format!(
+            "{} / {}",
+            short_clock(st.at.as_secs()),
+            short_clock(total)
+        );
+        readout(t, time, 3, &shown, None);
+        4
     };
     icon_control(
         t,
@@ -310,7 +415,7 @@ fn controls(t: &mut Tree, w: &Watch, alpha: f32, replay: bool) {
         .part("stream_volume")
         .named(&format!("player.control.{}", after_range + 1))
         .shrinks();
-    if !replay {
+    if timeline == Timeline::Live {
         rendition(t, st);
     }
     t.row()
@@ -331,6 +436,9 @@ fn controls(t: &mut Tree, w: &Watch, alpha: f32, replay: bool) {
             "fullscreen"
         },
     );
+    if timeline == (Timeline::Clip { sizes: true }) && !w.theatre {
+        icon_control(t, "stream_button", wide(), 8, "rendition");
+    }
     t.end();
 }
 
@@ -357,30 +465,27 @@ fn live_range(t: &mut Tree) {
     t.end();
 }
 
-fn seek_range(t: &mut Tree) {
-    t.row()
-        .part("stream_seek")
-        .flex(1.0)
-        .align(Align::Center)
-        .named("player.control.2")
-        .shrinks();
-    thumb(t);
-    t.stack().part("stream_track_ahead").flex(1.0);
-    t.end();
-    t.end();
-}
-
 fn thumb(t: &mut Tree) {
     t.stack().part("stream_thumb");
     t.end();
 }
 
-fn readout(t: &mut Tree, part: &str, i: usize, text: &str) {
-    t.row()
+fn short_clock(secs: u64) -> String {
+    let full = clock(secs);
+    let short = full.trim_start_matches(['0', ':']);
+    full[full.len() - short.len().max("0:00".len())..].to_string()
+}
+
+fn readout(t: &mut Tree, part: &str, i: usize, text: &str, id: Option<Id>) {
+    let row = t
+        .row()
         .part(part)
         .align(Align::Center)
         .justify(Justify::Center)
         .named(&format!("player.control.{i}"));
+    if let Some(id) = id {
+        row.id(id).focusable();
+    }
     t.text(&format!("{part}_text"), text);
     t.end();
 }
@@ -487,14 +592,16 @@ fn meta(t: &mut Tree, view: &View, s: &Stream) {
     t.end();
 }
 
-fn pill(t: &mut Tree, part: &str, id: Id, name: &str, icon: &str, label: &str) {
+pub(crate) fn pill(t: &mut Tree, part: &str, id: Id, name: &str, icon: &str, label: &str) {
     t.row()
         .part(part)
         .id(id)
         .focusable()
         .align(Align::Center)
         .named(name);
-    t.svg(&format!("{part}_icon"), icon);
+    if !icon.is_empty() {
+        t.svg(&format!("{part}_icon"), icon);
+    }
     t.text(&format!("{part}_text"), label)
         .named(&format!("{name}.text"));
     t.end();
@@ -534,7 +641,7 @@ fn host_row(t: &mut Tree, view: &View, s: &Stream) {
     t.end();
 }
 
-fn summary_head(summary: &str) -> &str {
+pub(crate) fn summary_head(summary: &str) -> &str {
     let lines = summary
         .match_indices('\n')
         .take(SUMMARY_CUT_LINES)
@@ -613,9 +720,13 @@ fn info(t: &mut Tree, view: &View, s: &Stream, w: &Watch) {
 }
 
 fn payable(view: &View, s: &Stream) -> bool {
+    can_pay(view, &s.host)
+}
+
+pub(crate) fn can_pay(view: &View, host: &str) -> bool {
     view.social
         .people
-        .get(&s.host)
+        .get(host)
         .is_some_and(|p| p.lud16.is_some())
 }
 

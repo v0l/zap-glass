@@ -273,6 +273,7 @@ fn target(relays: Vec<String>) -> zap::ZapTarget {
     zap::ZapTarget {
         recipient: Keys::generate().public_key(),
         coordinate: Some(nostr::nips::nip01::Coordinate::parse(&scope().coordinate).unwrap()),
+        event: None,
         pay: "streamer@example.com".to_string(),
         relays,
     }

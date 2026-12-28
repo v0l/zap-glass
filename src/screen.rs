@@ -4,11 +4,12 @@ use glass_bench::widgets::{Align, Id, Query, Responses, Tree};
 
 use crate::account_screen::{AccountScreen, account_tab};
 use crate::artwork::{COVER, has_cover};
-use crate::browse::{Social, compact_sats};
+use crate::browse::{SHORT_KINDS, Social, VIDEO_KINDS, Video, compact_sats};
 use crate::content_pages::{PAST_MORE, PAST_PAGE};
 use crate::home;
 use crate::login_screen;
 use crate::profile_page;
+use crate::shorts_page::Reel;
 use nostr_sdk::prelude::PublicKey;
 use crate::model::{
     CATEGORIES, FEED_WINDOW_SECS, Sorted, Status, Stream, category, category_live_count,
@@ -18,7 +19,7 @@ use crate::widgets_page::WidgetsState;
 use glass_bench::ui::BadgeMark as Mark;
 use glass_bench::widgets::components::{CoverCard, Tag};
 
-pub const PAGE_NAMES: [&str; 17] = [
+pub const PAGE_NAMES: [&str; 19] = [
     "profile",
     "providers",
     "app",
@@ -34,12 +35,17 @@ pub const PAGE_NAMES: [&str; 17] = [
     "live",
     "videos",
     "shorts",
+    "video",
+    "short",
     "not-found",
     "widgets",
 ];
 const SAMPLE_PUBKEY: &str = "df42e03e89c3b2a05a895b7c0ce46e0c1ce10518926dcd9dca8e203e494d249c";
 pub const SAMPLE_STREAM_ID: &str =
     "12903c1c23ffd5bff499cf4287d034e2b7539dd27ea428d189be7b7c354dc451";
+const SAMPLE_VIDEO: &str = "0acbaf1caa75427106cb7bd3f062b70f88cf897de7dbf07e05f9a4b0b0e86e45";
+const SAMPLE_SHORT: &str = "5befded4745d6e494868b5146117a3a29a7424c1376f5f36951c5124ab2dbfd0";
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Dest {
     Streams,
@@ -80,6 +86,8 @@ pub enum Page {
     LiveIntro(crate::live_screen::Step),
     Videos,
     Shorts,
+    Video(String),
+    Short(String),
     Stream(String),
     Providers,
     Download,
@@ -106,12 +114,29 @@ impl Page {
             Page::Live | Page::LiveIntro(_) => "live",
             Page::Videos => "videos",
             Page::Shorts => "shorts",
+            Page::Video(_) => "video",
+            Page::Short(_) => "short",
             Page::Providers => "providers",
             Page::Download => "app",
             Page::Doc(_) => "doc",
             Page::Widgets => "widgets",
             Page::Profile(_) => "profile",
             Page::NotFound => "not-found",
+        }
+    }
+
+    pub fn watching(v: &Video) -> Page {
+        if v.short {
+            Page::Short(v.key.clone())
+        } else {
+            Page::Video(v.key.clone())
+        }
+    }
+
+    pub fn clip(&self) -> Option<&str> {
+        match self {
+            Page::Video(key) | Page::Short(key) => Some(key),
+            _ => None,
         }
     }
 
@@ -136,6 +161,8 @@ impl Page {
             },
             "videos" => Page::Videos,
             "shorts" => Page::Shorts,
+            "video" => Page::Video(arg?),
+            "short" => Page::Short(arg?),
             "stream" => Page::Stream(arg?),
             "providers" => Page::Providers,
             "app" => Page::Download,
@@ -184,6 +211,8 @@ impl Page {
                 | Page::Doc(_)
                 | Page::Widgets
                 | Page::Profile(_)
+                | Page::Video(_)
+                | Page::Short(_)
         ) {
             return usize::MAX;
         }
@@ -290,6 +319,10 @@ impl View {
             }
             _ => Vec::new(),
         }
+    }
+
+    pub fn video(&self, key: &str) -> Option<&Video> {
+        self.social.videos.iter().find(|v| v.key == key)
     }
 
     pub fn videos(&self, shorts: bool) -> Vec<&crate::browse::Video> {
@@ -505,6 +538,8 @@ pub struct Pane<'a> {
     pub watch: Option<&'a crate::stream_page::Watch>,
     pub chat: Option<&'a crate::chat_screen::ChatScreen>,
     pub share: Option<&'a crate::share::Share>,
+    pub reel: Option<&'a Reel>,
+    pub waiting: Option<&'a crate::stream_page::Watch>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -553,7 +588,8 @@ impl Shell {
         if r.clicked(video_filter(0)) {
             self.all_videos = Some(self.page.clone());
         }
-        if r.clicked(video_filter(1)) || self.all_videos.as_ref() != Some(&self.page) {
+        let elsewhere = self.page.clip().is_none() && self.all_videos.as_ref() != Some(&self.page);
+        if r.clicked(video_filter(1)) || elsewhere {
             self.all_videos = None;
         }
         for (i, store) in crate::download_page::STORES.iter().enumerate() {
@@ -700,7 +736,12 @@ impl Shell {
             .align(Align::Stretch);
         let watching = matches!(&view.page, Page::Stream(id)
             if view.loading || view.streams.iter().any(|s| &s.id == id));
-        if desk || !watching {
+        let filled = match &view.page {
+            Page::Short(_) => crate::shorts_page::is_phone(view.size_dp.0),
+            Page::Video(_) => pane.watch.is_some_and(|w| w.theatre),
+            _ => watching,
+        };
+        if desk || !filled {
             home::header(t, view);
         }
         t.row().expand().align(Align::Stretch);
@@ -716,10 +757,19 @@ impl Shell {
         if self.account_menu && view.signed_in {
             home::account_menu(t);
         }
-        if let (Page::Stream(_) | Page::Profile(_), Some(chat)) = (&view.page, pane.chat) {
+        if let (Page::Short(_), Some(reel)) = (&view.page, pane.reel) {
+            shown_reel(view, reel, (pane.watch, pane.waiting), pane.chat).overlay(t, pane.thumbs);
+        }
+        if let (
+            Page::Stream(_) | Page::Profile(_) | Page::Video(_) | Page::Short(_),
+            Some(chat),
+        ) = (&view.page, pane.chat)
+        {
             chat_overlays(t, q, view, chat);
         }
-        if let (Page::Stream(_), Some(share)) = (&view.page, pane.share) {
+        if let (Page::Stream(_) | Page::Video(_) | Page::Short(_), Some(share)) =
+            (&view.page, pane.share)
+        {
             share.build(t);
         }
         if matches!(view.page, Page::Live | Page::LiveIntro(_)) {
@@ -744,6 +794,8 @@ impl Shell {
             providers,
             watch,
             chat,
+            reel,
+            waiting,
             ..
         } = pane;
         for (i, p) in view.social.providers.iter().enumerate() {
@@ -763,6 +815,20 @@ impl Shell {
                 }
                 None if view.loading => crate::stream_page::loading(t, view, rail),
                 None => not_found(t, view),
+            }
+            t.end();
+            return;
+        }
+        if let Some(key) = view.page.clip() {
+            match (&view.page, reel, view.video(key)) {
+                (Page::Short(_), Some(reel), Some(_)) => {
+                    shown_reel(view, reel, (*watch, *waiting), *chat).build(t, thumbs)
+                }
+                (Page::Video(_), _, Some(v)) => {
+                    crate::video_page::build(t, view, v, *watch, *chat, thumbs)
+                }
+                (_, _, None) if !view.loading => not_found(t, view),
+                _ => crate::video_page::loading(t),
             }
             t.end();
             return;
@@ -812,6 +878,8 @@ impl Shell {
             | Page::Live
             | Page::LiveIntro(_)
             | Page::Stream(_)
+            | Page::Video(_)
+            | Page::Short(_)
             | Page::Summary(_)
             | Page::Popout(_)
             | Page::Doc(_) => {}
@@ -894,6 +962,24 @@ pub fn grouped(n: u64) -> String {
     out
 }
 
+fn shown_reel<'a>(
+    view: &'a View,
+    reel: &'a Reel,
+    (watch, waiting): (
+        Option<&'a crate::stream_page::Watch>,
+        Option<&'a crate::stream_page::Watch>,
+    ),
+    chat: Option<&'a crate::chat_screen::ChatScreen>,
+) -> crate::shorts_page::Shown<'a> {
+    crate::shorts_page::Shown {
+        view,
+        reel,
+        watch,
+        waiting,
+        chat,
+    }
+}
+
 fn chat_overlays(t: &mut Tree, q: &Query, view: &View, chat: &crate::chat_screen::ChatScreen) {
     if chat.emoji.open {
         chat.emoji.build(t, q, &chat.log.emoji_pool());
@@ -905,8 +991,10 @@ fn chat_overlays(t: &mut Tree, q: &Query, view: &View, chat: &crate::chat_screen
             .find(|s| &s.id == id)
             .map(|s| s.host.as_str()),
         Page::Profile(id) => Some(id.as_str()),
+        Page::Video(key) | Page::Short(key) => view.video(key).map(|v| v.host.as_str()),
         _ => None,
     };
+    let host = chat.zap.to.as_ref().map(|to| to.author.as_str()).or(host);
     let name = host.map(|h| view.social.name(h)).unwrap_or_default();
     chat.sheet(t, &name);
 }
@@ -970,9 +1058,24 @@ pub fn route(path: &str) -> Option<Page> {
             PublicKey::parse(id).map_or(Page::NotFound, |k| Page::Profile(k.to_hex())),
         ),
         [id] if is_stream_id(id) => Some(Page::Stream(id.to_string())),
+        [id] if clip_link(id).is_some() => clip_link(id),
         ["summary", id] if is_stream_id(id) => Some(Page::Summary(id.to_string())),
         ["chat", id] if is_stream_id(id) => Some(Page::Popout(id.to_string())),
         _ => Some(Page::NotFound),
+    }
+}
+
+fn clip_link(link: &str) -> Option<Page> {
+    use nostr_sdk::prelude::{FromBech32, Nip19};
+    let (kind, key) = match Nip19::from_bech32(link).ok()? {
+        Nip19::Event(e) => (e.kind?.as_u16(), e.event_id.to_hex()),
+        Nip19::Coordinate(c) => (c.kind.as_u16(), c.to_string()),
+        _ => return None,
+    };
+    if SHORT_KINDS.contains(&kind) {
+        Some(Page::Short(key))
+    } else {
+        VIDEO_KINDS.contains(&kind).then_some(Page::Video(key))
     }
 }
 
@@ -987,6 +1090,8 @@ pub fn sample_arg(name: &str) -> Option<&'static str> {
         "search" => Some("radio"),
         "stream" | "summary" | "popout" => Some(SAMPLE_STREAM_ID),
         "profile" => Some(SAMPLE_PUBKEY),
+        "video" => Some(SAMPLE_VIDEO),
+        "short" => Some(SAMPLE_SHORT),
         _ => None,
     }
 }

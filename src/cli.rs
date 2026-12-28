@@ -41,6 +41,12 @@ pub enum Command {
         width: Option<u32>,
         #[arg(long, help = "Window height in pixels")]
         height: Option<u32>,
+        #[arg(
+            long,
+            value_name = "PAGE",
+            help = "Open on this page, such as videos, short:<key> or a nevent or naddr link"
+        )]
+        page: Option<String>,
     },
     #[command(about = "Print the adapter, scale and size class a window would get")]
     Check {
@@ -373,6 +379,21 @@ impl LiveCommand {
 
 #[derive(Subcommand, Debug)]
 pub enum PlayCommand {
+    #[command(about = "Print the files of a video or short and which this device would play")]
+    Plan {
+        #[arg(help = "video:<key>, short:<key>, or a nevent or naddr link")]
+        page: String,
+        #[arg(long, value_name = "FILE", help = "Read events from here, not relays")]
+        fixture: Vec<PathBuf>,
+        #[arg(
+            long,
+            value_name = "PX",
+            help = "Largest picture side the GPU takes, default no limit"
+        )]
+        longest_side: Option<u32>,
+        #[arg(long)]
+        json: bool,
+    },
     Check {
         url: String,
         #[arg(long, default_value_t = 10.0)]
@@ -893,6 +914,80 @@ pub fn run_images(
 
 pub struct Outcome {
     pub code: i32,
+}
+
+pub fn watched_events(
+    store: &dyn crate::config::ConfigStore,
+    page: &crate::screen::Page,
+) -> Result<Vec<crate::model::RawEvent>> {
+    let relays = crate::config::parse_relays(&crate::config::get_effective(store, "account.relays")?)?;
+    let secs = crate::config::get_effective(store, "account.relay_timeout_secs")?.parse()?;
+    let wait = std::time::Duration::from_secs(secs);
+    let filters = crate::loader::watch_filters(page.clip().unwrap_or_default())
+        .context("not a video or short address")?;
+    let rt = tokio::runtime::Builder::new_multi_thread()
+        .enable_all()
+        .build()?;
+    Ok(rt.block_on(crate::fetch::fetch_all(&relays, filters, wait)))
+}
+
+#[derive(Serialize)]
+struct PlanOut<'a> {
+    title: &'a str,
+    key: &'a str,
+    decodes: &'a [&'static str],
+    longest_side: Option<u32>,
+    files: Vec<PlanFile>,
+}
+
+#[derive(Serialize)]
+struct PlanFile {
+    source: String,
+    refused: Option<String>,
+}
+
+pub fn plan_text(
+    video: &crate::browse::Video,
+    device: &crate::sources::Device,
+    json: bool,
+) -> Result<String> {
+    let files: Vec<PlanFile> = crate::sources::plan(&video.sources, device)
+        .into_iter()
+        .map(|c| PlanFile {
+            source: crate::play::redacted_source(&c.url),
+            refused: c.refused,
+        })
+        .collect();
+    let out = PlanOut {
+        title: &video.title,
+        key: &video.key,
+        decodes: device.decodes,
+        longest_side: device.longest_side,
+        files,
+    };
+    if json {
+        return Ok(serde_json::to_string_pretty(&out)?);
+    }
+    let side = out
+        .longest_side
+        .map_or("not set".to_string(), |s| format!("{s} px"));
+    let mut text = format!(
+        "video: {}\nkey: {}\ndecoders: {}\nlargest side: {side}\n",
+        out.title,
+        out.key,
+        out.decodes.join(", ")
+    );
+    if out.files.is_empty() {
+        text.push_str("no web address in this video\n");
+    }
+    for (i, f) in out.files.iter().enumerate() {
+        let verdict = f
+            .refused
+            .as_ref()
+            .map_or("plays".to_string(), |r| format!("refused: {r}"));
+        text.push_str(&format!("{}. {} {verdict}\n", i + 1, f.source));
+    }
+    Ok(text.trim_end().to_string())
 }
 
 pub fn read_fixtures(paths: &[std::path::PathBuf]) -> Result<Vec<crate::model::RawEvent>> {

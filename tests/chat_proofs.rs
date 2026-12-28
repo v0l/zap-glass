@@ -60,6 +60,7 @@ fn target() -> zap::ZapTarget {
         coordinate: Some(
             nostr::nips::nip01::Coordinate::parse(&sample_scope().coordinate).unwrap(),
         ),
+        event: None,
         pay: String::new(),
         relays: vec!["wss://relay.example.com".to_string()],
     }

@@ -21,6 +21,7 @@ pub struct Options {
     pub controller: Option<crate::session::Controller>,
     pub loader: Option<crate::loader::Setup>,
     pub image_cache: std::path::PathBuf,
+    pub page: Option<crate::screen::Page>,
 }
 
 pub fn app(opts: &mut Options) -> Result<App> {
@@ -39,6 +40,9 @@ pub fn app(opts: &mut Options) -> Result<App> {
     }
     if let Some(setup) = opts.loader.take() {
         app.load(setup, opts.image_cache.clone())?;
+    }
+    if let Some(page) = opts.page.take() {
+        app.open(page);
     }
     Ok(app)
 }

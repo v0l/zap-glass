@@ -172,6 +172,22 @@ pub async fn fetch_one(
     (events, report)
 }
 
+pub async fn fetch_all(relays: &[String], filters: Vec<Filter>, wait: Duration) -> Vec<RawEvent> {
+    let asks = relays.iter().flat_map(|relay| {
+        filters
+            .iter()
+            .map(move |f| run_fetch(relay, f.clone(), wait))
+    });
+    let mut found = Vec::new();
+    for answer in futures::future::join_all(asks).await {
+        match answer {
+            Ok(events) => found.extend(events),
+            Err(e) => tracing::warn!("{e:#}"),
+        }
+    }
+    found
+}
+
 async fn run_fetch(relay: &str, filter: Filter, timeout: Duration) -> Result<Vec<RawEvent>> {
     let client = Client::default();
     client

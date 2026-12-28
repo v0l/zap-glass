@@ -21,7 +21,11 @@ use crate::artwork::{Artwork, Paints, load_fonts};
 use crate::chat::{ChatLog, Scope};
 use crate::chat_net::ChatFeed;
 use crate::chat_screen::{self, ChatIntent, ChatScreen};
+use crate::clips::scroll_of;
 use crate::config::ConfigStore;
+use crate::deck::{self, Deck};
+use crate::shorts_page::{self, Reel};
+use crate::talk::Subject;
 use crate::emoji_picker;
 use crate::history;
 use crate::images::ImageStore;
@@ -82,6 +86,9 @@ pub struct App {
     pub chat_feed: Option<ChatFeed>,
     chat_stream: Option<String>,
     pub player: Option<LuminaPlayer>,
+    pub reel: Option<Reel>,
+    pub spare: Option<Deck>,
+    pub(crate) decodes: Vec<&'static str>,
     pub loader: Option<Loader>,
     image_cache: Option<(std::path::PathBuf, std::time::Duration)>,
     player_failed: bool,
@@ -89,6 +96,12 @@ pub struct App {
     pub canned: Option<Canned>,
     canned_tex: Option<(glass_bench::render::TextureId, (u32, u32))>,
     wake: Option<crate::wake::Wake>,
+}
+
+struct Screen<'a> {
+    area: Rect,
+    seen: Rect,
+    player: Option<&'a LuminaPlayer>,
 }
 
 pub struct Canned {
@@ -152,6 +165,9 @@ impl App {
             chat_feed: None,
             chat_stream: None,
             player: None,
+            reel: None,
+            spare: None,
+            decodes: crate::lumina::decodes(),
             loader: None,
             image_cache: None,
             player_failed: false,
@@ -305,9 +321,14 @@ impl App {
     }
 
     pub fn open(&mut self, page: Page) {
-        history::visit(&mut self.nav, &page);
+        history::visit(&mut self.nav, &page, self.scrolled());
+        self.ui.start_scroll(scroll_of(&page), 0.0);
         self.shell.page = page.clone();
         self.view.page = page;
+    }
+
+    fn scrolled(&self) -> f32 {
+        self.ui.offset(scroll_of(&self.shell.page))
     }
 
     pub fn take_leave(&mut self) -> bool {
@@ -342,22 +363,30 @@ impl App {
         if self.watch.as_ref().is_some_and(|w| w.state.active()) {
             return true;
         }
+        if self.watch.as_ref().is_some_and(|w| w.scrub.is_some())
+            || self.reel.as_ref().is_some_and(|r| r.flash.is_some())
+            || self.spare.as_ref().is_some_and(|d| d.player.needs_tick())
+        {
+            return true;
+        }
         if self.preview.needs_tick() {
             return true;
         }
         self.player.as_ref().is_some_and(|p| p.needs_tick())
     }
 
-    fn show_previous(&mut self) {
+    pub(crate) fn show_previous(&mut self) {
         self.nav.drain_events();
         let page = self.nav.current().clone();
         tracing::info!(page = page.name(), depth = self.nav.depth(), "back");
+        self.ui
+            .start_scroll(scroll_of(&page), history::left_at(&self.nav));
         self.shell.page = page.clone();
         self.view.page = page;
         self.show_search_term();
     }
 
-    fn follow_history(&mut self, back: Option<BackKind>) {
+    fn follow_history(&mut self, back: Option<BackKind>, left: f32) {
         match back {
             Some(BackKind::Popped) => return self.show_previous(),
             Some(BackKind::Exit) => {
@@ -366,7 +395,10 @@ impl App {
             }
             _ => {}
         }
-        history::visit(&mut self.nav, &self.shell.page);
+        if self.nav.current() != &self.shell.page {
+            history::visit(&mut self.nav, &self.shell.page, left);
+            self.ui.start_scroll(scroll_of(&self.shell.page), 0.0);
+        }
     }
 
     fn take_in_page_back(&mut self, events: Vec<Event>) -> Vec<Event> {
@@ -380,7 +412,8 @@ impl App {
         let picker = matches!(self.shell.page, Page::Stream(_)) && self.chat.picker.is_some();
         let step = self.shell.page == Page::Live && self.live.step.previous() != self.live.step;
         let theatre = self.watch.as_ref().is_some_and(|w| w.theatre);
-        if covered || !(picker || step || theatre) {
+        let talk = self.talk_beside();
+        if covered || !(picker || step || theatre || talk) {
             return events;
         }
         let back = |e: &Event| {
@@ -400,6 +433,8 @@ impl App {
                 self.chat.picker = None;
             } else if let Some(w) = self.watch.as_mut().filter(|w| w.theatre) {
                 w.theatre = false;
+            } else if let Some(reel) = self.reel.as_mut().filter(|r| r.comments) {
+                reel.comments = false;
             } else {
                 self.live.go(self.live.step.previous());
             }
@@ -478,6 +513,7 @@ impl App {
             }
         }
         let info = self.frame(events, dt, r);
+        self.preload(&r.gpu);
         self.follow_preview(&r.gpu);
         info
     }
@@ -526,6 +562,7 @@ impl App {
         self.artwork = Artwork::default();
         self.preview.rebind();
         self.player_failed = false;
+        self.spare = None;
         if let Some(p) = self.player.as_mut()
             && let Err(e) = p.rebind(r.gpu.clone())
         {
@@ -582,6 +619,8 @@ impl App {
             w.idle_secs = if pointed { 0.0 } else { w.idle_secs + dt };
         }
         let events = self.take_suggestion_keys(events);
+        let events = self.take_clip_keys(events);
+        let left = self.scrolled();
         let events = &self.take_in_page_back(events);
         let class = self.class();
         let safe = self.ui.safe;
@@ -622,6 +661,8 @@ impl App {
         let watch = self.watch.as_ref();
         let chat = &self.chat;
         let share = &self.share;
+        let reel = self.reel.as_ref();
+        let waiting = self.spare.as_ref().map(|d| &d.watch);
         let mut build = |t: &mut Tree, r: &Responses, q: &Query| {
             let mut pane = Pane {
                 thumbs,
@@ -631,6 +672,8 @@ impl App {
                 watch,
                 chat: Some(chat),
                 share: Some(share),
+                reel,
+                waiting,
             };
             shell.build(t, (r, q), class, view, &mut pane)
         };
@@ -638,7 +681,8 @@ impl App {
         if self.shell.page != was {
             self.show_search_term();
         }
-        self.follow_history(info.back);
+        self.follow_history(info.back, left);
+        self.follow_turn();
         self.drive_providers();
         if let Some(link) = self.shell.open_link.take() {
             (self.open_url)(link);
@@ -656,11 +700,13 @@ impl App {
         if std::mem::take(&mut self.live.leave) {
             self.open(Page::Home);
         }
+        self.drive_clip(dt);
         self.drive_chat();
         if let Some(c) = &self.controller {
             c.pump(&mut self.account);
         }
         self.view.page = self.shell.page.clone();
+        self.drive_scrub(dt);
         self.drive_player();
         info
     }
@@ -735,9 +781,20 @@ impl App {
         self.chat.offer(&text, caret);
     }
 
-    fn chat_context(&self) -> Option<ChatContext> {
+    fn chat_context(&self, zap: bool) -> Option<ChatContext> {
         if let Page::Profile(key) = &self.shell.page {
             return Some(self.profile_context(key));
+        }
+        if let Some(video) = self.clip() {
+            let about = match &self.chat.zap.to {
+                Some(to) if zap => to.clone(),
+                _ => Subject::video(video),
+            };
+            return Some(ChatContext {
+                about: Some(about.clone()),
+                emoji: self.chat.log.emoji_pool(),
+                ..self.profile_context(&about.author)
+            });
         }
         let id = self.chat_page()?;
         let s = self.view.streams.iter().find(|s| s.id == id)?;
@@ -749,6 +806,7 @@ impl App {
             relays,
             lud16,
             emoji: self.chat.log.emoji_pool(),
+            about: None,
         })
     }
 
@@ -779,6 +837,7 @@ impl App {
             relays,
             lud16: person.and_then(|p| p.lud16.clone()),
             emoji: Vec::new(),
+            about: None,
         }
     }
 
@@ -882,6 +941,7 @@ impl App {
         let field = |id: Id| ui.field_text(id).to_string();
         let picker_was_open = self.chat.emoji.open;
         self.chat.handle(&self.ui.responses, &field);
+        self.hold_unsigned_comment();
         if matches!(self.shell.page, Page::Profile(_))
             && self.ui.responses.clicked(crate::profile_page::zap())
         {
@@ -912,11 +972,12 @@ impl App {
                 }
                 continue;
             }
-            if matches!(intent, ChatIntent::Zap { .. }) {
+            let zap = matches!(intent, ChatIntent::Zap { .. });
+            if zap {
                 self.chat.zap.state =
                     chat_screen::ZapState::Working("Preparing the zap".to_string());
             }
-            if let (Some(c), Some(ctx)) = (&self.controller, self.chat_context()) {
+            if let (Some(c), Some(ctx)) = (&self.controller, self.chat_context(zap)) {
                 c.chat_action(intent, ctx);
             }
         }
@@ -930,7 +991,7 @@ impl App {
     }
 
     fn drive_share(&mut self) {
-        if !matches!(self.shell.page, Page::Stream(_)) {
+        if !matches!(self.shell.page, Page::Stream(_)) && self.shell.page.clip().is_none() {
             self.share = Share::default();
             return;
         }
@@ -957,6 +1018,9 @@ impl App {
     }
 
     fn share_target(&self) -> Option<share::Target> {
+        if let Some(video) = self.clip() {
+            return share::Target::of_video(video, self.viewer_key().as_deref());
+        }
         let Page::Stream(id) = &self.shell.page else {
             return None;
         };
@@ -964,32 +1028,44 @@ impl App {
         share::Target::of(stream, self.viewer_key().as_deref())
     }
 
+    pub(crate) fn new_player(&self, gpu: &Arc<Gpu>) -> Result<LuminaPlayer, String> {
+        let player = LuminaPlayer::new(gpu.clone())?;
+        if let Some(w) = &self.wake {
+            player.wake_slot().set(w.clone());
+        }
+        Ok(player)
+    }
+
     pub fn ensure_player(&mut self, gpu: &Arc<Gpu>) {
-        if matches!(self.shell.page, Page::Stream(_)) {
-            open_once(
-                &mut self.player,
-                &mut self.player_failed,
-                || match LuminaPlayer::new(gpu.clone()) {
-                    Ok(p) => {
-                        if let Some(w) = &self.wake {
-                            p.wake_slot().set(w.clone());
-                        }
-                        Ok(p)
-                    }
-                    Err(e) => Err(e),
-                },
-            );
+        let plays = matches!(self.shell.page, Page::Stream(_)) || self.shell.page.clip().is_some();
+        if plays && self.player.is_none() && !self.player_failed {
+            let made = self.new_player(gpu);
+            open_once(&mut self.player, &mut self.player_failed, || made);
         }
     }
 
     fn follow_stream(&mut self) {
-        match &self.shell.page {
-            Page::Stream(id) => {
-                if self.watch.as_ref().is_none_or(|w| &w.id != id) {
-                    self.watch = Some(Watch::new(id));
+        self.follow_reel();
+        let watched = match &self.shell.page {
+            Page::Stream(id) => Some(id),
+            page => page.clip().is_some().then(|| match page {
+                Page::Video(key) | Page::Short(key) => key,
+                _ => unreachable!(),
+            }),
+        };
+        match watched.cloned() {
+            Some(id) => {
+                if self.watch.as_ref().is_none_or(|w| w.id != id) {
+                    self.watch = Some(Watch::new(&id));
+                    if self.shell.page.clip().is_some() {
+                        self.forget_talk();
+                    }
+                    if let Some(p) = self.player.as_mut() {
+                        p.close();
+                    }
                 }
             }
-            _ => {
+            None => {
                 if self.watch.take().is_some() {
                     if let Some(p) = self.player.as_mut() {
                         p.close();
@@ -1044,8 +1120,16 @@ impl App {
             }
         }
         if r.clicked(stream_page::retry()) {
-            sends.push(PlayEvent::Retry);
+            if self.shell.page.clip().is_some() {
+                if let Some(w) = self.watch.as_mut() {
+                    w.source = 0;
+                    w.opened = false;
+                }
+            } else {
+                sends.push(PlayEvent::Retry);
+            }
         }
+        let r = &self.ui.responses;
         let theatre = r.clicked(stream_page::theatre());
         let menu = r.clicked(stream_page::quality());
         let summary = r.clicked(stream_page::about());
@@ -1062,6 +1146,7 @@ impl App {
             sends.push(PlayEvent::SelectQuality(q));
         }
         if r.clicked(stream_page::zap()) {
+            self.chat.zap.to = None;
             self.chat.zap.open = true;
             self.chat.zap.state = chat_screen::ZapState::Choose;
         }
@@ -1080,29 +1165,50 @@ impl App {
             w.summary_open ^= summary;
             w.qualities_open = (w.qualities_open ^ menu) && chosen.is_none();
         }
-        let stream = self.view.streams.iter().find(|s| s.id == id);
-        let awaited = stream.is_none() && self.view.loading;
-        let source = stream.and_then(|s| s.source().map(str::to_string));
-        let opened = self.watch.as_ref().is_some_and(|w| w.opened);
-        if !opened && !self.watch.as_ref().is_some_and(|w| w.canned) {
-            if let (Some(p), Some(url)) = (self.player.as_mut(), source) {
-                p.open(&url, None);
-                self.send(PlayEvent::Open);
-                if let Some(w) = self.watch.as_mut() {
-                    w.opened = true;
-                }
-            } else if self.player.is_some() && !awaited {
-                self.send(PlayEvent::Failed(
-                    "this stream has no playable address".to_string(),
-                ));
-                if let Some(w) = self.watch.as_mut() {
-                    w.opened = true;
+        self.start_watch(&id);
+        if let (Some(w), Some(p)) = (self.watch.as_mut(), self.player.as_mut()) {
+            deck::pump(w, p);
+        }
+    }
+
+    fn start_watch(&mut self, id: &str) {
+        if self.watch.as_ref().is_none_or(|w| w.opened || w.canned) {
+            return;
+        }
+        let clip = self.shell.page.clip().is_some();
+        let found = if clip {
+            self.clip_addresses(id)
+        } else {
+            let stream = self.view.streams.iter().find(|s| s.id == id);
+            let awaited = stream.is_none() && self.view.loading;
+            let source = stream.and_then(|s| s.source().map(str::to_string));
+            (!awaited).then(|| {
+                source
+                    .map(|url| vec![url])
+                    .ok_or_else(|| "this stream has no playable address".to_string())
+            })
+        };
+        let looped = matches!(self.shell.page, Page::Short(_));
+        let (Some(w), Some(found)) = (self.watch.as_mut(), found) else {
+            return;
+        };
+        match (found, self.player.as_mut()) {
+            (Ok(urls), Some(p)) => {
+                w.urls = urls;
+                p.set_looped(looped);
+                deck::start(w, p);
+            }
+            (Ok(urls), None) => {
+                w.urls = urls;
+                if self.player_failed {
+                    deck::fail(w, "the player could not start on this device".to_string());
                 }
             }
-        }
-        let events = self.player.as_mut().map(|p| p.tick()).unwrap_or_default();
-        for e in events {
-            self.send(e);
+            (Err(reason), player) => {
+                if clip || player.is_some() {
+                    deck::fail(w, reason);
+                }
+            }
         }
     }
 
@@ -1119,51 +1225,98 @@ impl App {
         self.canned = Some(c);
     }
 
+    fn screens(&self) -> Vec<Screen<'_>> {
+        let Some(w) = &self.watch else {
+            return Vec::new();
+        };
+        let spare = self
+            .spare
+            .as_ref()
+            .map(|d| (d.watch.id.as_str(), Some(&d.player)));
+        std::iter::once((w.id.as_str(), self.player.as_ref()))
+            .chain(spare)
+            .filter_map(|(key, player)| {
+                let id = self.screen_id(key)?;
+                let area = self.node_px(id);
+                let seen = area.intersect(&self.clip_px(id))?;
+                (area.w > 0.0 && seen.w > 0.0 && seen.h > 0.0).then_some(Screen {
+                    area,
+                    seen,
+                    player,
+                })
+            })
+            .collect()
+    }
+
+    fn screen_id(&self, key: &str) -> Option<Id> {
+        match &self.reel {
+            Some(reel) => {
+                let at = reel.keys.iter().position(|k| k == key)?;
+                Some(shorts_page::video(at))
+            }
+            None => Some(stream_page::video_area()),
+        }
+    }
+
+    fn page_ink(&self) -> Color {
+        if self.reel.is_some() {
+            Color::new(0.0, 0.0, 0.0, 1.0)
+        } else {
+            self.ui.look.theme.ink
+        }
+    }
+
     fn paint_video_backdrop(&self, p: &mut Painter) {
-        if self.watch.is_none() || self.player.as_ref().is_some_and(|p| p.has_picture()) {
-            return;
+        let radius = self.video_radius() * self.ui.scale.factor;
+        for s in self.screens() {
+            if s.player.is_some_and(|p| p.has_picture()) {
+                continue;
+            }
+            p.push_clip(s.seen);
+            p.fill(s.area, radius, Color::new(0.0, 0.0, 0.0, 1.0));
+            p.pop_clip();
         }
-        let area = self.node_rect(stream_page::video_area());
-        let k = self.ui.scale.factor;
-        if area.w <= 0.0 {
-            return;
-        }
-        let px = Rect::new(area.x * k, area.y * k, area.w * k, area.h * k);
-        p.fill(px, self.video_radius() * k, Color::new(0.0, 0.0, 0.0, 1.0));
     }
 
     fn round_video(&self, p: &mut Painter) {
         let radius = self.video_radius() * self.ui.scale.factor;
-        let area = self.node_px(stream_page::video_area());
-        if radius > 0.0 && area.w > 0.0 {
-            p.push_clip(self.clip_px(stream_page::video_area()));
-            preview::round_corners(p, area, radius, self.ui.look.theme.ink);
+        if radius <= 0.0 {
+            return;
+        }
+        for s in self.screens() {
+            p.push_clip(s.seen);
+            preview::round_corners(p, s.area, radius, self.page_ink());
             p.pop_clip();
         }
     }
 
     fn video_radius(&self) -> f32 {
         let theatre = self.watch.as_ref().is_some_and(|w| w.theatre);
-        if theatre || !crate::home::has_side(self.view.size_dp.0) {
-            return 0.0;
-        }
-        let part = self.ui.look.theme.parts.get("stream_player");
+        let part = match &self.shell.page {
+            Page::Short(_) if shorts_page::is_phone(self.view.size_dp.0) => "reel_stage_phone",
+            Page::Short(_) => "reel_stage",
+            Page::Video(_) => return 0.0,
+            _ if theatre || !crate::home::has_side(self.view.size_dp.0) => return 0.0,
+            _ => "stream_player",
+        };
+        let part = self.ui.look.theme.parts.get(part);
         part.and_then(|p| p.radius).unwrap_or(0.0)
     }
 
-    fn paint_video(&mut self, p: &mut Painter, r: Option<&mut Renderer>) {
-        let Some(w) = &self.watch else { return };
-        let area = self.node_rect(stream_page::video_area());
-        let k = self.ui.scale.factor;
-        if area.w <= 0.0 {
+    fn paint_canned(&mut self, p: &mut Painter, rend: &mut Renderer) {
+        let Some(w) = self.watch.as_ref().filter(|w| w.canned) else {
+            return;
+        };
+        let Some(id) = self.screen_id(&w.id) else {
+            return;
+        };
+        let px = self.node_px(id);
+        let radius = self.video_radius() * self.ui.scale.factor;
+        if px.w <= 0.0 {
             return;
         }
-        let px = Rect::new(area.x * k, area.y * k, area.w * k, area.h * k);
-        let radius = self.video_radius() * k;
-        let Some(rend) = r else { return };
-        if w.canned
-            && let Some(c) = &self.canned
-        {
+        p.push_clip(self.clip_px(id));
+        if let Some(c) = &self.canned {
             if self.canned_tex.is_none() {
                 let id = rend.create_texture(c.w, c.h, &c.rgba);
                 self.canned_tex = Some((id, (c.w, c.h)));
@@ -1188,24 +1341,38 @@ impl App {
                 );
             }
         }
-        if let Some(player) = &self.player {
-            player.set_area(px);
-            if player.has_picture() {
-                rend.set_video(Some(player.layer()));
-            } else {
-                rend.set_video(None);
-            }
-        }
+        p.pop_clip();
     }
 
-    fn live_hole(&self) -> Option<Rect> {
-        self.watch.as_ref()?;
-        if !self.player.as_ref().is_some_and(|p| p.has_picture()) {
-            return None;
+    fn present_video(&self, rend: &mut Renderer) {
+        if self.watch.is_none() || self.player.is_none() {
+            return;
         }
-        let a = self.node_rect(stream_page::video_area());
-        let k = self.ui.scale.factor;
-        (a.w > 0.0).then(|| Rect::new(a.x * k, a.y * k, a.w * k, a.h * k))
+        let layers: Vec<_> = self
+            .screens()
+            .into_iter()
+            .filter_map(|s| {
+                let player = s.player.filter(|p| p.has_picture())?;
+                player.set_area(s.area);
+                Some(player.layer())
+            })
+            .collect();
+        rend.set_video(if layers.is_empty() {
+            None
+        } else {
+            Some(Arc::new(crate::lumina::Layers(layers)))
+        });
+    }
+
+    fn live_holes(&self) -> Vec<Rect> {
+        let mut holes: Vec<Rect> = self
+            .screens()
+            .into_iter()
+            .filter(|s| s.player.is_some_and(|p| p.has_picture()))
+            .map(|s| s.seen)
+            .collect();
+        holes.sort_by(|a, b| a.y.total_cmp(&b.y));
+        holes
     }
 
     pub fn paint(
@@ -1219,39 +1386,35 @@ impl App {
             images.begin_frame();
         }
         let hero = self.hero_px();
-        let hole = self.live_hole().or(hero.map(|h| h.1));
+        let mut holes = self.live_holes();
+        if holes.is_empty() {
+            holes.extend(hero.map(|h| h.1));
+        }
         if let Some(rend) = r.as_deref_mut() {
             let card = hero.map_or(Rect::new(0.0, 0.0, 0.0, 0.0), |h| h.0);
             self.preview.present(rend, card);
         }
-        let full = Rect::new(0.0, 0.0, width_px, height_px);
-        let ink = self.ui.look.theme.ink;
-        match hole {
-            Some(h) => {
-                let (top, bottom) = (h.y.max(0.0), h.bottom().min(height_px));
-                let (left, right) = (h.x.max(0.0), h.right().min(width_px));
-                p.fill(Rect::new(0.0, 0.0, width_px, top), 0.0, ink);
-                p.fill(
-                    Rect::new(0.0, bottom, width_px, height_px - bottom),
-                    0.0,
-                    ink,
-                );
-                p.fill(Rect::new(0.0, top, left, bottom - top), 0.0, ink);
-                p.fill(
-                    Rect::new(right, top, width_px - right, bottom - top),
-                    0.0,
-                    ink,
-                );
-            }
-            None => p.fill(full, 0.0, ink),
+        let ink = self.page_ink();
+        let mut from = 0.0;
+        for h in &holes {
+            let (top, bottom) = (h.y.max(from), h.bottom().min(height_px));
+            let (left, right) = (h.x.max(0.0), h.right().min(width_px));
+            p.fill(Rect::new(0.0, from, width_px, top - from), 0.0, ink);
+            p.fill(Rect::new(0.0, top, left, bottom - top), 0.0, ink);
+            p.fill(
+                Rect::new(right, top, width_px - right, bottom - top),
+                0.0,
+                ink,
+            );
+            from = bottom;
         }
+        p.fill(Rect::new(0.0, from, width_px, height_px - from), 0.0, ink);
         p.snapshot_backdrop();
-        p.push_clip(self.clip_px(stream_page::video_area()));
         self.paint_video_backdrop(&mut p);
-        p.pop_clip();
-        p.push_clip(self.clip_px(stream_page::video_area()));
-        self.paint_video(&mut p, r.as_deref_mut());
-        p.pop_clip();
+        if let Some(rend) = r.as_deref_mut() {
+            self.paint_canned(&mut p, rend);
+            self.present_video(rend);
+        }
         self.round_video(&mut p);
         self.ui.paint_ops();
         let split = self.ui.dialog_op.unwrap_or(self.ui.ops.len());
@@ -1548,6 +1711,7 @@ pub enum StillView {
     Account,
     AccountErrors,
     Watch,
+    Comments,
     Chat,
     Mention,
     Emoji,
@@ -1644,12 +1808,23 @@ impl App {
             return;
         }
         if view == StillView::Watch {
-            if !matches!(self.shell.page, Page::Stream(_)) {
+            if self.shell.page.clip().is_none() && !matches!(self.shell.page, Page::Stream(_)) {
                 self.shell.page = Page::Stream(crate::screen::SAMPLE_STREAM_ID.to_string());
                 self.view.page = self.shell.page.clone();
             }
             self.follow_stream();
-            self.show_canned(Canned::gradient(640, 360));
+            let (w, h) = match self.shell.page {
+                Page::Short(_) => (360, 640),
+                _ => (640, 360),
+            };
+            self.show_canned(Canned::gradient(w, h));
+            return;
+        }
+        if view == StillView::Comments {
+            self.show(StillView::Watch);
+            if let Some(reel) = self.reel.as_mut() {
+                reel.comments = true;
+            }
             return;
         }
         if let StillView::Live(step) = view {

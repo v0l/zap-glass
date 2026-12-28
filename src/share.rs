@@ -1,12 +1,13 @@
 use glass_bench::core::flow::Justify;
 use glass_bench::core::text_field::{Edit, TextField};
 use glass_bench::widgets::{Align, Id, Responses, Tree, Ui};
-use nostr::event::Kind;
+use nostr::event::{EventId, Kind};
 use nostr::key::PublicKey;
 use nostr::nips::nip01::Coordinate;
-use nostr::nips::nip19::{Nip19Coordinate, ToBech32};
+use nostr::nips::nip19::{Nip19Coordinate, Nip19Event, ToBech32};
 use nostr::types::url::RelayUrl;
 
+use crate::browse::Video;
 use crate::model::Stream;
 use crate::{dialog, stream_page};
 
@@ -80,8 +81,37 @@ impl Target {
         let naddr = Nip19Coordinate::new(coordinate.clone(), relays)
             .to_bech32()
             .ok()?;
-        let link = format!("{WEB_ORIGIN}/{naddr}");
-        let message = if viewer == Some(stream.host.as_str()) {
+        Target::new(
+            naddr,
+            &host,
+            viewer,
+            &coordinate.to_string(),
+            stream.relays.clone(),
+        )
+    }
+
+    pub fn of_video(video: &Video, viewer: Option<&str>) -> Option<Target> {
+        let author = PublicKey::parse(&video.host).ok()?;
+        let link = match Coordinate::parse(&video.key) {
+            Ok(at) => Nip19Coordinate::new(at, []).to_bech32().ok()?,
+            Err(_) => Nip19Event::new(EventId::parse(&video.id).ok()?)
+                .author(author)
+                .kind(Kind::from(video.kind))
+                .to_bech32()
+                .ok()?,
+        };
+        Target::new(link, &author, viewer, &video.key, Vec::new())
+    }
+
+    fn new(
+        code: String,
+        host: &PublicKey,
+        viewer: Option<&str>,
+        coordinate: &str,
+        relays: Vec<String>,
+    ) -> Option<Target> {
+        let link = format!("{WEB_ORIGIN}/{code}");
+        let message = if viewer == Some(host.to_hex().as_str()) {
             format!("Come check out my stream on zap.stream!\n\n{link}\n\n")
         } else {
             let npub = host.to_bech32().ok()?;
@@ -91,7 +121,7 @@ impl Target {
             link,
             message,
             coordinate: coordinate.to_string(),
-            relays: stream.relays.clone(),
+            relays,
         })
     }
 

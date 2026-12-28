@@ -227,6 +227,7 @@ pub fn run_zap(a: ZapRequestArgs, out: &mut dyn Write) -> Result<()> {
     let target = ZapTarget {
         recipient: host,
         coordinate: Some(Coordinate::parse(&s.scope.coordinate)?),
+        event: None,
         pay: a.lnurl.to_string(),
         relays,
     };
