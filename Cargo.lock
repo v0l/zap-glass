@@ -7196,6 +7196,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "webbrowser"
+version = "1.2.9"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8c39686b80869b46f4aae7bbd53eaf12c035e30dbc4b4f0840eb94241655f26e"
+dependencies = [
+ "jni 0.22.5",
+ "log",
+ "ndk-context",
+ "objc2 0.6.5",
+ "objc2-app-kit 0.3.2",
+ "objc2-foundation 0.3.2",
+ "url",
+ "web-sys",
+]
+
+[[package]]
 name = "webpki-root-certs"
 version = "1.0.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -8006,6 +8022,7 @@ dependencies = [
  "unicode-segmentation",
  "ureq 3.6.0",
  "url",
+ "webbrowser",
  "wgpu",
  "winit",
  "zap-stream-api-common",

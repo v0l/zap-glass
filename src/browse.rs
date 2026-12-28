@@ -210,6 +210,7 @@ pub struct Social {
     pub follows: BTreeSet<String>,
     pub signed_in: bool,
     pub videos: Vec<Video>,
+    pub providers: Vec<crate::model::Provider>,
 }
 
 impl Social {
@@ -219,6 +220,7 @@ impl Social {
         Social {
             zaps: Zaps::from_receipts(&receipts, now),
             people: people_from(events),
+            providers: crate::model::providers_from(events, &follows, viewer),
             follows,
             signed_in: viewer.is_some(),
             videos: videos_from(events),

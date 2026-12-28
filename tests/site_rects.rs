@@ -246,6 +246,12 @@ fn page_matches_fails_when_a_prefix_has_no_keys() {
 }
 
 #[test]
+fn providers_and_app_pages_match_the_site() {
+    page_matches("providers", "providers", None, &["title", "subtitle"]);
+    page_matches("app", "app", None, &["title", "subtitle", "store"]);
+}
+
+#[test]
 fn go_live_intro_steps_match_the_site() {
     for step in ["step-1", "step-2", "step-3", "step-4", "final"] {
         page_matches(

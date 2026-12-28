@@ -1,3 +1,6 @@
+use std::collections::HashMap;
+use std::sync::{LazyLock, Mutex, PoisonError};
+
 use glass_bench::Theme;
 use glass_bench::widgets::Look;
 
@@ -8,7 +11,9 @@ pub fn load_theme(text: &str) -> Result<Theme, String> {
 }
 
 pub fn app_theme() -> Theme {
-    load_theme(THEME_TOML).expect("assets/theme.toml is valid")
+    static THEME: LazyLock<Theme> =
+        LazyLock::new(|| load_theme(THEME_TOML).expect("assets/theme.toml is valid"));
+    *THEME
 }
 
 pub const ACCENTS: [&str; 9] = [
@@ -17,6 +22,17 @@ pub const ACCENTS: [&str; 9] = [
 ];
 
 pub fn accented_look(accent: &str) -> Result<Look, String> {
+    static READ: LazyLock<Mutex<HashMap<String, Theme>>> = LazyLock::new(Default::default);
+    let mut read = READ.lock().unwrap_or_else(PoisonError::into_inner);
+    if let Some(theme) = read.get(accent) {
+        return Ok(Look::from_theme(*theme));
+    }
+    let theme = accented_theme(accent)?;
+    read.insert(accent.to_string(), theme);
+    Ok(Look::from_theme(theme))
+}
+
+fn accented_theme(accent: &str) -> Result<Theme, String> {
     let mut doc: toml::Table = THEME_TOML.parse().map_err(|e| format!("theme: {e}"))?;
     for (table, keys) in [
         ("colors", &["accent"][..]),
@@ -30,7 +46,7 @@ pub fn accented_look(accent: &str) -> Result<Look, String> {
             values.insert(key.to_string(), accent.into());
         }
     }
-    load_theme(&doc.to_string()).map(Look::from_theme)
+    load_theme(&doc.to_string())
 }
 
 pub fn app_look() -> Look {

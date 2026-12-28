@@ -20,6 +20,7 @@ const WIRED: &[(&str, &str)] = &[
     ("live_session.rs", "wake::Outbox::new"),
     ("loader.rs", "wake::Outbox::new"),
     ("lumina.rs", "wake.wake()"),
+    ("providers_page.rs", "wake::Outbox::new"),
     ("session.rs", "wake::Outbox::new"),
 ];
 
@@ -131,6 +132,7 @@ fn a_loader_snapshot_wakes_the_window() {
     let mut loader = Loader::start(Setup {
         relays: vec!["ws://127.0.0.1:1".to_string()],
         search_relays: Vec::new(),
+        provider_relays: Vec::new(),
         wait: Duration::from_millis(200),
     })
     .unwrap();
