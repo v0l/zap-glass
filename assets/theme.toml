@@ -134,6 +134,8 @@ on_primary = "#1a1100"
 signal = "#4d7cff"
 warning = "#ff563f"
 white = "#ffffff"
+chart_messages = "#4d7cff"
+chart_zaps = "#ffb000"
 
 [parts.app_bar]
 height = 56

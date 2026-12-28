@@ -1,5 +1,6 @@
 use glass_bench::core::flow::Justify;
-use glass_bench::ui::ChartData;
+use glass_bench::Theme;
+use glass_bench::ui::{ChartAxisStyle, ChartData, ChartSeries, ChartTipStyle};
 use glass_bench::widgets::{Align, Id, Tree};
 
 use crate::chat::{ChatLog, picture_of};
@@ -13,6 +14,21 @@ const HOUR_SECS: u64 = 60 * MINUTE_SECS;
 const DAY_SECS: u64 = 24 * HOUR_SECS;
 const BUCKET_SECS: u64 = 10 * MINUTE_SECS;
 const BESIDE_MIN_DP: f32 = 1024.0;
+const CHART_AXIS_TEXT: f32 = 16.0;
+const CHART_LABEL_HEIGHT: f32 = 24.0;
+const CHART_Y_WIDTH: f32 = 32.0;
+const CHART_X_HEIGHT: f32 = 30.0;
+const CHART_TICK: f32 = 6.0;
+const CHART_TICK_TEXT_GAP: f32 = 2.0;
+const CHART_LINE: f32 = 1.0;
+const CHART_BAR_GAP: f32 = 0.2;
+const CHART_TICKS: usize = 5;
+const TIP_TEXT: f32 = 14.0;
+const TIP_RADIUS: f32 = 12.0;
+const TIP_PAD: (f32, f32) = (16.0, 8.0);
+const TIP_GAP: f32 = 4.0;
+const TIP_OFFSET: f32 = 10.0;
+const TIP_CURSOR_ALPHA: f32 = 0.06;
 
 pub fn chart() -> Id {
     Id::new("summary-chart")
@@ -41,27 +57,96 @@ pub fn duration(secs: u64) -> String {
     }
 }
 
-pub fn activity(log: &ChatLog, (from, to): (u64, u64)) -> Vec<f32> {
+#[derive(Debug, Default, PartialEq)]
+pub struct Activity {
+    pub slots: Vec<u64>,
+    pub messages: Vec<f32>,
+    pub zaps: Vec<f32>,
+}
+
+pub fn activity(log: &ChatLog, (from, to): (u64, u64)) -> Activity {
     let width = if to - from > DAY_SECS {
         DAY_SECS
     } else {
         BUCKET_SECS
     };
-    let slots: Vec<u64> = log
-        .messages()
-        .map(|m| m.created_at)
-        .chain(log.zaps().map(|z| z.created_at))
-        .filter(|at| *at >= from && *at < to)
-        .map(|at| at / width)
-        .collect();
-    let (Some(first), Some(last)) = (slots.iter().min(), slots.iter().max()) else {
-        return Vec::new();
+    let inside = move |at: &u64| *at >= from && *at < to;
+    let messages = || log.messages().map(|m| m.created_at).filter(inside);
+    let zaps = || log.zaps().map(|z| z.created_at).filter(inside);
+    let all = || messages().chain(zaps()).map(|at| at / width);
+    let (Some(first), Some(last)) = (all().min(), all().max()) else {
+        return Activity::default();
     };
-    let mut counts = vec![0.0; (last - first + 1) as usize];
-    for slot in &slots {
-        counts[(slot - first) as usize] += 1.0;
+    let count = |times: &mut dyn Iterator<Item = u64>| {
+        let mut counts = vec![0.0; (last - first + 1) as usize];
+        for at in times {
+            counts[(at / width - first) as usize] += 1.0;
+        }
+        counts
+    };
+    Activity {
+        slots: (first..=last).map(|slot| slot * width).collect(),
+        messages: count(&mut messages()),
+        zaps: count(&mut zaps()),
     }
-    counts
+}
+
+fn slot_label(secs: u64) -> String {
+    chrono::DateTime::from_timestamp(secs as i64, 0)
+        .map(|d| {
+            d.with_timezone(&chrono::Local)
+                .format("%-m/%-d/%y, %-I:%M %p")
+                .to_string()
+        })
+        .unwrap_or_default()
+}
+
+fn chart_part(t: &mut Tree, theme: &Theme, log: &ChatLog, span: (u64, u64)) {
+    if log.messages().next().is_none() && log.zaps().next().is_none() {
+        return;
+    }
+    let color = |name: &str| theme.color(name).unwrap_or(theme.accent);
+    let counts = activity(log, span);
+    let labels: Vec<String> = counts.slots.iter().map(|at| slot_label(*at)).collect();
+    let labels: Vec<&str> = labels.iter().map(String::as_str).collect();
+    let series = [
+        ChartSeries {
+            name: "Messages",
+            values: &counts.messages,
+            color: color("chart_messages"),
+        },
+        ChartSeries {
+            name: "Zaps",
+            values: &counts.zaps,
+            color: color("chart_zaps"),
+        },
+    ];
+    let data = ChartData::stacked(&series, &labels)
+        .with_axis(ChartAxisStyle {
+            line: color("layer_4"),
+            base: color("layer_3"),
+            text_size: CHART_AXIS_TEXT,
+            label_h: CHART_LABEL_HEIGHT,
+            width: CHART_Y_WIDTH,
+            footer: CHART_X_HEIGHT,
+            tick_len: CHART_TICK,
+            text_gap: CHART_TICK_TEXT_GAP,
+            line_w: CHART_LINE,
+            bar_gap_ratio: CHART_BAR_GAP,
+            ticks: CHART_TICKS,
+        })
+        .with_tip(ChartTipStyle {
+            fill: color("layer_2"),
+            border: color("layer_3"),
+            text: color("text"),
+            cursor: color("white").alpha(TIP_CURSOR_ALPHA),
+            text_size: TIP_TEXT,
+            radius: TIP_RADIUS,
+            pad: TIP_PAD,
+            gap: TIP_GAP,
+            offset: TIP_OFFSET,
+        });
+    t.chart("summary_chart", chart(), &data).named("chart");
 }
 
 pub fn build(t: &mut Tree, view: &View, id: &str, chat: Option<&ChatScreen>) {
@@ -79,11 +164,7 @@ pub fn build(t: &mut Tree, view: &View, id: &str, chat: Option<&ChatScreen>) {
     t.col().part("summary_page").align(Align::Stretch);
     head(t, s);
     stats(t, s, log, view.now);
-    let counts = activity(log, span(s, view.now));
-    if !counts.is_empty() {
-        t.chart("summary_chart", chart(), &ChartData::new(&counts, &[]))
-            .named("chart");
-    }
+    chart_part(t, &view.theme, log, span(s, view.now));
     panels(t, view, log);
     t.end();
     t.end();
