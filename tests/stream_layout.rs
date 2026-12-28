@@ -38,13 +38,14 @@ fn rect(app: &App, id: glass_bench::widgets::Id) -> Rect {
 }
 
 fn tap(app: &mut App, id: glass_bench::widgets::Id) {
-    use glass_bench::core::input::{Button, Event, Point};
     let r = rect(app, id);
     assert!(r.w > 0.0, "{id:?} is not on screen");
-    let at = Point {
-        x: r.x + r.w / 2.0,
-        y: r.y + r.h / 2.0,
-    };
+    click(app, r.x + r.w / 2.0, r.y + r.h / 2.0);
+}
+
+fn click(app: &mut App, x: f32, y: f32) {
+    use glass_bench::core::input::{Button, Event, Point};
+    let at = Point { x, y };
     let button = |down| Event::PointerButton {
         button: Button::Left,
         down,
@@ -79,6 +80,65 @@ fn the_quality_button_opens_the_list_and_a_choice_closes_it() {
         let watch = app.watch.as_ref().unwrap();
         assert_eq!(watch.state.quality, Some(7), "{w}");
         assert!(!watch.qualities_open, "{w}");
+    }
+}
+
+#[test]
+fn the_quality_list_closes_on_escape_and_on_a_click_outside() {
+    use glass_bench::core::input::{Event, KeyName, Mods};
+    use zap_glass::player_state::Quality;
+    use zap_glass::stream_page::{quality, quality_list, quality_option};
+    let escape = |app: &mut App| {
+        for down in [true, false, false] {
+            let key = Event::Key {
+                key: KeyName::Escape,
+                down,
+                mods: Mods::default(),
+                repeat: false,
+            };
+            app.frame(&[key], 1.0 / 60.0, &mut FixedMeasure::default());
+        }
+    };
+    for (w, h, _) in SIZES {
+        for theatre in [false, true] {
+            let mut app = app_at(w, h);
+            let watch = app.watch.as_mut().unwrap();
+            watch.theatre = theatre;
+            watch.state.qualities = vec![Quality {
+                index: 7,
+                height: Some(720),
+                bitrate: 0,
+            }];
+            app.frame(&[], 1.0 / 60.0, &mut FixedMeasure::default());
+            let page = app.shell.page.clone();
+            let open = |app: &App| app.watch.as_ref().unwrap().qualities_open;
+
+            tap(&mut app, quality());
+            assert!(open(&app), "{w} {theatre}");
+            let (list, button) = (rect(&app, quality_option(1)), rect(&app, quality()));
+            assert!(list.bottom() <= button.y, "{w} {list:?} {button:?}");
+            assert!(list.right() <= w, "{w} {list:?}");
+            let menu = rect(&app, quality_list());
+            click(&mut app, menu.x + 1.0, menu.y + 1.0);
+            assert!(open(&app), "inside the list {w} {theatre}");
+            escape(&mut app);
+            assert!(!open(&app), "escape {w} {theatre}");
+            assert_eq!(app.shell.page, page, "{w}");
+            assert_eq!(app.watch.as_ref().unwrap().theatre, theatre, "{w}");
+
+            for at in [(w / 2.0, 2.0), (2.0, h - 2.0)] {
+                tap(&mut app, quality());
+                assert!(open(&app), "{w} {theatre}");
+                click(&mut app, at.0, at.1);
+                assert!(!open(&app), "outside {at:?} {w} {theatre}");
+                assert_eq!(app.shell.page, page, "{w}");
+            }
+
+            tap(&mut app, quality());
+            tap(&mut app, quality());
+            assert!(!open(&app), "button again {w} {theatre}");
+            assert_eq!(app.watch.as_ref().unwrap().state.quality, None, "{w}");
+        }
     }
 }
 

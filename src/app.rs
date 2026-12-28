@@ -67,6 +67,7 @@ pub struct App {
     pub ui: Ui,
     pub nav: NavStack<Page>,
     leave: bool,
+    pointer: Option<glass_bench::core::input::Point>,
     artwork: Artwork,
     preview: Preview,
     pub shell: Shell,
@@ -146,6 +147,7 @@ impl App {
             ui: Ui::new(look, scale),
             nav: history::start(&page),
             leave: false,
+            pointer: None,
             artwork: Artwork::default(),
             preview: Preview::default(),
             shell: Shell::new(page),
@@ -448,6 +450,45 @@ impl App {
         }
     }
 
+    fn dismiss_quality_menu(&mut self, events: Vec<Event>) -> Vec<Event> {
+        let at = events.iter().fold(self.pointer, |at, e| match e {
+            Event::PointerMoved(p) => Some(*p),
+            _ => at,
+        });
+        self.pointer = at;
+        let Some(w) = self.watch.as_mut().filter(|w| w.quality_menu_open()) else {
+            return events;
+        };
+        let inside = at.is_some_and(|p| {
+            [stream_page::quality_list(), stream_page::quality()]
+                .iter()
+                .any(|id| self.ui.responses.get(*id).rect.contains(p.x, p.y))
+        });
+        let escape = |e: &Event| {
+            matches!(
+                e,
+                Event::Key {
+                    key: KeyName::Escape,
+                    ..
+                }
+            )
+        };
+        let escaped = events
+            .iter()
+            .any(|e| escape(e) && matches!(e, Event::Key { down: true, .. }));
+        let pressed_outside = !inside
+            && events
+                .iter()
+                .any(|e| matches!(e, Event::PointerButton { down: true, .. }));
+        if escaped || pressed_outside {
+            w.qualities_open = false;
+        }
+        events
+            .into_iter()
+            .filter(|e| !(escaped && escape(e)))
+            .collect()
+    }
+
     fn take_in_page_back(&mut self, events: Vec<Event>) -> Vec<Event> {
         let covered = self.ui.text.keyboard_visible()
             || self.shell.flyout
@@ -667,6 +708,7 @@ impl App {
         }
         let events = self.take_suggestion_keys(events);
         let events = self.take_clip_keys(events);
+        let events = self.dismiss_quality_menu(events);
         let left = self.scrolled();
         let events = &self.take_in_page_back(events);
         let class = self.class();
