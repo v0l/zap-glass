@@ -1,8 +1,8 @@
 use glass_bench::Theme;
 use glass_bench::core::SizeClass;
-use glass_bench::widgets::{Align, Id, Metrics, Query, Responses, Tree};
+use glass_bench::widgets::{Align, Id, Query, Responses, Tree};
 
-use crate::account_screen::AccountScreen;
+use crate::account_screen::{AccountScreen, account_tab};
 use crate::artwork::{COVER, has_cover};
 use crate::browse::{Social, compact_sats};
 use crate::content_pages::{PAST_MORE, PAST_PAGE};
@@ -66,6 +66,7 @@ pub enum Page {
     Tag(String),
     Search(String),
     Account,
+    AccountProfile,
     Live,
     LiveIntro(crate::live_screen::Step),
     Videos,
@@ -86,7 +87,7 @@ impl Page {
             Page::CategoryIndex | Page::Category(_) => "category",
             Page::Tag(_) => "tag",
             Page::Search(_) => "search",
-            Page::Account => "account",
+            Page::Account | Page::AccountProfile => "account",
             Page::Live | Page::LiveIntro(_) => "live",
             Page::Videos => "videos",
             Page::Shorts => "shorts",
@@ -108,6 +109,7 @@ impl Page {
             },
             "tag" => Page::Tag(arg?),
             "search" => Page::Search(arg.unwrap_or_default()),
+            "account" if arg.as_deref() == Some("profile") => Page::AccountProfile,
             "account" => Page::Account,
             "live" => match arg {
                 Some(a) => Page::LiveIntro(crate::live_screen::intro_step(&a)?),
@@ -130,7 +132,7 @@ impl Page {
     pub fn dest(&self) -> Dest {
         match self {
             Page::CategoryIndex | Page::Category(_) => Dest::Categories,
-            Page::Account => Dest::Account,
+            Page::Account | Page::AccountProfile => Dest::Account,
             Page::Live | Page::LiveIntro(_) => Dest::Live,
             Page::Videos => Dest::Videos,
             Page::Shorts => Dest::Shorts,
@@ -306,7 +308,6 @@ pub enum ThumbSource {
     Category([u32; 3]),
     Avatar {
         url: Option<String>,
-        ringed: bool,
     },
 }
 
@@ -345,7 +346,6 @@ impl ThumbSource {
     pub fn avatar(url: Option<&str>) -> ThumbSource {
         ThumbSource::Avatar {
             url: url.map(str::to_string),
-            ringed: false,
         }
     }
 }
@@ -561,6 +561,12 @@ impl Shell {
         if r.cancelled(account_menu()) {
             self.account_menu = false;
         }
+        if r.clicked(account_tab(0)) {
+            self.page = Page::Account;
+        }
+        if r.clicked(account_tab(1)) {
+            self.page = Page::AccountProfile;
+        }
         if r.clicked(go_live()) {
             self.page = Page::Live;
         }
@@ -682,22 +688,8 @@ impl Shell {
             t.end();
             return;
         }
-        if view.page == Page::Account {
-            account.avatar_dp = view.theme.avatar_metrics().large_size;
-            let m = Metrics::of(&view.theme);
-            account.follow_pitch_dp = m.text_body * m.line + m.xs;
-            account.build(t, r, q, class);
-            thumbs.push(
-                Thumb::new(
-                    crate::account_screen::account_avatar(),
-                    ThumbSource::Avatar {
-                        url: Some(account.profile.picture.clone()).filter(|u| !u.is_empty()),
-                        ringed: account.live,
-                    },
-                    None,
-                )
-                .layer(ThumbLayer::Pinned),
-            );
+        if matches!(view.page, Page::Account | Page::AccountProfile) {
+            account.build(t, (r, q), class, &view.page, view.size_dp.0);
             t.end();
             return;
         }
@@ -721,7 +713,12 @@ impl Shell {
             }
             Page::Videos => self.videos_page(t, q, view, false, thumbs),
             Page::Shorts => self.videos_page(t, q, view, true, thumbs),
-            Page::Account | Page::Live | Page::LiveIntro(_) | Page::Stream(_) | Page::Doc(_) => {}
+            Page::Account
+            | Page::AccountProfile
+            | Page::Live
+            | Page::LiveIntro(_)
+            | Page::Stream(_)
+            | Page::Doc(_) => {}
             Page::Providers => self.providers_page(t, view, providers, thumbs),
             Page::Download => crate::download_page::build(t, view),
             Page::NotFound => not_found(t, view),
@@ -848,7 +845,8 @@ pub fn route(path: &str) -> Option<Page> {
         ["providers"] => Some(Page::Providers),
         ["app"] => Some(Page::Download),
         ["category", id] => Some(Page::Category(id.to_string())),
-        ["settings"] | ["settings", "profile"] => Some(Page::Account),
+        ["settings"] => Some(Page::Account),
+        ["settings", "profile"] => Some(Page::AccountProfile),
         ["tos"] => Some(Page::Doc("tos".to_string())),
         ["privacy"] => Some(Page::Doc("privacy".to_string())),
         ["privacy-youtube-widget"] => Some(Page::Doc("privacy-youtube".to_string())),

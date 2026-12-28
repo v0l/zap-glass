@@ -1,17 +1,37 @@
 use glass_bench::core::SizeClass;
-use glass_bench::core::settings::{Category, Row, SettingsModel};
+use glass_bench::core::flow::{Inset, Justify};
 use glass_bench::core::text_focus::KeyboardHint;
 use glass_bench::ui::qr::QrModules;
-use glass_bench::widgets::settings::PITCH_DP;
-use glass_bench::widgets::{
-    Align, Id, Query, Responses, Role, SettingsChange, SettingsScreen, Space, Tree,
-};
+use glass_bench::widgets::{Align, Id, Query, Responses, Role, Space, Tree};
 
 use crate::account::Profile;
+use crate::home::SM_DP;
+use crate::screen::Page;
+use crate::theme::ACCENTS;
 
 pub const QR_SIDE_DP: f32 = 200.0;
 pub const FORM_MAX_DP: f32 = 520.0;
-pub const TAB_NAMES: [&str; 3] = ["Profile", "Follows", "Options"];
+pub const TAB_NAMES: [&str; 2] = ["Account", "Profile"];
+const XL_MIN_DP: f32 = 1280.0;
+const DOT_PARTS: [&str; 9] = [
+    "settings_dot_0",
+    "settings_dot_1",
+    "settings_dot_2",
+    "settings_dot_3",
+    "settings_dot_4",
+    "settings_dot_5",
+    "settings_dot_6",
+    "settings_dot_7",
+    "settings_dot_8",
+];
+const PIN: Inset = Inset {
+    left: Some(0.0),
+    top: Some(0.0),
+    right: Some(0.0),
+    bottom: Some(0.0),
+};
+const NSEC_HINT: &str = "Anyone with this key can post as you. Keep it in a password manager.";
+const NIP05_HINT: &str = "Usernames are not unique on Nostr. The nostr address is your unique human-readable address that is unique to you upon registration.";
 
 pub fn qr_node() -> Id {
     Id::new("login-qr")
@@ -34,39 +54,55 @@ pub fn generate() -> Id {
 pub fn android() -> Id {
     Id::new("login-android")
 }
-pub fn account_tabs() -> Id {
-    Id::new("account-tabs")
+pub fn account_tab(i: usize) -> Id {
+    Id::new("account-tab").index(i as u32)
+}
+pub fn copy_public() -> Id {
+    Id::new("copy-public-key")
+}
+pub fn copy_secret() -> Id {
+    Id::new("copy-private-key")
+}
+pub fn accent_dot(i: usize) -> Id {
+    Id::new("accent-dot").index(i as u32)
+}
+pub fn wallet_field() -> Id {
+    Id::new("wallet-nwc")
+}
+pub fn wallet_connect() -> Id {
+    Id::new("wallet-connect")
+}
+pub fn wallet_remove() -> Id {
+    Id::new("wallet-remove")
+}
+pub fn edit_picture() -> Id {
+    Id::new("edit-picture")
 }
 pub fn save_profile() -> Id {
-    Id::new("account-save")
-}
-pub fn reload() -> Id {
-    Id::new("account-reload")
-}
-pub fn sign_out() -> Id {
-    Id::new("account-sign-out")
+    Id::new("save-profile")
 }
 pub fn profile_field(i: usize) -> Id {
     Id::new("profile-field").index(i as u32)
-}
-pub fn follows_list() -> Id {
-    Id::new("follows-list")
-}
-pub fn account_avatar() -> Id {
-    Id::new("account-avatar")
 }
 pub fn page_scroll() -> Id {
     Id::new("account-scroll")
 }
 
-pub const PROFILE_FIELDS: [&str; 6] = [
+pub const ABOUT_FIELD: usize = 1;
+
+pub const PROFILE_LIMITS: [usize; 5] = [100, 500, 256, 256, 256];
+
+pub const PROFILE_FIELDS: [&str; 5] = [
     "Name",
-    "Display name",
     "About",
-    "Picture URL",
-    "NIP-05 address",
-    "Lightning address",
+    "Website",
+    "Nostr Address",
+    "Lightning Address",
 ];
+
+pub fn profile_texts(p: &Profile) -> [&str; 5] {
+    [&p.name, &p.about, &p.website, &p.nip05, &p.lud16]
+}
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SessionView {
@@ -83,58 +119,46 @@ pub enum Intent {
     SignOut,
     SaveProfile(Profile),
     Reload,
+    Copy(String),
+    CopySecret,
+    Wallet(String),
+    RemoveWallet,
 }
 
 pub struct AccountScreen {
     pub session: Option<SessionView>,
-    pub tab: usize,
     pub notice: String,
     pub qr: Option<QrModules>,
     pub profile: Profile,
-    pub follows: Vec<String>,
-    pub follow_pitch_dp: f32,
     pub intents: Vec<Intent>,
-    pub settings: SettingsScreen,
     pub android_available: bool,
     pub store_name: String,
     pub fill: Option<Profile>,
     pub qr_dismissed: bool,
-    pub live: bool,
-    pub avatar_dp: f32,
-}
-
-fn settings_model() -> SettingsModel {
-    SettingsModel::new(vec![Category::new(
-        "general",
-        "General",
-        vec![
-            Row::choice("language", "Language", &["English"], 0),
-            Row::info("relays", "Relay list", "Set up in a later release"),
-            Row::action("signout", "Sign out"),
-        ],
-    )])
+    pub accent: String,
+    pub accent_picked: bool,
+    pub wallet: bool,
+    pub balance_sats: Option<u64>,
+    pub copied: Option<Id>,
 }
 
 impl Default for AccountScreen {
     fn default() -> Self {
-        let mut settings = SettingsScreen::new(settings_model());
-        settings.open("general");
         AccountScreen {
             session: None,
-            tab: 0,
             notice: String::new(),
             qr: None,
             profile: Profile::default(),
-            follows: Vec::new(),
-            follow_pitch_dp: 0.0,
             intents: Vec::new(),
-            settings,
             android_available: cfg!(target_os = "android"),
             store_name: String::new(),
             fill: None,
             qr_dismissed: false,
-            live: false,
-            avatar_dp: 0.0,
+            accent: ACCENTS[0].to_string(),
+            accent_picked: false,
+            wallet: false,
+            balance_sats: None,
+            copied: None,
         }
     }
 }
@@ -171,45 +195,66 @@ impl AccountScreen {
             }
             return;
         }
-        if r.changed(account_tabs()) {
-            self.tab = (r.index(account_tabs()) as usize).min(TAB_NAMES.len() - 1);
+        if (0..TAB_NAMES.len()).any(|i| r.clicked(account_tab(i))) {
+            self.copied = None;
+            self.notice.clear();
         }
         if r.clicked(save_profile()) {
+            let text = |i| q.field_text(profile_field(i)).to_string();
             let p = Profile {
-                name: q.field_text(profile_field(0)).to_string(),
-                display_name: q.field_text(profile_field(1)).to_string(),
-                about: q.field_text(profile_field(2)).to_string(),
-                picture: q.field_text(profile_field(3)).to_string(),
-                nip05: q.field_text(profile_field(4)).to_string(),
-                lud16: q.field_text(profile_field(5)).to_string(),
+                name: text(0),
+                about: text(1),
+                website: text(2),
+                nip05: text(3),
+                lud16: text(4),
+                ..self.profile.clone()
             };
             self.intents.push(Intent::SaveProfile(p));
         }
-        if r.clicked(reload()) {
-            self.intents.push(Intent::Reload);
+        if r.clicked(edit_picture()) {
+            self.notice = "Uploading a picture is not supported yet".to_string();
         }
-        if r.clicked(sign_out()) {
-            self.intents.push(Intent::SignOut);
+        if r.clicked(copy_public())
+            && let Some(s) = &self.session
+        {
+            self.intents.push(Intent::Copy(s.npub.clone()));
         }
-        self.settings.apply(r);
-        for e in self.settings.events.drain(..) {
-            if let SettingsChange::Run(path) = e
-                && path.ends_with("signout")
-            {
-                self.intents.push(Intent::SignOut);
+        if r.clicked(copy_secret()) {
+            self.intents.push(Intent::CopySecret);
+        }
+        for (i, colour) in ACCENTS.iter().enumerate() {
+            if r.clicked(accent_dot(i)) {
+                self.accent = colour.to_string();
+                self.accent_picked = true;
             }
+        }
+        let wallet = q.field_text(wallet_field()).trim();
+        if (r.clicked(wallet_connect()) || r.activated(wallet_field())) && !wallet.is_empty() {
+            self.intents.push(Intent::Wallet(wallet.to_string()));
+        }
+        if r.clicked(wallet_remove()) {
+            self.intents.push(Intent::RemoveWallet);
         }
     }
 
-    pub fn build(&mut self, t: &mut Tree, r: &Responses, q: &Query, class: SizeClass) {
+    pub fn build(
+        &mut self,
+        t: &mut Tree,
+        (r, q): (&Responses, &Query),
+        class: SizeClass,
+        page: &Page,
+        width: f32,
+    ) {
         self.apply(r, q);
         t.col().expand().align(Align::Stretch);
-        t.row().pad(Space::Md).align(Align::Center);
-        t.label("Account").text_size(20.0);
-        t.end();
         match self.session.clone() {
-            None => self.login(t, class),
-            Some(s) => self.account(t, q, &s),
+            None => {
+                t.row().pad(Space::Md).align(Align::Center);
+                t.label("Account").text_size(20.0);
+                t.end();
+                self.login(t, class);
+            }
+            Some(s) => self.settings(t, q, &s, page == &Page::AccountProfile, width),
         }
         t.end();
     }
@@ -270,62 +315,331 @@ impl AccountScreen {
         t.end();
     }
 
-    fn account(&mut self, t: &mut Tree, q: &Query, s: &SessionView) {
-        t.col().pad(Space::Md).gap(Space::Sm).align(Align::Stretch);
-        t.custom(account_avatar(), self.avatar_dp, self.avatar_dp)
-            .align_self(Align::Start, Align::Inherit);
-        t.label(&format!("Signed in with {}", s.method))
-            .role(Role::Hint);
-        t.label(&s.npub).wrap_lines(2);
-        t.segmented(account_tabs(), &TAB_NAMES.join("\n"), self.tab);
-        t.end();
-        match self.tab {
-            0 => self.profile_tab(t),
-            1 => self.follows_tab(t, q),
-            _ => {
-                let rows = self.settings.row_count();
-                let window = q.window(self.settings.list, rows, PITCH_DP);
-                self.settings.build(t, window);
-            }
+    fn settings(&self, t: &mut Tree, q: &Query, s: &SessionView, profile: bool, width: f32) {
+        let small = width < SM_DP;
+        let page = if small {
+            "settings_page_small"
+        } else {
+            "settings_page"
+        };
+        t.scroll(page_scroll()).part("page_scroll").expand();
+        t.row();
+        t.col().part(page).flex(1.0);
+        t.text("settings_title", "Settings")
+            .text_size((width * 0.026).clamp(24.0, 34.0))
+            .named("title");
+        tabs(t, usize::from(profile));
+        if profile {
+            self.profile_panel(t, width);
+        } else {
+            self.account_panel(t, s, width);
+            self.theme_panel(t);
+            self.wallet_panel(t, q, width);
         }
+        self.notice_line(t);
+        t.end();
+        t.end();
+        t.end();
     }
 
-    fn profile_tab(&self, t: &mut Tree) {
-        t.scroll(page_scroll()).expand();
-        t.col().pad(Space::Md).gap(Space::Sm).align(Align::Stretch);
-        for (i, name) in PROFILE_FIELDS.iter().enumerate() {
-            t.label(name).role(Role::Hint);
-            let hint = if i < 3 {
+    fn account_panel(&self, t: &mut Tree, s: &SessionView, width: f32) {
+        let small = width < SM_DP;
+        panel(t, 0, "Account");
+        t.col().part("settings_field_group");
+        t.text("settings_panel_label", "Public key")
+            .named("panel.0.label");
+        t.row().part("settings_copy_box").align(Align::Center);
+        t.row()
+            .part("settings_copy_value")
+            .align(Align::Center)
+            .flex(1.0)
+            .named("panel.0.input");
+        t.row().part("settings_copy_clip").flex(1.0);
+        t.text("settings_copy_text", &s.npub);
+        t.end();
+        t.end();
+        let done = self.copied == Some(copy_public());
+        t.stack()
+            .part("settings_copy_icon")
+            .id(copy_public())
+            .focusable();
+        t.svg("settings_icon", if done { "check" } else { "copy" });
+        t.end();
+        t.end();
+        t.end();
+        if s.method == "local" {
+            t.col().part("settings_divided");
+            if small {
+                t.col().part("settings_key_stack");
+                key_text(t);
+            } else {
+                t.row().part("settings_key_row").align(Align::Center);
+                t.col().flex(1.0);
+                key_text(t);
+                t.end();
+            }
+            let part = if width >= XL_MIN_DP {
+                "settings_copy_button"
+            } else {
+                "settings_copy_button_small"
+            };
+            let done = self.copied == Some(copy_secret());
+            t.row();
+            button(
+                t,
+                part,
+                copy_secret(),
+                &["panel.0.button"],
+                Some(if done { "check" } else { "copy" }),
+                if done { "Copied" } else { "Copy" },
+            );
+            t.end();
+            t.end();
+            t.end();
+        } else {
+            t.col().part("settings_divided");
+            t.col();
+            t.text("settings_strong", "Remote signer");
+            t.text(
+                "settings_panel_hint",
+                "Your key stays in your signer. Log out here to disconnect it.",
+            );
+            t.end();
+            t.end();
+        }
+        end_panel(t);
+    }
+
+    fn theme_panel(&self, t: &mut Tree) {
+        t.col().part("settings_panel").named("panel.1");
+        t.row()
+            .part("settings_panel_head")
+            .align(Align::Center)
+            .justify(Justify::SpaceBetween)
+            .named("panel.1.head");
+        t.text("settings_panel_title", "Theme")
+            .named("panel.1.title");
+        t.row().part("settings_pill").align(Align::Center);
+        t.text("settings_pill_text", "LIVE");
+        t.end();
+        t.end();
+        t.col().part("settings_panel_body");
+        t.text(
+            "settings_panel_text",
+            "Accent colour for buttons, live badges and highlights.",
+        )
+        .named("panel.1.text");
+        t.wrap().part("settings_dots");
+        for (i, (colour, part)) in ACCENTS.iter().zip(DOT_PARTS).enumerate() {
+            t.stack()
+                .part("settings_dot")
+                .id(accent_dot(i))
+                .focusable()
+                .selected(self.accent.eq_ignore_ascii_case(colour))
+                .named(&format!("panel.1.button.{i}"));
+            t.stack().part(part);
+            t.end();
+            t.end();
+        }
+        t.end();
+        end_panel(t);
+    }
+
+    fn wallet_panel(&self, t: &mut Tree, q: &Query, width: f32) {
+        let xl = width >= XL_MIN_DP;
+        panel(t, 2, "Wallet");
+        if self.wallet {
+            t.row().part("settings_wallet_row").align(Align::Center);
+            let balance = crate::screen::grouped(self.balance_sats.unwrap_or(0));
+            t.text("settings_balance", &format!("{balance} sats"))
+                .flex(1.0);
+            let part = if xl {
+                "settings_remove"
+            } else {
+                "settings_remove_small"
+            };
+            button(
+                t,
+                part,
+                wallet_remove(),
+                &["panel.2.button"],
+                None,
+                "Remove",
+            );
+            t.end();
+        } else {
+            t.col().part("settings_wallet");
+            t.text(
+                "settings_panel_text",
+                "Connect a Nostr Wallet Connect wallet to zap without leaving the stream.",
+            )
+            .named("panel.2.text");
+            t.row().part("settings_wallet_row");
+            t.row()
+                .part("settings_input")
+                .align(Align::Center)
+                .flex(1.0)
+                .named("panel.2.input");
+            t.field(wallet_field(), "nostr+walletconnect://")
+                .keyboard(KeyboardHint::Password)
+                .part("settings_field")
+                .flex(1.0);
+            t.end();
+            let empty = q.field_text(wallet_field()).trim().is_empty();
+            let part = match (xl, empty) {
+                (true, false) => "settings_connect",
+                (true, true) => "settings_connect_off",
+                (false, false) => "settings_connect_small",
+                (false, true) => "settings_connect_small_off",
+            };
+            button(
+                t,
+                part,
+                wallet_connect(),
+                &["panel.2.button"],
+                None,
+                "Connect",
+            );
+            t.end();
+            t.end();
+        }
+        end_panel(t);
+    }
+
+    fn profile_panel(&self, t: &mut Tree, width: f32) {
+        let small = width < SM_DP;
+        panel(t, 0, "Profile");
+        t.col().part("settings_profile");
+        t.row().part("settings_picture_row").align(Align::Center);
+        t.stack().part("settings_picture").named("picture.0");
+        if !self.profile.picture.is_empty() {
+            t.picture("settings_picture_image", Some(&self.profile.picture));
+        }
+        t.col()
+            .part("settings_edit")
+            .id(edit_picture())
+            .focusable()
+            .align(Align::Center)
+            .justify(Justify::Center)
+            .inset(PIN)
+            .named("panel.0.button.0");
+        t.text("settings_edit_text", "Edit");
+        t.end();
+        t.end();
+        t.text("settings_note", "Click your picture to upload a new one.")
+            .wrap_lines(3)
+            .named("panel.0.text");
+        t.end();
+        for (i, label) in PROFILE_FIELDS.iter().enumerate() {
+            t.col().part("settings_field_group");
+            t.text("settings_panel_label", label);
+            let about = i == ABOUT_FIELD;
+            t.row()
+                .part(if about {
+                    "settings_area"
+                } else {
+                    "settings_input"
+                })
+                .align(Align::Center)
+                .named(&format!("panel.0.input.{i}"));
+            let hint = if i < 2 {
                 KeyboardHint::Text
             } else {
                 KeyboardHint::Url
             };
-            t.field(profile_field(i), name).keyboard(hint);
+            let field = t
+                .field(profile_field(i), "")
+                .keyboard(hint)
+                .part(if about {
+                    "settings_area_field"
+                } else {
+                    "settings_field"
+                })
+                .flex(1.0);
+            if about {
+                field.multiline(4);
+            }
+            t.end();
+            if i == 3 {
+                t.text("settings_panel_hint", NIP05_HINT);
+            }
+            t.end();
         }
-        t.col().gap(Space::Sm).align(Align::Stretch);
-        t.button(save_profile(), "Save profile");
-        t.button(reload(), "Reload");
-        t.button(sign_out(), "Sign out");
+        let part = if small {
+            "settings_save_small"
+        } else {
+            "settings_save"
+        };
+        t.row();
+        button(
+            t,
+            part,
+            save_profile(),
+            &["panel.0.button.1", "picture.1"],
+            None,
+            "Save",
+        );
         t.end();
-        self.notice_line(t);
         t.end();
-        t.end();
+        end_panel(t);
     }
+}
 
-    fn follows_tab(&self, t: &mut Tree, q: &Query) {
-        t.col().pad(Space::Md).gap(Space::Xs).align(Align::Stretch);
-        t.label(&format!("Following {}", self.follows.len()))
-            .role(Role::Title);
-        t.end();
-        let count = self.follows.len();
-        let pitch = self.follow_pitch_dp;
-        let window = q.window(follows_list(), count, pitch);
-        t.vlist(follows_list(), count, pitch, window)
-            .pad(Space::Md)
-            .expand();
-        for f in &self.follows[window.0..window.1] {
-            t.label(f).wrap_lines(1);
-        }
+fn tabs(t: &mut Tree, selected: usize) {
+    t.stack().part("settings_tabs").named("tabs");
+    t.stack()
+        .part("settings_tab_rule")
+        .inset(Inset { top: None, ..PIN });
+    t.end();
+    t.row().part("settings_tab_row").inset(PIN);
+    for (i, name) in TAB_NAMES.iter().enumerate() {
+        t.row()
+            .part("settings_tab")
+            .id(account_tab(i))
+            .focusable()
+            .selected(i == selected)
+            .named(&format!("tab.{i}"));
+        t.text("settings_tab_text", name)
+            .named(&format!("tab.{i}.text"));
         t.end();
     }
+    t.end();
+    t.end();
+}
+
+fn panel(t: &mut Tree, n: usize, title: &str) {
+    t.col().part("settings_panel").named(&format!("panel.{n}"));
+    t.row()
+        .part("settings_panel_head")
+        .align(Align::Center)
+        .named(&format!("panel.{n}.head"));
+    t.text("settings_panel_title", title)
+        .named(&format!("panel.{n}.title"));
+    t.end();
+    t.col().part("settings_panel_body");
+}
+
+fn end_panel(t: &mut Tree) {
+    t.end();
+    t.end();
+}
+
+fn key_text(t: &mut Tree) {
+    t.col();
+    t.text("settings_strong", "Private key");
+    t.text("settings_panel_hint", NSEC_HINT);
+    t.end();
+}
+
+fn button(t: &mut Tree, part: &str, id: Id, names: &[&str], icon: Option<&str>, label: &str) {
+    let mut row = t.row().part(part).align(Align::Center).id(id).focusable();
+    for name in names {
+        row = row.named(name);
+    }
+    if let Some(icon) = icon {
+        t.svg("settings_icon", icon);
+    }
+    t.text(&format!("{part}_text"), label)
+        .named(&format!("{}.text", names[0]));
+    t.end();
 }

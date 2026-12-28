@@ -21,7 +21,7 @@ pub const WEB_APP_DEFAULT_RELAYS: &str = "wss://relay.snort.social,wss://nos.lol
 
 pub const WEB_APP_SEARCH_RELAYS: &str = "wss://search.nos.today,wss://relay.noswhere.com,wss://relay.ditto.pub,wss://nostr.polyserv.xyz";
 
-pub const SETTINGS_LIST: [Setting; 11] = [
+pub const SETTINGS_LIST: [Setting; 12] = [
     Setting {
         key: "live.api_url",
         default: "https://api-core.zap.stream",
@@ -68,6 +68,11 @@ pub const SETTINGS_LIST: [Setting; 11] = [
         help: "zap_stream (the web app look), cinema or daylight",
     },
     Setting {
+        key: "ui.accent",
+        default: "#ffb000",
+        help: "accent colour of the zap_stream look, one of #ffb000 #7f006a #e206bf #7406e2 #3f06e2 #393939 #ff563f #ff8d2b #34d2fe",
+    },
+    Setting {
         key: "ui.scale",
         default: "auto",
         help: "auto (the window's scale factor) or a number above zero",
@@ -90,6 +95,8 @@ pub fn validate(key: &str, value: &str) -> Result<()> {
     match key {
         "ui.theme" if matches!(value, "zap_stream" | "cinema" | "daylight") => Ok(()),
         "ui.theme" => bail!("ui.theme must be zap_stream, cinema or daylight, not {value:?}"),
+        "ui.accent" if crate::theme::ACCENTS.contains(&value) => Ok(()),
+        "ui.accent" => bail!("ui.accent must be one of the accent colours, not {value:?}"),
         "account.relays" => parse_relays(value).map(|_| ()),
         "account.search_relays" | "account.provider_relays" => {
             parse_relay_list(key, value).map(|_| ())

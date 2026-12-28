@@ -19,6 +19,7 @@ use crate::session::Controller;
 
 pub const GOAL_KIND: u16 = 9041;
 pub const MSATS_PER_SAT: u64 = 1000;
+pub const COPIED: &str = "Copied";
 
 pub enum LiveOutcome {
     Account(AccountView),
@@ -146,7 +147,7 @@ impl Controller {
             return "No clipboard on this device, select the value and copy it by hand".to_string();
         }
         match link.clipboard.set(text) {
-            Ok(()) => "Copied".to_string(),
+            Ok(()) => COPIED.to_string(),
             Err(e) => {
                 tracing::warn!(error = %e, "clipboard set failed");
                 format!("{e:#}")

@@ -2318,6 +2318,529 @@ weight = 600
 leading = 1.4286
 color = "text"
 
+[parts.settings_page]
+max_width = 760
+pad = 24
+gap = [20, 0]
+
+[parts.settings_page_small]
+max_width = 760
+pad = 16
+gap = [20, 0]
+
+[parts.settings_title]
+family = "Bricolage Grotesque"
+weight = 800
+leading = 1.25
+tracking = -0.015
+color = "text"
+
+[parts.settings_tabs]
+height = 36
+
+[parts.settings_tab_rule]
+height = 1
+fill = "layer_3"
+
+[parts.settings_tab_row]
+gap = [0, 4]
+
+[parts.settings_tab]
+hit = 44
+pad = [4, 12, 10, 12]
+line_edges = [0, 0, 2, 0]
+color = "layer_4"
+
+[parts."settings_tab:selected"]
+line = "primary"
+color = "text"
+
+[parts."settings_tab:hover"]
+color = "text"
+
+[parts."settings_tab:focus"]
+outline = "signal"
+outline_width = 2
+
+[parts.settings_tab_text]
+size = 14
+weight = 600
+leading = 1.4286
+
+[parts.settings_panel]
+radius = 16
+fill = "layer_1"
+line = "layer_3"
+line_width = 1
+
+[parts.settings_panel_head]
+pad = [12, 16]
+gap = [0, 12]
+line = "layer_3"
+line_edges = [0, 0, 1, 0]
+
+[parts.settings_panel_title]
+size = 15
+weight = 600
+leading = 1.15
+color = "text"
+
+[parts.settings_panel_body]
+pad = 16
+gap = [16, 0]
+
+[parts.settings_panel_text]
+size = 14
+leading = 1.4286
+lines = 4
+color = "layer_5"
+
+[parts.settings_panel_label]
+size = 14
+leading = 1.4286
+color = "layer_4"
+
+[parts.settings_panel_hint]
+size = 14
+leading = 1.4286
+lines = 5
+color = "layer_4"
+
+[parts.settings_strong]
+size = 16
+weight = 600
+leading = 1.5
+color = "text"
+
+[parts.settings_field_group]
+gap = [6, 0]
+
+[parts.settings_copy_box]
+radius = 12
+fill = "layer_0"
+line = "layer_3"
+line_width = 1
+pad = [0, 12, 0, 0]
+
+[parts.settings_copy_value]
+height = 36
+pad = [0, 12]
+
+[parts.settings_copy_clip]
+clip = true
+
+[parts.settings_copy_text]
+width = 560
+family = "Liberation Mono"
+size = 14
+leading = 1.4286
+color = "text"
+
+[parts.settings_copy_icon]
+hit = 44
+width = 14
+height = 14
+color = "layer_4"
+
+[parts."settings_copy_icon:focus"]
+outline = "signal"
+outline_width = 2
+outline_offset = 2
+
+[parts.settings_icon]
+width = 14
+height = 14
+
+[parts.settings_divided]
+pad = [16, 0, 0, 0]
+line = "layer_3"
+line_edges = [1, 0, 0, 0]
+
+[parts.settings_key_row]
+gap = [0, 12]
+
+[parts.settings_key_stack]
+gap = [12, 0]
+
+[parts.settings_pill]
+pad = [4, 8]
+radius = 8
+fill = "primary"
+color = "on_primary"
+
+[parts.settings_pill_text]
+size = 14
+weight = 600
+leading = 1.4286
+
+[parts.settings_dots]
+gap = [12, 12]
+
+[parts.settings_dot]
+hit = 44
+width = 32
+height = 32
+radius = 16
+
+[parts."settings_dot:selected"]
+outline = "text"
+outline_width = 2
+outline_offset = 2
+
+[parts."settings_dot:hover"]
+outline = "layer_4"
+outline_width = 2
+outline_offset = 2
+
+[parts."settings_dot:focus"]
+outline = "signal"
+outline_width = 2
+outline_offset = 2
+
+[parts.settings_dot_0]
+width = 32
+height = 32
+radius = 16
+fill = "#ffb000"
+
+[parts.settings_dot_1]
+width = 32
+height = 32
+radius = 16
+fill = "#7f006a"
+
+[parts.settings_dot_2]
+width = 32
+height = 32
+radius = 16
+fill = "#e206bf"
+
+[parts.settings_dot_3]
+width = 32
+height = 32
+radius = 16
+fill = "#7406e2"
+
+[parts.settings_dot_4]
+width = 32
+height = 32
+radius = 16
+fill = "#3f06e2"
+
+[parts.settings_dot_5]
+width = 32
+height = 32
+radius = 16
+fill = "#393939"
+
+[parts.settings_dot_6]
+width = 32
+height = 32
+radius = 16
+fill = "#ff563f"
+
+[parts.settings_dot_7]
+width = 32
+height = 32
+radius = 16
+fill = "#ff8d2b"
+
+[parts.settings_dot_8]
+width = 32
+height = 32
+radius = 16
+fill = "#34d2fe"
+
+[parts.settings_wallet]
+gap = [12, 0]
+
+[parts.settings_wallet_row]
+gap = [0, 8]
+
+[parts.settings_balance]
+family = "Bricolage Grotesque"
+size = 24
+weight = 800
+leading = 1.3333
+tabular = true
+color = "text"
+
+[parts.settings_input]
+height = 40
+pad = [0, 16]
+radius = 12
+fill = "layer_2"
+
+[parts."settings_input:focus"]
+outline = "signal"
+outline_width = 2
+
+[parts.settings_area]
+pad = [8, 16]
+radius = 12
+fill = "layer_2"
+
+[parts."settings_area:focus"]
+outline = "signal"
+outline_width = 2
+
+[parts.settings_field]
+hit = 40
+height = 24
+size = 16
+weight = 500
+leading = 1.5
+color = "text"
+
+[parts.settings_area_field]
+size = 16
+weight = 500
+leading = 1.5
+color = "text"
+
+[parts.settings_profile]
+gap = [20, 0]
+
+[parts.settings_picture_row]
+gap = [0, 20]
+
+[parts.settings_picture]
+width = 96
+height = 96
+radius = 48
+fill = "layer_2"
+line = "layer_3"
+line_width = 1
+
+[parts.settings_picture_image]
+width = 94
+height = 94
+radius = 47
+
+[parts.settings_edit]
+radius = 47
+color = "text"
+
+[parts."settings_edit:hover"]
+fill = "layer_0/0.7"
+
+[parts."settings_edit:focus"]
+fill = "layer_0/0.7"
+outline = "signal"
+outline_width = 2
+
+[parts.settings_edit_text]
+size = 14
+weight = 600
+leading = 1.4286
+color = "text/0"
+
+[parts."settings_edit_text:hover"]
+color = "text"
+
+[parts."settings_edit_text:focus"]
+color = "text"
+
+[parts.settings_note]
+size = 14
+leading = 1.4286
+lines = 3
+color = "layer_4"
+
+[parts.settings_copy_button]
+hit = 44
+pad = [8, 12]
+gap = [0, 8]
+radius = 16
+fill = "#262626"
+color = "#ffffff"
+
+[parts."settings_copy_button:hover"]
+alpha = 0.8
+
+[parts."settings_copy_button:focus"]
+outline = "signal"
+outline_width = 2
+outline_offset = 2
+
+[parts.settings_copy_button_text]
+size = 16
+weight = 600
+leading = 1
+
+[parts.settings_copy_button_small]
+hit = 44
+pad = [6, 12]
+gap = [0, 8]
+radius = 13
+fill = "#262626"
+color = "#ffffff"
+
+[parts."settings_copy_button_small:hover"]
+alpha = 0.8
+
+[parts."settings_copy_button_small:focus"]
+outline = "signal"
+outline_width = 2
+outline_offset = 2
+
+[parts.settings_copy_button_small_text]
+size = 14
+weight = 600
+leading = 1
+
+[parts.settings_connect]
+hit = 44
+pad = [8, 12]
+gap = [0, 8]
+radius = 20
+fill = "primary"
+color = "on_primary"
+
+[parts."settings_connect:hover"]
+alpha = 0.8
+
+[parts."settings_connect:focus"]
+outline = "signal"
+outline_width = 2
+outline_offset = 2
+
+[parts.settings_connect_text]
+size = 16
+weight = 600
+leading = 1
+
+[parts.settings_connect_small]
+hit = 44
+pad = [6, 12]
+gap = [0, 8]
+radius = 20
+fill = "primary"
+color = "on_primary"
+
+[parts."settings_connect_small:hover"]
+alpha = 0.8
+
+[parts."settings_connect_small:focus"]
+outline = "signal"
+outline_width = 2
+outline_offset = 2
+
+[parts.settings_connect_small_text]
+size = 14
+weight = 600
+leading = 1
+
+[parts.settings_remove]
+hit = 44
+pad = [8, 12]
+gap = [0, 8]
+radius = 16
+fill = "#ff563f"
+color = "#ffffff"
+
+[parts."settings_remove:hover"]
+alpha = 0.8
+
+[parts."settings_remove:focus"]
+outline = "signal"
+outline_width = 2
+outline_offset = 2
+
+[parts.settings_remove_text]
+size = 16
+weight = 600
+leading = 1
+
+[parts.settings_remove_small]
+hit = 44
+pad = [6, 12]
+gap = [0, 8]
+radius = 13
+fill = "#ff563f"
+color = "#ffffff"
+
+[parts."settings_remove_small:hover"]
+alpha = 0.8
+
+[parts."settings_remove_small:focus"]
+outline = "signal"
+outline_width = 2
+outline_offset = 2
+
+[parts.settings_remove_small_text]
+size = 14
+weight = 600
+leading = 1
+
+[parts.settings_save]
+hit = 44
+pad = [10, 24]
+gap = [0, 8]
+radius = 18
+fill = "primary"
+color = "on_primary"
+
+[parts."settings_save:hover"]
+alpha = 0.8
+
+[parts."settings_save:focus"]
+outline = "signal"
+outline_width = 2
+outline_offset = 2
+
+[parts.settings_save_text]
+size = 16
+weight = 600
+leading = 1
+
+[parts.settings_save_small]
+hit = 44
+pad = [10, 24]
+gap = [0, 8]
+radius = 17
+fill = "primary"
+color = "on_primary"
+
+[parts."settings_save_small:hover"]
+alpha = 0.8
+
+[parts."settings_save_small:focus"]
+outline = "signal"
+outline_width = 2
+outline_offset = 2
+
+[parts.settings_save_small_text]
+size = 14
+weight = 600
+leading = 1
+
+[parts.settings_connect_off]
+hit = 44
+pad = [8, 12]
+gap = [0, 8]
+radius = 20
+fill = "primary/0.2"
+
+[parts.settings_connect_off_text]
+size = 16
+weight = 600
+leading = 1
+color = "on_primary"
+
+[parts.settings_connect_small_off]
+hit = 44
+pad = [6, 12]
+gap = [0, 8]
+radius = 20
+fill = "primary/0.2"
+
+[parts.settings_connect_small_off_text]
+size = 14
+weight = 600
+leading = 1
+color = "on_primary"
+
 [parts.prose]
 max_width = 767
 pad = [24, 16]
