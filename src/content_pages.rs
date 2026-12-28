@@ -136,7 +136,7 @@ fn of(lists: &[(&'static str, Vec<Stream>)], name: &str) -> Vec<Stream> {
         .unwrap_or_default()
 }
 
-fn note(t: &mut Tree, view: &View, loading: &str, empty: &str) {
+pub(crate) fn note(t: &mut Tree, view: &View, loading: &str, empty: &str) {
     let text = if view.loading {
         loading
     } else if view.unreachable {
@@ -167,7 +167,6 @@ impl Shell {
         if !matches!(view.page, Page::Category(_)) {
             page.gaps(0.0, PAGE_GAP_DP);
         }
-        self.relay_notice(t, view);
         match &view.page {
             Page::Category(id) => self.category_detail(t, q, view, id, thumbs),
             Page::Tag(tag) => self.tag_page(t, q, view, tag, thumbs),
@@ -177,14 +176,6 @@ impl Shell {
         t.end();
         t.end();
         t.end();
-    }
-
-    pub(crate) fn relay_notice(&self, t: &mut Tree, view: &View) {
-        for (relay, cause) in &view.failures {
-            t.label(&format!("Could not load from {relay}: {cause}"))
-                .dim()
-                .wrap_lines(3);
-        }
     }
 
     fn category_detail(
@@ -269,7 +260,6 @@ impl Shell {
         let wide = home::has_side(view.size_dp.0);
         t.scroll(list()).part("page_scroll").expand();
         t.col().part("video_page");
-        self.relay_notice(t, view);
         t.text("video_heading", title).named("title");
         t.row().part("video_filters");
         for (i, label) in ["All", "Subscriptions"].into_iter().enumerate() {

@@ -538,11 +538,6 @@ gap = 20
 [parts.showcase_aside]
 width = 340
 
-[parts.notice]
-size = 14
-color = "layer_4"
-margin = [0, 0, 8, 0]
-
 [parts.empty]
 size = 16
 color = "layer_4"

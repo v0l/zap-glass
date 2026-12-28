@@ -317,13 +317,13 @@ impl Shell {
                 "providers"
             })
             .flex(1.0);
-        self.relay_notice(t, view);
         page_head(
             t,
             view,
             "Stream Providers",
             "Choose your preferred streaming provider. Each provider may have different pricing, features, and terms of service.",
         );
+        crate::content_pages::note(t, view, "", "");
         t.grid(if width >= TWO_COLUMNS_DP { 2 } else { 1 })
             .part("provider_grid")
             .named("grid");
