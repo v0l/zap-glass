@@ -191,6 +191,22 @@ fn started(events: &str) -> u64 {
 }
 
 #[test]
+fn stream_page_phone_bar_matches_the_site() {
+    page_matches(
+        "stream",
+        "stream:Blockfill: the weekly highscore chase in the browser",
+        None,
+        &["player", "bar", "chat"],
+    );
+    page_matches(
+        "ended",
+        "stream:Lain's first stream",
+        None,
+        &["player", "title", "host", "bar", "chat"],
+    );
+}
+
+#[test]
 fn stream_page_header_matches_the_site() {
     page_matches(
         "stream",
@@ -300,6 +316,13 @@ fn categories_page_matches_the_site() {
         None,
         &["title", "grid", "category"],
     );
+}
+
+#[test]
+fn text_pages_match_the_site() {
+    for name in ["tos", "privacy", "privacy-youtube", "delete-account", "faq"] {
+        page_matches(name, name, None, &["h1", "h2", "h3", "p", "item"]);
+    }
 }
 
 #[test]

@@ -144,16 +144,10 @@ pub fn build(
     t: &mut Tree,
     view: &View,
     rail_dp: f32,
-    stream: Option<&Stream>,
+    s: &Stream,
     watch: Option<&Watch>,
     chat: Option<&ChatScreen>,
 ) {
-    let Some(s) = stream else {
-        t.col().pad(Space::Md);
-        t.label("Stream not found").dim();
-        t.end();
-        return;
-    };
     let default = Watch::new(&s.id);
     let w = watch.unwrap_or(&default);
     let h = video_height(view.size_dp, rail_dp);
@@ -180,17 +174,38 @@ pub fn build(
     }
 }
 
+pub fn loading(t: &mut Tree, view: &View, rail_dp: f32) {
+    let h = video_height(view.size_dp, rail_dp);
+    let side = has_side(view.size_dp.0);
+    if side {
+        t.row().part("stream_page").expand().align(Align::Stretch);
+        t.col().part("stream_column").expand().align(Align::Stretch);
+    } else {
+        t.col().expand().align(Align::Stretch);
+    }
+    player_box(t, h, side);
+    t.end();
+    t.end();
+    if side {
+        t.stack().w(chat_width(view.size_dp.0));
+        t.end();
+        t.end();
+    }
+}
+
+fn player_box(t: &mut Tree, h: f32, rounded: bool) {
+    let part = if rounded {
+        "stream_player"
+    } else {
+        "stream_player_flush"
+    };
+    t.stack().part(part).align(Align::Stretch).named("player");
+    t.custom(video_area(), 0.0, h).w(-1.0);
+}
+
 fn video(t: &mut Tree, h: Option<f32>, rounded: bool, s: &Stream, w: &Watch) {
     match h {
-        Some(h) => {
-            let part = if rounded {
-                "stream_player"
-            } else {
-                "stream_player_flush"
-            };
-            t.stack().part(part).align(Align::Stretch).named("player");
-            t.custom(video_area(), 0.0, h).w(-1.0);
-        }
+        Some(h) => player_box(t, h, rounded),
         None => {
             t.stack()
                 .part("stream_player_flush")
@@ -227,7 +242,7 @@ fn video(t: &mut Tree, h: Option<f32>, rounded: bool, s: &Stream, w: &Watch) {
     t.text("stream_player_title_text", s.display_title())
         .named("player.title.text");
     t.end();
-    controls(t, w, alpha);
+    controls(t, w, alpha, s.status == Status::Ended);
     if w.qualities_open && !w.state.qualities.is_empty() {
         quality_menu(t, &w.state);
     }
@@ -240,12 +255,13 @@ fn icon_control(t: &mut Tree, part: &str, id: Id, i: usize, icon: &str) {
         .id(id)
         .focusable()
         .align(Align::Center)
-        .named(&format!("player.control.{i}"));
+        .named(&format!("player.control.{i}"))
+        .shrinks();
     t.svg(&format!("{part}_icon"), icon);
     t.end();
 }
 
-fn controls(t: &mut Tree, w: &Watch, alpha: f32) {
+fn controls(t: &mut Tree, w: &Watch, alpha: f32, replay: bool) {
     let st = &w.state;
     let playing = matches!(
         st.phase,
@@ -265,29 +281,21 @@ fn controls(t: &mut Tree, w: &Watch, alpha: f32) {
         0,
         if playing { "pause" } else { "play" },
     );
-    t.row()
-        .part("stream_live_edge")
-        .align(Align::Center)
-        .named("player.control.1");
-    t.stack().part("stream_edge_dot");
-    t.end();
-    t.text("stream_edge_text", "LIVE");
-    t.end();
-    t.row()
-        .part("stream_range")
-        .flex(1.0)
-        .align(Align::Center)
-        .named("player.control.2");
-    t.stack().part("stream_track").flex(1.0);
-    t.end();
-    t.stack().part("stream_thumb");
-    t.end();
-    t.end();
+    let after_range = if replay {
+        readout(t, "stream_rate", 1, "1x");
+        seek_range(t);
+        readout(t, "stream_time", 3, "0:00 / 0:00");
+        4
+    } else {
+        live_edge(t);
+        live_range(t);
+        3
+    };
     icon_control(
         t,
         "stream_button",
         mute(),
-        3,
+        after_range,
         if st.muted {
             "volume-off"
         } else {
@@ -297,21 +305,16 @@ fn controls(t: &mut Tree, w: &Watch, alpha: f32) {
     let level = if st.muted { 0.0 } else { st.volume as f32 };
     t.slider(volume(), level, 0.0, 100.0, 1.0)
         .part("stream_volume")
-        .named("player.control.4");
-    if st.qualities.is_empty() {
-        t.row()
-            .part("stream_rendition_idle")
-            .align(Align::Center)
-            .named("player.control.5");
-        t.svg("stream_button_icon", "rendition");
-        t.end();
-    } else {
-        icon_control(t, "stream_button", quality(), 5, "rendition");
+        .named(&format!("player.control.{}", after_range + 1))
+        .shrinks();
+    if !replay {
+        rendition(t, st);
     }
     t.row()
         .part("stream_pip")
         .align(Align::Center)
-        .named("player.control.6");
+        .named("player.control.6")
+        .shrinks();
     t.svg("stream_pip_icon", "pip");
     t.end();
     icon_control(
@@ -326,6 +329,70 @@ fn controls(t: &mut Tree, w: &Watch, alpha: f32) {
         },
     );
     t.end();
+}
+
+fn live_edge(t: &mut Tree) {
+    t.row()
+        .part("stream_live_edge")
+        .align(Align::Center)
+        .named("player.control.1");
+    t.stack().part("stream_edge_dot");
+    t.end();
+    t.text("stream_edge_text", "LIVE");
+    t.end();
+}
+
+fn live_range(t: &mut Tree) {
+    t.row()
+        .part("stream_range")
+        .flex(1.0)
+        .align(Align::Center)
+        .named("player.control.2");
+    t.stack().part("stream_track").flex(1.0);
+    t.end();
+    thumb(t);
+    t.end();
+}
+
+fn seek_range(t: &mut Tree) {
+    t.row()
+        .part("stream_seek")
+        .flex(1.0)
+        .align(Align::Center)
+        .named("player.control.2")
+        .shrinks();
+    thumb(t);
+    t.stack().part("stream_track_ahead").flex(1.0);
+    t.end();
+    t.end();
+}
+
+fn thumb(t: &mut Tree) {
+    t.stack().part("stream_thumb");
+    t.end();
+}
+
+fn readout(t: &mut Tree, part: &str, i: usize, text: &str) {
+    t.row()
+        .part(part)
+        .align(Align::Center)
+        .justify(Justify::Center)
+        .named(&format!("player.control.{i}"));
+    t.text(&format!("{part}_text"), text);
+    t.end();
+}
+
+fn rendition(t: &mut Tree, st: &PlayerState) {
+    if st.qualities.is_empty() {
+        t.row()
+            .part("stream_rendition_idle")
+            .align(Align::Center)
+            .named("player.control.5");
+        t.svg("stream_button_icon", "rendition");
+        t.end();
+    } else {
+        icon_control(t, "stream_button", quality(), 5, "rendition");
+    }
 }
 
 fn quality_menu(t: &mut Tree, st: &PlayerState) {
@@ -439,7 +506,8 @@ fn host_row(t: &mut Tree, view: &View, s: &Stream) {
         .named("host");
     t.row().part("stream_identity").align(Align::Center);
     t.picture("stream_host_picture", view.social.picture(&s.host))
-        .named("host.picture");
+        .named("host.picture")
+        .named("bar.picture");
     t.text("stream_host_name", &view.social.name(&s.host))
         .shrinks()
         .named("host.name");
@@ -545,13 +613,29 @@ fn payable(view: &View, s: &Stream) -> bool {
 
 fn phone_bar(t: &mut Tree, view: &View, s: &Stream) {
     t.row()
-        .part("stream_phone_bar")
-        .justify(Justify::End)
-        .align(Align::Center);
+        .part("stream_bar_row")
+        .align(Align::Center)
+        .named("bar");
+    t.picture("stream_bar_picture", view.social.picture(&s.host))
+        .named("bar.picture");
+    t.col().flex(1.0).align(Align::Stretch);
+    t.text("stream_bar_title", s.display_title())
+        .named("bar.title");
+    t.text("stream_bar_sub", &phone_sub(view, s))
+        .named("bar.sub");
+    t.end();
     if payable(view, s) {
-        pill(t, "stream_zap", zap(), "action.1", "zap-filled", "Zap");
+        pill(t, "stream_bar_zap", zap(), "bar.zap", "zap-filled", "Zap");
     }
     t.end();
+}
+
+fn phone_sub(view: &View, s: &Stream) -> String {
+    let host = view.social.name(&s.host);
+    match s.watching {
+        Some(n) => format!("{host}, {} watching", compact_sats(n)),
+        None => host,
+    }
 }
 
 fn chat_panel(t: &mut Tree, chat: Option<&ChatScreen>, width: Option<f32>) {

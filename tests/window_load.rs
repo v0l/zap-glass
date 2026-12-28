@@ -404,6 +404,7 @@ fn check_page(win: &mut Window, world: &World, name: &str) {
             assert!(thumb_urls(&win.app).contains(&world.picture));
         }
         Page::Download => assert!(shown(app, zap_glass::download_page::store_plate(0))),
+        Page::Doc(_) => assert!(shown(app, screen::list())),
         Page::NotFound => assert!(shown(app, zap_glass::screen::back_streams())),
     }
 }

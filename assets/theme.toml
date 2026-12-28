@@ -1694,10 +1694,79 @@ height = 44
 width = 28
 height = 44
 
-[parts.stream_phone_bar]
-height = 64
-margin = [20, 0, 0, 0]
-pad = [0, 16]
+[parts.stream_rate]
+width = 48.7
+height = 44
+gap = [0, 4]
+color = "#eeeeee"
+
+[parts.stream_rate_text]
+size = 14
+weight = 600
+leading = 1
+color = "#eeeeee"
+
+[parts.stream_time]
+width = 76.5
+height = 44
+color = "#eeeeee"
+
+[parts.stream_time_text]
+size = 14
+weight = 400
+leading = 1
+color = "#eeeeee"
+
+[parts.stream_bar_row]
+margin = [32, 16, 12, 16]
+gap = [0, 12]
+
+[parts.stream_bar_picture]
+width = 36
+height = 36
+radius = 999
+fill = "layer_1"
+
+[parts.stream_bar_title]
+family = "Bricolage Grotesque"
+size = 16
+weight = 700
+leading = 1.25
+tracking = -0.015
+lines = 1
+color = "text"
+
+[parts.stream_bar_sub]
+size = 14
+weight = 400
+leading = 1.4286
+lines = 1
+color = "layer_4"
+
+[parts.stream_bar_zap]
+hit = 44
+height = 28
+pad = [0, 10]
+gap = [0, 8]
+radius = 999
+fill = "primary"
+color = "on_primary"
+
+[parts."stream_bar_zap:focus"]
+outline = "signal"
+outline_width = 2
+
+[parts."stream_bar_zap:hover"]
+alpha = 0.8
+
+[parts.stream_bar_zap_icon]
+width = 16
+height = 16
+
+[parts.stream_bar_zap_text]
+size = 16
+weight = 600
+leading = 1
 
 [parts.chat_panel]
 fill = "layer_1"
@@ -1998,6 +2067,15 @@ leading = 1
 [parts.stream_range]
 pad = [0, 10]
 
+[parts.stream_seek]
+width = 100
+pad = [0, 10]
+
+[parts.stream_track_ahead]
+height = 4
+radius = 2
+fill = "#ffffff33"
+
 [parts.stream_track]
 height = 4
 radius = 2
@@ -2239,3 +2317,79 @@ size = 14
 weight = 600
 leading = 1.4286
 color = "text"
+
+[parts.prose]
+max_width = 767
+pad = [24, 16]
+gap = 24
+
+[parts.prose_small]
+pad = [24, 16]
+gap = 24
+
+[parts.prose_md]
+width = 720
+gap = 16
+
+[parts.prose_h1]
+family = "Bricolage Grotesque"
+size = 32
+weight = 800
+leading = 1.1
+tracking = -0.015
+lines = 10
+color = "text"
+
+[parts.prose_h2]
+family = "Bricolage Grotesque"
+size = 26
+weight = 700
+leading = 1.15
+tracking = -0.015
+lines = 10
+color = "text"
+
+[parts.prose_h3]
+family = "Bricolage Grotesque"
+size = 20
+weight = 700
+leading = 1.2
+tracking = -0.015
+lines = 10
+color = "text"
+
+[parts.prose_p]
+family = "Instrument Sans"
+size = 16
+weight = 400
+leading = 1.5
+lines = 100
+color = "text"
+
+[parts.prose_bold]
+weight = 700
+
+[parts.prose_link]
+color = "primary"
+
+[parts.prose_item_row]
+gap = [8, 0]
+
+[parts.prose_item]
+family = "Instrument Sans"
+size = 16
+weight = 400
+leading = 1.5
+lines = 100
+color = "text"
+
+[parts.prose_marker]
+width = 24
+height = 24
+
+[parts.prose_bullet]
+width = 5
+height = 5
+radius = 2.5
+fill = "text"
+margin = [9.5, 0, 0, 6]

@@ -1,0 +1,117 @@
+page = "privacy"
+
+[[block]]
+type = "h1"
+text = "Privacy Policy"
+
+[[block]]
+type = "h2"
+text = "Applies to the zap.stream website and the zap.stream mobile apps"
+
+[[block]]
+type = "p"
+runs = [
+  { text = "Effective Date:", bold = true },
+  { text = " 2026-11-12" },
+]
+
+[[block]]
+type = "p"
+text = "zap.stream shows live streams and chat that people publish on Nostr, an open protocol. This page explains what the website and the apps keep, and what they do not."
+
+[[block]]
+type = "bullet"
+gap = 12.0
+runs = [
+  { text = "Your keys:", bold = true },
+  { text = " Your Nostr private key (nsec) stays on your device. The apps never send it to us. If you log in with a signer app such as Amber or a remote signer, the key stays in that signer." },
+]
+
+[[block]]
+type = "bullet"
+gap = 12.0
+runs = [
+  { text = "What you publish:", bold = true },
+  { text = " Your profile, chat messages, reactions, zaps, follows, mute lists, reports and stream details are Nostr events. They are sent to the Nostr relays you use and are public by design. Relays and other apps can keep copies. We do not control third party relays." },
+]
+
+[[block]]
+type = "bullet"
+gap = 12.0
+runs = [
+  { text = "What we store:", bold = true },
+  { text = " We do not keep an account database of the people who only watch. The zap.stream streaming API stores the details needed to run a stream for people who go live: the public key, stream key, title, summary, tags, balance and payment records." },
+]
+
+[[block]]
+type = "bullet"
+gap = 12.0
+runs = [
+  { text = "Payments:", bold = true },
+  { text = " Zaps are tips sent over the Lightning network from your own wallet. We do not see your wallet or your wallet credentials. A Nostr Wallet Connect string you paste in is stored on your device only and is used only to pay zaps you approve. The apps do not use the camera, microphone or location." },
+]
+
+[[block]]
+type = "bullet"
+gap = 12.0
+runs = [
+  { text = "No tracking:", bold = true },
+  { text = " The apps have no advertising and no analytics. We do not sell data and we do not share data with third parties for their own use." },
+]
+
+[[block]]
+type = "bullet"
+gap = 12.0
+runs = [
+  { text = "Device data:", bold = true },
+  { text = " The apps store settings on your device: your language, the accounts you added, your follow and mute lists cache, and go live alert choices. Go live alerts are a periodic background check of your relays, run on your device, and send no data to us." },
+]
+
+[[block]]
+type = "bullet"
+gap = 12.0
+runs = [
+  { text = "Network traffic:", bold = true },
+  { text = " Servers you connect to (relays, our API, image and video hosts) see your IP address like any web server does. Connections use https or wss." },
+]
+
+[[block]]
+type = "bullet"
+gap = 12.0
+runs = [
+  { text = "Reports and moderation:", bold = true },
+  { text = " A report is published to relays as a Nostr event and reviewed by the zap.stream team. You can block users and hide streams marked with a content warning in the app." },
+]
+
+[[block]]
+type = "bullet"
+gap = 12.0
+runs = [
+  { text = "Children:", bold = true },
+  { text = " zap.stream is not directed at children under 13." },
+]
+
+[[block]]
+type = "bullet"
+gap = 12.0
+runs = [
+  { text = "Deleting your data:", bold = true },
+  { text = " See " },
+  { text = "how to delete your account", link = "/delete-account" },
+  { text = "." },
+]
+
+[[block]]
+type = "bullet"
+gap = 12.0
+runs = [
+  { text = "Changes:", bold = true },
+  { text = " We may update this policy and will change the effective date when we do." },
+]
+
+[[block]]
+type = "p"
+runs = [
+  { text = "Questions about privacy: " },
+  { text = "info@zap.stream", link = "mailto:info@zap.stream" },
+]

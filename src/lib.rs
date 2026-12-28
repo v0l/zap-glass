@@ -35,6 +35,7 @@ pub mod paths;
 pub mod play;
 pub mod player_state;
 pub mod preview;
+pub mod prose_page;
 pub mod providers_page;
 pub mod rects;
 pub mod screen;
