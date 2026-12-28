@@ -179,6 +179,10 @@ impl Controller {
         let nwc = self.auth.nwc().ok().flatten();
         match intent {
             ChatIntent::SetWallet(text) => {
+                if let Err(e) = crate::zap::parse_nwc(&text) {
+                    let _ = tx.send(Outcome::Chat(format!("{e:#}")));
+                    return;
+                }
                 let auth = self.auth.clone();
                 self.rt.spawn(async move {
                     let r = auth.connect_wallet(&text, timeout).await;
