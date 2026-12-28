@@ -1,10 +1,13 @@
 mod support;
 
 use glass_bench::SizeClass;
+use glass_bench::core::Color;
 use glass_bench::render::{Item, Painter};
-use glass_bench::widgets::{FixedMeasure, Id, Kind};
+use glass_bench::ui::effects::Cmd;
+use glass_bench::widgets::{DrawOp, FixedMeasure, Id, Kind};
 use support::{VIEWER, app_with};
 use zap_glass::app::{App, StillView};
+use zap_glass::live_dashboard::Modal;
 use zap_glass::live_screen::Step;
 use zap_glass::screen::{PAGE_NAMES, drawer_panel, nav_dialog};
 
@@ -101,6 +104,72 @@ fn nothing_from_the_page_paints_over_the_open_drawer() {
                 .filter(|r| r[0] + r[2] > panel.w + 1.0 || page.contains(r))
                 .collect();
             assert!(over.is_empty(), "{name} at {w}: {over:?}");
+        }
+    }
+}
+
+#[test]
+fn every_dialog_draws_the_sites_black_scrim_over_a_blurred_page() {
+    let theme = zap_glass::theme::app_theme();
+    assert_eq!(theme.panel.scrim_color, Some(Color::BLACK));
+    assert_eq!(theme.panel.scrim_alpha, 0.7);
+    type Open = Box<dyn Fn(&mut App)>;
+    let show = |view: StillView| -> Open { Box::new(move |app| app.show(view)) };
+    let dashboard = |change: fn(&mut zap_glass::live_screen::LiveScreen)| -> Open {
+        Box::new(move |app| {
+            app.show(StillView::Live(Step::Dashboard));
+            change(&mut app.live);
+        })
+    };
+    let dialogs: [(&str, &str, Open); 11] = [
+        ("zap", "stream", show(StillView::Zap)),
+        ("share", "stream", show(StillView::ShareCompose)),
+        ("sign in", "home", show(StillView::Login)),
+        ("private key", "home", show(StillView::LoginKey)),
+        ("remote signer", "home", show(StillView::LoginRemote)),
+        ("create account", "home", show(StillView::Signup)),
+        ("stream key", "home", dashboard(|l| l.confirm_key = true)),
+        (
+            "terms",
+            "home",
+            dashboard(|l| l.account.as_mut().unwrap().tos_accepted = false),
+        ),
+        (
+            "edit stream",
+            "home",
+            dashboard(|l| l.modal = Some(Modal::Info)),
+        ),
+        (
+            "settings",
+            "home",
+            dashboard(|l| l.modal = Some(Modal::Settings)),
+        ),
+        ("topup", "home", dashboard(|l| l.modal = Some(Modal::Topup))),
+    ];
+    for (what, page, open) in dialogs {
+        for (w, h) in [(390.0, 844.0), (1280.0, 800.0)] {
+            let mut app = app_with(page, w, h, Some(VIEWER));
+            open(&mut app);
+            settle(&mut app);
+            app.paint(w, h, None);
+            let at = app
+                .ui
+                .dialog_op
+                .unwrap_or_else(|| panic!("{what} at {w}: no dialog"));
+            assert!(
+                matches!(
+                    app.ui.ops[at..],
+                    [
+                        DrawOp::Snapshot,
+                        DrawOp::Fx(Cmd::Blur { .. }),
+                        DrawOp::Rect { color, .. },
+                        DrawOp::Snapshot,
+                        ..
+                    ] if color == Color::BLACK.alpha(0.7)
+                ),
+                "{what} at {w}: {:?}",
+                &app.ui.ops[at..at + 4]
+            );
         }
     }
 }
