@@ -127,6 +127,7 @@ pub struct ChatLog {
     reactions: HashMap<String, BTreeMap<String, BTreeSet<String>>>,
     reaction_ids: HashSet<String>,
     mutes: HashMap<String, (u64, BTreeSet<String>)>,
+    pub own_mutes: BTreeSet<String>,
     goal: Option<Goal>,
     goal_raised_msat: u64,
     goal_zap_ids: HashSet<String>,
@@ -318,11 +319,12 @@ impl ChatLog {
         self.mutes
             .values()
             .flat_map(|(_, s)| s.iter().cloned())
+            .chain(self.own_mutes.iter().cloned())
             .collect()
     }
 
     pub fn is_muted(&self, pubkey: &str) -> bool {
-        self.mutes.values().any(|(_, s)| s.contains(pubkey))
+        self.own_mutes.contains(pubkey) || self.mutes.values().any(|(_, s)| s.contains(pubkey))
     }
 
     pub fn visible(&self) -> Vec<&Item> {

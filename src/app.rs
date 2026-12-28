@@ -806,6 +806,9 @@ impl App {
                 self.view.lists.take(reply);
             }
         }
+        if self.chat.log.own_mutes != self.view.lists.mutes {
+            self.chat.log.own_mutes = self.view.lists.mutes.clone();
+        }
         let Page::Profile(who) = &self.shell.page else {
             self.view.lists.problem = None;
             return;
