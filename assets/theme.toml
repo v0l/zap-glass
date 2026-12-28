@@ -1430,7 +1430,6 @@ color = "#eeeeee"
 hit = 44
 width = 24
 height = 44
-max_width = 24
 
 [parts."stream_button:focus"]
 outline = "signal"
@@ -1444,7 +1443,6 @@ height = 24
 hit = 44
 width = 26
 height = 44
-max_width = 26
 
 [parts."stream_fullscreen:focus"]
 outline = "signal"
@@ -1461,7 +1459,6 @@ height = 44
 [parts.stream_pip]
 width = 28
 height = 44
-max_width = 28
 
 [parts.stream_rate]
 width = 48.7
@@ -1836,6 +1833,15 @@ leading = 1
 [parts.stream_range]
 pad = [0, 10]
 
+[parts.stream_seek]
+width = 100
+pad = [0, 10]
+
+[parts.stream_track_ahead]
+height = 4
+radius = 2
+fill = "#ffffff33"
+
 [parts.stream_track]
 height = 4
 radius = 2
@@ -1851,7 +1857,6 @@ margin = [0, 0, 0, -5]
 [parts.stream_volume]
 width = 100
 hit = 44
-max_width = 100
 
 [parts.stream_menu]
 pad = [4, 4]

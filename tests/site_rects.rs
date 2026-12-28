@@ -202,7 +202,7 @@ fn stream_page_phone_bar_matches_the_site() {
         "ended",
         "stream:Lain's first stream",
         None,
-        &["player", "title", "host", "chat"],
+        &["player", "title", "host", "bar", "chat"],
     );
 }
 
