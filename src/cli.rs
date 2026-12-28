@@ -120,6 +120,12 @@ pub enum Command {
         out: PathBuf,
         #[arg(
             long,
+            value_name = "X,Y",
+            help = "Rest the pointer here before drawing"
+        )]
+        hover: Option<String>,
+        #[arg(
+            long,
             default_value = "home",
             help = "home, login, login-key, login-remote, signup, account, watch, menu or all (the All tab of videos and shorts)"
         )]

@@ -3,7 +3,7 @@ use std::sync::{Arc, Weak};
 
 use anyhow::Result;
 use glass_bench::core::SizeClass;
-use glass_bench::core::input::{Event, KeyName};
+use glass_bench::core::input::{Event, KeyName, Point};
 use glass_bench::core::nav::NavStack;
 use glass_bench::core::text_field::TextState;
 use glass_bench::core::text_field::{Edit, TextField};
@@ -1687,6 +1687,7 @@ pub struct StillRequest<'a> {
     pub now: u64,
     pub image_dir: Option<&'a Path>,
     pub view: StillView,
+    pub hover: Option<(f32, f32)>,
     pub live: Option<Live<'a>>,
     pub core: Option<Core>,
 }
@@ -1794,6 +1795,10 @@ pub fn write_still(gpu: Arc<Gpu>, req: StillRequest) -> Result<()> {
     if let Some(l) = &req.live {
         play_live(&mut r, &mut app, req.width, req.height, l.seconds)?;
     }
-    let (w, h, rgba) = still(&mut r, &mut app, req.width, req.height)?;
+    let (mut w, mut h, mut rgba) = still(&mut r, &mut app, req.width, req.height)?;
+    if let Some((x, y)) = req.hover {
+        app.frame(&[Event::PointerMoved(Point { x, y })], 1.0 / 60.0, &mut r);
+        (w, h, rgba) = still(&mut r, &mut app, req.width, req.height)?;
+    }
     write_png(req.out, w, h, &rgba)
 }

@@ -322,12 +322,19 @@ fn dispatch(cli: Cli) -> Result<()> {
             scale,
             out,
             view,
+            hover,
             live,
             seconds,
             core,
             software,
         } => {
             let view = still_view(view.as_str())?;
+            let hover = hover
+                .map(|at| {
+                    let (x, y) = at.split_once(',').context("--hover takes X,Y")?;
+                    anyhow::Ok((x.trim().parse()?, y.trim().parse()?))
+                })
+                .transpose()?;
             let store = cli::open_store(&paths)?;
             let theme = get_effective(&store, "ui.theme")?;
             let level = get_effective(&store, "log.level")?;
@@ -383,6 +390,7 @@ fn dispatch(cli: Cli) -> Result<()> {
                     now,
                     image_dir: images.as_deref(),
                     view,
+                    hover,
                     live: live.as_deref().map(|url| app::Live { url, seconds }),
                     core,
                 },
