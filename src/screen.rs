@@ -1,6 +1,6 @@
 use glass_bench::Theme;
 use glass_bench::core::SizeClass;
-use glass_bench::widgets::{Align, Id, Query, Responses, Space, Tree};
+use glass_bench::widgets::{Align, Id, Query, Responses, Tree};
 
 use crate::account_screen::{AccountScreen, account_tab};
 use crate::artwork::{COVER, has_cover};
@@ -70,6 +70,7 @@ pub enum Page {
     Videos,
     Shorts,
     Stream(String),
+    Doc(String),
     NotFound,
 }
 
@@ -86,6 +87,7 @@ impl Page {
             Page::Live | Page::LiveIntro(_) => "live",
             Page::Videos => "videos",
             Page::Shorts => "shorts",
+            Page::Doc(_) => "doc",
             Page::NotFound => "not-found",
         }
     }
@@ -110,6 +112,10 @@ impl Page {
             "videos" => Page::Videos,
             "shorts" => Page::Shorts,
             "stream" => Page::Stream(arg?),
+            "doc" => Page::Doc(arg?),
+            "tos" | "privacy" | "privacy-youtube" | "delete-account" | "faq" => {
+                Page::Doc(name.to_string())
+            }
             "not-found" => Page::NotFound,
             _ => return None,
         })
@@ -138,7 +144,10 @@ impl Page {
     }
 
     pub fn nav_index(&self) -> usize {
-        if matches!(self, Page::NotFound | Page::Tag(_) | Page::Search(_)) {
+        if matches!(
+            self,
+            Page::NotFound | Page::Tag(_) | Page::Search(_) | Page::Doc(_)
+        ) {
             return usize::MAX;
         }
         match self.dest() {
@@ -598,7 +607,7 @@ impl Shell {
             .align_self(Align::Stretch, Align::Stretch)
             .align(Align::Stretch);
         let watching = matches!(&view.page, Page::Stream(id)
-            if view.streams.iter().any(|s| &s.id == id));
+            if view.loading || view.streams.iter().any(|s| &s.id == id));
         if desk || !watching {
             home::header(t, view);
         }
@@ -641,14 +650,11 @@ impl Shell {
         } = pane;
         t.col().expand().align(Align::Stretch);
         if let Page::Stream(id) = &view.page {
-            let stream = view.streams.iter().find(|s| &s.id == id);
-            if stream.is_none() && view.loading {
-                t.col().pad(Space::Md);
-                t.label("Loading stream").dim();
-                t.end();
-            } else {
-                let rail = home::side_width(view);
-                crate::stream_page::build(t, view, rail, stream, *watch, *chat);
+            let rail = home::side_width(view);
+            match view.streams.iter().find(|s| &s.id == id) {
+                Some(s) => crate::stream_page::build(t, view, rail, s, *watch, *chat),
+                None if view.loading => crate::stream_page::loading(t, view, rail),
+                None => not_found(t, view),
             }
             t.end();
             return;
@@ -660,6 +666,13 @@ impl Shell {
         }
         if matches!(view.page, Page::Live | Page::LiveIntro(_)) {
             live.build(t, r, q, class);
+            t.end();
+            return;
+        }
+        if let Page::Doc(name) = &view.page
+            && let Some(doc) = crate::prose_page::doc(name)
+        {
+            crate::prose_page::build(t, view, &doc);
             t.end();
             return;
         }
@@ -675,7 +688,8 @@ impl Shell {
             | Page::AccountProfile
             | Page::Live
             | Page::LiveIntro(_)
-            | Page::Stream(_) => {}
+            | Page::Stream(_)
+            | Page::Doc(_) => {}
             Page::NotFound => not_found(t, view),
         }
         t.end();
@@ -800,6 +814,11 @@ pub fn route(path: &str) -> Option<Page> {
         ["category", id] => Some(Page::Category(id.to_string())),
         ["settings"] => Some(Page::Account),
         ["settings", "profile"] => Some(Page::AccountProfile),
+        ["tos"] => Some(Page::Doc("tos".to_string())),
+        ["privacy"] => Some(Page::Doc("privacy".to_string())),
+        ["privacy-youtube-widget"] => Some(Page::Doc("privacy-youtube".to_string())),
+        ["delete-account"] => Some(Page::Doc("delete-account".to_string())),
+        ["faq"] => Some(Page::Doc("faq".to_string())),
         [id] if is_stream_id(id) => Some(Page::Stream(id.to_string())),
         _ => Some(Page::NotFound),
     }

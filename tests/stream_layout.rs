@@ -119,6 +119,43 @@ fn the_controls_hide_over_a_playing_picture_and_return_with_the_pointer() {
     }
 }
 
+fn settle(app: &mut App) {
+    for _ in 0..3 {
+        app.frame(&[], 1.0 / 60.0, &mut FixedMeasure::default());
+    }
+}
+
+#[test]
+fn a_loading_stream_shows_only_the_empty_player_box() {
+    use zap_glass::screen::{back_streams, logo};
+    for (w, h, class) in SIZES {
+        let mut app = app_at(w, h);
+        app.view.loading = true;
+        app.open(Page::Stream("gone".to_string()));
+        settle(&mut app);
+        let video = rect(&app, video_area());
+        assert!(video.w > 0.0 && video.h > 0.0, "{w}");
+        if class == SizeClass::Compact {
+            assert_eq!((video.x, video.y, video.w), (0.0, 0.0, w), "{w}");
+            assert_eq!(rect(&app, logo()).w, 0.0, "{w}");
+        }
+        assert_eq!(rect(&app, chat()).w, 0.0, "{w}");
+        assert_eq!(rect(&app, back_streams()).w, 0.0, "{w}");
+    }
+}
+
+#[test]
+fn an_unknown_stream_shows_the_not_found_page() {
+    use zap_glass::screen::back_streams;
+    for (w, h, _) in SIZES {
+        let mut app = app_at(w, h);
+        app.open(Page::Stream("gone".to_string()));
+        settle(&mut app);
+        assert!(rect(&app, back_streams()).w > 0.0, "{w}");
+        assert_eq!(rect(&app, video_area()).w, 0.0, "{w}");
+    }
+}
+
 #[test]
 fn a_missing_stream_keeps_the_way_home_at_every_size() {
     use zap_glass::screen::logo;

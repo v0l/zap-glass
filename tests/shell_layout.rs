@@ -299,6 +299,63 @@ fn tag_and_search_pages_select_no_nav_entry() {
     }
 }
 
+const DOC_PAGES: [&str; 5] = ["tos", "privacy", "privacy-youtube", "delete-account", "faq"];
+
+#[test]
+fn doc_pages_select_no_nav_entry() {
+    for name in DOC_PAGES {
+        let app = app_at(name, 1280.0, 800.0);
+        for i in 0..NAV_ENTRIES.len() {
+            let node = app.ui.tree.nodes.iter().find(|n| n.id == nav_entry(i));
+            assert_eq!(node.expect("a nav row").value, 0.0, "{name}: row {i}");
+        }
+    }
+}
+
+#[test]
+fn doc_page_bullets_are_five_wide_and_centred_on_the_first_line() {
+    for name in DOC_PAGES {
+        let mut app = app_at(name, 1280.0, 800.0);
+        app.ui.inspect = true;
+        app.frame(&[], 1.0 / 60.0, &mut FixedMeasure::default());
+        let parts: Vec<(String, Rect)> = app
+            .ui
+            .named_parts()
+            .map(|s| (s.name.to_string(), s.node.rect))
+            .collect();
+        let items: Vec<Rect> = parts
+            .iter()
+            .filter(|(n, _)| {
+                n.strip_prefix("item.")
+                    .is_some_and(|i| i.chars().all(|c| c.is_ascii_digit()))
+            })
+            .map(|(_, r)| *r)
+            .collect();
+        let marks: Vec<Rect> = parts
+            .iter()
+            .filter(|(n, _)| n == "marker")
+            .map(|(_, r)| *r)
+            .collect();
+        if items.is_empty() {
+            assert!(marks.is_empty(), "{name}: marker with no item");
+            continue;
+        }
+        assert_eq!(marks.len(), items.len(), "{name}: one marker per item");
+        for (item, mark) in items.iter().zip(&marks) {
+            assert!(
+                (mark.w - 5.0).abs() < 0.5 && (mark.h - 5.0).abs() < 0.5,
+                "{name}: bullet {mark:?} is not 5x5"
+            );
+            let (cx, cy) = mark.center();
+            assert!((cx - (item.x - 15.4)).abs() < 0.75, "{name}: bullet {mark:?} against {item:?}");
+            assert!(
+                (cy - (item.y + 12.0)).abs() < 0.75,
+                "{name}: bullet {mark:?} not centred on the first line of {item:?}"
+            );
+        }
+    }
+}
+
 #[test]
 fn the_two_colours_of_a_page_title_share_a_baseline() {
     for (name, first, second) in [
