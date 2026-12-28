@@ -18,6 +18,7 @@ zap-glass images --fixture FILE --dir DIR
 zap-glass log -n 40
 zap-glass config get|set|list|export|import
 zap-glass auth status|login --bunker URL|login --nsec-stdin|login --generate|logout [--json]
+zap-glass profile check --nip05 NAME@DOMAIN --lud16 NAME@DOMAIN|upload FILE|wallet
 zap-glass still --view login|account --width 390 --height 844 --out out/login.png --software
 ```
 

@@ -132,6 +132,7 @@ primary = "#ffb000"
 primary_bright = "#ffc200"
 on_primary = "#1a1100"
 signal = "#4d7cff"
+warning = "#ff563f"
 white = "#ffffff"
 
 [parts.app_bar]
@@ -2523,6 +2524,19 @@ color = "layer_5"
 size = 14
 leading = 1.4286
 color = "layer_4"
+
+[parts.settings_upload_error]
+size = 16
+weight = 700
+leading = 1.5
+lines = 3
+color = "warning"
+
+[parts.settings_error]
+size = 14
+leading = 1.4286
+lines = 3
+color = "warning"
 
 [parts.settings_panel_hint]
 size = 14

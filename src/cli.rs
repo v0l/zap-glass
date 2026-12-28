@@ -160,6 +160,11 @@ pub enum Command {
         #[command(subcommand)]
         action: AuthCommand,
     },
+    #[command(about = "Check profile fields, upload a picture and connect a wallet")]
+    Profile {
+        #[command(subcommand)]
+        action: crate::profile_cli::ProfileCommand,
+    },
     #[command(about = "Read and change settings in the config store")]
     Config {
         #[command(subcommand)]
