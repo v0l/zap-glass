@@ -162,7 +162,7 @@ fn page_matches(name: &str, page: &str, view: Option<&str>, prefixes: &[&str]) {
             wrong.extend(text_matches(&size, key, got, want));
             for (name, text_node) in &ours {
                 let owner = name.strip_suffix(".text").unwrap_or(name);
-                if owner == key && name != key {
+                if owner == key && name != key && site["sizes"][&size].get(name).is_none() {
                     wrong.extend(text_matches(&size, name, text_node, want));
                 }
             }
@@ -225,6 +225,17 @@ fn stream_page_header_signed_in_matches_the_site() {
         &[
             "player", "meta", "title", "host", "follow", "action", "about",
         ],
+    );
+}
+
+#[test]
+fn settings_pages_match_the_site() {
+    page_matches("settings", "account", None, &["title", "tab", "panel"]);
+    page_matches(
+        "settings-profile",
+        "account:profile",
+        None,
+        &["title", "tab", "picture", "panel"],
     );
 }
 

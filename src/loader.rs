@@ -71,6 +71,7 @@ impl Need {
             | Page::Streams
             | Page::CategoryIndex
             | Page::Account
+            | Page::AccountProfile
             | Page::Live
             | Page::LiveIntro(_)
             | Page::Stream(_)

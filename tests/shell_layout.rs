@@ -479,7 +479,7 @@ fn every_page_title_starts_at_the_content_left_edge() {
 
 #[test]
 fn signed_in_titles_start_at_the_content_left_edge() {
-    let views = std::iter::once((StillView::Account, "Account")).chain(STEPS.iter().map(|s| {
+    let views = std::iter::once((StillView::Account, "Settings")).chain(STEPS.iter().map(|s| {
         let title = match zap_glass::live_screen::is_intro(*s) {
             true => zap_glass::live_screen::intro_title(*s),
             false => "Go live",

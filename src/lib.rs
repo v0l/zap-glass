@@ -32,6 +32,7 @@ pub mod lumina;
 pub mod media;
 pub mod model;
 pub mod paths;
+pub mod picker;
 pub mod play;
 pub mod player_state;
 pub mod preview;
@@ -123,6 +124,7 @@ fn still_view(name: &str) -> Result<app::StillView> {
         "home" => app::StillView::Home,
         "login" => app::StillView::Login,
         "account" => app::StillView::Account,
+        "account-errors" => app::StillView::AccountErrors,
         "watch" => app::StillView::Watch,
         "chat" => app::StillView::Chat,
         "chat-mention" => app::StillView::Mention,
@@ -585,6 +587,8 @@ pub fn run_gui(
     window::run(
         window::Options {
             theme: values["ui.theme"].clone(),
+            accent: values["ui.accent"].clone(),
+            settings: Some(std::rc::Rc::new(store)),
             scale_override,
             software: args.software,
             size: args.size,

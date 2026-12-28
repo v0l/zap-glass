@@ -563,11 +563,7 @@ fn section_out(name: &str, titles: Vec<String>) -> SectionOut {
     }
 }
 
-pub fn screen_of(
-    page: &crate::screen::Page,
-    snapshot: &crate::loader::Snapshot,
-    signed_in: bool,
-) -> ScreenOut {
+pub fn screen_of(page: &crate::screen::Page, snapshot: &crate::loader::Snapshot) -> ScreenOut {
     use crate::screen::{Page, View};
     let mut view = View::new(page.clone(), snapshot.streams.clone(), snapshot.now);
     view.social = snapshot.social.clone();
@@ -637,10 +633,6 @@ pub fn screen_of(
             format!("{} by {}", s.display_title(), view.social.name(&s.host))
         });
         sections.push(section_out("Stream", title.into_iter().collect()));
-    }
-    if signed_in && *page == Page::Account {
-        let follows = view.social.follows.iter().cloned().collect();
-        sections.push(section_out("Follows", follows));
     }
     hosts.sort();
     hosts.dedup();
@@ -777,7 +769,7 @@ pub fn run_screens(
     for (spec, page) in pages {
         let need = crate::loader::Need::of(&page);
         loader.need(need.clone());
-        let mut screen = screen_of(&page, loader.wait_settled(&need), viewer.is_some());
+        let mut screen = screen_of(&page, loader.wait_settled(&need));
         screen.page = spec;
         if !json {
             print_screen(&screen);
@@ -794,7 +786,7 @@ pub fn run_screens(
         view.social = snapshot.social.clone();
         if let Some(f) = view.featured() {
             let page = crate::screen::Page::Stream(f.id.clone());
-            let mut screen = screen_of(&page, snapshot, viewer.is_some());
+            let mut screen = screen_of(&page, snapshot);
             screen.page = format!("stream:{}", f.id);
             if !json {
                 print_screen(&screen);

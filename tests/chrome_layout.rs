@@ -4,13 +4,12 @@ use glass_bench::core::input::{Button, Event, Point};
 use glass_bench::core::scale::MIN_TOUCH_DP;
 use glass_bench::widgets::Id;
 use glass_bench::{Gpu, Rect, Renderer};
-use zap_glass::account_screen::account_avatar;
-use zap_glass::app::{App, STILL_NPUB, StillView, scale_for, still};
+use zap_glass::app::{App, StillView, scale_for, still};
 use zap_glass::model::{RawEvent, Status, streams_from};
 use zap_glass::screen::{
     Page, account_menu_item, create, go_live, header_profile, login_button, logo,
 };
-use zap_glass::theme::{app_look, app_theme};
+use zap_glass::theme::app_look;
 
 const HEADER_DP: f32 = 56.0;
 const BAR_PAD_DP: f32 = 16.0;
@@ -72,10 +71,6 @@ fn near(a: [u8; 3], b: [u8; 3]) -> bool {
     a.iter().zip(b).all(|(a, b)| a.abs_diff(b) <= 6)
 }
 
-fn accent() -> [u8; 3] {
-    [255, 176, 0]
-}
-
 #[test]
 fn the_header_spans_the_window_with_its_rule_and_keeps_its_slots_apart() {
     let mut r = renderer();
@@ -105,7 +100,10 @@ fn the_header_spans_the_window_with_its_rule_and_keeps_its_slots_apart() {
             } else {
                 80.0
             };
-            assert!(search.w >= floor && search.w <= 460.0, "{size:?} {search:?}");
+            assert!(
+                search.w >= floor && search.w <= 460.0,
+                "{size:?} {search:?}"
+            );
             assert!(s.rect(logo()).right() <= search.x, "{size:?}");
             let mut edge = search.right() + MIN_TOUCH_DP;
             let mut drawn = 0.0;
@@ -181,23 +179,5 @@ fn tapping_the_header_changes_page() {
                 .any(|i| matches!(i, zap_glass::account_screen::Intent::SignOut)),
             "{size:?}"
         );
-    }
-}
-
-#[test]
-fn a_live_account_wears_the_accent_ring_and_an_offline_one_does_not() {
-    let mut r = renderer();
-    let side = app_theme().avatar_metrics().large_size;
-    let ring = app_theme().avatar_metrics().ring_width;
-    for size in SIZES {
-        for live in [true, false] {
-            let host = live.then_some(STILL_NPUB);
-            let s = shot(&mut r, Page::Account, StillView::Account, host, size);
-            let a = s.rect(account_avatar());
-            assert_eq!((a.w, a.h), (side, side), "{size:?}");
-            let edge = s.at(a.x + ring * 0.5, a.y + a.h * 0.5);
-            assert_eq!(near(edge, accent()), live, "{size:?} {live} {edge:?}");
-            assert!(s.rect(header_profile()).right() <= size.0 as f32);
-        }
     }
 }

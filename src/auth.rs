@@ -276,6 +276,13 @@ impl Auth {
         })
     }
 
+    pub fn local_nsec(&self) -> Result<Option<String>> {
+        match self.read()? {
+            Some(Blob::Local { nsec }) => Ok(Some(nsec)),
+            _ => Ok(None),
+        }
+    }
+
     pub fn local_signer(&self) -> Result<Option<LocalSigner>> {
         match self.read()? {
             Some(Blob::Local { nsec }) => Ok(Some(LocalSigner::new(parse_secret_key(&nsec)?))),
