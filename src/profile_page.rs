@@ -2,11 +2,14 @@ use glass_bench::core::flow::{Edges, Inset, Justify};
 use glass_bench::widgets::components::NavItem;
 use glass_bench::widgets::{Align, Id, Query, Tree};
 
-use crate::browse::{ZapRow, compact_sats};
+use crate::artwork::PREVIEW;
+use crate::browse::{Clip, ZapRow, compact_sats};
 use crate::home::{self, VideoTiles};
 use crate::model::{Status, Stream};
+use crate::relations;
 use crate::screen::{self, Page, Thumb, View, grouped, list};
 
+const XL_DP: f32 = 1280.0;
 const SMALL_DP: f32 = 640.0;
 const BESIDE_DP: f32 = 1200.0;
 const BANNER_DP: f32 = 260.0;
@@ -51,6 +54,14 @@ pub fn past_card(i: usize) -> Id {
 
 pub fn supporter(i: usize) -> Id {
     Id::new("profile-supporter").index(i as u32)
+}
+
+pub fn clip_card(i: usize) -> Id {
+    Id::new("profile-clip").index(i as u32)
+}
+
+pub fn clip_by(i: usize) -> Id {
+    Id::new("profile-clip-by").index(i as u32)
 }
 
 pub fn live_stream<'a>(streams: &'a [Stream], pubkey: &str) -> Option<&'a Stream> {
@@ -246,8 +257,28 @@ impl Profile<'_> {
         }
         t.end();
         t.end();
-        if person.and_then(|p| p.lud16.as_ref()).is_some() {
-            self.zap_button(t);
+        self.actions(t);
+        t.end();
+    }
+
+    fn actions(&self, t: &mut Tree) {
+        let zaps = self.person().is_some_and(|p| p.lud16.is_some());
+        let signed_in = self.view.signed_in;
+        if !zaps && !signed_in {
+            return;
+        }
+        let compact = self.view.size_dp.0 < XL_DP;
+        t.col().part("profile_zap_slot").align(Align::Stretch);
+        if signed_in {
+            t.row().part("profile_actions").align(Align::Center);
+        }
+        if zaps {
+            self.zap_button(t, compact, signed_in && self.small);
+        }
+        if signed_in {
+            let loaded = &self.view.social.follows;
+            relations::buttons(t, &self.view.lists, self.pubkey, loaded, compact);
+            t.end();
         }
         t.end();
     }
@@ -292,10 +323,12 @@ impl Profile<'_> {
         t.end();
     }
 
-    fn zap_button(&self, t: &mut Tree) {
-        let size = if self.small { "_small" } else { "" };
-        t.col().part("profile_zap_slot").align(Align::Stretch);
-        t.col().align(Align::Center).named("zap.0");
+    fn zap_button(&self, t: &mut Tree, compact: bool, fill: bool) {
+        let size = if compact { "_small" } else { "" };
+        let slot = t.col().align(Align::Center).named("zap.0");
+        if fill {
+            slot.flex(1.0);
+        }
         t.row()
             .part(&format!("profile_zap{size}"))
             .align(Align::Center)
@@ -305,7 +338,6 @@ impl Profile<'_> {
         t.svg("profile_zap_icon", "zap-filled");
         t.text(&format!("profile_zap{size}_text"), "Zap")
             .named("zap.1.text");
-        t.end();
         t.end();
         t.end();
     }
@@ -457,8 +489,61 @@ impl Profile<'_> {
                     home::video_tiles(t, q, self.view, tiles, opens);
                 }
             }
-            _ => empty(t, "No clips yet."),
+            _ => self.clips(t, q, opens),
         }
+    }
+
+    fn clips(&self, t: &mut Tree, q: &Query, opens: &mut Vec<Thumb>) {
+        let clips: Vec<&Clip> = self.view.social.clips_of(self.pubkey).collect();
+        if clips.is_empty() {
+            empty(t, "No clips yet.");
+            return;
+        }
+        let grid = screen::stream_grid("profile-clips");
+        let window = q.tile_window(grid, clips.len());
+        t.tiles(grid, "cards", clips.len(), home::CARD_MIN_DP, window);
+        for (i, c) in clips.iter().enumerate().take(window.end).skip(window.first) {
+            self.clip(t, c, i, opens);
+        }
+        t.end();
+    }
+
+    fn clip(&self, t: &mut Tree, c: &Clip, i: usize, opens: &mut Vec<Thumb>) {
+        let name = format!("clip.{i}");
+        t.col()
+            .part("profile_clip")
+            .align(Align::Stretch)
+            .align_self(Align::Stretch, Align::Start)
+            .named(&name);
+        t.row().part("profile_clip_head").align(Align::Center);
+        t.text("profile_clip_text", "Clip by");
+        t.text("profile_clip_name", &self.view.social.name(&c.by))
+            .id(clip_by(i))
+            .focusable()
+            .shrinks()
+            .named(&format!("{name}.by"));
+        opens.push(Thumb::link(clip_by(i), Page::Profile(c.by.clone())));
+        t.end();
+        t.stack()
+            .part("profile_clip_media")
+            .aspect(16.0 / 9.0)
+            .id(clip_card(i))
+            .focusable()
+            .named(&format!("{name}.media"));
+        if self.view.clip_playing == Some(i) {
+            let preview = format!("{PREVIEW}{}", c.id);
+            t.picture("profile_clip_picture", Some(&preview))
+                .inset(home::FILL);
+        } else {
+            t.svg("profile_clip_play", "play")
+                .align_self(Align::Center, Align::Center);
+        }
+        t.end();
+        if !c.title.is_empty() {
+            t.text("profile_clip_text", &c.title)
+                .named(&format!("{name}.title"));
+        }
+        t.end();
     }
 
     fn past(&self, t: &mut Tree, count: usize, opens: &mut Vec<Thumb>) {

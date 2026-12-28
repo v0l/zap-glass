@@ -33,6 +33,7 @@ pub mod live_dashboard;
 pub mod live_screen;
 pub mod live_session;
 pub mod live_stream;
+pub mod lists;
 pub mod loader;
 pub mod logging;
 pub mod login_screen;
@@ -50,6 +51,7 @@ pub mod profile_page;
 pub mod prose_page;
 pub mod providers_page;
 pub mod rects;
+pub mod relations;
 pub mod screen;
 pub mod session;
 pub mod share;
@@ -171,6 +173,7 @@ fn still_view(name: &str) -> Result<app::StillView> {
         "menu" => app::StillView::Menu,
         "account-menu" => app::StillView::AccountMenu,
         "all" => app::StillView::AllVideos,
+        "clips" => app::StillView::Clips,
         "servers" => app::StillView::Servers,
         other => match other
             .strip_prefix("live-")
@@ -178,7 +181,7 @@ fn still_view(name: &str) -> Result<app::StillView> {
         {
             Some(step) => app::StillView::Live(step),
             None => anyhow::bail!(
-                "unknown view {other:?}, use home, login, login-key, login-remote, signup, account, watch, comments, chat, chat-mention, chat-emoji, emoji, share, share-compose, zap, zap-custom, menu, account-menu, all, servers or live-<step>"
+                "unknown view {other:?}, use home, login, login-key, login-remote, signup, account, watch, comments, chat, chat-mention, chat-emoji, emoji, share, share-compose, zap, zap-custom, menu, account-menu, all, clips, servers or live-<step>"
             ),
         },
     })
