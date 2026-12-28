@@ -29,7 +29,8 @@ pub const INTRO_STEPS: [(&str, &str, &str); 4] = [
 ];
 pub const FINAL_TITLE: &str = "Configure your streaming software";
 pub const FORWARD_PLATFORMS: [&str; 6] = ["Twitch", "Youtube", "Facebook Gaming", "Kick", "Trovo", "Custom"];
-pub const FORWARD_HELP: &str = "This allows you to forward your stream to other platforms to reach a wider audience.\nTo get started, grab your stream key from the platform you wish to forward to.";
+pub const FORWARD_HELP: &str = "This allows you to forward your stream to other platforms to reach a wider audience.";
+pub const FORWARD_HELP_MORE: &str = "To get started, grab your stream key from the platform you wish to forward to.";
 pub const GOAL_HELP: &str = "Stream goals encourage viewers to support streamers via donations.Leave blank if you do not wish to set up any goals.";
 pub const FINAL_HELP: &str = "To go live, copy and paste your Server URL and Stream Key below into your streaming software settings and press 'Start Streaming'. We recommend OBS.";
 
@@ -46,6 +47,13 @@ pub fn intro_index(step: Step) -> Option<usize> {
         Step::Final => 4,
         _ => return None,
     })
+}
+
+pub fn intro_title(step: Step) -> &'static str {
+    match step {
+        Step::Final => FINAL_TITLE,
+        step => INTRO_STEPS[intro_index(step).unwrap_or(0)].2,
+    }
 }
 
 pub fn upload_button() -> Id {
@@ -797,13 +805,6 @@ impl LiveScreen {
             t.end();
             return;
         }
-        if !intro {
-            t.row().pad(Space::Md).gap(Space::Sm).align(Align::Center);
-            t.label("Go live").text_size(20.0);
-            t.spacer();
-            t.button(refresh(), "Reload");
-            t.end();
-        }
         let width = if class.side_nav() {
             2.0 * COLUMN_MAX_DP + COLUMN_GAP_DP
         } else {
@@ -875,7 +876,6 @@ impl LiveScreen {
             }
             self.notice_line(t);
             t.button(next_button(), "Create stream");
-            return;
         }
     }
 
@@ -918,10 +918,7 @@ impl LiveScreen {
     }
 
     fn title(&self) -> &'static str {
-        match self.step {
-            Step::Final => FINAL_TITLE,
-            step => INTRO_STEPS[intro_index(step).unwrap_or(0)].2,
-        }
+        intro_title(self.step)
     }
 
     fn step_row(&self, t: &mut Tree) {
@@ -1000,12 +997,6 @@ impl LiveScreen {
         t.end();
     }
 
-    fn labelled(&self, t: &mut Tree, label: &str) {
-        t.col().gap(Space::Xs).align(Align::Stretch);
-        t.label(label).part("intro_label");
-        t.end();
-    }
-
     fn wizard_info(&self, t: &mut Tree, desk: bool) {
         t.field(title_field(), "Stream Title")
             .part("intro_input")
@@ -1048,7 +1039,13 @@ impl LiveScreen {
     }
 
     fn wizard_forward(&self, t: &mut Tree, desk: bool) {
-        t.label(FORWARD_HELP).part("intro_text").named("text");
+        t.col().gap(Space::None).align(Align::Stretch).named("text");
+        t.label(FORWARD_HELP).part("intro_text").wrap_lines(2);
+        t.label(FORWARD_HELP_MORE)
+            .part("intro_text")
+            .wrap_lines(2);
+        t.end();
+        t.col().gap(Space::Sm).align(Align::Stretch);
         t.col().gap(Space::Sm).align(Align::Stretch);
         if desk {
             t.row().gap(Space::Sm).align(Align::Stretch);
@@ -1096,6 +1093,7 @@ impl LiveScreen {
             "intro_forward_small_text"
         });
         t.end();
+        t.end();
         self.primary_button(t, desk, next_button(), "Continue", "button.1");
     }
 
@@ -1108,7 +1106,7 @@ impl LiveScreen {
         let row_w = if desk {
             WIZARD_MAX_DP
         } else {
-            t.width - 32.0 - 32.0
+            t.width - 32.0
         };
         let (num, sel) = goal_amount_widths(row_w);
         t.row().gap(Space::Sm).align(Align::Stretch);
@@ -1117,6 +1115,7 @@ impl LiveScreen {
             .h(40.0)
             .flex(1.0)
             .named("input.1");
+        t.row().gap(Space::None).align(Align::Stretch);
         t.field(goal_amount_field(), "")
             .part("intro_input")
             .h(40.0)
@@ -1128,6 +1127,7 @@ impl LiveScreen {
             .h(40.0)
             .w(sel)
             .named("input.3");
+        t.end();
         t.end();
         self.primary_button(t, desk, next_button(), "Continue", "button");
     }
