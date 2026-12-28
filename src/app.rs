@@ -164,7 +164,7 @@ impl App {
     }
 
     fn on_account(&self) -> bool {
-        self.shell.page == Page::Account
+        matches!(self.shell.page, Page::Account | Page::AccountProfile)
     }
 
     fn follow_qr(&mut self) {

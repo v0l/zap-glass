@@ -71,6 +71,7 @@ impl Need {
             | Page::Streams
             | Page::CategoryIndex
             | Page::Account
+            | Page::AccountProfile
             | Page::Live
             | Page::Stream(_) => Need::Live,
             Page::Category(id) => match category(id) {

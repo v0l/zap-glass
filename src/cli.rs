@@ -633,7 +633,7 @@ pub fn screen_of(
         });
         sections.push(section_out("Stream", title.into_iter().collect()));
     }
-    if signed_in && *page == Page::Account {
+    if signed_in && matches!(page, Page::Account | Page::AccountProfile) {
         let follows = view.social.follows.iter().cloned().collect();
         sections.push(section_out("Follows", follows));
     }

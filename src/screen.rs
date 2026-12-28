@@ -64,6 +64,7 @@ pub enum Page {
     Tag(String),
     Search(String),
     Account,
+    AccountProfile,
     Live,
     Videos,
     Shorts,
@@ -80,7 +81,7 @@ impl Page {
             Page::CategoryIndex | Page::Category(_) => "category",
             Page::Tag(_) => "tag",
             Page::Search(_) => "search",
-            Page::Account => "account",
+            Page::Account | Page::AccountProfile => "account",
             Page::Live => "live",
             Page::Videos => "videos",
             Page::Shorts => "shorts",
@@ -99,6 +100,7 @@ impl Page {
             },
             "tag" => Page::Tag(arg?),
             "search" => Page::Search(arg.unwrap_or_default()),
+            "account" if arg.as_deref() == Some("profile") => Page::AccountProfile,
             "account" => Page::Account,
             "live" => Page::Live,
             "videos" => Page::Videos,
@@ -112,7 +114,7 @@ impl Page {
     pub fn dest(&self) -> Dest {
         match self {
             Page::CategoryIndex | Page::Category(_) => Dest::Categories,
-            Page::Account => Dest::Account,
+            Page::Account | Page::AccountProfile => Dest::Account,
             Page::Live => Dest::Live,
             Page::Videos => Dest::Videos,
             Page::Shorts => Dest::Shorts,
@@ -605,7 +607,7 @@ impl Shell {
             t.end();
             return;
         }
-        if view.page == Page::Account {
+        if matches!(view.page, Page::Account | Page::AccountProfile) {
             account.avatar_dp = view.theme.avatar_metrics().large_size;
             let m = Metrics::of(&view.theme);
             account.follow_pitch_dp = m.text_body * m.line + m.xs;
@@ -637,7 +639,7 @@ impl Shell {
             }
             Page::Videos => self.videos_page(t, q, view, false, thumbs),
             Page::Shorts => self.videos_page(t, q, view, true, thumbs),
-            Page::Account | Page::Live | Page::Stream(_) => {}
+            Page::Account | Page::AccountProfile | Page::Live | Page::Stream(_) => {}
             Page::NotFound => not_found(t, view),
         }
         t.end();
@@ -760,7 +762,8 @@ pub fn route(path: &str) -> Option<Page> {
         ["search", term] => Some(Page::Search(term.to_string())),
         ["category"] => Some(Page::CategoryIndex),
         ["category", id] => Some(Page::Category(id.to_string())),
-        ["settings"] | ["settings", "profile"] => Some(Page::Account),
+        ["settings"] => Some(Page::Account),
+        ["settings", "profile"] => Some(Page::AccountProfile),
         [id] if is_stream_id(id) => Some(Page::Stream(id.to_string())),
         _ => Some(Page::NotFound),
     }
