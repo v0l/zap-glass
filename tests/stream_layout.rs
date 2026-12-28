@@ -104,6 +104,54 @@ fn the_summary_opens_and_closes_on_a_tap() {
 }
 
 #[test]
+fn every_tag_chip_opens_its_tag_page() {
+    use zap_glass::stream_page::tag_chip;
+    let tags = ["radio", "Music", "internal:art", "live"];
+    let chips = ["radio", "Music", "live"];
+    for (w, h, class) in SIZES {
+        if !class.side_nav() {
+            continue;
+        }
+        for summary in ["short".to_string(), "long words ".repeat(30)] {
+            for (i, tag) in chips.iter().enumerate() {
+                let mut app = app_at(w, h);
+                let id = app.watch.as_ref().unwrap().id.clone();
+                let s = app.view.streams.iter_mut().find(|s| s.id == id).unwrap();
+                s.summary = summary.clone();
+                s.tags = tags.iter().map(|t| t.to_string()).collect();
+                settle(&mut app);
+                scroll_to(&mut app, tag_chip(i), w, h);
+                tap(&mut app, tag_chip(i));
+                assert_eq!(app.page(), &Page::Tag(tag.to_string()), "{w} {i}");
+            }
+        }
+    }
+}
+
+fn scroll_to(app: &mut App, id: glass_bench::widgets::Id, width: f32, height: f32) {
+    use glass_bench::core::input::{Event, Point};
+    let mut m = FixedMeasure::default();
+    let at = Point {
+        x: width * 0.4,
+        y: height / 2.0,
+    };
+    for _ in 0..20 {
+        let r = rect(app, id);
+        if r.w > 0.0 && r.y + r.h < height - 80.0 {
+            break;
+        }
+        let wheel = Event::Wheel {
+            dx: 0.0,
+            dy: -200.0,
+            lines: false,
+            mods: Default::default(),
+        };
+        app.frame(&[Event::PointerMoved(at), wheel], 0.1, &mut m);
+        settle(app);
+    }
+}
+
+#[test]
 fn the_controls_hide_over_a_playing_picture_and_return_with_the_pointer() {
     use glass_bench::core::input::{Event, Point};
     for (w, h, _) in SIZES {
