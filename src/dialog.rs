@@ -72,6 +72,48 @@ pub fn title(t: &mut Tree, part: &str, text: &str, icon: Option<&str>) {
     t.end();
 }
 
+pub struct Checkbox<'a> {
+    pub id: Id,
+    pub on: bool,
+    pub label: &'a str,
+    pub row: &'a str,
+    pub holder: Option<&'a str>,
+    pub unchecked: &'a str,
+    pub label_part: &'a str,
+}
+
+pub fn checkbox(t: &mut Tree, c: Checkbox<'_>) {
+    t.row()
+        .part(c.row)
+        .align(if c.holder.is_some() {
+            Align::Start
+        } else {
+            Align::Center
+        })
+        .id(c.id)
+        .focusable();
+    if let Some(holder) = c.holder {
+        t.col().part(holder);
+    }
+    t.row()
+        .part(if c.on {
+            "widgets_check_on"
+        } else {
+            c.unchecked
+        })
+        .align(Align::Center)
+        .justify(Justify::Center);
+    if c.on {
+        t.svg("widgets_check_icon", "check");
+    }
+    t.end();
+    if c.holder.is_some() {
+        t.end();
+    }
+    t.text(c.label_part, c.label).flex(1.0);
+    t.end();
+}
+
 pub fn modal(t: &mut Tree, frame: Modal<'_>, body: impl FnOnce(&mut Tree)) {
     let sheet = t.width < SM_DP;
     let (width, panel) = if sheet {

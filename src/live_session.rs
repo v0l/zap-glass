@@ -62,7 +62,7 @@ impl Controller {
         }
     }
 
-    fn live_parts(&self) -> Option<(Arc<LiveApi>, crate::wake::Outbox<LiveOutcome>)> {
+    pub(crate) fn live_parts(&self) -> Option<(Arc<LiveApi>, crate::wake::Outbox<LiveOutcome>)> {
         let slot = self.live.lock().ok()?;
         let l = slot.as_ref()?;
         Some((l.api.clone(), l.tx.clone()))

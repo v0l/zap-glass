@@ -309,25 +309,18 @@ impl Page<'_> {
             "Keep this link private. It holds the login tokens of your linked accounts.",
         )
         .named("panel.3.text.1");
-        t.row()
-            .part("widgets_check_row")
-            .align(Align::Center)
-            .id(show_badges())
-            .focusable();
-        t.row()
-            .part(if self.state.badges {
-                "widgets_check_on"
-            } else {
-                "widgets_check"
-            })
-            .align(Align::Center)
-            .justify(Justify::Center);
-        if self.state.badges {
-            t.svg("widgets_check_icon", "check");
-        }
-        t.end();
-        t.text("widgets_check_label", "Show badges");
-        t.end();
+        crate::dialog::checkbox(
+            t,
+            crate::dialog::Checkbox {
+                id: show_badges(),
+                on: self.state.badges,
+                label: "Show badges",
+                row: "widgets_check_row",
+                holder: None,
+                unchecked: "widgets_check",
+                label_part: "widgets_check_label",
+            },
+        );
         t.col().part("widgets_labelled");
         t.text("widgets_check_label", "Hide messages after (seconds)");
         t.row()

@@ -2312,6 +2312,78 @@ radius = 16
 pad = [24, 24]
 gap = [16, 16]
 
+[parts.dialog_auth_hint]
+size = 12.8
+leading = 1.5
+color = "layer_4"
+lines = 3
+
+[parts.dialog_auth_key]
+hit = 44
+height = 44.6
+pad = [12, 16]
+gap = [0, 8]
+radius = 12
+fill = "layer_2"
+line = "layer_3"
+line_width = 1
+
+[parts."dialog_auth_key:focus"]
+outline = "signal"
+outline_width = 2
+
+[parts.dialog_auth_key_text]
+family = "Liberation Mono"
+size = 13
+leading = 1.4286
+color = "white"
+
+[parts.dialog_auth_saved]
+hit = 44
+pad = [0, 2, 0, 0]
+gap = [0, 12]
+
+[parts."dialog_auth_saved:focus"]
+outline = "signal"
+outline_width = 2
+outline_offset = 2
+
+[parts.dialog_auth_saved_tick]
+pad = [2, 0, 0, 0]
+
+[parts.dialog_auth_saved_box]
+width = 16
+height = 16
+radius = 3
+fill = "white"
+line = "layer_4"
+line_width = 1
+
+[parts.dialog_auth_saved_label]
+size = 14
+leading = 1.4286
+color = "layer_5"
+lines = 3
+
+[parts.dialog_auth_bonus]
+pad = [12, 16]
+gap = [0, 12]
+radius = 12
+fill = "primary/0.1"
+line = "primary/0.4"
+line_width = 1
+
+[parts.dialog_auth_bonus_icon]
+width = 20
+height = 20
+color = "primary"
+
+[parts.dialog_auth_bonus_text]
+size = 14
+leading = 1.4286
+color = "text"
+lines = 3
+
 [parts.dialog_auth_panel]
 fill = "layer_1"
 line = "layer_2"

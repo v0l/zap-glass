@@ -102,6 +102,8 @@ pub enum Intent {
     Bunker(String),
     Nsec(String),
     Generate,
+    SignupProfile(Profile),
+    SignupBalance,
     Android,
     SignOut,
     SaveProfile(Profile),

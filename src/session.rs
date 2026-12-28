@@ -31,6 +31,7 @@ pub enum Outcome {
     Wallet,
     Copied(Id),
     Balance(u64),
+    SignupBalance(u64),
     QrEnded(String),
 }
 
@@ -111,7 +112,7 @@ impl Controller {
     pub fn start_qr(&self) -> Option<String> {
         self.cancel_qr();
         let (uri, keys) = Auth::client_flow(&self.relays).ok()?;
-        let text = uri.to_string();
+        let text = Auth::client_link(&uri);
         let auth = self.auth.clone();
         let tx = self.tx.clone();
         let timeout = self.timeout;
@@ -263,7 +264,9 @@ impl Controller {
                         relays.shutdown().await;
                         let held = held?;
                         if held.is_none() && (known > 0 || !whole) {
-                            anyhow::bail!("your follow list could not be read, nothing was changed");
+                            anyhow::bail!(
+                                "your follow list could not be read, nothing was changed"
+                            );
                         }
                         let b = crate::chat::follow_builder(held.as_ref(), &key, on)?;
                         let ev = crate::chat::sign_builder(&*s, b).await?;
@@ -439,6 +442,43 @@ impl Controller {
                     let _ = tx.send(notice_or(out));
                 });
             }
+            Intent::SignupProfile(profile) => {
+                let signer = self.signer();
+                let relays = self.relays.clone();
+                let wait = self.relay_wait;
+                self.rt.spawn(async move {
+                    let address = profile.lud16.clone();
+                    let checked = tokio::task::spawn_blocking(move || {
+                        crate::profile_check::check_lud16(&address, wait)
+                    })
+                    .await;
+                    let out = match (checked, signer) {
+                        (Ok(Some(_)), _) => Ok(Outcome::Notice(
+                            "Hmm, your lightning address looks wrong".to_string(),
+                        )),
+                        (Err(e), _) => Err(e.into()),
+                        (Ok(None), Ok(s)) => save(&*s, &relays, &profile, wait).await,
+                        (Ok(None), Err(e)) => Err(e),
+                    };
+                    let _ = tx.send(notice_or(out));
+                });
+            }
+            Intent::SignupBalance => {
+                let Some((api, _)) = self.live_parts() else {
+                    return;
+                };
+                let signer = self.signer();
+                self.rt.spawn(async move {
+                    let info = async { api.account(&*signer?).await }.await;
+                    match info {
+                        Ok(a) => {
+                            let sats = u64::try_from(a.balance).unwrap_or(0);
+                            let _ = tx.send(Outcome::SignupBalance(sats));
+                        }
+                        Err(e) => tracing::warn!("free streaming balance: {e:#}"),
+                    }
+                });
+            }
             Intent::SaveProfile(profile) => {
                 let signer = self.signer();
                 let relays = self.relays.clone();
@@ -540,6 +580,7 @@ impl Controller {
                     self.load_balance();
                 }
                 Outcome::Balance(sats) => screen.balance_sats = Some(sats),
+                Outcome::SignupBalance(sats) => screen.login.free_sats = sats,
                 Outcome::Picture(Ok(url)) => {
                     screen.upload_error = None;
                     screen.profile.picture = url;
@@ -554,7 +595,19 @@ impl Controller {
                 }
                 Outcome::Published(n) => {
                     screen.notice = n;
-                    screen.login.published();
+                    if screen.login.published() {
+                        screen.notice.clear();
+                        match self.auth.local_nsec() {
+                            Ok(Some(nsec)) => {
+                                screen.login.key_hint = Some(crate::login_screen::key_hint(&nsec));
+                            }
+                            Ok(None) => tracing::warn!("sign up finished with no local key"),
+                            Err(e) => {
+                                tracing::error!("reading the new key: {e:#}");
+                                screen.notice = format!("{e:#}");
+                            }
+                        }
+                    }
                 }
                 Outcome::Profile(p) => {
                     if !screen.login.signing_up() {
