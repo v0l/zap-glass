@@ -773,3 +773,148 @@ color = "text"
 size = 14
 leading = 1.4286
 color = "layer_4"
+
+[parts.intro_title]
+family = "Bricolage Grotesque"
+size = 26
+weight = 700
+leading = 1.15
+tracking = -0.015
+lines = 2
+color = "text"
+
+[parts.intro_text]
+size = 16
+weight = 400
+leading = 1.5
+lines = 4
+color = "layer_5"
+
+[parts.intro_label]
+size = 14
+weight = 500
+leading = 1.4286
+color = "layer_4"
+
+[parts.intro_note]
+size = 12.8
+weight = 400
+leading = 1.5
+color = "layer_4"
+
+[parts.intro_step]
+size = 14
+weight = 600
+leading = 1.4286
+color = "layer_4"
+
+[parts.intro_step_done]
+size = 14
+weight = 600
+leading = 1.4286
+color = "text"
+
+[parts.intro_bar]
+height = 4
+radius = 2
+fill = "layer_3"
+
+[parts.intro_bar_done]
+height = 4
+radius = 2
+fill = "primary"
+
+[parts.intro_field]
+fill = "layer_2"
+radius = 12
+pad = [0, 16]
+
+[parts.intro_input]
+size = 16
+weight = 500
+leading = 1.5
+color = "text"
+
+[parts.intro_select_text]
+size = 16
+weight = 500
+leading = 1.5
+color = "text"
+
+[parts.intro_button]
+pad = [10, 12]
+hit = 44
+radius = 999
+fill = "primary"
+color = "on_primary"
+
+[parts.intro_button_text]
+size = 16
+weight = 600
+leading = 1
+
+[parts.intro_button_small]
+pad = [10, 12]
+hit = 44
+radius = 999
+fill = "primary"
+color = "on_primary"
+
+[parts.intro_button_small_text]
+size = 14
+weight = 600
+leading = 1
+
+[parts.intro_forward]
+pad = [8, 12]
+hit = 44
+radius = 999
+fill = "primary"
+color = "on_primary"
+
+[parts.intro_forward_text]
+size = 16
+weight = 600
+leading = 1
+
+[parts.intro_forward_small]
+pad = [6, 12]
+hit = 44
+radius = 999
+fill = "primary"
+color = "on_primary"
+
+[parts.intro_forward_small_text]
+size = 14
+weight = 600
+leading = 1
+
+[parts.intro_upload]
+pad = [8, 12]
+hit = 44
+gap = [0, 8]
+radius = 999
+fill = "layer_2"
+color = "text"
+
+[parts.intro_upload_text]
+size = 16
+weight = 600
+leading = 1
+
+[parts.intro_upload_small]
+pad = [8, 12]
+hit = 44
+gap = [0, 8]
+radius = 999
+fill = "layer_2"
+color = "text"
+
+[parts.intro_upload_small_text]
+size = 14
+weight = 600
+leading = 1
+
+[parts.intro_upload_icon]
+width = 14
+height = 14

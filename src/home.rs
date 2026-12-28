@@ -32,6 +32,15 @@ pub fn has_side(width: f32) -> bool {
     width >= SIDE_MIN_DP
 }
 
+pub fn side_width_dp(width: f32) -> f32 {
+    if has_side(width) {
+        let theme = crate::theme::app_theme();
+        theme.parts.get("side").and_then(|s| s.width).unwrap_or(0.0)
+    } else {
+        0.0
+    }
+}
+
 pub fn side_width(view: &View) -> f32 {
     if has_side(view.size_dp.0) {
         let side = view.theme.parts.get("side");
