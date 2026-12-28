@@ -235,6 +235,16 @@ fn category_tag_and_search_pages_match_the_site() {
 }
 
 #[test]
+fn stream_chat_matches_the_site() {
+    page_matches(
+        "stream",
+        "stream:Blockfill: the weekly highscore chase in the browser",
+        None,
+        &["chat"],
+    );
+}
+
+#[test]
 fn categories_page_matches_the_site() {
     page_matches(
         "categories",
