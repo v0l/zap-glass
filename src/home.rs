@@ -32,7 +32,7 @@ const COVER_MIN_SHARE: f32 = 0.45;
 const ZAP_ROWS: usize = 12;
 const POPULAR: usize = 8;
 
-const FILL: Inset = Inset {
+pub(crate) const FILL: Inset = Inset {
     left: Some(0.0),
     top: Some(0.0),
     right: Some(0.0),

@@ -198,14 +198,14 @@ impl Profile<'_> {
         match banner {
             Some(url) => {
                 t.picture("profile_banner_picture", Some(url))
-                    .inset(pin(0.0));
+                    .inset(home::FILL);
             }
             None => {
-                t.stack().part("profile_banner_glow").inset(pin(0.0));
+                t.stack().part("profile_banner_glow").inset(home::FILL);
                 t.end();
             }
         }
-        t.stack().part("profile_banner_shade").inset(pin(0.0));
+        t.stack().part("profile_banner_shade").inset(home::FILL);
         t.end();
         t.end();
     }
@@ -268,7 +268,7 @@ impl Profile<'_> {
             self.view.social.picture(self.pubkey),
         )
         .inset(pin(PICTURE_LINE_DP));
-        t.stack().part(&format!("{part}_edge")).inset(pin(0.0));
+        t.stack().part(&format!("{part}_edge")).inset(home::FILL);
         t.end();
         if let Some(s) = self.live {
             t.row().justify(Justify::Center).inset(Inset {
@@ -384,12 +384,7 @@ impl Profile<'_> {
         } else {
             thumb.size(THUMB_DP, THUMB_DP * 9.0 / 16.0);
         }
-        t.picture("card_picture", s.image.as_deref())
-            .inset(pin(0.0));
-        if s.image.is_none() {
-            t.svg("card_placeholder", "logo")
-                .align_self(Align::Center, Align::Stretch);
-        }
+        thumbnail(t, s);
         t.end();
         let info = t.col().part("profile_live_info").align(Align::Stretch);
         if !self.small {
@@ -489,13 +484,8 @@ impl Profile<'_> {
                 .part("card_media")
                 .aspect(16.0 / 9.0)
                 .named(&format!("{name}.thumb"));
-            t.picture("card_picture", s.image.as_deref())
-                .inset(pin(0.0));
-            if s.image.is_none() {
-                t.svg("card_placeholder", "logo")
-                    .align_self(Align::Center, Align::Stretch);
-            }
-            t.stack().part("card_edge").inset(pin(0.0));
+            thumbnail(t, s);
+            t.stack().part("card_edge").inset(home::FILL);
             t.end();
             t.end();
             t.row();
@@ -592,6 +582,15 @@ impl Profile<'_> {
         }
         t.end();
         t.end();
+    }
+}
+
+fn thumbnail(t: &mut Tree, s: &Stream) {
+    t.picture("card_picture", s.image.as_deref())
+        .inset(home::FILL);
+    if s.image.is_none() {
+        t.svg("card_placeholder", "logo")
+            .align_self(Align::Center, Align::Stretch);
     }
 }
 
