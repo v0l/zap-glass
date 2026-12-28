@@ -189,7 +189,6 @@ fn title_of(name: &str) -> String {
         "tag" => "#".to_string(),
         "search" => "Results for \u{200b}".to_string(),
         "account" => "Account".to_string(),
-        "live" => "Go live".to_string(),
         "videos" => "Latest Videos".to_string(),
         "shorts" => "Latest Shorts".to_string(),
         "stream" | "summary" => {
@@ -376,7 +375,10 @@ fn doc_page_bullets_are_five_wide_and_centred_on_the_first_line() {
                 "{name}: bullet {mark:?} is not 5x5"
             );
             let (cx, cy) = mark.center();
-            assert!((cx - (item.x - 15.4)).abs() < 0.75, "{name}: bullet {mark:?} against {item:?}");
+            assert!(
+                (cx - (item.x - 15.4)).abs() < 0.75,
+                "{name}: bullet {mark:?} against {item:?}"
+            );
             assert!(
                 (cy - (item.y + 12.0)).abs() < 0.75,
                 "{name}: bullet {mark:?} not centred on the first line of {item:?}"
@@ -497,6 +499,18 @@ fn every_page_title_starts_at_the_content_left_edge() {
                 assert_eq!((v.x, v.y), (0.0, 0.0), "{name} {w}");
                 continue;
             }
+            if name == "live" {
+                let texts = painted_texts(&mut app, w, h);
+                let left = if has_side(w) { SIDE_DP } else { 0.0 };
+                let content: Vec<_> = texts
+                    .iter()
+                    .filter(|(_, x, y, _)| *x >= left && *y >= HEADER_DP)
+                    .collect();
+                assert_eq!(content.len(), 1, "{w}: {content:?}");
+                assert_eq!(content[0].0, "Please login first.", "{w}");
+                assert!((content[0].1 - left).abs() < 0.5, "{w}: {content:?}");
+                continue;
+            }
             let title = if name == "category" && arg.is_none() {
                 app.open(Page::CategoryIndex);
                 app.frame(&[], 1.0 / 60.0, &mut FixedMeasure::default());
@@ -525,7 +539,8 @@ fn signed_in_titles_start_at_the_content_left_edge() {
     let views = std::iter::once((StillView::Account, "Settings")).chain(STEPS.iter().map(|s| {
         let title = match zap_glass::live_screen::is_intro(*s) {
             true => zap_glass::live_screen::intro_title(*s),
-            false => "Go live",
+            false if *s == zap_glass::live_screen::Step::Intro => "Welcome to zap.stream",
+            false => "Creator dashboard",
         };
         (StillView::Live(*s), title)
     }));
@@ -553,6 +568,14 @@ fn signed_in_titles_start_at_the_content_left_edge() {
                     x(title),
                     x("Info")
                 );
+                continue;
+            }
+            if view == StillView::Live(zap_glass::live_screen::Step::Dashboard) {
+                let texts = painted_texts(&mut app, w, h);
+                let left = if has_side(w) { SIDE_DP } else { 0.0 };
+                let edge = left + if w < 640.0 { 16.0 } else { 24.0 };
+                let found = texts.iter().find(|(t, ..)| t == title).map(|t| t.1);
+                assert_eq!(found, Some(edge), "{w}x{h}");
                 continue;
             }
             assert_title_lines_up(&mut app, title, &format!("{view:?}"), w, h);

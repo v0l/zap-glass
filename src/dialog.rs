@@ -8,9 +8,17 @@ pub const OUTER_PAD_DP: f32 = 24.0;
 const CLOSE_INSET_DP: f32 = 17.0;
 const SHEET_FOOT_DP: f32 = 16.0;
 
+pub const CONFIRM_WIDTH_DP: f32 = 440.0;
+
+#[derive(Clone, Copy)]
+pub enum Kind {
+    Closable(Id),
+    Confirm,
+}
+
 pub struct Frame<'a> {
     pub id: Id,
-    pub close: Id,
+    pub kind: Kind,
     pub scroll: Id,
     pub title: &'a str,
     pub title_part: &'a str,
@@ -21,21 +29,29 @@ pub struct Frame<'a> {
 
 pub fn dialog(t: &mut Tree, frame: Frame<'_>, body: impl FnOnce(&mut Tree)) {
     let sheet = t.width < SM_DP;
-    let width = if sheet {
-        t.width
-    } else {
-        (t.width - OUTER_PAD_DP * 2.0).clamp(0.0, WIDTH_DP)
+    let (widest, wide_part, sheet_part) = match frame.kind {
+        Kind::Closable(_) if frame.tight => {
+            (WIDTH_DP, "dialog_panel_tight", "dialog_sheet_tight")
+        }
+        Kind::Closable(_) => (WIDTH_DP, "dialog_panel", "dialog_sheet"),
+        Kind::Confirm => (
+            CONFIRM_WIDTH_DP,
+            "dialog_confirm_panel",
+            "dialog_confirm_sheet",
+        ),
     };
-    let panel = match (sheet, frame.tight) {
-        (true, false) => "dialog_sheet",
-        (true, true) => "dialog_sheet_tight",
-        (false, false) => "dialog_panel",
-        (false, true) => "dialog_panel_tight",
+    let (width, panel) = if sheet {
+        (t.width, sheet_part)
+    } else {
+        ((t.width - OUTER_PAD_DP * 2.0).clamp(0.0, widest), wide_part)
     };
     let room = (t.height - OUTER_PAD_DP).max(0.0);
     let scrolls = room < frame.tallest_dp;
     let y = if sheet { Align::End } else { Align::Center };
-    t.dialog(frame.id).dismissable();
+    let opened = t.dialog(frame.id);
+    if let Kind::Closable(_) = frame.kind {
+        opened.dismissable();
+    }
     let stack = t
         .stack()
         .w(width)
@@ -74,21 +90,23 @@ pub fn dialog(t: &mut Tree, frame: Frame<'_>, body: impl FnOnce(&mut Tree)) {
             });
         t.end();
     }
-    t.row()
-        .part("dialog_close")
-        .id(frame.close)
-        .focusable()
-        .align(Align::Center)
-        .justify(Justify::Center)
-        .inset(Inset {
-            top: Some(CLOSE_INSET_DP),
-            right: Some(CLOSE_INSET_DP),
-            left: None,
-            bottom: None,
-        })
-        .named("dialog.close");
-    t.svg("dialog_close_icon", "x");
-    t.end();
+    if let Kind::Closable(close) = frame.kind {
+        t.row()
+            .part("dialog_close")
+            .id(close)
+            .focusable()
+            .align(Align::Center)
+            .justify(Justify::Center)
+            .inset(Inset {
+                top: Some(CLOSE_INSET_DP),
+                right: Some(CLOSE_INSET_DP),
+                left: None,
+                bottom: None,
+            })
+            .named("dialog.close");
+        t.svg("dialog_close_icon", "x");
+        t.end();
+    }
     t.end();
     t.end();
 }

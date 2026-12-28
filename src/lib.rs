@@ -26,6 +26,7 @@ pub mod home;
 pub mod images;
 pub mod live_api;
 pub mod live_cli;
+pub mod live_dashboard;
 pub mod live_screen;
 pub mod live_session;
 pub mod live_stream;

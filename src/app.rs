@@ -19,7 +19,6 @@ use crate::account_screen::{
     qr_node,
 };
 use crate::artwork::{Artwork, Paints, load_fonts};
-use crate::profile_check::FieldError;
 use crate::chat::{ChatLog, Scope};
 use crate::chat_net::ChatFeed;
 use crate::chat_screen::{self, ChatIntent, ChatScreen};
@@ -32,6 +31,7 @@ use crate::lumina::LuminaPlayer;
 use crate::model::{RawEvent, Stream};
 use crate::player_state::Event as PlayEvent;
 use crate::preview::{self, Preview};
+use crate::profile_check::FieldError;
 use crate::screen::{Page, Pane, Shell, Thumb, ThumbLayer, ThumbSource, View, list};
 use crate::session::{ChatContext, Controller};
 use crate::share::{self, Share, ShareIntent};
@@ -266,9 +266,16 @@ impl App {
     pub fn sign_in_still(&mut self, viewer: Option<&str>) {
         let signs_in = matches!(
             self.shell.page,
-            Page::Account | Page::AccountProfile | Page::Widgets | Page::Upload
+            Page::Account
+                | Page::AccountProfile
+                | Page::Widgets
+                | Page::Live
+                | Page::Upload
         );
         if signs_in && let Some(key) = viewer.and_then(|v| nostr::key::PublicKey::parse(v).ok()) {
+            if self.shell.page == Page::Live {
+                self.live.show_new_account();
+            }
             self.account.session = Some(crate::account_screen::SessionView {
                 method: "local".to_string(),
                 npub: crate::auth::npub(&key),
@@ -366,7 +373,7 @@ impl App {
             || self.share.menu
             || self.share.compose
             || self.chat.emoji.open
-            || self.live.confirm_key;
+            || (self.shell.page == Page::Live && self.live.covered());
         let picker = matches!(self.shell.page, Page::Stream(_)) && self.chat.picker.is_some();
         let step = self.shell.page == Page::Live && self.live.step.previous() != self.live.step;
         let theatre = self.watch.as_ref().is_some_and(|w| w.theatre);
@@ -631,6 +638,19 @@ impl App {
         self.drive_providers();
         if let Some(link) = self.shell.open_link.take() {
             (self.open_url)(link);
+        }
+        if self.shell.page == Page::Live {
+            if was != Page::Live {
+                self.live.requested = false;
+                self.live.modal = None;
+            }
+            self.live.tick(dt);
+        }
+        if let Some(link) = self.live.open_link.take() {
+            (self.open_url)(&link);
+        }
+        if std::mem::take(&mut self.live.leave) {
+            self.open(Page::Home);
         }
         self.drive_chat();
         if let Some(c) = &self.controller {
@@ -1286,7 +1306,6 @@ impl App {
         }
         if self.shell.page == Page::Live {
             shown.push((self.live.topup_qr.as_ref(), crate::live_screen::topup_qr()));
-            shown.push((self.live.key_qr.as_ref(), crate::live_screen::key_qr()));
         }
         if self.chat.zap.open
             && let chat_screen::ZapState::Invoice { qr, .. } = &self.chat.zap.state
@@ -1598,11 +1617,6 @@ impl App {
             self.shell.page = Page::Live;
             self.view.page = Page::Live;
             self.live.load_stills_data(step);
-            self.live.key_shown = true;
-            self.live.key_qr = self
-                .live
-                .current_key()
-                .and_then(|e| QrModules::new(&format!("{}/{}", e.url, e.key)));
             self.live.topup_qr = QrModules::new("lnbc210n1sampleinvoiceforstills");
             return;
         }

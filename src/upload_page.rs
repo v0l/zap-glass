@@ -347,7 +347,7 @@ pub fn dialog(t: &mut Tree, state: &UploadState) {
     let desk = has_side(t.width);
     let frame = dialog::Frame {
         id: servers_dialog(),
-        close: servers_close(),
+        kind: dialog::Kind::Closable(servers_close()),
         scroll: servers_scroll(),
         title: "Media Server List",
         title_part: "dialog_title_text",

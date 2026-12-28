@@ -72,7 +72,7 @@ fn collect(ui: &Ui, into: &mut BTreeMap<String, Reported>, page: &Page) {
         };
         match shown.node.kind {
             Kind::Label => {
-                out.text = Some(ui.tree.node_text(shown.node).to_string());
+                out.text = Some(ui.tree.node_text(shown.node).replace('\u{a0}', " "));
                 out.color = Some(hex(shown.ink));
                 if let Some(text) = shown.text {
                     out.family = text.family.or(Some(crate::artwork::BODY));
