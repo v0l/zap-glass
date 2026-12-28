@@ -1,10 +1,10 @@
 use glass_bench::ui::parts::PartStyle;
 
 use super::kit::{
-    Accent, BLACK, BLACK_60, BUTTON_NEUTRAL, CLEAR, GREY_0F, GREY_73, GREY_AA, GREY_EE, GREY_F1,
-    LAYER_1, LAYER_3, LIVE_RED, ON_PRIMARY, TEXT, WHITE, WHITE_10, WHITE_20, body, body_medium,
-    dimmed, display, focus, focus_ring, gap_x, gap_y, label, label_small, part, prose, rgb, rgba,
-    small, square,
+    Accent, BLACK, BLACK_60, BUTTON_NEUTRAL, Build, CLEAR, GREY_0F, GREY_73, GREY_AA, GREY_EE,
+    GREY_F1, LAYER_1, LAYER_3, LIVE_RED, ON_PRIMARY, TEXT, WHITE, WHITE_10, WHITE_20, body,
+    body_medium, dimmed, display, focus, focus_ring, gap_x, gap_y, label, label_small, part, prose,
+    rgb, rgba, small, square,
 };
 
 pub fn parts(c: Accent) -> Vec<(&'static str, PartStyle)> {

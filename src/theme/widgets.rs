@@ -1,9 +1,9 @@
 use glass_bench::ui::parts::PartStyle;
 
 use super::kit::{
-    Accent, BUTTON_NEUTRAL, BUTTON_TEXT, LAYER_0, LAYER_1, LAYER_2, LAYER_3, LAYER_4, ON_PRIMARY,
-    TEXT, WARNING, body, body_muted, bordered, display, focus_ring, gap_x, gap_y, label,
-    label_small, live_dot, note, part, small, square,
+    Accent, BUTTON_NEUTRAL, BUTTON_TEXT, Build, LAYER_0, LAYER_1, LAYER_2, LAYER_3, LAYER_4,
+    ON_PRIMARY, TEXT, WARNING, body, body_muted, bordered, display, focus_ring, gap_x, gap_y,
+    label, label_small, live_dot, note, part, small, square,
 };
 
 pub fn parts(c: Accent) -> Vec<(&'static str, PartStyle)> {

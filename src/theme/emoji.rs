@@ -1,6 +1,6 @@
 use glass_bench::ui::parts::PartStyle;
 
-use super::kit::{BLACK, LAYER_2, LAYER_4, SIGNAL, TEXT, focus, gap_x, part, rgb, square};
+use super::kit::{BLACK, Build, LAYER_2, LAYER_4, SIGNAL, TEXT, focus, gap_x, part, rgb, square};
 
 pub fn parts() -> Vec<(&'static str, PartStyle)> {
     vec![
