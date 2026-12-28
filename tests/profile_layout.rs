@@ -9,7 +9,7 @@ use zap_glass::browse::Social;
 use zap_glass::chat_screen::zap_dialog;
 use zap_glass::model::{RawEvent, streams_from};
 use zap_glass::profile_page;
-use zap_glass::screen::{Page, list, route};
+use zap_glass::screen::{Page, list, popular_avatar, route, video_avatar, video_filter};
 use zap_glass::stream_page::owner_links;
 
 const PUBKEY: &str = "df42e03e89c3b2a05a895b7c0ce46e0c1ce10518926dcd9dca8e203e494d249c";
@@ -130,6 +130,28 @@ fn tabs_switch_between_past_streams_and_empty_boxes() {
     assert!(app.ui.tree.find(profile_page::past_card(0)).is_none());
     tap(&mut app, profile_page::tab(0));
     assert!(app.ui.tree.find(profile_page::past_card(0)).is_some());
+}
+
+#[test]
+fn video_and_most_zapped_pictures_open_profiles() {
+    for (page, id) in [
+        (Page::Videos, video_avatar(0)),
+        (Page::Category("gaming".to_string()), popular_avatar(0)),
+    ] {
+        let mut app = support::app_with("home", 1280.0, 1400.0, None);
+        app.open(page.clone());
+        frames(&mut app, &[]);
+        if page == Page::Videos {
+            tap(&mut app, video_filter(0));
+        }
+        assert!(app.ui.tree.find(id).is_some(), "{page:?} has no picture");
+        tap(&mut app, id);
+        assert!(
+            matches!(app.page(), Page::Profile(_)),
+            "{page:?} opened {:?}",
+            app.page()
+        );
+    }
 }
 
 #[test]
