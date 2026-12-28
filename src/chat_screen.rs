@@ -803,6 +803,7 @@ impl ChatScreen {
             title: &title,
             title_part: "dialog_title_text",
             icon: Some("zap-filled"),
+            tight: false,
             tallest_dp: ZAP_DIALOG_TALLEST_DP,
         };
         dialog::dialog(t, frame, |t| match &self.zap.state {

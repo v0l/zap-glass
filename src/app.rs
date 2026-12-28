@@ -266,7 +266,7 @@ impl App {
     pub fn sign_in_still(&mut self, viewer: Option<&str>) {
         let signs_in = matches!(
             self.shell.page,
-            Page::Account | Page::AccountProfile | Page::Widgets
+            Page::Account | Page::AccountProfile | Page::Widgets | Page::Upload
         );
         if signs_in && let Some(key) = viewer.and_then(|v| nostr::key::PublicKey::parse(v).ok()) {
             self.account.session = Some(crate::account_screen::SessionView {
@@ -1496,6 +1496,7 @@ pub enum StillView {
     AllVideos,
     Menu,
     AccountMenu,
+    Servers,
     Live(crate::live_screen::Step),
 }
 
@@ -1527,6 +1528,10 @@ impl App {
         }
         if view == StillView::AccountMenu {
             self.shell.account_menu = true;
+            return;
+        }
+        if view == StillView::Servers {
+            self.shell.upload.servers = true;
             return;
         }
         if view == StillView::AllVideos {

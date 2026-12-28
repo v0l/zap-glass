@@ -281,6 +281,19 @@ fn settings_pages_match_the_site() {
 }
 
 #[test]
+fn upload_page_matches_the_site() {
+    page_matches(
+        "upload",
+        "upload",
+        None,
+        &[
+            "drop", "name", "author", "about", "problem", "side", "button",
+        ],
+    );
+    page_matches("servers", "upload", Some("servers"), &["dialog"]);
+}
+
+#[test]
 fn widgets_page_matches_the_site() {
     page_matches("widgets", "widgets", None, &["title", "subtitle", "panel"]);
 }

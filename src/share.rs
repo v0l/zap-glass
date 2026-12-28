@@ -188,6 +188,7 @@ impl Share {
             return;
         }
         let frame = dialog::Frame {
+            tight: false,
             id: compose(),
             close: close(),
             scroll: scroll(),

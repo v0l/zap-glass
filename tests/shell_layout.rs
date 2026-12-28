@@ -206,6 +206,21 @@ fn title_of(name: &str) -> String {
     }
 }
 
+fn assert_upload_starts_at_the_content_edge(app: &mut App, w: f32) {
+    app.ui.inspect = true;
+    app.frame(&[], 1.0 / 60.0, &mut FixedMeasure::default());
+    let edge = if has_side(w) {
+        SIDE_DP + ((w - SIDE_DP - 1200.0) / 2.0).max(0.0)
+    } else {
+        16.0
+    };
+    for name in ["servers", "drop", "name", "about", "problem.0"] {
+        let found = app.ui.named_parts().find(|s| s.name == name);
+        let r = found.unwrap_or_else(|| panic!("no {name}")).node.rect;
+        assert!((r.x - edge).abs() < 0.5, "upload {w}: {name} {r:?}");
+    }
+}
+
 fn assert_category_head_lines_up(app: &mut App, w: f32, h: f32) {
     app.ui.inspect = true;
     app.frame(&[], 1.0 / 60.0, &mut FixedMeasure::default());
@@ -466,6 +481,10 @@ fn every_page_title_starts_at_the_content_left_edge() {
                 if checked.is_err() {
                     wrong.push(format!("{name} {w}"));
                 }
+                continue;
+            }
+            if name == "upload" {
+                assert_upload_starts_at_the_content_edge(&mut app, w);
                 continue;
             }
             if name == "popout" {

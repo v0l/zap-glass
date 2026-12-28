@@ -15,18 +15,22 @@ pub struct Frame<'a> {
     pub title: &'a str,
     pub title_part: &'a str,
     pub icon: Option<&'a str>,
+    pub tight: bool,
     pub tallest_dp: f32,
 }
 
 pub fn dialog(t: &mut Tree, frame: Frame<'_>, body: impl FnOnce(&mut Tree)) {
     let sheet = t.width < SM_DP;
-    let (width, panel) = if sheet {
-        (t.width, "dialog_sheet")
+    let width = if sheet {
+        t.width
     } else {
-        (
-            (t.width - OUTER_PAD_DP * 2.0).clamp(0.0, WIDTH_DP),
-            "dialog_panel",
-        )
+        (t.width - OUTER_PAD_DP * 2.0).clamp(0.0, WIDTH_DP)
+    };
+    let panel = match (sheet, frame.tight) {
+        (true, false) => "dialog_sheet",
+        (true, true) => "dialog_sheet_tight",
+        (false, false) => "dialog_panel",
+        (false, true) => "dialog_panel_tight",
     };
     let room = (t.height - OUTER_PAD_DP).max(0.0);
     let scrolls = room < frame.tallest_dp;

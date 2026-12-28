@@ -86,7 +86,8 @@ impl Need {
             | Page::Summary(_)
             | Page::Popout(_)
             | Page::Doc(_)
-            | Page::Widgets => Need::Live,
+            | Page::Widgets
+            | Page::Upload => Need::Live,
             Page::Providers => Need::Providers,
             Page::Category(id) => match category(id) {
                 Some(c) => Need::Category(c.query_tags()),

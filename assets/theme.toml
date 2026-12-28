@@ -3712,3 +3712,307 @@ height = 5
 radius = 2.5
 fill = "text"
 margin = [9.5, 0, 0, 6]
+
+[parts.upload_columns]
+gap = [0, 24]
+
+[parts.upload_column]
+gap = [24, 0]
+
+[parts.upload_narrow]
+pad = [0, 16, 24, 16]
+gap = [24, 0]
+
+[parts.upload_bar]
+pad = [8, 12]
+gap = [0, 8]
+radius = 12
+fill = "layer_2"
+
+[parts.upload_text]
+size = 16
+leading = 1.5
+color = "text"
+
+[parts.upload_manage]
+height = 32
+pad = [0, 12]
+hit = 44
+radius = 999
+fill = "layer_3"
+
+[parts.upload_manage_text]
+size = 16
+weight = 600
+leading = 1
+color = "text"
+
+[parts.upload_manage_small]
+height = 26
+pad = [0, 12]
+hit = 44
+radius = 999
+fill = "layer_3"
+
+[parts.upload_manage_small_text]
+size = 14
+weight = 600
+leading = 1
+color = "text"
+
+[parts."upload_manage:focus"]
+outline = "signal"
+outline_width = 2
+
+[parts."upload_manage_small:focus"]
+outline = "signal"
+outline_width = 2
+
+[parts.upload_drop]
+gap = [0, 16]
+radius = 12
+fill = "layer_2"
+
+[parts.upload_choice]
+height = 56
+pad = [0, 16]
+gap = [0, 16]
+radius = 8
+fill = "layer_3"
+color = "text"
+
+[parts.upload_icon]
+width = 20
+height = 20
+
+[parts.upload_fields]
+gap = [16, 0]
+
+[parts.upload_name]
+height = 44
+pad = [8, 12]
+radius = 12
+fill = "layer_2"
+
+[parts.upload_name_field]
+hit = 44
+size = 20
+leading = 1.4
+color = "text"
+
+[parts.upload_author]
+height = 40
+gap = [0, 8]
+
+[parts.upload_face]
+width = 40
+height = 40
+radius = 999
+fill = "layer_1"
+
+[parts.upload_author_name]
+size = 16
+weight = 500
+leading = 1.5
+color = "text"
+
+[parts.upload_about]
+height = 64
+pad = [8, 12]
+radius = 12
+fill = "layer_2"
+
+[parts.upload_about_field]
+hit = 44
+size = 16
+leading = 1.5
+color = "text"
+
+[parts.upload_problem]
+lines = 3
+size = 16
+weight = 700
+leading = 1.5
+color = "warning"
+
+[parts.upload_card]
+pad = [16, 20]
+gap = [16, 0]
+radius = 12
+fill = "layer_1"
+
+[parts.upload_card_title]
+size = 20
+weight = 600
+leading = 1.4
+color = "text"
+
+[parts.upload_thumb]
+radius = 12
+line = "layer_3"
+line_width = 2
+line_dash = [4, 4]
+
+[parts.upload_actions]
+gap = [0, 16]
+
+[parts.upload_neutral]
+height = 36
+pad = [0, 12]
+gap = [0, 8]
+radius = 999
+fill = "button_neutral"
+color = "button_text"
+
+[parts.upload_neutral_text]
+size = 16
+weight = 600
+leading = 1
+color = "button_text"
+
+[parts.upload_neutral_small]
+height = 32
+pad = [0, 12]
+gap = [0, 8]
+radius = 999
+fill = "button_neutral"
+color = "button_text"
+
+[parts.upload_neutral_small_text]
+size = 14
+weight = 600
+leading = 1
+color = "button_text"
+
+[parts.upload_submit]
+gap = [8, 0]
+
+[parts.upload_publish]
+height = 32
+radius = 999
+fill = "primary"
+alpha = 0.2
+
+[parts.upload_publish_text]
+size = 16
+weight = 600
+leading = 1
+color = "on_primary"
+
+[parts.upload_publish_small]
+height = 26
+radius = 999
+fill = "primary"
+alpha = 0.2
+
+[parts.upload_publish_small_text]
+size = 14
+weight = 600
+leading = 1
+color = "on_primary"
+
+[parts.upload_clear]
+height = 32
+hit = 44
+radius = 999
+fill = "warning"
+
+[parts.upload_clear_text]
+size = 16
+weight = 600
+leading = 1
+color = "text"
+
+[parts.upload_clear_small]
+height = 26
+hit = 44
+radius = 999
+fill = "warning"
+
+[parts.upload_clear_small_text]
+size = 14
+weight = 600
+leading = 1
+color = "text"
+
+[parts."upload_clear:focus"]
+outline = "signal"
+outline_width = 2
+
+[parts."upload_clear_small:focus"]
+outline = "signal"
+outline_width = 2
+
+[parts.dialog_panel_tight]
+fill = "layer_1"
+line = "layer_2"
+line_width = 1
+radius = 16
+pad = [24, 24]
+gap = [8, 0]
+
+[parts.dialog_sheet_tight]
+fill = "layer_1"
+line = "layer_2"
+line_width = 1
+radius = 16
+pad = [24, 24]
+gap = [8, 0]
+
+[parts.upload_server]
+height = 40
+pad = [0, 12]
+gap = [0, 8]
+radius = 12
+fill = "layer_2"
+
+[parts.upload_remove]
+width = 16
+height = 16
+color = "warning"
+
+[parts.upload_remove_icon]
+width = 16
+height = 16
+color = "warning"
+
+[parts.upload_heading]
+family = "Bricolage Grotesque"
+size = 17
+weight = 600
+leading = 1.5
+tracking = -0.015
+color = "text"
+
+[parts.upload_add_row]
+gap = [0, 8]
+
+[parts.upload_server_box]
+height = 40
+pad = [8, 16]
+radius = 12
+fill = "layer_2"
+
+[parts.upload_add]
+pad = [0, 12]
+radius = 999
+fill = "primary"
+alpha = 0.2
+
+[parts.upload_add_text]
+size = 16
+weight = 600
+leading = 1
+color = "on_primary"
+
+[parts.upload_add_small]
+pad = [0, 12]
+radius = 999
+fill = "primary"
+alpha = 0.2
+
+[parts.upload_add_small_text]
+size = 14
+weight = 600
+leading = 1
+color = "on_primary"

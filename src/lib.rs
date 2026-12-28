@@ -52,6 +52,7 @@ pub mod stream_page;
 pub mod summary_page;
 pub mod theme;
 pub mod tls;
+pub mod upload_page;
 pub mod vault;
 pub mod wake;
 pub mod widgets_page;
@@ -144,13 +145,14 @@ fn still_view(name: &str) -> Result<app::StillView> {
         "menu" => app::StillView::Menu,
         "account-menu" => app::StillView::AccountMenu,
         "all" => app::StillView::AllVideos,
+        "servers" => app::StillView::Servers,
         other => match other
             .strip_prefix("live-")
             .and_then(live_screen::Step::parse)
         {
             Some(step) => app::StillView::Live(step),
             None => anyhow::bail!(
-                "unknown view {other:?}, use home, login, account, watch, chat, chat-mention, chat-emoji, emoji, share, share-compose, zap, zap-custom, menu, account-menu, all or live-<step>"
+                "unknown view {other:?}, use home, login, account, watch, chat, chat-mention, chat-emoji, emoji, share, share-compose, zap, zap-custom, menu, account-menu, all, servers or live-<step>"
             ),
         },
     })
