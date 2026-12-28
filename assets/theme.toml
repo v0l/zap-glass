@@ -2320,6 +2320,7 @@ height = 21
 color = "primary"
 
 [parts.dialog_auth_intro]
+align = "center"
 width = 320
 max_width = 320
 size = 15

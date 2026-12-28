@@ -72,6 +72,39 @@ fn the_login_button_opens_the_dialog_over_the_page_and_the_steps_go_back_and_clo
 }
 
 #[test]
+fn only_the_welcome_subtitle_is_centred() {
+    use glass_bench::TextAlign;
+    use glass_bench::render::Item;
+    use zap_glass::app::StillView;
+    for (w, h) in [
+        (390.0, 844.0),
+        (412.0, 900.0),
+        (1280.0, 800.0),
+        (1920.0, 1080.0),
+    ] {
+        for (view, starts, want) in [
+            (StillView::Login, "Watch, stream", TextAlign::Center),
+            (StillView::LoginRemote, "Approve the", TextAlign::Left),
+            (StillView::Signup, "This is how", TextAlign::Left),
+        ] {
+            let mut app = home(w, h);
+            app.show(view);
+            frames(&mut app, &[]);
+            let painted = app.paint(w, h, None);
+            let aligns: Vec<_> = painted
+                .items
+                .iter()
+                .filter_map(|i| match i {
+                    Item::Text(t) if t.text.starts_with(starts) => Some(t.style.align),
+                    _ => None,
+                })
+                .collect();
+            assert_eq!(aligns, [want], "{view:?} at {w}");
+        }
+    }
+}
+
+#[test]
 fn a_typed_key_is_forgotten_when_the_dialog_closes() {
     let mut app = home(1280.0, 800.0);
     tap(&mut app, login_button());
