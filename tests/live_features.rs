@@ -156,6 +156,7 @@ fn the_account_wakes_the_window_while_the_relays_are_still_silent() {
             name: "n".to_string(),
             target: "rtmp://h/live".to_string(),
         },
+        LiveIntent::RemoveForward(7),
     ];
     for intent in refreshing {
         let name = format!("{intent:?}");
