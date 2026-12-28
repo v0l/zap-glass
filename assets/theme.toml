@@ -1828,4 +1828,11 @@ color = "text"
 
 [parts.prose_marker]
 width = 24
-color = "text"
+height = 24
+
+[parts.prose_bullet]
+width = 5
+height = 5
+radius = 2.5
+fill = "text"
+margin = [9.5, 0, 0, 6]

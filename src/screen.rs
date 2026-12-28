@@ -138,7 +138,10 @@ impl Page {
     }
 
     pub fn nav_index(&self) -> usize {
-        if matches!(self, Page::NotFound | Page::Tag(_) | Page::Search(_)) {
+        if matches!(
+            self,
+            Page::NotFound | Page::Tag(_) | Page::Search(_) | Page::Doc(_)
+        ) {
             return usize::MAX;
         }
         match self.dest() {

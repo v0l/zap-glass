@@ -193,7 +193,12 @@ fn item(t: &mut Tree, block: &Block, counts: &mut Counts) {
     counts.item += 1;
     let runs = runs_of(block);
     t.row().part("prose_item_row");
-    t.text("prose_marker", "•").named("marker");
+    t.stack()
+        .part("prose_marker")
+        .align_self(Align::Start, Align::Start);
+    t.stack().part("prose_bullet").named("marker");
+    t.end();
+    t.end();
     rich(t, "prose_item", &name, &runs, counts, true);
     t.end();
 }
