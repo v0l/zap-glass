@@ -309,13 +309,12 @@ fn welcome(t: &mut Tree, account: &AccountScreen) {
     rule(t);
     t.end();
     let android = account.login.android_available;
-    let extension = if android {
-        "Use a signer app on this phone"
-    } else {
-        "No extension found in this browser"
-    };
     let methods = [
-        ("nostrich", "Nostr extension", extension),
+        (
+            "nostrich",
+            "Nostr extension",
+            "Use a signer app on this phone",
+        ),
         ("login", "Private key", "Paste your nsec. Less secure."),
         (
             "login",
@@ -323,8 +322,10 @@ fn welcome(t: &mut Tree, account: &AccountScreen) {
             "Use a bunker URL or scan a QR code. Your key stays in the signer.",
         ),
     ];
+    let order: &[usize] = if android { &[0, 1, 2] } else { &[2, 1] };
     t.col().part("dialog_auth_methods").align(Align::Stretch);
-    for (i, (icon, name, note)) in methods.into_iter().enumerate() {
+    for &i in order {
+        let (icon, name, note) = methods[i];
         t.row()
             .part("dialog_auth_method")
             .id(method(i))
@@ -352,6 +353,12 @@ fn welcome(t: &mut Tree, account: &AccountScreen) {
     }
     t.end();
     notice(t, account);
+    if android {
+        extension_footer(t);
+    }
+}
+
+fn extension_footer(t: &mut Tree) {
     t.row()
         .part("dialog_auth_footer")
         .align(Align::Center)
@@ -480,17 +487,20 @@ fn notice(t: &mut Tree, account: &AccountScreen) {
 }
 
 fn key(t: &mut Tree, q: &Query, account: &AccountScreen) {
-    top(
-        t,
-        None,
-        "Log in with private key",
-        &[
+    let advice = if account.login.android_available {
+        [
             plain("Your key is stored in this browser. A "),
             extension_run("signer extension", 0),
             plain(" keeps it safer."),
-        ],
-        "dialog.text",
-    );
+        ]
+    } else {
+        [
+            plain("Your key is stored in this browser. A "),
+            plain("remote signer"),
+            plain(" keeps it safer."),
+        ]
+    };
+    top(t, None, "Log in with private key", &advice, "dialog.text");
     t.col().part("dialog_auth_entry").align(Align::Stretch);
     input(
         t,

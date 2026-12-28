@@ -107,10 +107,23 @@ fn text_matches(size: &str, name: &str, got: &Value, want: &Value) -> Vec<String
 }
 
 fn page_matches(name: &str, page: &str, view: Option<&str>, prefixes: &[&str]) {
+    page_matches_as(name, page, view, prefixes, |_, _| {});
+}
+
+fn page_matches_as(
+    name: &str,
+    page: &str,
+    view: Option<&str>,
+    prefixes: &[&str],
+    intended: fn(&mut Value, f64),
+) {
     let dir = format!("{}/tests/fixtures/site", env!("CARGO_MANIFEST_DIR"));
-    let site: Value =
+    let mut site: Value =
         serde_json::from_str(&std::fs::read_to_string(format!("{dir}/{name}.json")).unwrap())
             .unwrap();
+    for (w, h) in SIZES {
+        intended(&mut site["sizes"][format!("{w}x{h}")], f64::from(h));
+    }
     let measured = site["now"].as_u64().unwrap();
     let events_path = format!("{dir}/{name}.events.json");
     let tmp = tempfile::tempdir().unwrap();
@@ -176,6 +189,60 @@ fn page_matches(name: &str, page: &str, view: Option<&str>, prefixes: &[&str]) {
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
+fn top_of(boxes: &Value, name: &str) -> f64 {
+    boxes[name]["rect"][1].as_f64().unwrap()
+}
+
+fn height_of(boxes: &Value, name: &str) -> f64 {
+    boxes[name]["rect"][3].as_f64().unwrap()
+}
+
+fn move_down(boxes: &mut Value, name: &str, by: f64) {
+    let y = top_of(boxes, name);
+    boxes[name]["rect"][1] = (y + by).into();
+}
+
+const METHOD_LIST_MARGIN: f64 = 4.0;
+
+fn without_browser_extension(boxes: &mut Value, viewport: f64) {
+    let first = top_of(boxes, "dialog.method.0");
+    let second = top_of(boxes, "dialog.method.1");
+    let gap = second - first - height_of(boxes, "dialog.method.0");
+    let methods_end = top_of(boxes, "dialog.method.2") + height_of(boxes, "dialog.method.2");
+    let footer_end = top_of(boxes, "dialog.text.1") + height_of(boxes, "dialog.text.1");
+    let footer = footer_end - methods_end - METHOD_LIST_MARGIN;
+    let cut = height_of(boxes, "dialog.method.0") + gap + footer;
+    let sheet = top_of(boxes, "dialog") + height_of(boxes, "dialog") >= viewport - 1.0;
+    let shift = if sheet { cut } else { cut / 2.0 };
+    let remote_up = first - top_of(boxes, "dialog.method.2");
+    let key_down = first + height_of(boxes, "dialog.method.2") + gap - second;
+    let map = boxes.as_object_mut().unwrap();
+    map.retain(|k, _| !k.ends_with(".0") || !k.starts_with("dialog.method"));
+    map.remove("dialog.text.1");
+    let names: Vec<String> = map
+        .keys()
+        .filter(|k| k.starts_with("dialog"))
+        .cloned()
+        .collect();
+    for name in names {
+        let row = match name.rsplit('.').next() {
+            Some("1") if name.starts_with("dialog.method") => key_down,
+            Some("2") if name.starts_with("dialog.method") => remote_up,
+            _ => 0.0,
+        };
+        move_down(boxes, &name, row + shift);
+    }
+    let height = height_of(boxes, "dialog");
+    boxes["dialog"]["rect"][3] = (height - cut).into();
+    boxes["dialog"]["text"] = Value::Null;
+}
+
+fn with_remote_signer_advice(boxes: &mut Value, _: f64) {
+    let text = boxes["dialog.text"]["text"].as_str().unwrap();
+    boxes["dialog.text"]["text"] = text.replace("signer extension", "remote signer").into();
+    boxes["dialog"]["text"] = Value::Null;
+}
+
 fn events(path: &str) -> Vec<Value> {
     serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()
 }
@@ -220,12 +287,21 @@ fn started(events: &str) -> u64 {
 
 #[test]
 fn sign_in_dialogs_match_the_site() {
-    for (name, view) in [
-        ("login", "login"),
-        ("login-key", "login-key"),
-        ("login-remote", "login-remote"),
-        ("signup", "signup"),
-    ] {
+    page_matches_as(
+        "login",
+        "home",
+        Some("login"),
+        &["dialog"],
+        without_browser_extension,
+    );
+    page_matches_as(
+        "login-key",
+        "home",
+        Some("login-key"),
+        &["dialog"],
+        with_remote_signer_advice,
+    );
+    for (name, view) in [("login-remote", "login-remote"), ("signup", "signup")] {
         page_matches(name, "home", Some(view), &["dialog"]);
     }
 }

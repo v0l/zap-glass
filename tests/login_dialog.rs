@@ -72,6 +72,38 @@ fn the_login_button_opens_the_dialog_over_the_page_and_the_steps_go_back_and_clo
 }
 
 #[test]
+fn the_desktop_welcome_offers_no_browser_extension_and_puts_the_remote_signer_first() {
+    for (w, h) in [(390.0, 844.0), (1280.0, 800.0)] {
+        for android in [false, true] {
+            let mut app = home(w, h);
+            app.account.login.android_available = android;
+            tap(&mut app, login_button());
+            let y = |i| {
+                app.ui
+                    .tree
+                    .find(login_screen::method(i))
+                    .map(|n| app.ui.tree.nodes[n as usize].rect.y)
+            };
+            let (signer, key, remote) = (y(0), y(1), y(2));
+            assert_eq!(signer.is_some(), android, "{w}");
+            let link = login_screen::extension_link(0);
+            assert_eq!(
+                app.ui.responses.iter().any(|r| r.id == link),
+                android,
+                "{w}"
+            );
+            assert_eq!(remote < key, !android, "{w}");
+            tap(&mut app, login_screen::method(1));
+            assert_eq!(
+                app.ui.responses.iter().any(|r| r.id == link),
+                android,
+                "{w} key step"
+            );
+        }
+    }
+}
+
+#[test]
 fn only_the_welcome_subtitle_is_centred() {
     use glass_bench::TextAlign;
     use glass_bench::render::Item;
