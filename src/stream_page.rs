@@ -1,4 +1,4 @@
-use glass_bench::core::flow::{Inset, Justify};
+use glass_bench::core::flow::Inset;
 use glass_bench::widgets::{Align, Id, Space, Tree};
 
 use crate::browse::compact_sats;
@@ -176,8 +176,7 @@ pub fn build(
         video(t, Some(h), false, s, w);
         phone_bar(t, view, s);
         chat_panel(t, chat, None);
-        t.end();
-    }
+        t.end();    }
 }
 
 fn video(t: &mut Tree, h: Option<f32>, rounded: bool, s: &Stream, w: &Watch) {
@@ -439,7 +438,8 @@ fn host_row(t: &mut Tree, view: &View, s: &Stream) {
         .named("host");
     t.row().part("stream_identity").align(Align::Center);
     t.picture("stream_host_picture", view.social.picture(&s.host))
-        .named("host.picture");
+        .named("host.picture")
+        .named("bar.picture");
     t.text("stream_host_name", &view.social.name(&s.host))
         .shrinks()
         .named("host.name");
@@ -545,13 +545,29 @@ fn payable(view: &View, s: &Stream) -> bool {
 
 fn phone_bar(t: &mut Tree, view: &View, s: &Stream) {
     t.row()
-        .part("stream_phone_bar")
-        .justify(Justify::End)
-        .align(Align::Center);
+        .part("stream_bar_row")
+        .align(Align::Center)
+        .named("bar");
+    t.picture("stream_bar_picture", view.social.picture(&s.host))
+        .named("bar.picture");
+    t.col().flex(1.0).align(Align::Stretch);
+    t.text("stream_bar_title", s.display_title())
+        .named("bar.title");
+    t.text("stream_bar_sub", &phone_sub(view, s))
+        .named("bar.sub");
+    t.end();
     if payable(view, s) {
-        pill(t, "stream_zap", zap(), "action.1", "zap-filled", "Zap");
+        pill(t, "stream_bar_zap", zap(), "bar.zap", "zap-filled", "Zap");
     }
     t.end();
+}
+
+fn phone_sub(view: &View, s: &Stream) -> String {
+    let host = view.social.name(&s.host);
+    match s.watching {
+        Some(n) => format!("{host}, {} watching", compact_sats(n)),
+        None => host,
+    }
 }
 
 fn chat_panel(t: &mut Tree, chat: Option<&ChatScreen>, width: Option<f32>) {
