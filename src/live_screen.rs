@@ -1118,7 +1118,10 @@ impl LiveScreen {
                 .align(Align::Stretch)
                 .named(name);
         }
-        t.field(id, placeholder).part("intro_plain").h(h - 16.0);
+        t.field(id, placeholder)
+            .part("intro_plain")
+            .surface_none()
+            .h(h - 16.0);
         t.end();
     }
 
@@ -1208,6 +1211,7 @@ impl LiveScreen {
             .named("input.2");
         t.field(goal_amount_field(), "")
             .part("intro_plain")
+            .surface_none()
             .h(24.0)
             .keyboard(KeyboardHint::Number);
         t.end();
@@ -1247,7 +1251,10 @@ impl LiveScreen {
             b = b.flex(1.0);
         }
         let _ = b;
-        t.label(&text).part("intro_plain").wrap_lines(1);
+        t.label(&text)
+            .part("intro_plain")
+            .surface_none()
+            .wrap_lines(1);
         t.end();
         if self.menu != Some(kind) {
             return;
@@ -1273,7 +1280,10 @@ impl LiveScreen {
                 .id(select_option(kind, j))
                 .focusable()
                 .named(&format!("{name}.option.{j}"));
-            t.label(opt).part("intro_plain").wrap_lines(1);
+            t.label(opt)
+                .part("intro_plain")
+                .surface_none()
+                .wrap_lines(1);
             t.end();
         }
         t.end();

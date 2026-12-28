@@ -452,6 +452,7 @@ pub struct Pane<'a> {
     pub live: &'a mut crate::live_screen::LiveScreen,
     pub watch: Option<&'a crate::stream_page::Watch>,
     pub chat: Option<&'a crate::chat_screen::ChatScreen>,
+    pub share: Option<&'a crate::share::Share>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -609,8 +610,20 @@ impl Shell {
         if self.account_menu && view.signed_in {
             home::account_menu(t);
         }
-        if let (Page::Stream(_), Some(chat)) = (&view.page, pane.chat) {
-            chat.sheet(t, class);
+        if let (Page::Stream(id), Some(chat)) = (&view.page, pane.chat) {
+            if chat.emoji.open {
+                chat.emoji.build(t, q, &chat.log.emoji_pool());
+            }
+            let host = view
+                .streams
+                .iter()
+                .find(|s| &s.id == id)
+                .map(|s| view.social.name(&s.host))
+                .unwrap_or_default();
+            chat.sheet(t, &host);
+        }
+        if let (Page::Stream(_), Some(share)) = (&view.page, pane.share) {
+            share.build(t);
         }
         if matches!(view.page, Page::Live | Page::LiveIntro(_)) {
             pane.live.sheet(t);
@@ -632,6 +645,7 @@ impl Shell {
             live,
             watch,
             chat,
+            ..
         } = pane;
         t.col().expand().align(Align::Stretch);
         if let Page::Stream(id) = &view.page {

@@ -12,11 +12,15 @@ use zap_glass::auth::Auth;
 use zap_glass::browse::Social;
 use zap_glass::chat::{ChatLog, Item, REACTION_KIND};
 use zap_glass::chat_net;
-use zap_glass::chat_screen::{ZapState, composer, like, pick, send, zap_amount, zap_pay};
+use zap_glass::chat_screen::{
+    ZapState, composer, like, pick, send, zap_amount, zap_close, zap_custom, zap_pay,
+};
 use zap_glass::images;
 use zap_glass::model::streams_from;
 use zap_glass::screen::Page;
 use zap_glass::session::Controller;
+use zap_glass::share::{item, send as share_send};
+use zap_glass::stream_page::share;
 use zap_glass::stream_page::zap;
 use zap_glass::vault::MemoryStore;
 
@@ -384,12 +388,31 @@ fn walk(w: u32, h: u32, offset: u16, out: &std::path::Path) {
 
     walk.click(zap());
     walk.shot("6-zap-sheet");
+    walk.click(zap_custom());
+    walk.app.ui.field_mut(zap_amount()).clear();
     walk.type_into(zap_amount(), &SPEC_INVOICE_SATS.to_string());
     walk.click(zap_pay());
     walk.until("the invoice", |a| {
         matches!(a.chat.zap.state, ZapState::Invoice { .. })
     });
     walk.shot("7-invoice");
+    walk.click(zap_close());
+    if walk.app.ui.tree.find(share()).is_some() {
+        walk.click(share());
+        walk.shot("8-share-menu");
+        walk.click(item(0));
+        walk.shot("9-share-compose");
+        walk.click(share_send());
+        walk.until("the shared note", |_| {
+            let notes = Command::new("nak")
+                .args(["req", "-k", "1", &urls[0]])
+                .stdin(Stdio::null())
+                .output()
+                .unwrap();
+            let notes = String::from_utf8_lossy(&notes.stdout).into_owned();
+            notes.contains("https://zap.stream/naddr1") && notes.contains(&coordinate)
+        });
+    }
     let paths = stub.join().unwrap();
     assert!(paths[1].contains("nostr="), "{paths:?}");
     assert!(paths[1].contains(&format!("amount={}", SPEC_INVOICE_SATS * 1000)));

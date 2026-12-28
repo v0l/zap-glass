@@ -39,7 +39,53 @@ const DISPLAY_FACES: [(f32, &[u8]); 10] = [
     (52.0, asset!("fonts", "Bricolage-52-800", "ttf")),
 ];
 
-const ICONS: [(&str, SvgColor, &[u8]); 29] = [
+const ICONS: [(&str, SvgColor, &[u8]); 39] = [
+    (
+        "nostrich",
+        SvgColor::Mono,
+        asset!("icons", "nostrich", "svg"),
+    ),
+    ("twitter", SvgColor::Mono, asset!("icons", "twitter", "svg")),
+    (
+        "emoji-people",
+        SvgColor::Mono,
+        asset!("icons", "emoji-people", "svg"),
+    ),
+    (
+        "emoji-nature",
+        SvgColor::Mono,
+        asset!("icons", "emoji-nature", "svg"),
+    ),
+    (
+        "emoji-foods",
+        SvgColor::Mono,
+        asset!("icons", "emoji-foods", "svg"),
+    ),
+    (
+        "emoji-activity",
+        SvgColor::Mono,
+        asset!("icons", "emoji-activity", "svg"),
+    ),
+    (
+        "emoji-places",
+        SvgColor::Mono,
+        asset!("icons", "emoji-places", "svg"),
+    ),
+    (
+        "emoji-objects",
+        SvgColor::Mono,
+        asset!("icons", "emoji-objects", "svg"),
+    ),
+    (
+        "emoji-symbols",
+        SvgColor::Mono,
+        asset!("icons", "emoji-symbols", "svg"),
+    ),
+    (
+        "emoji-flags",
+        SvgColor::Mono,
+        asset!("icons", "emoji-flags", "svg"),
+    ),
     (
         "settings",
         SvgColor::Mono,

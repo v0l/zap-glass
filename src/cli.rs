@@ -183,7 +183,7 @@ pub enum Command {
         #[arg(
             long,
             value_name = "NAME",
-            help = "login, menu, chat, zap, emoji, account, watch or all (the All tab of videos and shorts)"
+            help = "login, menu, chat, zap, zap-custom, emoji, share, share-compose, account, watch or all (the All tab of videos and shorts)"
         )]
         view: Option<String>,
     },

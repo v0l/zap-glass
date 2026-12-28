@@ -28,6 +28,7 @@ use crate::player_state::Event as PlayEvent;
 use crate::preview::{self, Preview};
 use crate::screen::{Page, Pane, Shell, Thumb, ThumbLayer, ThumbSource, View, list};
 use crate::session::{ChatContext, Controller};
+use crate::share::{self, Share, ShareIntent};
 use crate::stream_page::{self, Watch};
 use glass_bench::ui::qr::{QrModules, paint_qr, qr_size};
 
@@ -67,6 +68,7 @@ pub struct App {
     pub controller: Option<Controller>,
     pub watch: Option<Watch>,
     pub chat: ChatScreen,
+    pub share: Share,
     pub chat_feed: Option<ChatFeed>,
     chat_stream: Option<String>,
     pub player: Option<LuminaPlayer>,
@@ -125,6 +127,7 @@ impl App {
             controller: None,
             watch: None,
             chat: ChatScreen::default(),
+            share: Share::default(),
             chat_feed: None,
             chat_stream: None,
             player: None,
@@ -276,6 +279,9 @@ impl App {
         let covered = self.ui.text.keyboard_visible()
             || self.shell.flyout
             || self.chat.zap.open
+            || self.share.menu
+            || self.share.compose
+            || self.chat.emoji.open
             || self.live.confirm_key;
         let picker = matches!(self.shell.page, Page::Stream(_)) && self.chat.picker.is_some();
         let step = self.shell.page == Page::Live && self.live.step.previous() != self.live.step;
@@ -519,6 +525,7 @@ impl App {
         let live = &mut self.live;
         let watch = self.watch.as_ref();
         let chat = &self.chat;
+        let share = &self.share;
         let mut build = |t: &mut Tree, r: &Responses, q: &Query| {
             let mut pane = Pane {
                 thumbs,
@@ -526,6 +533,7 @@ impl App {
                 live,
                 watch,
                 chat: Some(chat),
+                share: Some(share),
             };
             shell.build(t, (r, q), class, view, &mut pane)
         };
@@ -700,6 +708,10 @@ impl App {
         let ui = &self.ui;
         let field = |id: Id| ui.field_text(id).to_string();
         self.chat.handle(&self.ui.responses, &field);
+        self.drive_share();
+        for (id, text) in std::mem::take(&mut self.chat.fill) {
+            self.ui.field_mut(id).set_text(&text);
+        }
         if std::mem::take(&mut self.chat.clear_composer) {
             self.ui.field_mut(chat_screen::composer()).clear();
         }
@@ -725,6 +737,41 @@ impl App {
                 c.chat_action(intent, ctx);
             }
         }
+    }
+
+    fn drive_share(&mut self) {
+        if !matches!(self.shell.page, Page::Stream(_)) {
+            self.share = Share::default();
+            return;
+        }
+        let target = self.share_target();
+        let message = self.ui.field_text(share::text()).to_string();
+        self.share.handle(&self.ui.responses, &message, target);
+        self.share.take_fill(&mut self.ui);
+        for intent in std::mem::take(&mut self.share.intents) {
+            let Some(c) = &self.controller else { continue };
+            match intent {
+                ShareIntent::OpenLink(url) => {
+                    let note = c.open_link(&url);
+                    if !note.is_empty() {
+                        self.chat.notice = note;
+                    }
+                }
+                ShareIntent::Broadcast {
+                    text,
+                    coordinate,
+                    relays,
+                } => c.broadcast(text, coordinate, relays),
+            }
+        }
+    }
+
+    fn share_target(&self) -> Option<share::Target> {
+        let Page::Stream(id) = &self.shell.page else {
+            return None;
+        };
+        let stream = self.view.streams.iter().find(|s| &s.id == id)?;
+        share::Target::of(stream, self.viewer_key().as_deref())
     }
 
     pub fn ensure_player(&mut self, gpu: &Arc<Gpu>) {
@@ -1311,7 +1358,11 @@ pub enum StillView {
     Chat,
     Mention,
     Emoji,
+    EmojiPicker,
+    Share,
+    ShareCompose,
     Zap,
+    ZapCustom,
     AllVideos,
     Menu,
     AccountMenu,
@@ -1350,6 +1401,35 @@ impl App {
         }
         if view == StillView::AllVideos {
             self.shell.all_videos = Some(self.shell.page.clone());
+            return;
+        }
+        if view == StillView::Share {
+            self.share.menu = true;
+            return;
+        }
+        if view == StillView::ShareCompose {
+            if let Some(target) = self.share_target() {
+                self.share.open_compose(&target);
+                self.share.take_fill(&mut self.ui);
+            }
+            return;
+        }
+        if view == StillView::ZapCustom {
+            self.show(StillView::Zap);
+            self.chat.zap.custom = true;
+            let sats = self.chat.zap.sats.to_string();
+            self.ui.field_mut(chat_screen::zap_amount()).set_text(&sats);
+            return;
+        }
+        if view == StillView::EmojiPicker {
+            if !self.chat.signed_in {
+                self.show_chat(false);
+            }
+            self.chat.emoji.open = true;
+            return;
+        }
+        if view == StillView::Zap && self.chat.signed_in {
+            self.chat.zap.open = true;
             return;
         }
         if matches!(view, StillView::Chat | StillView::Zap) {

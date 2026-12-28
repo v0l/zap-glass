@@ -62,7 +62,7 @@ fn every_field_of_the_stream_page_stays_above_a_raised_keyboard() {
     for (w, h) in [(360.0, 800.0), (390.0, 844.0), (412.0, 900.0)] {
         for (view, id) in [
             (StillView::Chat, composer()),
-            (StillView::Zap, zap_amount()),
+            (StillView::ZapCustom, zap_amount()),
             (StillView::Zap, zap_comment()),
         ] {
             let mut app = app_at(w, h, view);
@@ -191,14 +191,13 @@ fn the_phone_zap_action_covers_no_chat_part_and_takes_a_tap() {
 }
 
 #[test]
-fn the_zap_sheet_fits_and_keeps_its_buttons_above_the_bottom_nav() {
-    for (w, h, class) in SIZES {
+fn the_zap_sheet_fits_and_keeps_its_buttons_on_screen() {
+    for (w, h, _) in SIZES {
         let app = app_at(w, h, StillView::Zap);
         let pay = rect(&app, zap_pay());
         let close = rect(&app, zap_close());
         assert!(pay.w > 0.0 && close.w > 0.0, "{w}");
-        let floor = if class.side_nav() { h } else { h - 64.0 };
-        assert!(pay.bottom() <= floor, "pay under the nav at {w}: {pay:?}");
+        assert!(pay.bottom() <= h, "pay off the screen at {w}: {pay:?}");
         assert!(close.right() <= w + 0.5, "{w}");
         assert!(
             overlapping_pairs(

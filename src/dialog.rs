@@ -1,0 +1,109 @@
+use glass_bench::core::flow::{Inset, Justify};
+use glass_bench::widgets::{Align, Id, Tree};
+
+use crate::home::SM_DP;
+
+pub const WIDTH_DP: f32 = 600.0;
+pub const OUTER_PAD_DP: f32 = 24.0;
+const CLOSE_INSET_DP: f32 = 17.0;
+const SHEET_FOOT_DP: f32 = 16.0;
+
+pub struct Frame<'a> {
+    pub id: Id,
+    pub close: Id,
+    pub scroll: Id,
+    pub title: &'a str,
+    pub title_part: &'a str,
+    pub icon: Option<&'a str>,
+    pub tallest_dp: f32,
+}
+
+pub fn dialog(t: &mut Tree, frame: Frame<'_>, body: impl FnOnce(&mut Tree)) {
+    let sheet = t.width < SM_DP;
+    let (width, panel) = if sheet {
+        (t.width, "dialog_sheet")
+    } else {
+        (
+            (t.width - OUTER_PAD_DP * 2.0).clamp(0.0, WIDTH_DP),
+            "dialog_panel",
+        )
+    };
+    let room = (t.height - OUTER_PAD_DP).max(0.0);
+    let scrolls = room < frame.tallest_dp;
+    let y = if sheet { Align::End } else { Align::Center };
+    t.dialog(frame.id).dismissable();
+    let stack = t
+        .stack()
+        .w(width)
+        .align_self(Align::Center, y)
+        .align(Align::Stretch);
+    if scrolls {
+        stack.h(room);
+        t.scroll(frame.scroll);
+    }
+    t.col().part(panel).align(Align::Stretch).named("dialog");
+    t.row()
+        .part("dialog_title")
+        .align(Align::Center)
+        .named("dialog.title");
+    t.text(frame.title_part, frame.title)
+        .shrinks()
+        .named("dialog.title.text");
+    if let Some(icon) = frame.icon {
+        t.svg("dialog_title_icon", icon);
+    }
+    t.end();
+    body(t);
+    t.end();
+    if scrolls {
+        t.end();
+    }
+    if sheet {
+        t.stack()
+            .part("dialog_sheet_foot")
+            .h(SHEET_FOOT_DP)
+            .inset(Inset {
+                left: Some(0.0),
+                right: Some(0.0),
+                bottom: Some(0.0),
+                top: None,
+            });
+        t.end();
+    }
+    t.row()
+        .part("dialog_close")
+        .id(frame.close)
+        .focusable()
+        .align(Align::Center)
+        .justify(Justify::Center)
+        .inset(Inset {
+            top: Some(CLOSE_INSET_DP),
+            right: Some(CLOSE_INSET_DP),
+            left: None,
+            bottom: None,
+        })
+        .named("dialog.close");
+    t.svg("dialog_close_icon", "x");
+    t.end();
+    t.end();
+    t.end();
+}
+
+pub fn button(t: &mut Tree, part: &str, id: Id, name: &str, label: &str, on: bool, fill: bool) {
+    let row = t
+        .row()
+        .part(part)
+        .id(id)
+        .focusable()
+        .align(Align::Center)
+        .selected(on)
+        .named(name);
+    if fill {
+        row.justify(Justify::Center);
+    } else {
+        row.align_self(Align::Start, Align::Start);
+    }
+    t.text(&format!("{part}_text"), label)
+        .named(&format!("{name}.text"));
+    t.end();
+}

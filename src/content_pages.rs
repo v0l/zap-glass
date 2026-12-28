@@ -418,6 +418,7 @@ impl Shell {
             t.row().part("page_search").align(Align::Center);
             t.field(page_search(), "Search")
                 .part("page_search_field")
+                .surface_none()
                 .flex(1.0);
             t.svg("search_icon", "search")
                 .id(page_search_go())
