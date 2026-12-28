@@ -16,7 +16,9 @@ pub mod clipboard;
 pub mod complete;
 pub mod config;
 mod content_pages;
+pub mod dialog;
 pub mod download_page;
+pub mod emoji_picker;
 pub mod fetch;
 pub mod gpu;
 pub mod history;
@@ -44,6 +46,7 @@ pub mod providers_page;
 pub mod rects;
 pub mod screen;
 pub mod session;
+pub mod share;
 pub mod signer;
 pub mod stream_page;
 pub mod summary_page;
@@ -133,6 +136,10 @@ fn still_view(name: &str) -> Result<app::StillView> {
         "chat" => app::StillView::Chat,
         "chat-mention" => app::StillView::Mention,
         "chat-emoji" => app::StillView::Emoji,
+        "emoji" => app::StillView::EmojiPicker,
+        "share" => app::StillView::Share,
+        "share-compose" => app::StillView::ShareCompose,
+        "zap-custom" => app::StillView::ZapCustom,
         "zap" => app::StillView::Zap,
         "menu" => app::StillView::Menu,
         "account-menu" => app::StillView::AccountMenu,
@@ -143,7 +150,7 @@ fn still_view(name: &str) -> Result<app::StillView> {
         {
             Some(step) => app::StillView::Live(step),
             None => anyhow::bail!(
-                "unknown view {other:?}, use home, login, account, watch, chat, chat-mention, chat-emoji, zap, menu, account-menu, all or live-<step>"
+                "unknown view {other:?}, use home, login, account, watch, chat, chat-mention, chat-emoji, emoji, share, share-compose, zap, zap-custom, menu, account-menu, all or live-<step>"
             ),
         },
     })

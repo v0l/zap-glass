@@ -490,6 +490,7 @@ pub struct Pane<'a> {
     pub providers: &'a mut crate::providers_page::ProvidersScreen,
     pub watch: Option<&'a crate::stream_page::Watch>,
     pub chat: Option<&'a crate::chat_screen::ChatScreen>,
+    pub share: Option<&'a crate::share::Share>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -651,7 +652,7 @@ impl Shell {
             }
             t.end();
             if let Some(chat) = pane.chat {
-                chat.sheet(t, class);
+                chat_overlays(t, q, view, chat);
             }
             return;
         }
@@ -682,7 +683,10 @@ impl Shell {
             home::account_menu(t);
         }
         if let (Page::Stream(_), Some(chat)) = (&view.page, pane.chat) {
-            chat.sheet(t, class);
+            chat_overlays(t, q, view, chat);
+        }
+        if let (Page::Stream(_), Some(share)) = (&view.page, pane.share) {
+            share.build(t);
         }
         if matches!(view.page, Page::Live | Page::LiveIntro(_)) {
             pane.live.sheet(t);
@@ -705,6 +709,7 @@ impl Shell {
             providers,
             watch,
             chat,
+            ..
         } = pane;
         for (i, p) in view.social.providers.iter().enumerate() {
             if r.clicked(crate::providers_page::load_button(i)) {
@@ -838,6 +843,18 @@ pub fn grouped(n: u64) -> String {
         out.push(c);
     }
     out
+}
+
+fn chat_overlays(t: &mut Tree, q: &Query, view: &View, chat: &crate::chat_screen::ChatScreen) {
+    if chat.emoji.open {
+        chat.emoji.build(t, q, &chat.log.emoji_pool());
+    }
+    let host = match &view.page {
+        Page::Stream(id) | Page::Popout(id) => view.streams.iter().find(|s| &s.id == id),
+        _ => None,
+    };
+    let name = host.map(|s| view.social.name(&s.host)).unwrap_or_default();
+    chat.sheet(t, &name);
 }
 
 pub fn back_streams() -> Id {

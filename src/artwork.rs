@@ -46,13 +46,59 @@ const BADGES: [(&str, &[u8]); 2] = [
     ("obtainium", asset!("badges", "obtainium", "png")),
 ];
 
-const ICONS: [(&str, SvgColor, &[u8]); 32] = [
+const ICONS: [(&str, SvgColor, &[u8]); 42] = [
     ("copy", SvgColor::Mono, asset!("icons", "copy", "svg")),
     ("check", SvgColor::Mono, asset!("icons", "check", "svg")),
     (
         "app-store",
         SvgColor::Own,
         asset!("badges", "app-store", "svg"),
+    ),
+    (
+        "nostrich",
+        SvgColor::Mono,
+        asset!("icons", "nostrich", "svg"),
+    ),
+    ("twitter", SvgColor::Mono, asset!("icons", "twitter", "svg")),
+    (
+        "emoji-people",
+        SvgColor::Mono,
+        asset!("icons", "emoji-people", "svg"),
+    ),
+    (
+        "emoji-nature",
+        SvgColor::Mono,
+        asset!("icons", "emoji-nature", "svg"),
+    ),
+    (
+        "emoji-foods",
+        SvgColor::Mono,
+        asset!("icons", "emoji-foods", "svg"),
+    ),
+    (
+        "emoji-activity",
+        SvgColor::Mono,
+        asset!("icons", "emoji-activity", "svg"),
+    ),
+    (
+        "emoji-places",
+        SvgColor::Mono,
+        asset!("icons", "emoji-places", "svg"),
+    ),
+    (
+        "emoji-objects",
+        SvgColor::Mono,
+        asset!("icons", "emoji-objects", "svg"),
+    ),
+    (
+        "emoji-symbols",
+        SvgColor::Mono,
+        asset!("icons", "emoji-symbols", "svg"),
+    ),
+    (
+        "emoji-flags",
+        SvgColor::Mono,
+        asset!("icons", "emoji-flags", "svg"),
     ),
     (
         "settings",

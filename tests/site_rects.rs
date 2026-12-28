@@ -121,6 +121,10 @@ fn page_matches(name: &str, page: &str, view: Option<&str>, prefixes: &[&str]) {
         std::fs::write(&empty, "[]").unwrap();
         empty.to_string_lossy().into_owned()
     };
+    let events_file = match page.strip_prefix("stream:") {
+        Some(title) => with_stream(&events_file, title, &tmp.path().join("stream.json")),
+        None => events_file,
+    };
     let mut wrong = Vec::new();
     let mut checked = 0;
     for (w, h) in SIZES {
@@ -172,6 +176,30 @@ fn page_matches(name: &str, page: &str, view: Option<&str>, prefixes: &[&str]) {
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
+fn events(path: &str) -> Vec<Value> {
+    serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()
+}
+
+fn titled(event: &Value, title: &str) -> bool {
+    event["kind"] == 30311
+        && event["tags"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|t| t[0] == "title" && t[1] == title)
+}
+
+fn with_stream(path: &str, title: &str, joined: &std::path::Path) -> String {
+    let mut own = events(path);
+    if own.iter().any(|e| titled(e, title)) {
+        return path.to_string();
+    }
+    let stream = events(&fixture("site/stream.events.json"));
+    own.extend(stream.into_iter().filter(|e| titled(e, title)));
+    std::fs::write(joined, serde_json::to_string(&own).unwrap()).unwrap();
+    joined.to_string_lossy().into_owned()
+}
+
 fn seconds(clock: &str) -> u64 {
     clock
         .split(':')
@@ -204,6 +232,19 @@ fn stream_page_phone_bar_matches_the_site() {
         None,
         &["player", "title", "host", "bar", "chat"],
     );
+}
+
+#[test]
+fn zap_dialog_matches_the_site() {
+    let page = "stream:Blockfill: the weekly highscore chase in the browser";
+    page_matches("zap", page, Some("zap"), &["dialog"]);
+    page_matches("emoji", page, Some("emoji"), &["picker"]);
+}
+
+#[test]
+fn share_menu_matches_the_site() {
+    let page = "stream:Blockfill: the weekly highscore chase in the browser";
+    page_matches("share", page, Some("share"), &["menu.1", "menu.item"]);
 }
 
 #[test]

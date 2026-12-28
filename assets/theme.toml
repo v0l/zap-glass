@@ -2277,6 +2277,385 @@ leading = 1.4286
 color = "text"
 tabular = true
 
+[parts.dialog_panel]
+fill = "layer_1"
+line = "layer_2"
+line_width = 1
+radius = 16
+pad = [24, 24]
+gap = [16, 16]
+
+[parts.dialog_sheet]
+fill = "layer_1"
+line = "layer_2"
+line_width = 1
+radius = 16
+pad = [24, 24]
+gap = [16, 16]
+
+[parts.dialog_sheet_foot]
+fill = "layer_1"
+
+[parts.dialog_close]
+hit = 44
+width = 30
+height = 30
+radius = 999
+fill = "layer_2"
+color = "text"
+
+[parts."dialog_close:hover"]
+fill = "layer_3"
+
+[parts."dialog_close:focus"]
+outline = "signal"
+outline_width = 2
+
+[parts.dialog_close_icon]
+width = 10
+height = 10
+
+[parts.dialog_title]
+gap = [0, 8]
+
+[parts.dialog_title_text]
+family = "Bricolage Grotesque"
+size = 20
+weight = 700
+leading = 1.2
+tracking = -0.015
+color = "text"
+
+[parts.dialog_heading_text]
+family = "Bricolage Grotesque"
+size = 26
+weight = 700
+leading = 1.1538
+tracking = -0.015
+color = "text"
+
+[parts.dialog_title_icon]
+width = 20
+height = 20
+color = "text"
+
+[parts.dialog_units]
+gap = [0, 8]
+
+[parts.dialog_group]
+gap = [8, 8]
+
+[parts.dialog_grid]
+gap = [8, 8]
+
+[parts.dialog_unit]
+hit = 44
+height = 28
+pad = [0, 8]
+radius = 8
+fill = "layer_2"
+
+[parts."dialog_unit:hover"]
+fill = "layer_3"
+
+[parts."dialog_unit:selected"]
+fill = "layer_3"
+
+[parts."dialog_unit:focus"]
+outline = "signal"
+outline_width = 2
+
+[parts.dialog_unit_text]
+size = 14
+weight = 600
+leading = 1.4286
+color = "text"
+
+[parts.dialog_choice]
+hit = 44
+height = 28
+pad = [0, 4]
+radius = 8
+fill = "layer_2"
+
+[parts."dialog_choice:hover"]
+fill = "layer_3"
+
+[parts."dialog_choice:selected"]
+fill = "layer_3"
+
+[parts."dialog_choice:focus"]
+outline = "signal"
+outline_width = 2
+
+[parts.dialog_choice_text]
+size = 14
+weight = 600
+leading = 1.4286
+color = "text"
+
+[parts.dialog_label]
+size = 12.8
+weight = 400
+leading = 1.5
+color = "text"
+
+[parts.dialog_number]
+height = 40
+pad = [8, 16]
+radius = 12
+fill = "layer_2"
+
+[parts.dialog_number_field]
+height = 24
+size = 16
+weight = 500
+leading = 1.5
+color = "text"
+
+[parts.dialog_input]
+height = 64
+margin = [0, 0, 6, 0]
+pad = [8, 16]
+radius = 12
+fill = "layer_2"
+
+[parts.dialog_input_field]
+size = 16
+weight = 500
+leading = 1.5
+color = "text"
+
+[parts.dialog_compose]
+height = 200
+pad = [5, 16]
+radius = 12
+fill = "layer_2"
+
+[parts.dialog_compose_field]
+size = 18
+weight = 500
+leading = 1.5
+color = "text"
+
+[parts.dialog_primary]
+hit = 44
+height = 32
+radius = 999
+fill = "primary"
+
+[parts."dialog_primary:hover"]
+alpha = 0.8
+
+[parts."dialog_primary:focus"]
+outline = "signal"
+outline_width = 2
+
+[parts.dialog_primary_text]
+size = 16
+weight = 600
+leading = 1
+color = "on_primary"
+
+[parts.dialog_primary_small]
+hit = 44
+height = 26
+radius = 999
+fill = "primary"
+
+[parts."dialog_primary_small:hover"]
+alpha = 0.8
+
+[parts."dialog_primary_small:focus"]
+outline = "signal"
+outline_width = 2
+
+[parts.dialog_primary_small_text]
+size = 14
+weight = 600
+leading = 1
+color = "on_primary"
+
+[parts.dialog_secondary]
+hit = 44
+height = 32
+radius = 999
+fill = "#262626"
+
+[parts."dialog_secondary:hover"]
+alpha = 0.8
+
+[parts.dialog_secondary_text]
+size = 16
+weight = 600
+leading = 1
+color = "white"
+
+[parts.dialog_copy]
+hit = 44
+height = 32
+radius = 999
+fill = "layer_2"
+
+[parts.dialog_copy_text]
+size = 16
+weight = 600
+leading = 1
+color = "text"
+
+[parts.dialog_note]
+size = 16
+weight = 400
+leading = 1.5
+lines = 4
+color = "text"
+
+[parts.dialog_invoice]
+size = 12.8
+leading = 1.5
+lines = 2
+color = "layer_5"
+
+[parts.share_menu]
+pad = [12, 0]
+radius = 12
+fill = "layer_2"
+line = "layer_3"
+line_width = 1
+
+[parts.emoji_picker]
+radius = 10
+fill = "#151617"
+
+[parts.emoji_tabs]
+height = 40
+pad = [0, 12]
+
+[parts.emoji_tab]
+height = 40
+
+[parts."emoji_tab:selected"]
+line = "signal"
+line_edges = [0, 0, 3, 0]
+
+[parts."emoji_tab:focus"]
+outline = "signal"
+outline_width = 2
+
+[parts.emoji_tab_icon]
+width = 18
+height = 18
+color = "layer_4"
+
+[parts.emoji_tab_icon_on]
+width = 18
+height = 18
+color = "signal"
+
+[parts.emoji_search]
+pad = [12, 6, 0, 12]
+
+[parts.emoji_search_box]
+height = 36
+pad = [0, 10]
+gap = [0, 8]
+radius = 10
+fill = "#000000"
+
+[parts."emoji_search_box:focus"]
+line = "signal"
+line_width = 1
+
+[parts.emoji_search_icon]
+width = 16
+height = 16
+color = "layer_4"
+
+[parts.emoji_tone]
+hit = 30
+width = 30
+height = 30
+radius = 999
+
+[parts."emoji_tone:focus"]
+outline = "signal"
+outline_width = 2
+
+[parts.emoji_tone_0]
+width = 16
+height = 16
+radius = 999
+fill = "#ffc93a"
+
+[parts.emoji_tone_1]
+width = 16
+height = 16
+radius = 999
+fill = "#ffdab7"
+
+[parts.emoji_tone_2]
+width = 16
+height = 16
+radius = 999
+fill = "#e7b98f"
+
+[parts.emoji_tone_3]
+width = 16
+height = 16
+radius = 999
+fill = "#c88c61"
+
+[parts.emoji_tone_4]
+width = 16
+height = 16
+radius = 999
+fill = "#a46134"
+
+[parts.emoji_tone_5]
+width = 16
+height = 16
+radius = 999
+fill = "#5d4437"
+
+[parts.emoji_search_field]
+height = 24
+size = 15
+leading = 1.5
+color = "text"
+
+[parts.emoji_title]
+height = 28
+pad = [0, 18]
+
+[parts.emoji_heading]
+size = 16
+weight = 500
+leading = 1.25
+color = "text"
+
+[parts.emoji_grid]
+pad = [0, 16, 0, 12]
+
+[parts.emoji_cell]
+height = 36
+radius = 8
+
+[parts."emoji_cell:hover"]
+fill = "layer_2"
+
+[parts."emoji_cell:focus"]
+outline = "signal"
+outline_width = 2
+
+[parts.emoji_native]
+size = 22
+leading = 1.2
+color = "text"
+
+[parts.emoji_custom]
+width = 24
+height = 24
+
 [parts.stream_watching_icon]
 width = 14
 height = 14

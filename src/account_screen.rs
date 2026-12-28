@@ -5,8 +5,8 @@ use glass_bench::ui::qr::QrModules;
 use glass_bench::widgets::{Align, Id, Query, Responses, Role, Space, Tree};
 
 use crate::account::Profile;
-use crate::profile_check::FieldError;
 use crate::home::SM_DP;
+use crate::profile_check::FieldError;
 use crate::screen::Page;
 use crate::theme::ACCENTS;
 
@@ -516,6 +516,7 @@ impl AccountScreen {
             t.field(wallet_field(), "nostr+walletconnect://")
                 .keyboard(KeyboardHint::Password)
                 .part("settings_field")
+                .surface_none()
                 .flex(1.0);
             t.end();
             let empty = q.field_text(wallet_field()).trim().is_empty();

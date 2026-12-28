@@ -877,6 +877,11 @@ pub fn reaction_builder(
     Ok(nostr::event::EventBuilder::new(nostr::event::Kind::Reaction, content).tags(tags))
 }
 
+pub fn note_builder(content: &str, coordinate: &str) -> anyhow::Result<nostr::event::EventBuilder> {
+    let mention = nostr::event::Tag::parse(["a", coordinate, "", "mention"])?;
+    Ok(nostr::event::EventBuilder::new(nostr::event::Kind::TextNote, content).tags([mention]))
+}
+
 pub async fn sign_builder(
     signer: &dyn crate::signer::Signer,
     builder: nostr::event::EventBuilder,
