@@ -761,6 +761,9 @@ gap = [0, 20]
 radius = 12
 fill = "layer_1"
 
+[parts.head_picture]
+radius = 12
+
 [parts.head_text]
 gap = [8, 0]
 
