@@ -1,5 +1,5 @@
-use glass_bench::core::flow::Justify;
 use glass_bench::Theme;
+use glass_bench::core::flow::Justify;
 use glass_bench::ui::{ChartAxisStyle, ChartData, ChartSeries, ChartTipStyle};
 use glass_bench::widgets::{Align, Id, Tree};
 

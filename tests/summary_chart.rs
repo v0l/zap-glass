@@ -9,7 +9,10 @@ fn activity_counts_messages_and_zaps_apart_in_the_same_slots() {
     assert!(!a.slots.is_empty());
     assert_eq!(a.messages.len(), a.slots.len());
     assert_eq!(a.zaps.len(), a.slots.len());
-    assert_eq!(a.messages.iter().sum::<f32>() as usize, log.messages().count());
+    assert_eq!(
+        a.messages.iter().sum::<f32>() as usize,
+        log.messages().count()
+    );
     assert_eq!(a.zaps.iter().sum::<f32>() as usize, log.zaps().count());
     let width = a.slots.get(1).map_or(0, |second| second - a.slots[0]);
     assert!(a.slots.windows(2).all(|w| w[1] - w[0] == width));
