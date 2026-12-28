@@ -5,12 +5,14 @@ use glass_bench::ui::qr::QrModules;
 use glass_bench::widgets::{Align, Id, Query, Responses, Role, Space, Tree};
 use zap_stream_api_common::{AccountInfo, PatchEvent};
 
+use crate::live_dashboard::Modal;
 use crate::model::{CATEGORIES, Status};
 
 pub const FORM_MAX_DP: f32 = 560.0;
 pub const COLUMN_MAX_DP: f32 = 620.0;
 pub const COLUMN_GAP_DP: f32 = 24.0;
 pub const QR_SIDE_DP: f32 = 180.0;
+const REFRESH_SECS: f32 = 60.0;
 pub const DIALOG_MAX_DP: f32 = 360.0;
 pub const WARNING_TEXT: &str = "nsfw";
 pub const WIZARD_MAX_DP: f32 = 448.0;
@@ -81,10 +83,9 @@ pub enum Step {
     Goal,
     Final,
     Dashboard,
-    Summary,
 }
 
-pub const STEPS: [Step; 8] = [
+pub const STEPS: [Step; 7] = [
     Step::Intro,
     Step::Info,
     Step::Category,
@@ -92,7 +93,6 @@ pub const STEPS: [Step; 8] = [
     Step::Goal,
     Step::Final,
     Step::Dashboard,
-    Step::Summary,
 ];
 
 pub const SETUP_STEPS: [Step; 6] = [
@@ -114,7 +114,6 @@ impl Step {
             Step::Goal => "goal",
             Step::Final => "final",
             Step::Dashboard => "dashboard",
-            Step::Summary => "summary",
         }
     }
 
@@ -209,12 +208,6 @@ pub fn topup_go() -> Id {
 pub fn topup_qr() -> Id {
     Id::new("live-topup-qr")
 }
-pub fn key_qr() -> Id {
-    Id::new("live-key-qr")
-}
-pub fn show_key() -> Id {
-    Id::new("live-show-key")
-}
 pub fn copy_key() -> Id {
     Id::new("live-copy-key")
 }
@@ -250,12 +243,6 @@ pub fn back_button() -> Id {
 }
 pub fn accept_tos() -> Id {
     Id::new("live-accept-tos")
-}
-pub fn open_setup() -> Id {
-    Id::new("live-open-setup")
-}
-pub fn open_summary() -> Id {
-    Id::new("live-open-summary")
 }
 pub fn open_dashboard() -> Id {
     Id::new("live-open-dashboard")
@@ -312,6 +299,41 @@ pub struct EndpointView {
     pub cost_rate: f32,
 }
 
+impl EndpointView {
+    pub fn label(&self) -> &str {
+        let lower = self.name.to_ascii_lowercase();
+        ["rtmps-", "rtmp-"]
+            .iter()
+            .find(|p| lower.starts_with(**p))
+            .map_or(&self.name, |p| &self.name[p.len()..])
+    }
+
+    pub fn top_quality(&self) -> Option<String> {
+        let mut heights = self
+            .capabilities
+            .iter()
+            .filter_map(|c| c.strip_prefix("variant:"))
+            .map(|c| c.split(':').next().unwrap_or_default())
+            .peekable();
+        heights.peek()?;
+        Some(
+            heights
+                .filter_map(|h| h.parse::<u32>().ok())
+                .max()
+                .map_or_else(|| "as sent".to_string(), |h| format!("{h}p")),
+        )
+    }
+
+    pub fn sats_per_hour(&self) -> f64 {
+        let rate = f64::from(self.cost_rate);
+        match self.cost_unit.as_str() {
+            "min" => rate * 60.0,
+            "sec" | "second" => rate * 3600.0,
+            _ => rate,
+        }
+    }
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct ForwardView {
     pub id: u64,
@@ -329,6 +351,7 @@ pub struct AccountView {
     pub details: InfoForm,
     pub has_nwc: bool,
     pub extra_keys: usize,
+    pub no_activity: bool,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -408,7 +431,7 @@ pub fn split_tags(text: &str) -> Vec<String> {
 impl From<&AccountInfo> for AccountView {
     fn from(a: &AccountInfo) -> AccountView {
         let d = a.details.as_ref();
-        AccountView {
+        let mut view = AccountView {
             balance: a.balance,
             tos_accepted: a.tos.accepted,
             tos_link: a.tos.link.clone(),
@@ -445,7 +468,11 @@ impl From<&AccountInfo> for AccountView {
             },
             has_nwc: a.has_nwc,
             extra_keys: 0,
-        }
+            no_activity: false,
+        };
+        view.endpoints
+            .sort_by(|a, b| b.sats_per_hour().total_cmp(&a.sats_per_hour()));
+        view
     }
 }
 
@@ -505,13 +532,17 @@ pub struct LiveScreen {
     pub signed_in: bool,
     pub form: InfoForm,
     pub endpoint: usize,
-    pub key_shown: bool,
+    pub modal: Option<Modal>,
+    pub tos_checked: bool,
+    pub copied: Option<Id>,
+    pub open_link: Option<String>,
+    pub leave: bool,
+    pub since_refresh: f32,
     pub confirm_key: bool,
     pub notice: String,
     pub status: Status,
     pub summary: Option<SummaryView>,
     pub topup_qr: Option<QrModules>,
-    pub key_qr: Option<QrModules>,
     pub intents: Vec<LiveIntent>,
     pub fill: Vec<(Id, String)>,
     pub requested: bool,
@@ -529,13 +560,17 @@ impl Default for LiveScreen {
             signed_in: false,
             form: InfoForm::default(),
             endpoint: 0,
-            key_shown: false,
+            modal: None,
+            tos_checked: false,
+            copied: None,
+            open_link: None,
+            leave: false,
+            since_refresh: 0.0,
             confirm_key: false,
             notice: String::new(),
             status: Status::Unknown,
             summary: None,
             topup_qr: None,
-            key_qr: None,
             intents: Vec::new(),
             fill: Vec::new(),
             requested: false,
@@ -591,6 +626,31 @@ pub fn stills_account() -> AccountView {
         },
         has_nwc: false,
         extra_keys: 1,
+        no_activity: false,
+    }
+}
+
+pub fn stills_new_account() -> AccountView {
+    let endpoint = |name: &str, capabilities: &[&str], cost_rate| EndpointView {
+        name: format!("RTMP-{name}"),
+        url: format!("rtmp://in.uk.zap.stream:1935/{}", name.to_ascii_lowercase()),
+        key: "0".repeat(36),
+        capabilities: capabilities.iter().map(|c| c.to_string()).collect(),
+        cost_unit: "min".to_string(),
+        cost_rate,
+    };
+    AccountView {
+        tos_link: "https://zap.stream/tos".to_string(),
+        endpoints: vec![
+            endpoint(
+                "Good",
+                &["variant:2160:20000000", "variant:480:1500000"],
+                2.5,
+            ),
+            endpoint("Basic", &["variant:source"], 0.01),
+        ],
+        no_activity: true,
+        ..AccountView::default()
     }
 }
 
@@ -605,11 +665,19 @@ pub fn stills_summary() -> SummaryView {
 }
 
 impl LiveScreen {
+    pub fn show_new_account(&mut self) {
+        if self.account.is_none() {
+            self.signed_in = true;
+            self.requested = true;
+            self.set_account(stills_new_account());
+        }
+    }
+
     pub fn load_stills_data(&mut self, step: Step) {
         self.signed_in = true;
         self.account = Some(stills_account());
         self.summary = Some(stills_summary());
-        self.status = Status::Live;
+        self.status = Status::Ended;
         self.requested = true;
         self.form = stills_account().details;
         self.go(step);
@@ -669,6 +737,21 @@ impl LiveScreen {
         }
     }
 
+    pub fn tick(&mut self, dt: f32) {
+        if !self.signed_in || self.step != Step::Dashboard || self.account.is_none() {
+            self.since_refresh = 0.0;
+            return;
+        }
+        if self.modal.is_some() {
+            return;
+        }
+        self.since_refresh += dt;
+        if self.since_refresh >= REFRESH_SECS {
+            self.since_refresh = 0.0;
+            self.intents.push(LiveIntent::Refresh);
+        }
+    }
+
     pub fn current_key(&self) -> Option<&EndpointView> {
         let a = self.account.as_ref()?;
         a.endpoints
@@ -687,30 +770,21 @@ impl LiveScreen {
             for i in 0..a.endpoints.len() {
                 if r.clicked(endpoint_chip(i)) {
                     self.endpoint = i;
-                    self.key_qr = None;
-                    self.key_shown = false;
+                    self.copied = None;
                 }
             }
-        }
-        if r.clicked(show_key()) {
-            self.key_shown = !self.key_shown;
-            self.key_qr = if self.key_shown {
-                self.current_key().and_then(|e| {
-                    QrModules::new(&format!("{}/{}", e.url.trim_end_matches('/'), e.key))
-                })
-            } else {
-                None
-            };
         }
         if r.clicked(copy_key())
             && let Some(e) = self.current_key()
         {
             self.intents.push(LiveIntent::Copy(e.key.clone()));
+            self.copied = Some(copy_key());
         }
         if r.clicked(copy_url())
             && let Some(e) = self.current_key()
         {
             self.intents.push(LiveIntent::Copy(e.url.clone()));
+            self.copied = Some(copy_url());
         }
         if r.clicked(new_key()) {
             self.confirm_key = true;
@@ -787,12 +861,7 @@ impl LiveScreen {
                 _ => self.notice = "Enter the top up in whole sats".to_string(),
             }
         }
-        if r.clicked(open_setup()) {
-            self.go(Step::Intro);
-        }
-        if r.clicked(open_summary()) {
-            self.go(Step::Summary);
-        }
+        self.apply_dashboard(r);
         if r.clicked(open_dashboard()) {
             self.go(Step::Dashboard);
         }
@@ -834,7 +903,7 @@ impl LiveScreen {
     }
 
     fn follow_summary(&mut self) {
-        if self.step != Step::Summary {
+        if self.step != Step::Dashboard {
             return;
         }
         let Some(s) = &self.summary else { return };
@@ -853,22 +922,12 @@ impl LiveScreen {
         self.follow_summary();
         t.col().expand().align(Align::Stretch);
         let intro = is_intro(self.step);
-        if !intro {
-            t.row().pad(Space::Md).gap(Space::Sm).align(Align::Center);
-            t.label("Go live").text_size(20.0);
-            t.spacer();
-            if self.signed_in {
-                t.button(refresh(), "Reload");
-            }
-            t.end();
-        }
         if !self.signed_in {
-            t.col().pad(Space::Md).gap(Space::Sm).align(Align::Stretch);
-            t.label("Sign in first").role(Role::Title);
-            t.label("Open the You tab and sign in with Nostr to reach the dashboard")
-                .role(Role::Hint)
-                .wrap_lines(3);
-            t.end();
+            self.modal = None;
+            self.tos_checked = false;
+            self.copied = None;
+            t.text("widgets_login", "Please login first.")
+                .named("title");
             t.end();
             return;
         }
@@ -879,35 +938,38 @@ impl LiveScreen {
                 t.busy();
             } else {
                 t.label(&self.notice).role(Role::Hint).wrap_lines(4);
+                t.button(refresh(), "Reload");
             }
             t.end();
             t.end();
             return;
         }
-        t.scroll(page_scroll()).expand();
         if intro {
+            t.scroll(page_scroll()).expand();
             self.wizard(t, class);
             t.end();
             t.end();
             return;
         }
-        let width = if class.side_nav() {
-            2.0 * COLUMN_MAX_DP + COLUMN_GAP_DP
-        } else {
-            FORM_MAX_DP
-        }
-        .min(t.width);
-        t.col()
-            .pad(Space::Md)
-            .gap(Space::Md)
-            .align(Align::Stretch)
-            .max_w(width);
+        t.scroll(page_scroll()).expand();
         match self.step {
-            Step::Dashboard => self.dashboard(t, class),
-            Step::Summary => self.summary_page(t),
-            step => self.setup(t, step),
+            Step::Dashboard => self.dashboard(t),
+            step => {
+                let width = if class.side_nav() {
+                    2.0 * COLUMN_MAX_DP + COLUMN_GAP_DP
+                } else {
+                    FORM_MAX_DP
+                }
+                .min(t.width);
+                t.col()
+                    .pad(Space::Md)
+                    .gap(Space::Md)
+                    .align(Align::Stretch)
+                    .max_w(width);
+                self.setup(t, step);
+                t.end();
+            }
         }
-        t.end();
         t.end();
         t.end();
     }
@@ -916,9 +978,10 @@ impl LiveScreen {
         if self.confirm_key {
             self.key_dialog(t);
         }
+        self.dashboard_dialogs(t);
     }
 
-    fn notice_line(&self, t: &mut Tree) {
+    pub(crate) fn notice_line(&self, t: &mut Tree) {
         if !self.notice.is_empty() {
             t.label(&self.notice).role(Role::Hint).wrap_lines(4);
         }
@@ -1304,7 +1367,7 @@ impl LiveScreen {
             .unwrap_or_else(|| "Select a category".to_string())
     }
 
-    fn category_chips(&self, t: &mut Tree) {
+    pub(crate) fn category_chips(&self, t: &mut Tree) {
         let selected = self.form.category_tag();
         t.grid(2).gap(Space::Sm);
         for (i, c) in CATEGORIES.iter().enumerate() {
@@ -1314,7 +1377,7 @@ impl LiveScreen {
         t.end();
     }
 
-    fn forwards(&self, t: &mut Tree, a: &AccountView) {
+    pub(crate) fn forwards(&self, t: &mut Tree, a: &AccountView) {
         for (i, f) in a.forwards.iter().enumerate() {
             t.row().gap(Space::Sm).align(Align::Center);
             t.label(&f.name).wrap_lines(1).flex(1.0);
@@ -1330,182 +1393,25 @@ impl LiveScreen {
         t.button(forward_add(), "Add destination");
     }
 
-    fn key_block(&self, t: &mut Tree, a: &AccountView) {
-        if a.endpoints.is_empty() {
-            t.label("This server offers no stream endpoints")
-                .role(Role::Hint);
-            return;
-        }
-        if a.endpoints.len() > 1 {
-            t.wrap().gap(Space::Sm);
-            for (i, e) in a.endpoints.iter().enumerate() {
-                t.button(endpoint_chip(i), &e.name)
-                    .selected(i == self.endpoint);
-            }
-            t.end();
-        }
-        let e = &a.endpoints[self.endpoint.min(a.endpoints.len() - 1)];
-        t.label("Server URL").role(Role::Hint);
-        t.label(&e.url).wrap_lines(2);
-        t.button(copy_url(), "Copy URL");
-        t.label("Stream key").role(Role::Hint);
-        t.label(&crate::live_api::shown_key(&e.key, self.key_shown))
-            .wrap_lines(2);
-        t.col().gap(Space::Sm).align(Align::Stretch);
-        t.button(
-            show_key(),
-            if self.key_shown {
-                "Hide key"
-            } else {
-                "Show key"
-            },
+    pub(crate) fn summary_stats(&self, t: &mut Tree, s: &SummaryView) {
+        t.label(&s.title).role(Role::Title).wrap_lines(2);
+        t.grid(2).gap(Space::Sm);
+        stat(t, "Duration", &duration_text(s.duration_secs));
+        stat(
+            t,
+            "Viewers",
+            &s.viewers
+                .map(|v| v.to_string())
+                .unwrap_or_else(|| "n/a".into()),
         );
-        t.button(copy_key(), "Copy key");
-        t.button(new_key(), "Create another key");
+        stat(
+            t,
+            "Zapped",
+            &s.zaps_sats
+                .map(|v| format!("{v} sats"))
+                .unwrap_or_else(|| "loading".into()),
+        );
         t.end();
-        if self.key_shown && self.key_qr.is_some() {
-            t.label("Scan with a phone encoder")
-                .role(Role::Hint)
-                .wrap_lines(2);
-            t.custom(key_qr(), QR_SIDE_DP, QR_SIDE_DP);
-        }
-        if a.extra_keys > 0 {
-            t.label(&format!("{} additional keys on this account", a.extra_keys))
-                .role(Role::Caption)
-                .wrap_lines(2);
-        }
-    }
-
-    fn go_live_card(&self, t: &mut Tree, a: &AccountView) {
-        t.panel().gap(Space::Sm).align(Align::Stretch);
-        t.row().gap(Space::Sm).align(Align::Center);
-        t.label("Stream status").role(Role::Title).flex(1.0);
-        t.badge(status_text(self.status));
-        t.end();
-        let hint = match self.status {
-            Status::Live => "You are live. Stop streaming in your encoder to end the broadcast",
-            Status::Planned => "A stream is planned. Start your encoder to go live",
-            _ => "Offline. Start your encoder with the details below to go live",
-        };
-        t.label(hint).role(Role::Hint).wrap_lines(3);
-        self.key_block(t, a);
-        if self.summary.is_some() {
-            t.button(open_summary(), "Last stream summary");
-        }
-        t.end();
-    }
-
-    fn account_card(&self, t: &mut Tree, a: &AccountView) {
-        t.panel().gap(Space::Sm).align(Align::Stretch);
-        t.label("Account").role(Role::Title);
-        t.label(&format!("Balance: {} sats", a.balance));
-        if let Some(m) = a.minutes_of_streaming(self.endpoint) {
-            t.label(&format!("About {:.1} hours of streaming", m / 60.0))
-                .role(Role::Hint);
-        }
-        if !a.tos_accepted {
-            t.label("Terms of service not accepted")
-                .role(Role::Hint)
-                .wrap_lines(2);
-            t.button(accept_tos(), "Accept terms");
-        }
-        t.field(topup_field(), "Top up in sats")
-            .keyboard(KeyboardHint::Number);
-        t.button(topup_go(), "Get invoice");
-        if self.topup_qr.is_some() {
-            t.label("Pay this Lightning invoice").role(Role::Hint);
-            t.custom(topup_qr(), QR_SIDE_DP, QR_SIDE_DP);
-        }
-        self.notice_line(t);
-        t.end();
-    }
-
-    fn info_card(&self, t: &mut Tree) {
-        t.panel().gap(Space::Sm).align(Align::Stretch);
-        t.label("Stream info").role(Role::Title);
-        t.field(title_field(), "Stream title");
-        t.field(summary_field(), "Description");
-        t.field(image_field(), "Cover image URL")
-            .keyboard(KeyboardHint::Url);
-        t.field(tags_field(), "Tags, separated by commas");
-        t.label("Category").role(Role::Hint);
-        self.category_chips(t);
-        t.field(goal_field(), "Goal event id");
-        t.row().gap(Space::Sm).align(Align::Center);
-        t.toggle(warning_toggle(), self.form.content_warning);
-        t.label("Content warning").flex(1.0);
-        t.end();
-        t.button(save(), "Save");
-        t.end();
-    }
-
-    fn forward_card(&self, t: &mut Tree, a: &AccountView) {
-        t.panel().gap(Space::Sm).align(Align::Stretch);
-        t.label("Stream forwarding").role(Role::Title);
-        self.forwards(t, a);
-        t.end();
-    }
-
-    fn dashboard(&self, t: &mut Tree, class: SizeClass) {
-        let Some(a) = self.account.clone() else {
-            return;
-        };
-        if class.side_nav() {
-            t.row().gap(Space::Lg).align(Align::Start);
-            t.col()
-                .gap(Space::Md)
-                .align(Align::Stretch)
-                .max_w(COLUMN_MAX_DP)
-                .flex(1.0);
-            self.go_live_card(t, &a);
-            self.account_card(t, &a);
-            t.end();
-            t.col()
-                .gap(Space::Md)
-                .align(Align::Stretch)
-                .max_w(COLUMN_MAX_DP)
-                .flex(1.0);
-            self.info_card(t);
-            self.forward_card(t, &a);
-            t.end();
-            t.end();
-        } else {
-            self.go_live_card(t, &a);
-            self.info_card(t);
-            self.account_card(t, &a);
-            self.forward_card(t, &a);
-        }
-        t.button(open_setup(), "Run the setup steps again");
-    }
-
-    fn summary_page(&self, t: &mut Tree) {
-        t.label("Stream summary").text_size(24.0);
-        match &self.summary {
-            Some(s) => {
-                t.label(&s.title).role(Role::Title).wrap_lines(2);
-                t.grid(2).gap(Space::Sm);
-                stat(t, "Duration", &duration_text(s.duration_secs));
-                stat(
-                    t,
-                    "Viewers",
-                    &s.viewers
-                        .map(|v| v.to_string())
-                        .unwrap_or_else(|| "n/a".into()),
-                );
-                stat(
-                    t,
-                    "Zapped",
-                    &s.zaps_sats
-                        .map(|v| format!("{v} sats"))
-                        .unwrap_or_else(|| "loading".into()),
-                );
-                t.end();
-            }
-            None => {
-                t.label("No ended stream found yet").role(Role::Hint);
-            }
-        }
-        t.button(open_dashboard(), "Back to dashboard");
     }
 
     fn key_dialog(&self, t: &mut Tree) {
@@ -1533,13 +1439,4 @@ fn stat(t: &mut Tree, label: &str, value: &str) {
     t.label(label).role(Role::Hint);
     t.label(value).text_size(22.0).wrap_lines(1);
     t.end();
-}
-
-pub fn status_text(s: Status) -> &'static str {
-    match s {
-        Status::Live => "Live",
-        Status::Planned => "Planned",
-        Status::Ended => "Ended",
-        Status::Unknown => "Offline",
-    }
 }
