@@ -175,6 +175,14 @@ impl Snapshot {
             .is_some_and(|p| p.pending.is_empty() && p.done.is_empty() && !p.failed.is_empty())
     }
 
+    pub fn featured_settling(&self) -> bool {
+        !self.families.contains_key(&Family::Live)
+            || [Family::Live, Family::Zaps]
+                .iter()
+                .filter_map(|f| self.families.get(f))
+                .any(|p| !p.pending.is_empty())
+    }
+
     pub fn settled(&self, need: &Need) -> bool {
         self.progress(need).is_some() && self.families.values().all(|p| p.pending.is_empty())
     }

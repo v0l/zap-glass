@@ -568,7 +568,11 @@ impl App {
     fn follow_preview(&mut self, gpu: &Arc<Gpu>) {
         let featured = self.view.featured().and_then(|s| s.streaming);
         let home = matches!(self.shell.page, Page::Home | Page::Streams);
-        let url = preview::wanted(featured.as_deref(), home, self.ui.reduced);
+        let mut url = preview::wanted(featured.as_deref(), home, self.ui.reduced);
+        let open = self.preview.url().map(str::to_string);
+        if self.view.settling && url.is_some() {
+            url = open.as_deref();
+        }
         self.preview.follow(url, gpu, self.wake.as_ref());
     }
 
@@ -638,6 +642,7 @@ impl App {
         if let Some(loader) = &self.loader {
             let s = loader.latest();
             self.view.loading = s.loading(&need);
+            self.view.settling = s.featured_settling();
             self.view.failures = s.failures(&need);
             self.view.unreachable = s.all_failed(&need);
         }

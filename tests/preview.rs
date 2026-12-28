@@ -1,4 +1,5 @@
 use glass_bench::{Color, Painter, Rect, Renderer};
+use zap_glass::loader::{Family, Progress, Snapshot};
 use zap_glass::preview::{round_corners, wanted};
 
 mod support;
@@ -30,6 +31,48 @@ fn a_stream_update_with_the_same_featured_url_opens_the_preview_once() {
         app.drive(&[], 1.0 / 60.0, &mut r);
     }
     assert_eq!(app.preview_opens(), 1, "a stream update reopened the hero");
+}
+
+#[test]
+fn a_featured_stream_that_changes_while_feeds_settle_opens_the_preview_once() {
+    let mut app = support::app_with("home", 1280.0, 800.0, None);
+    let (gpu, _) = zap_glass::gpu::open(true).unwrap();
+    let mut r = Renderer::new(gpu).unwrap();
+    let streams = app.view.streams.clone();
+    let featured = |app: &mut zap_glass::app::App, r: &mut Renderer, n: usize| {
+        let mut update = streams.clone();
+        for s in update.iter_mut() {
+            s.streaming = Some(format!("http://127.0.0.1:1/{n}/live.m3u8"));
+        }
+        app.set_streams(update);
+        app.drive(&[], 1.0 / 60.0, r);
+    };
+    app.view.settling = true;
+    for n in 0..4 {
+        featured(&mut app, &mut r, n);
+    }
+    assert_eq!(app.preview_opens(), 0, "opened while the feeds were settling");
+    app.view.settling = false;
+    featured(&mut app, &mut r, 3);
+    app.view.settling = true;
+    featured(&mut app, &mut r, 3);
+    app.view.settling = false;
+    featured(&mut app, &mut r, 3);
+    assert_eq!(app.preview_opens(), 1);
+}
+
+#[test]
+fn the_featured_stream_settles_when_the_live_and_zap_relays_have_answered() {
+    let mut s = Snapshot::default();
+    assert!(s.featured_settling(), "nothing asked yet");
+    for family in [Family::Live, Family::Zaps] {
+        let mut p = Progress::default();
+        p.pending.insert("wss://relay".into());
+        s.families.insert(family, p);
+        assert!(s.featured_settling(), "{family:?} is still pending");
+        s.families.get_mut(&family).unwrap().pending.clear();
+        assert!(!s.featured_settling());
+    }
 }
 
 #[test]

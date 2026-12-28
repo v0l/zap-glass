@@ -246,6 +246,7 @@ pub struct View {
     pub social: Social,
     pub theme: Theme,
     pub previewing: bool,
+    pub settling: bool,
     pub avatar: Option<String>,
     pub signed_in: bool,
 }
@@ -265,6 +266,7 @@ impl View {
             social: Social::default(),
             theme: Theme::cinema(),
             previewing: false,
+            settling: false,
             avatar: None,
             signed_in: false,
         }
