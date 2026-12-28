@@ -480,6 +480,7 @@ fn check_data(app: &App, world: &World) {
         social,
         theme: _,
         previewing: _,
+        settling: _,
         avatar: _,
         signed_in: _,
         lists: _,
