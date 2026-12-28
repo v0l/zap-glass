@@ -166,7 +166,7 @@ fn page_matches(name: &str, page: &str, view: Option<&str>, prefixes: &[&str]) {
             wrong.extend(text_matches(&size, key, got, want));
             for (name, text_node) in &ours {
                 let owner = name.strip_suffix(".text").unwrap_or(name);
-                if owner == key && name != key {
+                if owner == key && name != key && site["sizes"][&size].get(name).is_none() {
                     wrong.extend(text_matches(&size, name, text_node, want));
                 }
             }
@@ -270,6 +270,17 @@ fn stream_page_header_signed_in_matches_the_site() {
 }
 
 #[test]
+fn settings_pages_match_the_site() {
+    page_matches("settings", "account", None, &["title", "tab", "panel"]);
+    page_matches(
+        "settings-profile",
+        "account:profile",
+        None,
+        &["title", "tab", "picture", "panel"],
+    );
+}
+
+#[test]
 #[should_panic]
 fn page_matches_fails_when_a_prefix_has_no_keys() {
     page_matches("not-found", "home", None, &["code"]);
@@ -337,6 +348,22 @@ fn stream_chat_matches_the_site() {
 }
 
 #[test]
+fn summary_and_popout_pages_match_the_site() {
+    page_matches(
+        "summary",
+        "summary:Lain's first stream",
+        None,
+        &["title", "text", "stats", "chart", "panel"],
+    );
+    page_matches(
+        "popout",
+        "popout:Blockfill: the weekly highscore chase in the browser",
+        None,
+        &["chat"],
+    );
+}
+
+#[test]
 fn videos_and_shorts_pages_match_the_site() {
     for page in ["videos", "shorts"] {
         page_matches(page, page, Some("all"), &["title", "filter", "card"]);
@@ -351,6 +378,13 @@ fn categories_page_matches_the_site() {
         None,
         &["title", "grid", "category"],
     );
+}
+
+#[test]
+fn text_pages_match_the_site() {
+    for name in ["tos", "privacy", "privacy-youtube", "delete-account", "faq"] {
+        page_matches(name, name, None, &["h1", "h2", "h3", "p", "item"]);
+    }
 }
 
 #[test]

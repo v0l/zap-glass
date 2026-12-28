@@ -125,7 +125,8 @@ async function measurePage(browser: Browser, out: string, name: string, spec: Sp
   const who = spec.signedIn ? throwawaySession() : undefined;
   if (who) await page.addInitScript(s => localStorage.setItem("session", s), who.session);
   await page.addInitScript(BOX);
-  const mocked = spec.videoKind ? videoEvents(spec.videoKind, TITLES.length) : undefined;
+  const replayed = spec.replay ? await Bun.file(`${out}/${name}.events.json`).json() : undefined;
+  const mocked = spec.videoKind ? videoEvents(spec.videoKind, TITLES.length) : replayed;
   if (mocked) await onlyThese(page, mocked);
   const events = new Map<string, any>();
   page.on("websocket", ws =>
@@ -192,7 +193,8 @@ async function measurePage(browser: Browser, out: string, name: string, spec: Sp
 }
 
 export async function measurePages(out: string, wanted: string[], links: Record<string, string>) {
-  const browser = await chromium.launch({ channel: "chromium", args: ["--font-render-hinting=none"] });
+  const executablePath = process.env.CHROMIUM;
+  const browser = await chromium.launch({ ...(executablePath ? { executablePath } : { channel: "chromium" }), args: ["--font-render-hinting=none"] });
   const failed: string[] = [];
   for (const name of wanted.length ? wanted : Object.keys(PAGES)) {
     const spec = PAGES[name];

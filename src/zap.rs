@@ -231,6 +231,41 @@ pub fn nwc_summary(uri: &NostrWalletConnectUri) -> String {
     )
 }
 
+pub async fn check_wallet(uri: NostrWalletConnectUri, timeout: Duration) -> Result<()> {
+    let summary = nwc_summary(&uri);
+    let started = Instant::now();
+    let client = nwc::NostrWalletConnect::builder(uri)
+        .timeout(timeout)
+        .build();
+    let result = tokio::time::timeout(timeout, client.get_info()).await;
+    client.shutdown().await;
+    let millis = started.elapsed().as_millis() as u64;
+    let result = match result {
+        Ok(r) => r.map_err(|e| e.to_string()),
+        Err(_) => Err("timed out".to_string()),
+    };
+    match result {
+        Ok(_) => {
+            tracing::info!(wallet = %summary, millis, "wallet answered get_info");
+            Ok(())
+        }
+        Err(e) => {
+            tracing::error!(wallet = %summary, millis, error = %e, "wallet get_info failed");
+            Err(anyhow!("wallet did not answer: {e}"))
+        }
+    }
+}
+
+pub async fn balance_sats(uri: NostrWalletConnectUri, timeout: Duration) -> Result<u64> {
+    let client = nwc::NostrWalletConnect::builder(uri)
+        .timeout(timeout)
+        .build();
+    let result = client.get_balance().await;
+    client.shutdown().await;
+    let msat = result.map_err(|e| anyhow!("wallet balance: {e}"))?;
+    Ok(msat.balance / 1000)
+}
+
 pub async fn pay_with_nwc(
     uri: NostrWalletConnectUri,
     bolt11: &str,

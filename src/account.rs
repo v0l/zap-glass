@@ -14,6 +14,7 @@ pub struct Profile {
     pub name: String,
     pub display_name: String,
     pub about: String,
+    pub website: String,
     pub picture: String,
     pub nip05: String,
     pub lud16: String,
@@ -25,6 +26,7 @@ impl Profile {
             name: m.name.clone().unwrap_or_default(),
             display_name: m.display_name.clone().unwrap_or_default(),
             about: m.about.clone().unwrap_or_default(),
+            website: m.website.clone().unwrap_or_default(),
             picture: m.picture.clone().unwrap_or_default(),
             nip05: m.nip05.clone().unwrap_or_default(),
             lud16: m.lud16.clone().unwrap_or_default(),
@@ -42,6 +44,7 @@ impl Profile {
         m.name = set(&self.name);
         m.display_name = set(&self.display_name);
         m.about = set(&self.about);
+        m.website = set(&self.website);
         m.picture = set(&self.picture);
         m.nip05 = set(&self.nip05);
         m.lud16 = set(&self.lud16);
@@ -139,6 +142,10 @@ impl Relays {
 
     pub async fn follows_event(&self, who: &PublicKey) -> Result<Option<Event>> {
         self.latest(who, Kind::ContactList).await
+    }
+
+    pub async fn media_servers_event(&self, who: &PublicKey) -> Result<Option<Event>> {
+        self.latest(who, Kind::BlossomServerList).await
     }
 
     pub async fn publish(&self, event: &Event) -> Result<usize> {

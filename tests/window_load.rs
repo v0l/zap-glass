@@ -197,6 +197,8 @@ impl Window {
         let cache = tempfile::tempdir().unwrap();
         let mut opts = window::Options {
             theme: "zap_stream".to_string(),
+            accent: "#ffb000".to_string(),
+            settings: None,
             scale_override: Some(1.0),
             software: true,
             size: Some(size),
@@ -304,7 +306,7 @@ fn check_page(win: &mut Window, world: &World, name: &str) {
         "category" => Some("music".to_string()),
         "tag" => Some("art".to_string()),
         "search" => Some("radio".to_string()),
-        "stream" => Some(stream_id(&win.app)),
+        "stream" | "summary" | "popout" => Some(stream_id(&win.app)),
         _ => None,
     };
     let page = Page::parse(name, arg.as_deref()).unwrap();
@@ -358,12 +360,24 @@ fn check_page(win: &mut Window, world: &World, name: &str) {
             );
             assert_eq!(win.app.view.social.name(&host), "Hosty");
         }
-        Page::Account => {
-            win.until("account", |a| !a.account.follows.is_empty());
-            assert_eq!(win.app.account.follows.len(), 1);
+        Page::Summary(_) => {
+            win.until("summary chat", |a| !a.chat.log.is_empty());
+            win.until("summary stats", |a| {
+                a.ui.tree.text.contains("Chat messages")
+            });
+            assert!(win.app.chat.log.messages().count() > 0);
+        }
+        Page::Popout(_) => {
+            win.until("popout chat", |a| !a.chat.log.is_empty());
+            assert!(shown(&win.app, zap_glass::stream_page::chat()));
+            assert!(!shown(&win.app, zap_glass::screen::logo()));
+        }
+        Page::Account | Page::AccountProfile => {
+            win.until("account", |a| !a.account.profile.picture.is_empty());
             assert_eq!(win.app.account.profile.picture, world.picture);
         }
         Page::Live | Page::LiveIntro(_) => assert!(app.live.signed_in),
+        Page::Doc(_) => assert!(shown(app, screen::list())),
         Page::NotFound => assert!(shown(app, zap_glass::screen::back_streams())),
     }
 }

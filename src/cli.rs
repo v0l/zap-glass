@@ -160,6 +160,11 @@ pub enum Command {
         #[command(subcommand)]
         action: AuthCommand,
     },
+    #[command(about = "Check profile fields, upload a picture and connect a wallet")]
+    Profile {
+        #[command(subcommand)]
+        action: crate::profile_cli::ProfileCommand,
+    },
     #[command(about = "Read and change settings in the config store")]
     Config {
         #[command(subcommand)]
@@ -558,11 +563,7 @@ fn section_out(name: &str, titles: Vec<String>) -> SectionOut {
     }
 }
 
-pub fn screen_of(
-    page: &crate::screen::Page,
-    snapshot: &crate::loader::Snapshot,
-    signed_in: bool,
-) -> ScreenOut {
+pub fn screen_of(page: &crate::screen::Page, snapshot: &crate::loader::Snapshot) -> ScreenOut {
     use crate::screen::{Page, View};
     let mut view = View::new(page.clone(), snapshot.streams.clone(), snapshot.now);
     view.social = snapshot.social.clone();
@@ -625,17 +626,13 @@ pub fn screen_of(
             .collect();
         sections.push(section_out("Most zapped streamers", titles));
     }
-    if let Page::Stream(id) = page {
+    if let Page::Stream(id) | Page::Summary(id) | Page::Popout(id) = page {
         let title = view.streams.iter().find(|s| &s.id == id).map(|s| {
             hosts.push(s.host.clone());
             images.extend(s.image.clone());
             format!("{} by {}", s.display_title(), view.social.name(&s.host))
         });
         sections.push(section_out("Stream", title.into_iter().collect()));
-    }
-    if signed_in && *page == Page::Account {
-        let follows = view.social.follows.iter().cloned().collect();
-        sections.push(section_out("Follows", follows));
     }
     hosts.sort();
     hosts.dedup();
@@ -661,7 +658,7 @@ pub fn screen_pages(wanted: &[String]) -> Result<Vec<(String, crate::screen::Pag
     let specs: Vec<String> = if wanted.is_empty() {
         PAGE_NAMES
             .iter()
-            .filter(|n| !matches!(**n, "stream" | "live"))
+            .filter(|n| !matches!(**n, "stream" | "summary" | "popout" | "live"))
             .map(|n| match (*n, sample_arg(n)) {
                 ("category", _) => "category".to_string(),
                 (n, Some(a)) => format!("{n}:{a}"),
@@ -772,7 +769,7 @@ pub fn run_screens(
     for (spec, page) in pages {
         let need = crate::loader::Need::of(&page);
         loader.need(need.clone());
-        let mut screen = screen_of(&page, loader.wait_settled(&need), viewer.is_some());
+        let mut screen = screen_of(&page, loader.wait_settled(&need));
         screen.page = spec;
         if !json {
             print_screen(&screen);
@@ -789,7 +786,7 @@ pub fn run_screens(
         view.social = snapshot.social.clone();
         if let Some(f) = view.featured() {
             let page = crate::screen::Page::Stream(f.id.clone());
-            let mut screen = screen_of(&page, snapshot, viewer.is_some());
+            let mut screen = screen_of(&page, snapshot);
             screen.page = format!("stream:{}", f.id);
             if !json {
                 print_screen(&screen);

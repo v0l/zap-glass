@@ -1,0 +1,81 @@
+page = "delete-account"
+
+[[block]]
+type = "h1"
+text = "Delete your account"
+
+[[block]]
+type = "h2"
+text = "zap.stream mobile apps and website"
+
+[[block]]
+type = "p"
+text = "zap.stream uses Nostr, so your account is a key pair that you hold, not a row in our database. Deleting your account means erasing your profile, asking relays to delete your events, and removing your key from your device."
+
+[[block]]
+type = "h2"
+text = "In the app"
+
+[[block]]
+type = "ordered"
+gap = 8.0
+runs = [
+  { text = "Open the zap.stream app and log in with a private key, Amber or a remote signer. Delete account is not shown when you only browse." },
+]
+
+[[block]]
+type = "ordered"
+gap = 8.0
+text = "Open Settings, then Delete account."
+
+[[block]]
+type = "ordered"
+gap = 8.0
+text = "Read the notice and confirm."
+
+[[block]]
+type = "p"
+text = "The app then:"
+
+[[block]]
+type = "bullet"
+gap = 8.0
+text = "blanks your profile (name set to \"deleted\", no picture, about text or lightning address),"
+
+[[block]]
+type = "bullet"
+gap = 8.0
+text = "publishes a deletion request (Nostr kind 5) for your profile, follow list, block list, streams and chat messages that the app has stored on the device (up to 200 of each kind). Reactions, zaps and reports are not included,"
+
+[[block]]
+type = "bullet"
+gap = 8.0
+text = "logs you out and removes the account from the device. With Amber or a remote signer, the key stays in that signer."
+
+[[block]]
+type = "p"
+text = "Nostr has no central server. Relays may keep copies of your events even after a deletion request, and other apps may still show them. Your account cannot be restored unless you saved your key."
+
+[[block]]
+type = "h2"
+text = "By email"
+
+[[block]]
+type = "p"
+runs = [
+  { text = "If you cannot use the app, or you stream through the zap.stream service and want your stream account details removed (stream key, balance and payment records), write to " },
+  { text = "info@zap.stream", link = "mailto:info@zap.stream" },
+  { text = " from a message that names your npub. We will confirm when it is done." },
+]
+
+[[block]]
+type = "h2"
+text = "What we keep"
+
+[[block]]
+type = "p"
+runs = [
+  { text = "Viewers have no server side account with us. For streamers, the streaming API deletes the stream account details on request. Payment records that we must keep by law are kept for as long as the law requires. See the " },
+  { text = "privacy policy", link = "/privacy" },
+  { text = "." },
+]

@@ -330,6 +330,45 @@ impl ChatLog {
         &self.items
     }
 
+    pub fn messages(&self) -> impl Iterator<Item = &Message> {
+        self.visible().into_iter().filter_map(|i| match i {
+            Item::Message(m) => Some(m),
+            Item::Zap(_) => None,
+        })
+    }
+
+    pub fn zaps(&self) -> impl Iterator<Item = &Zap> {
+        self.visible().into_iter().filter_map(|i| match i {
+            Item::Zap(z) => Some(z),
+            Item::Message(_) => None,
+        })
+    }
+
+    pub fn top_chatters(&self) -> Vec<(String, u64)> {
+        let mut totals: Vec<(String, u64)> = Vec::new();
+        for m in self.messages() {
+            match totals.iter_mut().find(|t| t.0 == m.pubkey) {
+                Some(t) => t.1 += 1,
+                None => totals.push((m.pubkey.clone(), 1)),
+            }
+        }
+        totals.sort_by_key(|t| std::cmp::Reverse(t.1));
+        totals
+    }
+
+    pub fn top_zappers(&self) -> Vec<(Option<String>, u64)> {
+        let mut totals: Vec<(Option<String>, u64)> = Vec::new();
+        let zaps: Vec<&Zap> = self.zaps().collect();
+        for z in zaps.into_iter().rev() {
+            match totals.iter_mut().find(|t| t.0 == z.sender) {
+                Some(t) => t.1 += z.sats(),
+                None => totals.push((z.sender.clone(), z.sats())),
+            }
+        }
+        totals.sort_by_key(|t| std::cmp::Reverse(t.1));
+        totals
+    }
+
     pub fn reactions_for(&self, id: &str) -> Vec<(String, usize)> {
         self.reactions
             .get(id)

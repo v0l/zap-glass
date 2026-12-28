@@ -1,0 +1,108 @@
+page = "tos"
+
+[[block]]
+type = "h1"
+text = "Terms of Service"
+
+[[block]]
+type = "h2"
+text = "Applies to zap.stream provided streaming providers"
+
+[[block]]
+type = "p"
+runs = [
+  { text = "Effective Date:", bold = true },
+  { text = " 2023-07-06" },
+]
+
+[[block]]
+type = "p"
+text = "Welcome to zap.stream! By using our streaming service, you agree to the following Terms of Service (\"Terms\"). Please read them carefully."
+
+[[block]]
+type = "bullet"
+gap = 12.0
+runs = [
+  { text = "User Accounts:", bold = true },
+  { text = " You are responsible for maintaining the security of your account and any activities that occur under it." },
+]
+
+[[block]]
+type = "bullet"
+gap = 12.0
+runs = [
+  { text = "User Conduct:", bold = true },
+  { text = " You agree not to violate any laws, infringe upon others' rights, or engage in fraudulent or harmful activities while using our service." },
+]
+
+[[block]]
+type = "bullet"
+gap = 12.0
+runs = [
+  { text = "Prohibited Content:", bold = true },
+  { text = " You may not stream or upload copyrighted content unless you have obtained the necessary rights or permissions." },
+]
+
+[[block]]
+type = "bullet"
+gap = 12.0
+runs = [
+  { text = "Termination:", bold = true },
+  { text = " We reserve the right to suspend or terminate your access to the service if you violate these Terms." },
+]
+
+[[block]]
+type = "bullet"
+gap = 12.0
+runs = [
+  { text = "Disclaimer:", bold = true },
+  { text = " The zap.stream service is provided \"as is\" without any warranties." },
+]
+
+[[block]]
+type = "bullet"
+gap = 12.0
+runs = [
+  { text = "Limitation of Liability:", bold = true },
+  { text = " We shall not be liable for any damages arising from your use of the service." },
+]
+
+[[block]]
+type = "bullet"
+gap = 12.0
+runs = [
+  { text = "Governing Law:", bold = true },
+  { text = " These Terms shall be governed by and construed in accordance with the applicable local laws, regulations, and jurisdiction where the service is accessed and used." },
+]
+
+[[block]]
+type = "bullet"
+gap = 12.0
+runs = [
+  { text = "Modifications:", bold = true },
+  { text = " We may update these Terms from time to time, and your continued use of the service constitutes acceptance of the modified Terms." },
+]
+
+[[block]]
+type = "bullet"
+gap = 12.0
+runs = [
+  { text = "Entire Agreement:", bold = true },
+  { text = " These Terms constitute the entire agreement between you and zap.stream." },
+]
+
+[[block]]
+type = "p"
+runs = [
+  { text = "If you have any questions or concerns, please contact us at " },
+  { text = "info@zap.stream", link = "mailto:info@zap.stream" },
+  { text = "." },
+]
+
+[[block]]
+type = "p"
+text = "By using zap.stream, you agree to abide by these Terms of Service."
+
+[[block]]
+type = "p"
+text = "Enjoy your streaming experience!"

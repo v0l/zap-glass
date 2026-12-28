@@ -298,15 +298,7 @@ impl ChatScreen {
     }
 
     pub fn top_zappers(&self) -> Vec<(Option<String>, u64)> {
-        let mut totals: Vec<(Option<String>, u64)> = Vec::new();
-        for item in self.log.visible().into_iter().rev() {
-            let Item::Zap(z) = item else { continue };
-            match totals.iter_mut().find(|t| t.0 == z.sender) {
-                Some(t) => t.1 += z.sats(),
-                None => totals.push((z.sender.clone(), z.sats())),
-            }
-        }
-        totals.sort_by_key(|t| std::cmp::Reverse(t.1));
+        let mut totals = self.log.top_zappers();
         totals.truncate(TOP_ZAPPERS);
         totals
     }
@@ -438,6 +430,42 @@ impl ChatScreen {
         }
     }
 
+    pub fn popout(&self, t: &mut Tree) {
+        t.col()
+            .part("chat_popout_page")
+            .align(Align::Stretch)
+            .expand();
+        t.col()
+            .part("chat_popout")
+            .id(crate::stream_page::chat())
+            .align(Align::Stretch)
+            .expand()
+            .named("chat");
+        self.zapper_row(t, false);
+        self.goal(t);
+        t.scroll(list())
+            .part("chat_list_sheet")
+            .expand()
+            .from_end()
+            .named("chat.list");
+        t.col().part("chat_rows_sheet").align(Align::Stretch);
+        let lines = self.timeline();
+        for (at, line) in lines.iter().enumerate() {
+            let newest_first = lines.len() - 1 - at;
+            let name =
+                (newest_first < NAMED_MARKERS).then(|| format!("chat.message.{newest_first}"));
+            match line {
+                Line::Item(i, Item::Message(m)) => self.message(t, *i, m, name.as_deref()),
+                Line::Item(i, Item::Zap(z)) => self.zap_card(t, *i, z),
+                Line::Rule(_) | Line::Date(_) => marker(t, line, name.as_deref()),
+            }
+        }
+        t.end();
+        t.end();
+        t.end();
+        t.end();
+    }
+
     pub fn build(&self, t: &mut Tree, width: Option<f32>) {
         let wide = width.is_some();
         let part = if wide { "chat_panel" } else { "chat_sheet" };
@@ -486,7 +514,7 @@ impl ChatScreen {
         let many = markers > 1;
         for line in &lines {
             match line {
-                Line::Item(i, Item::Message(m)) => self.message(t, *i, m),
+                Line::Item(i, Item::Message(m)) => self.message(t, *i, m, None),
                 Line::Item(i, Item::Zap(z)) => self.zap_card(t, *i, z),
                 Line::Rule(_) | Line::Date(_) => {
                     markers -= 1;
@@ -577,12 +605,15 @@ impl ChatScreen {
         self.log.display_name(who)
     }
 
-    fn message(&self, t: &mut Tree, i: usize, m: &Message) {
-        let message = t
+    fn message(&self, t: &mut Tree, i: usize, m: &Message, name_as: Option<&str>) {
+        let mut message = t
             .col()
             .part("chat_message")
             .id(like(i))
             .align(Align::Stretch);
+        if let Some(name_as) = name_as {
+            message = message.named(name_as);
+        }
         if self.signed_in {
             message.focusable();
         }

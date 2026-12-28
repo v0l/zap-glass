@@ -1,8 +1,8 @@
 use glass_bench::Theme;
 use glass_bench::core::SizeClass;
-use glass_bench::widgets::{Align, Id, Metrics, Query, Responses, Tree};
+use glass_bench::widgets::{Align, Id, Query, Responses, Tree};
 
-use crate::account_screen::AccountScreen;
+use crate::account_screen::{AccountScreen, account_tab};
 use crate::artwork::{COVER, has_cover};
 use crate::browse::{Social, compact_sats};
 use crate::content_pages::{PAST_MORE, PAST_PAGE};
@@ -14,7 +14,7 @@ use crate::model::{
 use glass_bench::ui::BadgeMark as Mark;
 use glass_bench::widgets::components::{CoverCard, Tag};
 
-pub const PAGE_NAMES: [&str; 11] = [
+pub const PAGE_NAMES: [&str; 13] = [
     "home",
     "category",
     "tag",
@@ -22,6 +22,8 @@ pub const PAGE_NAMES: [&str; 11] = [
     "streams",
     "account",
     "stream",
+    "summary",
+    "popout",
     "live",
     "videos",
     "shorts",
@@ -64,11 +66,15 @@ pub enum Page {
     Tag(String),
     Search(String),
     Account,
+    AccountProfile,
     Live,
     LiveIntro(crate::live_screen::Step),
     Videos,
     Shorts,
     Stream(String),
+    Summary(String),
+    Popout(String),
+    Doc(String),
     NotFound,
 }
 
@@ -76,15 +82,18 @@ impl Page {
     pub fn name(&self) -> &'static str {
         match self {
             Page::Stream(_) => "stream",
+            Page::Summary(_) => "summary",
+            Page::Popout(_) => "popout",
             Page::Home => "home",
             Page::Streams => "streams",
             Page::CategoryIndex | Page::Category(_) => "category",
             Page::Tag(_) => "tag",
             Page::Search(_) => "search",
-            Page::Account => "account",
+            Page::Account | Page::AccountProfile => "account",
             Page::Live | Page::LiveIntro(_) => "live",
             Page::Videos => "videos",
             Page::Shorts => "shorts",
+            Page::Doc(_) => "doc",
             Page::NotFound => "not-found",
         }
     }
@@ -100,6 +109,7 @@ impl Page {
             },
             "tag" => Page::Tag(arg?),
             "search" => Page::Search(arg.unwrap_or_default()),
+            "account" if arg.as_deref() == Some("profile") => Page::AccountProfile,
             "account" => Page::Account,
             "live" => match arg {
                 Some(a) => Page::LiveIntro(crate::live_screen::intro_step(&a)?),
@@ -108,6 +118,12 @@ impl Page {
             "videos" => Page::Videos,
             "shorts" => Page::Shorts,
             "stream" => Page::Stream(arg?),
+            "summary" => Page::Summary(arg?),
+            "popout" => Page::Popout(arg?),
+            "doc" => Page::Doc(arg?),
+            "tos" | "privacy" | "privacy-youtube" | "delete-account" | "faq" => {
+                Page::Doc(name.to_string())
+            }
             "not-found" => Page::NotFound,
             _ => return None,
         })
@@ -116,7 +132,7 @@ impl Page {
     pub fn dest(&self) -> Dest {
         match self {
             Page::CategoryIndex | Page::Category(_) => Dest::Categories,
-            Page::Account => Dest::Account,
+            Page::Account | Page::AccountProfile => Dest::Account,
             Page::Live | Page::LiveIntro(_) => Dest::Live,
             Page::Videos => Dest::Videos,
             Page::Shorts => Dest::Shorts,
@@ -136,7 +152,10 @@ impl Page {
     }
 
     pub fn nav_index(&self) -> usize {
-        if matches!(self, Page::NotFound | Page::Tag(_) | Page::Search(_)) {
+        if matches!(
+            self,
+            Page::NotFound | Page::Tag(_) | Page::Search(_) | Page::Summary(_) | Page::Doc(_)
+        ) {
             return usize::MAX;
         }
         match self.dest() {
@@ -284,7 +303,6 @@ pub enum ThumbSource {
     Category([u32; 3]),
     Avatar {
         url: Option<String>,
-        ringed: bool,
     },
 }
 
@@ -323,7 +341,6 @@ impl ThumbSource {
     pub fn avatar(url: Option<&str>) -> ThumbSource {
         ThumbSource::Avatar {
             url: url.map(str::to_string),
-            ringed: false,
         }
     }
 }
@@ -530,6 +547,12 @@ impl Shell {
         if r.cancelled(account_menu()) {
             self.account_menu = false;
         }
+        if r.clicked(account_tab(0)) {
+            self.page = Page::Account;
+        }
+        if r.clicked(account_tab(1)) {
+            self.page = Page::AccountProfile;
+        }
         if r.clicked(go_live()) {
             self.page = Page::Live;
         }
@@ -584,6 +607,20 @@ impl Shell {
         pane.thumbs.clear();
         view.page = self.page.clone();
         let view = &*view;
+        if matches!(view.page, Page::Popout(_)) {
+            t.col()
+                .id(root())
+                .align_self(Align::Stretch, Align::Stretch)
+                .align(Align::Stretch);
+            if let Some(chat) = pane.chat {
+                chat.popout(t);
+            }
+            t.end();
+            if let Some(chat) = pane.chat {
+                chat_overlays(t, q, view, chat);
+            }
+            return;
+        }
         let desk = home::has_side(view.size_dp.0);
         if desk {
             self.flyout = false;
@@ -610,17 +647,8 @@ impl Shell {
         if self.account_menu && view.signed_in {
             home::account_menu(t);
         }
-        if let (Page::Stream(id), Some(chat)) = (&view.page, pane.chat) {
-            if chat.emoji.open {
-                chat.emoji.build(t, q, &chat.log.emoji_pool());
-            }
-            let host = view
-                .streams
-                .iter()
-                .find(|s| &s.id == id)
-                .map(|s| view.social.name(&s.host))
-                .unwrap_or_default();
-            chat.sheet(t, &host);
+        if let (Page::Stream(_), Some(chat)) = (&view.page, pane.chat) {
+            chat_overlays(t, q, view, chat);
         }
         if let (Page::Stream(_), Some(share)) = (&view.page, pane.share) {
             share.build(t);
@@ -658,27 +686,25 @@ impl Shell {
             t.end();
             return;
         }
-        if view.page == Page::Account {
-            account.avatar_dp = view.theme.avatar_metrics().large_size;
-            let m = Metrics::of(&view.theme);
-            account.follow_pitch_dp = m.text_body * m.line + m.xs;
-            account.build(t, r, q, class);
-            thumbs.push(
-                Thumb::new(
-                    crate::account_screen::account_avatar(),
-                    ThumbSource::Avatar {
-                        url: Some(account.profile.picture.clone()).filter(|u| !u.is_empty()),
-                        ringed: account.live,
-                    },
-                    None,
-                )
-                .layer(ThumbLayer::Pinned),
-            );
+        if let Page::Summary(id) = &view.page {
+            crate::summary_page::build(t, view, id, *chat);
+            t.end();
+            return;
+        }
+        if matches!(view.page, Page::Account | Page::AccountProfile) {
+            account.build(t, (r, q), class, &view.page, view.size_dp.0);
             t.end();
             return;
         }
         if matches!(view.page, Page::Live | Page::LiveIntro(_)) {
             live.build(t, r, q, class);
+            t.end();
+            return;
+        }
+        if let Page::Doc(name) = &view.page
+            && let Some(doc) = crate::prose_page::doc(name)
+        {
+            crate::prose_page::build(t, view, &doc);
             t.end();
             return;
         }
@@ -690,7 +716,14 @@ impl Shell {
             }
             Page::Videos => self.videos_page(t, q, view, false, thumbs),
             Page::Shorts => self.videos_page(t, q, view, true, thumbs),
-            Page::Account | Page::Live | Page::LiveIntro(_) | Page::Stream(_) => {}
+            Page::Account
+            | Page::AccountProfile
+            | Page::Live
+            | Page::LiveIntro(_)
+            | Page::Stream(_)
+            | Page::Summary(_)
+            | Page::Popout(_)
+            | Page::Doc(_) => {}
             Page::NotFound => not_found(t, view),
         }
         t.end();
@@ -768,6 +801,18 @@ pub fn grouped(n: u64) -> String {
     out
 }
 
+fn chat_overlays(t: &mut Tree, q: &Query, view: &View, chat: &crate::chat_screen::ChatScreen) {
+    if chat.emoji.open {
+        chat.emoji.build(t, q, &chat.log.emoji_pool());
+    }
+    let host = match &view.page {
+        Page::Stream(id) | Page::Popout(id) => view.streams.iter().find(|s| &s.id == id),
+        _ => None,
+    };
+    let name = host.map(|s| view.social.name(&s.host)).unwrap_or_default();
+    chat.sheet(t, &name);
+}
+
 pub fn back_streams() -> Id {
     Id::new("notfound-back")
 }
@@ -813,8 +858,16 @@ pub fn route(path: &str) -> Option<Page> {
         ["search", term] => Some(Page::Search(term.to_string())),
         ["category"] => Some(Page::CategoryIndex),
         ["category", id] => Some(Page::Category(id.to_string())),
-        ["settings"] | ["settings", "profile"] => Some(Page::Account),
+        ["settings"] => Some(Page::Account),
+        ["settings", "profile"] => Some(Page::AccountProfile),
+        ["tos"] => Some(Page::Doc("tos".to_string())),
+        ["privacy"] => Some(Page::Doc("privacy".to_string())),
+        ["privacy-youtube-widget"] => Some(Page::Doc("privacy-youtube".to_string())),
+        ["delete-account"] => Some(Page::Doc("delete-account".to_string())),
+        ["faq"] => Some(Page::Doc("faq".to_string())),
         [id] if is_stream_id(id) => Some(Page::Stream(id.to_string())),
+        ["summary", id] if is_stream_id(id) => Some(Page::Summary(id.to_string())),
+        ["chat", id] if is_stream_id(id) => Some(Page::Popout(id.to_string())),
         _ => Some(Page::NotFound),
     }
 }
@@ -828,7 +881,7 @@ pub fn sample_arg(name: &str) -> Option<&'static str> {
         "category" => Some("music"),
         "tag" => Some("music"),
         "search" => Some("radio"),
-        "stream" => Some(SAMPLE_STREAM_ID),
+        "stream" | "summary" | "popout" => Some(SAMPLE_STREAM_ID),
         _ => None,
     }
 }

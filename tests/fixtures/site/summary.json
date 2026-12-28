@@ -1,6 +1,6 @@
 {
  "url": "https://zap.stream/summary/naddr1qqjx2wryxpjkgdt995unqeph956xydee94snyvrr956rverrvdnrwdtxv43nqq3qeaz6dwsnvwkha5sn5puwwyxjgy26uusundrm684lg3vw4ma5c2jsxpqqqpmxwz69x7v",
- "now": 1798387471,
+ "now": 1798460223,
  "sizes": {
   "1280x800": {
    "title": {
@@ -190,7 +190,7 @@
      530,
      83
     ],
-    "text": "Top zappers\nเอาสบื่อมาถือหมู\n21 sats",
+    "text": "Top zappers\nnpub1dp4gc3v\n21 sats",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)",
     "bg": "rgb(13, 12, 15)",
@@ -216,7 +216,7 @@
      528,
      40
     ],
-    "text": "เอาสบื่อมาถือหมู\n21 sats",
+    "text": "npub1dp4gc3v\n21 sats",
     "font": "\"Instrument Sans\" 14px/20px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
@@ -235,10 +235,10 @@
     "rect": [
      799,
      468,
-     134.4,
+     96.2,
      20
     ],
-    "text": "เอาสบื่อมาถือหมู",
+    "text": "npub1dp4gc3v",
     "font": "\"Instrument Sans\" 14px/20px 500 normal",
     "color": "rgb(242, 238, 232)"
    },
@@ -442,7 +442,7 @@
      850,
      83
     ],
-    "text": "Top zappers\nเอาสบื่อมาถือหมู\n21 sats",
+    "text": "Top zappers\nnpub1dp4gc3v\n21 sats",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)",
     "bg": "rgb(13, 12, 15)",
@@ -468,7 +468,7 @@
      848,
      40
     ],
-    "text": "เอาสบื่อมาถือหมู\n21 sats",
+    "text": "npub1dp4gc3v\n21 sats",
     "font": "\"Instrument Sans\" 14px/20px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
@@ -487,10 +487,10 @@
     "rect": [
      1119,
      468,
-     134.4,
+     96.2,
      20
     ],
-    "text": "เอาสบื่อมาถือหมู",
+    "text": "npub1dp4gc3v",
     "font": "\"Instrument Sans\" 14px/20px 500 normal",
     "color": "rgb(242, 238, 232)"
    },
@@ -694,7 +694,7 @@
      412,
      83
     ],
-    "text": "Top zappers\nเอาสบื่อมาถือหมู\n21 sats",
+    "text": "Top zappers\nnpub1dp4gc3v\n21 sats",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)",
     "bg": "rgb(13, 12, 15)",
@@ -720,7 +720,7 @@
      410,
      40
     ],
-    "text": "เอาสบื่อมาถือหมู\n21 sats",
+    "text": "npub1dp4gc3v\n21 sats",
     "font": "\"Instrument Sans\" 14px/20px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
@@ -739,10 +739,10 @@
     "rect": [
      49,
      563,
-     134.4,
+     96.2,
      20
     ],
-    "text": "เอาสบื่อมาถือหมู",
+    "text": "npub1dp4gc3v",
     "font": "\"Instrument Sans\" 14px/20px 500 normal",
     "color": "rgb(242, 238, 232)"
    },
@@ -946,7 +946,7 @@
      390,
      83
     ],
-    "text": "Top zappers\nเอาสบื่อมาถือหมู\n21 sats",
+    "text": "Top zappers\nnpub1dp4gc3v\n21 sats",
     "font": "\"Instrument Sans\" 16px/24px 400 normal",
     "color": "rgb(242, 238, 232)",
     "bg": "rgb(13, 12, 15)",
@@ -972,7 +972,7 @@
      388,
      40
     ],
-    "text": "เอาสบื่อมาถือหมู\n21 sats",
+    "text": "npub1dp4gc3v\n21 sats",
     "font": "\"Instrument Sans\" 14px/20px 400 normal",
     "color": "rgb(242, 238, 232)"
    },
@@ -991,10 +991,10 @@
     "rect": [
      49,
      563,
-     134.4,
+     96.2,
      20
     ],
-    "text": "เอาสบื่อมาถือหมู",
+    "text": "npub1dp4gc3v",
     "font": "\"Instrument Sans\" 14px/20px 500 normal",
     "color": "rgb(242, 238, 232)"
    },
