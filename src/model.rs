@@ -123,6 +123,135 @@ pub struct Stream {
     pub recording: Option<String>,
 }
 
+pub const PROVIDER_KIND: u16 = 31990;
+pub const RECOMMENDATION_KIND: u16 = 31989;
+pub const PROVIDER_API_TAG: &str = "api:zap-stream";
+const UNRANKED_PROVIDER: f32 = 1000.0;
+const STRANGER_DISTANCE: f32 = 5.0;
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Recommendation {
+    pub pubkey: String,
+    pub content: String,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct Provider {
+    pub coordinate: String,
+    pub pubkey: String,
+    pub name: String,
+    pub url: String,
+    pub description: String,
+    pub recommendations: Vec<Recommendation>,
+    pub score: f32,
+}
+
+impl Eq for Provider {}
+
+impl Provider {
+    pub fn host(&self) -> String {
+        url::Url::parse(&self.url)
+            .ok()
+            .and_then(|u| {
+                let host = u.host_str()?.to_string();
+                Some(match u.port() {
+                    Some(port) => format!("{host}:{port}"),
+                    None => host,
+                })
+            })
+            .unwrap_or_else(|| self.url.clone())
+    }
+
+    pub fn trusted(&self) -> bool {
+        HOST_TAG_AUTHORS.contains(&self.pubkey.as_str())
+    }
+}
+
+fn latest_by_address(events: &[RawEvent], kind: u16) -> Vec<&RawEvent> {
+    let mut latest: std::collections::BTreeMap<(&str, &str), &RawEvent> = Default::default();
+    for e in events.iter().filter(|e| e.kind == kind) {
+        let key = (e.pubkey.as_str(), first(e, "d").unwrap_or_default());
+        if latest
+            .get(&key)
+            .is_none_or(|old| old.created_at < e.created_at)
+        {
+            latest.insert(key, e);
+        }
+    }
+    latest.into_values().collect()
+}
+
+pub fn providers_from(
+    events: &[RawEvent],
+    follows: &std::collections::BTreeSet<String>,
+    viewer: Option<&str>,
+) -> Vec<Provider> {
+    let tagged = |e: &RawEvent, name: &str, value: &str| {
+        e.tags
+            .iter()
+            .any(|t| t.len() > 1 && t[0] == name && t[1] == value)
+    };
+    let live = LIVE_EVENT_KIND.to_string();
+    let recommendations = latest_by_address(events, RECOMMENDATION_KIND);
+    let distance = |pubkey: &str| match viewer {
+        Some(v) if v == pubkey => 0.0,
+        _ if follows.contains(pubkey) => 1.0,
+        _ => STRANGER_DISTANCE,
+    };
+    let mut out: Vec<Provider> = latest_by_address(events, PROVIDER_KIND)
+        .into_iter()
+        .filter(|e| tagged(e, "k", &live) && tagged(e, "i", PROVIDER_API_TAG))
+        .filter_map(|e| {
+            let meta: serde_json::Value = serde_json::from_str(&e.content).ok()?;
+            let text = |key: &str| meta[key].as_str().unwrap_or_default().to_string();
+            let url = safe_https(&text("website"))?;
+            let coordinate = format!(
+                "{PROVIDER_KIND}:{}:{}",
+                e.pubkey,
+                first(e, "d").unwrap_or_default()
+            );
+            let recommendations: Vec<Recommendation> = recommendations
+                .iter()
+                .filter(|r| tagged(r, "a", &coordinate) || tagged(r, "e", &e.id))
+                .map(|r| Recommendation {
+                    pubkey: r.pubkey.clone(),
+                    content: r.content.clone(),
+                })
+                .collect();
+            let score = if recommendations.is_empty() {
+                HOST_TAG_AUTHORS
+                    .iter()
+                    .position(|a| *a == e.pubkey)
+                    .map_or(UNRANKED_PROVIDER, |i| i as f32)
+            } else {
+                recommendations
+                    .iter()
+                    .map(|r| distance(&r.pubkey))
+                    .sum::<f32>()
+                    / recommendations.len() as f32
+            };
+            let name = Some(text("name"))
+                .filter(|n| !n.is_empty())
+                .unwrap_or_else(|| "Unknown Provider".to_string());
+            Some(Provider {
+                coordinate,
+                pubkey: e.pubkey.clone(),
+                name,
+                url,
+                description: text("about"),
+                recommendations,
+                score,
+            })
+        })
+        .collect();
+    out.sort_by(|a, b| {
+        a.score
+            .total_cmp(&b.score)
+            .then_with(|| a.name.to_lowercase().cmp(&b.name.to_lowercase()))
+    });
+    out
+}
+
 const HOST_TAG_AUTHORS: [&str; 5] = [
     "cf45a6ba1363ad7ed213a078e710d24115ae721c9b47bd1ebf4458eaefb4c2a5",
     "81ee947168db2f909895dbd4f71534f4040035575f58156e9a3802d1dd467e1d",

@@ -71,6 +71,8 @@ pub struct App {
     pub settings: Option<std::rc::Rc<dyn ConfigStore>>,
     profile_shown: bool,
     pub live: crate::live_screen::LiveScreen,
+    pub providers: crate::providers_page::ProvidersScreen,
+    pub open_url: Box<dyn FnMut(&str)>,
     pub controller: Option<Controller>,
     pub watch: Option<Watch>,
     pub chat: ChatScreen,
@@ -109,6 +111,13 @@ impl Canned {
     }
 }
 
+fn open_in_browser(url: &str) {
+    match webbrowser::open(url) {
+        Ok(()) => tracing::info!(url, "link opened"),
+        Err(e) => tracing::warn!(url, "link not opened: {e}"),
+    }
+}
+
 impl App {
     pub fn new(look: Look, scale: Scale) -> App {
         App::with_view(look, scale, Page::Home, Vec::new(), 0)
@@ -131,6 +140,8 @@ impl App {
             settings: None,
             profile_shown: false,
             live: crate::live_screen::LiveScreen::default(),
+            providers: Default::default(),
+            open_url: Box::new(open_in_browser),
             controller: None,
             watch: None,
             chat: ChatScreen::default(),
@@ -576,6 +587,7 @@ impl App {
         let thumbs = &mut self.thumbs;
         let account = &mut self.account;
         let live = &mut self.live;
+        let providers = &mut self.providers;
         let watch = self.watch.as_ref();
         let chat = &self.chat;
         let mut build = |t: &mut Tree, r: &Responses, q: &Query| {
@@ -583,6 +595,7 @@ impl App {
                 thumbs,
                 account,
                 live,
+                providers,
                 watch,
                 chat: Some(chat),
             };
@@ -593,6 +606,10 @@ impl App {
             self.show_search_term();
         }
         self.follow_history(info.back);
+        self.drive_providers();
+        if let Some(link) = self.shell.open_link.take() {
+            (self.open_url)(link);
+        }
         self.drive_chat();
         if let Some(c) = &self.controller {
             c.pump(&mut self.account);
@@ -600,6 +617,25 @@ impl App {
         self.view.page = self.shell.page.clone();
         self.drive_player();
         info
+    }
+
+    fn drive_providers(&mut self) {
+        if self.shell.page != Page::Providers {
+            return;
+        }
+        self.providers.take();
+        if self.shell.page != Page::Providers {
+            return;
+        }
+        if let Some(c) = &self.controller {
+            c.pump_providers(&mut self.providers, &self.view.social.providers);
+        }
+        for coordinate in std::mem::take(&mut self.providers.intents) {
+            self.providers.info.insert(
+                coordinate,
+                crate::providers_page::Info::Failed(crate::providers_page::NO_SIGNER.to_string()),
+            );
+        }
     }
 
     fn take_suggestion_keys(&mut self, events: &[Event]) -> Vec<Event> {

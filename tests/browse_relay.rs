@@ -162,6 +162,7 @@ fn a_category_page_ranks_streamers_by_every_zap_it_ever_got() {
     let mut loader = Loader::start(Setup {
         relays: urls.clone(),
         search_relays: urls,
+        provider_relays: Vec::new(),
         wait: Duration::from_secs(10),
     })
     .unwrap();

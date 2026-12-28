@@ -10,6 +10,7 @@ use crate::images::ImageStore;
 const ICON_BUDGET_BYTES: usize = 4 << 20;
 pub const PREVIEW: &str = "preview:";
 pub const COVER: &str = "cover:";
+pub const BADGE: &str = "badge:";
 pub const BODY: &str = "Instrument Sans";
 pub const DISPLAY: &str = "Bricolage Grotesque";
 pub const MONO: &str = "Liberation Mono";
@@ -40,9 +41,19 @@ const DISPLAY_FACES: [(f32, &[u8]); 10] = [
     (52.0, asset!("fonts", "Bricolage-52-800", "ttf")),
 ];
 
-const ICONS: [(&str, SvgColor, &[u8]); 31] = [
+const BADGES: [(&str, &[u8]); 2] = [
+    ("google-play", asset!("badges", "google-play", "png")),
+    ("obtainium", asset!("badges", "obtainium", "png")),
+];
+
+const ICONS: [(&str, SvgColor, &[u8]); 32] = [
     ("copy", SvgColor::Mono, asset!("icons", "copy", "svg")),
     ("check", SvgColor::Mono, asset!("icons", "check", "svg")),
+    (
+        "app-store",
+        SvgColor::Own,
+        asset!("badges", "app-store", "svg"),
+    ),
     (
         "settings",
         SvgColor::Mono,
@@ -175,7 +186,7 @@ impl Artwork {
         if let Some(known) = self.covers.get(name) {
             return Some(*known);
         }
-        let bytes = COVERS.iter().find(|c| c.0 == name)?.1;
+        let bytes = COVERS.iter().chain(&BADGES).find(|c| c.0 == name)?.1;
         let picture = image::load_from_memory(bytes)
             .inspect_err(|e| tracing::error!("cover {name}: {e}"))
             .ok()?
@@ -201,7 +212,10 @@ impl Media for Paints<'_> {
             crate::preview::round_corners(p, rect, radius, self.page);
             return;
         }
-        let found = match (source.strip_prefix(COVER), self.renderer.as_deref_mut()) {
+        let bundled = source
+            .strip_prefix(COVER)
+            .or_else(|| source.strip_prefix(BADGE));
+        let found = match (bundled, self.renderer.as_deref_mut()) {
             (Some(name), Some(r)) => self.artwork.cover(r, name),
             (None, Some(r)) if !source.is_empty() => self
                 .images
