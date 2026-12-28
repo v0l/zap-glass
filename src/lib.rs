@@ -17,6 +17,7 @@ pub mod complete;
 pub mod config;
 mod content_pages;
 pub mod dialog;
+pub mod download_page;
 pub mod emoji_picker;
 pub mod fetch;
 pub mod gpu;
@@ -41,6 +42,7 @@ pub mod preview;
 pub mod profile_check;
 pub mod profile_cli;
 pub mod prose_page;
+pub mod providers_page;
 pub mod rects;
 pub mod screen;
 pub mod session;
@@ -241,11 +243,20 @@ fn dispatch(cli: Cli) -> Result<()> {
             } else {
                 relay.clone()
             };
+            let provider_relays = if relay.is_empty() {
+                config::parse_relay_list(
+                    "account.provider_relays",
+                    &get_effective(&store, "account.provider_relays")?,
+                )?
+            } else {
+                relay.clone()
+            };
             let relays = if relay.is_empty() { relays } else { relay };
             cli::run_screens(
                 loader::Setup {
                     relays,
                     search_relays,
+                    provider_relays,
                     wait,
                 },
                 &page,
@@ -584,6 +595,10 @@ pub fn run_gui(
         search_relays: config::parse_relay_list(
             "account.search_relays",
             &values["account.search_relays"],
+        )?,
+        provider_relays: config::parse_relay_list(
+            "account.provider_relays",
+            &values["account.provider_relays"],
         )?,
         wait: std::time::Duration::from_secs(relay_secs),
     };

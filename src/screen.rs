@@ -14,7 +14,9 @@ use crate::model::{
 use glass_bench::ui::BadgeMark as Mark;
 use glass_bench::widgets::components::{CoverCard, Tag};
 
-pub const PAGE_NAMES: [&str; 13] = [
+pub const PAGE_NAMES: [&str; 15] = [
+    "providers",
+    "app",
     "home",
     "category",
     "tag",
@@ -72,6 +74,8 @@ pub enum Page {
     Videos,
     Shorts,
     Stream(String),
+    Providers,
+    Download,
     Summary(String),
     Popout(String),
     Doc(String),
@@ -93,6 +97,8 @@ impl Page {
             Page::Live | Page::LiveIntro(_) => "live",
             Page::Videos => "videos",
             Page::Shorts => "shorts",
+            Page::Providers => "providers",
+            Page::Download => "app",
             Page::Doc(_) => "doc",
             Page::NotFound => "not-found",
         }
@@ -118,6 +124,8 @@ impl Page {
             "videos" => Page::Videos,
             "shorts" => Page::Shorts,
             "stream" => Page::Stream(arg?),
+            "providers" => Page::Providers,
+            "app" => Page::Download,
             "summary" => Page::Summary(arg?),
             "popout" => Page::Popout(arg?),
             "doc" => Page::Doc(arg?),
@@ -154,7 +162,13 @@ impl Page {
     pub fn nav_index(&self) -> usize {
         if matches!(
             self,
-            Page::NotFound | Page::Tag(_) | Page::Search(_) | Page::Summary(_) | Page::Doc(_)
+            Page::NotFound
+                | Page::Tag(_)
+                | Page::Search(_)
+                | Page::Providers
+                | Page::Download
+                | Page::Summary(_)
+                | Page::Doc(_)
         ) {
             return usize::MAX;
         }
@@ -467,6 +481,7 @@ pub struct Pane<'a> {
     pub thumbs: &'a mut Vec<Thumb>,
     pub account: &'a mut AccountScreen,
     pub live: &'a mut crate::live_screen::LiveScreen,
+    pub providers: &'a mut crate::providers_page::ProvidersScreen,
     pub watch: Option<&'a crate::stream_page::Watch>,
     pub chat: Option<&'a crate::chat_screen::ChatScreen>,
     pub share: Option<&'a crate::share::Share>,
@@ -480,6 +495,7 @@ pub struct Shell {
     pub account_menu: bool,
     pub past: (String, usize),
     pub all_videos: Option<Page>,
+    pub open_link: Option<&'static str>,
 }
 
 impl Shell {
@@ -494,6 +510,7 @@ impl Shell {
             account_menu: false,
             past: (String::new(), PAST_PAGE),
             all_videos: None,
+            open_link: None,
         }
     }
 
@@ -514,6 +531,13 @@ impl Shell {
         }
         if r.clicked(video_filter(1)) || self.all_videos.as_ref() != Some(&self.page) {
             self.all_videos = None;
+        }
+        for (i, store) in crate::download_page::STORES.iter().enumerate() {
+            if r.clicked(crate::download_page::store_plate(i))
+                || r.clicked(crate::download_page::store_badge(i))
+            {
+                self.open_link = Some(store.link);
+            }
         }
         if r.clicked(hamburger()) {
             self.flyout = !self.flyout;
@@ -671,10 +695,16 @@ impl Shell {
             thumbs,
             account,
             live,
+            providers,
             watch,
             chat,
             ..
         } = pane;
+        for (i, p) in view.social.providers.iter().enumerate() {
+            if r.clicked(crate::providers_page::load_button(i)) {
+                providers.intents.push(p.coordinate.clone());
+            }
+        }
         t.col().expand().align(Align::Stretch);
         if let Page::Stream(id) = &view.page {
             let rail = home::side_width(view);
@@ -724,6 +754,8 @@ impl Shell {
             | Page::Summary(_)
             | Page::Popout(_)
             | Page::Doc(_) => {}
+            Page::Providers => self.providers_page(t, view, providers, thumbs),
+            Page::Download => crate::download_page::build(t, view),
             Page::NotFound => not_found(t, view),
         }
         t.end();
@@ -857,6 +889,8 @@ pub fn route(path: &str) -> Option<Page> {
         ["search"] => Some(Page::Search(String::new())),
         ["search", term] => Some(Page::Search(term.to_string())),
         ["category"] => Some(Page::CategoryIndex),
+        ["providers"] => Some(Page::Providers),
+        ["app"] => Some(Page::Download),
         ["category", id] => Some(Page::Category(id.to_string())),
         ["settings"] => Some(Page::Account),
         ["settings", "profile"] => Some(Page::AccountProfile),

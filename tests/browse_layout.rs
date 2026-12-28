@@ -6,6 +6,7 @@ use glass_bench::core::SizeClass;
 use glass_bench::core::scale::MIN_TOUCH_DP;
 use glass_bench::widgets::FixedMeasure;
 use zap_glass::app::{App, scale_for};
+use zap_glass::browse::Social;
 use zap_glass::chat::{ChatLog, sample_events, sample_scope};
 use zap_glass::home::has_side;
 use zap_glass::model::{RawEvent, streams_from};
@@ -50,6 +51,88 @@ fn app_on(page: Page, w: f32, h: f32) -> App {
         app.frame(&[], 1.0 / 60.0, &mut m);
     }
     app
+}
+
+fn made_up_providers() -> Vec<RawEvent> {
+    let trusted = "cf45a6ba1363ad7ed213a078e710d24115ae721c9b47bd1ebf4458eaefb4c2a5";
+    let provider = |n: u8, pubkey: String, name: &str, host: &str| {
+        serde_json::json!({
+            "id": format!("{n:064x}"),
+            "pubkey": pubkey,
+            "kind": 31990,
+            "created_at": 10,
+            "tags": [["d", "p"], ["k", "30311"], ["i", "api:zap-stream"]],
+            "content": serde_json::json!({
+                "name": name,
+                "website": format!("https://{host}/api"),
+                "about": "A made up streaming server with a description long enough to wrap",
+            })
+            .to_string(),
+        })
+    };
+    let recommends = serde_json::json!({
+        "id": format!("{:064x}", 9),
+        "pubkey": format!("{:064x}", 3),
+        "kind": 31989,
+        "created_at": 11,
+        "tags": [["d", "30311"], ["a", format!("31990:{trusted}:p")]],
+        "content": "I recommend it",
+    });
+    let events = serde_json::json!([
+        provider(
+            1,
+            trusted.to_string(),
+            "First made up provider",
+            "first.example"
+        ),
+        provider(2, format!("{:064x}", 2), "Second", "second.example"),
+        recommends,
+    ]);
+    serde_json::from_value(events).unwrap()
+}
+
+#[test]
+fn provider_cards_sit_two_across_and_one_on_a_phone() {
+    for (w, h, class) in SIZES {
+        let events = made_up_providers();
+        let mut app = app_on(Page::Providers, w, h);
+        app.set_social(Social::from_events(&events, 20, None));
+        app.ui.inspect = true;
+        let mut m = FixedMeasure::default();
+        for _ in 0..4 {
+            app.frame(&[], 1.0 / 60.0, &mut m);
+        }
+        let named: std::collections::BTreeMap<String, Rect> = app
+            .ui
+            .named_parts()
+            .map(|p| (p.name.to_string(), p.node.rect))
+            .collect();
+        let (first, second) = (named["provider.0"], named["provider.1"]);
+        if class == SizeClass::Compact {
+            assert_eq!(first.x, second.x, "one column at {w}");
+            assert!(second.y >= first.bottom(), "stacked at {w}");
+        } else {
+            assert_eq!(first.y, second.y, "two columns at {w}");
+            assert!(second.x >= first.right(), "side by side at {w}");
+        }
+        for (name, r) in named.iter().filter(|(n, _)| n.starts_with("provider.")) {
+            assert!(
+                r.w > 0.0 && r.h > 0.0 && r.x >= 0.0 && r.right() <= w + 0.5,
+                "{name} {r:?} at {w}"
+            );
+        }
+        for part in ["picture", "owner", "name", "description", "host", "error"] {
+            assert!(
+                named
+                    .keys()
+                    .any(|k| k.starts_with(&format!("provider.0.{part}"))),
+                "{part} is missing at {w}: {:?}",
+                named.keys().collect::<Vec<_>>()
+            );
+        }
+        assert!(named.contains_key("provider.1.button"));
+        assert!(!named.contains_key("provider.0.button"));
+    }
 }
 
 #[test]
@@ -181,8 +264,9 @@ fn every_tap_target_is_at_least_the_minimum_touch_size_on_every_page() {
                     seen += 1;
                     assert!(
                         tap_target_ok(app.ui.hit_rect(i), factor, MIN_TOUCH_DP),
-                        "{name} {:?} {:?} at {w}",
+                        "{name} {:?} {:?} {:?} at {w}",
                         n.kind,
+                        app.ui.hit_rect(i),
                         n.rect
                     );
                 }

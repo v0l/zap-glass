@@ -634,6 +634,20 @@ pub fn screen_of(page: &crate::screen::Page, snapshot: &crate::loader::Snapshot)
         });
         sections.push(section_out("Stream", title.into_iter().collect()));
     }
+    if *page == Page::Providers {
+        let providers = &view.social.providers;
+        hosts.extend(providers.iter().map(|p| p.pubkey.clone()));
+        let titles = providers
+            .iter()
+            .map(|p| format!("{} {} ({})", p.name, p.url, p.recommendations.len()))
+            .collect();
+        sections.push(section_out("Stream Providers", titles));
+    }
+    if *page == Page::Download {
+        let stores = crate::download_page::STORES.iter();
+        let links = stores.map(|s| format!("{} {}", s.name, s.link)).collect();
+        sections.push(section_out("Stores", links));
+    }
     hosts.sort();
     hosts.dedup();
     let need = crate::loader::Need::of(page);

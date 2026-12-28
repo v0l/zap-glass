@@ -63,6 +63,14 @@ impl Heading {
     }
 }
 
+pub(crate) fn page_head(t: &mut Tree, view: &View, title: &str, subtitle: &str) {
+    t.col().part("page_head");
+    Heading::fluid(view.size_dp.0, 24.0, 0.026, 34.0, 1.25)
+        .row(t, &[("title.text", "page_title_text", title)]);
+    t.text("page_subtitle", subtitle).named("subtitle");
+    t.end();
+}
+
 struct Results {
     live: Vec<Stream>,
     videos: bool,
