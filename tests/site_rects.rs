@@ -219,6 +219,16 @@ fn page_matches_fails_when_a_prefix_has_no_keys() {
 }
 
 #[test]
+fn not_found() {
+    page_matches(
+        "not-found",
+        "not-found",
+        None,
+        &["code", "title", "text", "button"],
+    );
+}
+
+#[test]
 fn category_tag_and_search_pages_match_the_site() {
     page_matches(
         "category",

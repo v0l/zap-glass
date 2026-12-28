@@ -129,6 +129,16 @@ fn the_rail_tabs_hero_and_cards_open_their_pages() {
 }
 
 #[test]
+fn the_not_found_page_returns_to_streams() {
+    for (w, h) in [(1280.0, 800.0), (390.0, 844.0)] {
+        let mut app = app_with("not-found", w, h, None);
+        assert_eq!(app.page(), &Page::NotFound);
+        tap(&mut app, zap_glass::screen::back_streams());
+        assert_eq!(app.page(), &Page::Streams);
+    }
+}
+
+#[test]
 fn videos_and_shorts_list_subscriptions_until_all_is_tapped() {
     for (name, entry) in [("videos", 1), ("shorts", 2)] {
         let mut app = app_with(name, 1280.0, 800.0, None);

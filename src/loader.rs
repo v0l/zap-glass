@@ -81,6 +81,7 @@ impl Need {
             Page::Search(t) => Need::Search(t.clone()),
             Page::Videos => Need::Videos,
             Page::Shorts => Need::Shorts,
+            Page::NotFound => Need::Live,
         }
     }
 

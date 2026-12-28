@@ -187,6 +187,7 @@ fn title_of(name: &str) -> String {
             let stream = streams.iter().find(|s| s.id == id).unwrap();
             stream.display_title().to_string()
         }
+        "not-found" => "404".to_string(),
         other => panic!("no title known for page {other}"),
     }
 }
