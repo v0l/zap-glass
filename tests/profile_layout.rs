@@ -84,7 +84,7 @@ fn clip_event(n: usize) -> RawEvent {
 }
 
 #[test]
-fn the_clips_tab_lists_twelve_clips_and_a_click_opens_the_file() {
+fn the_clips_tab_lists_twelve_clips_and_a_click_plays_one_in_place() {
     for (w, h) in SIZES {
         let mut app = profile(w, h);
         let mut all = events();
@@ -103,7 +103,15 @@ fn the_clips_tab_lists_twelve_clips_and_a_click_opens_the_file() {
             continue;
         }
         tap(&mut app, profile_page::clip_card(0));
-        assert_eq!(*opened.borrow(), ["https://clips.invalid/0.mp4"]);
+        assert_eq!(app.view.clip_playing, Some(0));
+        assert!(!app.clip_paused());
+        assert!(opened.borrow().is_empty());
+        tap(&mut app, profile_page::clip_card(0));
+        assert_eq!(app.view.clip_playing, Some(0));
+        assert!(app.clip_paused());
+        tap(&mut app, profile_page::clip_card(1));
+        assert_eq!(app.view.clip_playing, Some(1));
+        assert!(!app.clip_paused());
     }
 }
 

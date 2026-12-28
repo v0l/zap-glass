@@ -483,6 +483,7 @@ fn check_data(app: &App, world: &World) {
         avatar: _,
         signed_in: _,
         lists: _,
+        clip_playing: _,
     } = app.view.clone();
     assert_eq!(streams.len(), 2);
     assert!(now + 60 > unix_now() && tile_w > 0.0 && size_dp.0 > 0.0);

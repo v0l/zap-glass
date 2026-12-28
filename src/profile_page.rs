@@ -2,6 +2,7 @@ use glass_bench::core::flow::{Edges, Inset, Justify};
 use glass_bench::widgets::components::NavItem;
 use glass_bench::widgets::{Align, Id, Query, Tree};
 
+use crate::artwork::PREVIEW;
 use crate::browse::{Clip, ZapRow, compact_sats};
 use crate::home::{self, VideoTiles};
 use crate::model::{Status, Stream};
@@ -501,12 +502,7 @@ impl Profile<'_> {
         let grid = screen::stream_grid("profile-clips");
         let window = q.tile_window(grid, clips.len());
         t.tiles(grid, "cards", clips.len(), home::CARD_MIN_DP, window);
-        for (i, c) in clips
-            .iter()
-            .enumerate()
-            .take(window.end)
-            .skip(window.first)
-        {
+        for (i, c) in clips.iter().enumerate().take(window.end).skip(window.first) {
             self.clip(t, c, i, opens);
         }
         t.end();
@@ -534,8 +530,14 @@ impl Profile<'_> {
             .id(clip_card(i))
             .focusable()
             .named(&format!("{name}.media"));
-        t.svg("profile_clip_play", "play")
-            .align_self(Align::Center, Align::Center);
+        if self.view.clip_playing == Some(i) {
+            let preview = format!("{PREVIEW}{}", c.id);
+            t.picture("profile_clip_picture", Some(&preview))
+                .inset(home::FILL);
+        } else {
+            t.svg("profile_clip_play", "play")
+                .align_self(Align::Center, Align::Center);
+        }
         t.end();
         if !c.title.is_empty() {
             t.text("profile_clip_text", &c.title)

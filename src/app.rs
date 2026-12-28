@@ -69,6 +69,7 @@ pub struct App {
     leave: bool,
     artwork: Artwork,
     preview: Preview,
+    clip_paused: bool,
     pub shell: Shell,
     pub view: View,
     pub thumbs: Vec<Thumb>,
@@ -148,6 +149,7 @@ impl App {
             leave: false,
             artwork: Artwork::default(),
             preview: Preview::default(),
+            clip_paused: false,
             shell: Shell::new(page),
             view,
             thumbs: Vec::new(),
@@ -318,6 +320,10 @@ impl App {
 
     pub fn preview_opens(&self) -> usize {
         self.preview.opens()
+    }
+
+    pub fn clip_paused(&self) -> bool {
+        self.clip_paused
     }
 
     pub fn page(&self) -> &Page {
@@ -524,25 +530,50 @@ impl App {
     }
 
     fn follow_preview(&mut self, gpu: &Arc<Gpu>) {
+        let hero = matches!(self.shell.page, Page::Home | Page::Streams);
         let featured = self.view.featured().and_then(|s| s.streaming);
-        let home = matches!(self.shell.page, Page::Home | Page::Streams);
-        let url = preview::wanted(featured.as_deref(), home, self.ui.reduced);
-        self.preview.follow(url, gpu, self.wake.as_ref());
+        let url = preview::wanted(featured.as_deref(), hero, self.ui.reduced)
+            .map(str::to_string)
+            .or_else(|| self.playing_clip().map(|c| c.url.clone()));
+        self.preview
+            .follow(url.as_deref(), gpu, self.wake.as_ref(), hero);
+        if !hero {
+            self.preview.set_paused(self.clip_paused);
+        }
     }
 
-    fn hero_px(&self) -> Option<(Rect, Rect)> {
-        if !self.preview.has_picture() || !matches!(self.view.page, Page::Home | Page::Streams) {
+    fn playing_clip(&self) -> Option<&crate::browse::Clip> {
+        let Page::Profile(who) = &self.shell.page else {
+            return None;
+        };
+        let tab = if self.shell.profile_tab.0 == *who {
+            self.shell.profile_tab.1
+        } else {
+            0
+        };
+        (tab == 2)
+            .then(|| self.view.clip_playing.and_then(|i| self.view.social.clips_of(who).nth(i)))
+            .flatten()
+    }
+
+    fn preview_px(&self) -> Option<(Rect, Rect)> {
+        if !self.preview.has_picture() {
             return None;
         }
-        let hero = self.node_px(crate::screen::featured());
-        if hero.w <= 0.0 {
+        let id = if matches!(self.view.page, Page::Home | Page::Streams) {
+            crate::screen::featured()
+        } else {
+            crate::profile_page::clip_card(self.view.clip_playing?)
+        };
+        let area = self.node_px(id);
+        if area.w <= 0.0 {
             return None;
         }
         let card = Rect::new(
-            hero.x.round(),
-            hero.y.round(),
-            hero.w.round(),
-            hero.h.round(),
+            area.x.round(),
+            area.y.round(),
+            area.w.round(),
+            area.h.round(),
         );
         let seen = card.intersect(&self.clip_px(list()).intersect(&self.node_px(list()))?)?;
         Some((card, seen))
@@ -811,16 +842,28 @@ impl App {
         }
         let Page::Profile(who) = &self.shell.page else {
             self.view.lists.problem = None;
+            self.view.clip_playing = None;
             return;
         };
+        if self.playing_clip().is_none() {
+            self.view.clip_playing = None;
+            self.clip_paused = false;
+        }
         let clip = self
             .view
             .social
             .clips_of(who)
             .enumerate()
-            .find(|(i, _)| self.ui.responses.clicked(crate::profile_page::clip_card(*i)));
-        if let Some((_, c)) = clip {
-            (self.open_url)(&c.url);
+            .find(|(i, _)| self.ui.responses.clicked(crate::profile_page::clip_card(*i)))
+            .map(|(i, _)| i);
+        if let Some(i) = clip {
+            if self.view.clip_playing == Some(i) {
+                self.clip_paused = !self.clip_paused;
+                self.preview.set_paused(self.clip_paused);
+            } else {
+                self.view.clip_playing = Some(i);
+                self.clip_paused = false;
+            }
         }
         let loaded = &self.view.social.follows;
         let change = self.view.lists.clicked(&self.ui.responses, who, loaded);
@@ -1433,13 +1476,13 @@ impl App {
         if let Some(images) = &self.images {
             images.begin_frame();
         }
-        let hero = self.hero_px();
+        let shared = self.preview_px();
         let mut holes = self.live_holes();
         if holes.is_empty() {
-            holes.extend(hero.map(|h| h.1));
+            holes.extend(shared.map(|h| h.1));
         }
         if let Some(rend) = r.as_deref_mut() {
-            let card = hero.map_or(Rect::new(0.0, 0.0, 0.0, 0.0), |h| h.0);
+            let card = shared.map_or(Rect::new(0.0, 0.0, 0.0, 0.0), |h| h.0);
             self.preview.present(rend, card);
         }
         let ink = self.page_ink();

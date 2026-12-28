@@ -27,7 +27,19 @@ impl Preview {
         self.opens
     }
 
-    pub fn follow(&mut self, url: Option<&str>, gpu: &Arc<Gpu>, wake: Option<&crate::wake::Wake>) {
+    pub fn set_paused(&mut self, paused: bool) {
+        if let Some(p) = self.player.as_mut() {
+            p.set_paused(paused);
+        }
+    }
+
+    pub fn follow(
+        &mut self,
+        url: Option<&str>,
+        gpu: &Arc<Gpu>,
+        wake: Option<&crate::wake::Wake>,
+        ambient: bool,
+    ) {
         if self.url.as_deref() != url {
             if let Some(old) = self.url.take() {
                 tracing::info!(
@@ -53,14 +65,16 @@ impl Preview {
                         host = %host_of(url),
                         source = %crate::play::redacted_source(url),
                         opens = self.opens,
-                        "hero preview"
+                        ambient,
+                        "preview"
                     );
-                    p.set_fill(true);
-                    p.set_null_audio(true);
+                    p.set_fill(ambient);
+                    p.set_null_audio(ambient);
                     p.apply(vec![Effect::ApplyAudio {
-                        muted: true,
-                        volume: 0,
+                        muted: ambient,
+                        volume: if ambient { 0 } else { 100 },
                     }]);
+                    p.set_paused(false);
                     p.open(url, None);
                     self.player = Some(p);
                 }

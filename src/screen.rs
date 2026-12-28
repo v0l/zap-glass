@@ -249,6 +249,7 @@ pub struct View {
     pub avatar: Option<String>,
     pub signed_in: bool,
     pub lists: crate::relations::MyLists,
+    pub clip_playing: Option<usize>,
 }
 
 impl View {
@@ -269,6 +270,7 @@ impl View {
             avatar: None,
             signed_in: false,
             lists: Default::default(),
+            clip_playing: None,
         }
     }
 

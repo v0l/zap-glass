@@ -4963,6 +4963,9 @@ outline_width = 2
 hit = 44
 fill = "#000000"
 
+[parts.profile_clip_picture]
+radius = 0
+
 [parts."profile_clip_media:focus"]
 outline = "signal"
 outline_width = 2
