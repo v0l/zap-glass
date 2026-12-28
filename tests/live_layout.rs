@@ -2,11 +2,13 @@ use std::path::PathBuf;
 
 use glass_bench::Rect;
 use glass_bench::check::{Labelled, overlapping_pairs};
+use glass_bench::core::input::{Button, Event, Point};
 use glass_bench::widgets::FixedMeasure;
 use zap_glass::app::{App, StillView, scale_for};
 use zap_glass::live_api::{API_PREFIX, ENDPOINTS, HIDDEN, request_url, shown_key, spec};
 use zap_glass::live_screen::{
-    EndpointView, InfoForm, STEPS, Step, SummaryView, duration_text, page_scroll,
+    EndpointView, InfoForm, IntroSelect, STEPS, Step, SummaryView, duration_text, page_scroll,
+    select_option, select_trigger,
 };
 
 const SIZES: [(f32, f32); 4] = [
@@ -15,6 +17,53 @@ const SIZES: [(f32, f32); 4] = [
     (1280.0, 800.0),
     (1920.0, 1080.0),
 ];
+
+fn tap(app: &mut App, id: glass_bench::widgets::Id) {
+    let r = app.ui.tree.nodes[app.ui.tree.find(id).expect("control shown") as usize].rect;
+    let (x, y) = r.center();
+    let button = |down| Event::PointerButton {
+        button: Button::Left,
+        down,
+    };
+    app.frame(
+        &[Event::PointerMoved(Point { x, y })],
+        1.0 / 60.0,
+        &mut FixedMeasure::default(),
+    );
+    app.frame(&[button(true)], 1.0 / 60.0, &mut FixedMeasure::default());
+    app.frame(&[button(false)], 1.0 / 60.0, &mut FixedMeasure::default());
+    for _ in 0..3 {
+        app.frame(&[], 1.0 / 60.0, &mut FixedMeasure::default());
+    }
+}
+
+#[test]
+fn each_intro_select_opens_a_menu_and_takes_the_picked_option() {
+    let pick = |step: Step, kind: IntroSelect, option: usize| {
+        let mut app = app_at(1280.0, 800.0, step);
+        assert_eq!(app.live.menu, None);
+        tap(&mut app, select_trigger(kind));
+        assert_eq!(app.live.menu, Some(kind));
+        let rows: Vec<_> = (0..8)
+            .filter_map(|j| app.ui.tree.find(select_option(kind, j)))
+            .collect();
+        assert!(rows.len() > option, "{kind:?} rows {}", rows.len());
+        tap(&mut app, select_option(kind, option));
+        assert_eq!(app.live.menu, None);
+        app
+    };
+    let a = pick(Step::Category, IntroSelect::Category, 1);
+    assert_eq!(a.live.selected_category(), "Gaming");
+    let b = pick(Step::Forward, IntroSelect::Platform, 3);
+    assert_eq!(b.live.platform, 3);
+    let c = pick(Step::Goal, IntroSelect::Currency, 1);
+    assert_eq!(c.live.currency, 1);
+    let mut g = app_at(1280.0, 800.0, Step::Goal);
+    tap(&mut g, select_trigger(IntroSelect::Goal));
+    assert_eq!(g.live.menu, Some(IntroSelect::Goal));
+    tap(&mut g, select_trigger(IntroSelect::Goal));
+    assert_eq!(g.live.menu, None);
+}
 
 fn app_at(w: f32, h: f32, step: Step) -> App {
     let mut app = App::new(zap_glass::theme::app_look(), scale_for(w, h, 1.0));

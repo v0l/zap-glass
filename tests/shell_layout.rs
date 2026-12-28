@@ -422,14 +422,38 @@ fn every_page_title_starts_at_the_content_left_edge() {
 
 #[test]
 fn signed_in_titles_start_at_the_content_left_edge() {
-    let views = std::iter::once((StillView::Account, "Account"))
-        .chain(STEPS.iter().map(|s| (StillView::Live(*s), "Go live")));
+    let views = std::iter::once((StillView::Account, "Account")).chain(STEPS.iter().map(|s| {
+        let title = match zap_glass::live_screen::is_intro(*s) {
+            true => zap_glass::live_screen::intro_title(*s),
+            false => "Go live",
+        };
+        (StillView::Live(*s), title)
+    }));
     for (view, title) in views {
         for (w, h) in CHECKED_SIZES {
             let mut app = app_at("home", w, h);
             app.show(view);
             for _ in 0..4 {
                 app.frame(&[], 1.0 / 60.0, &mut FixedMeasure::default());
+            }
+            if let StillView::Live(step) = view
+                && zap_glass::live_screen::is_intro(step)
+            {
+                let texts = painted_texts(&mut app, w, h);
+                let x = |want: &str| {
+                    texts
+                        .iter()
+                        .find(|(t, ..)| t == want)
+                        .map(|(_, x, _, _)| *x)
+                        .unwrap_or_else(|| panic!("{view:?} {w}: no text {want:?} in {texts:?}"))
+                };
+                assert!(
+                    (x(title) - x("Info")).abs() < 0.5,
+                    "{view:?} {w}x{h}: title at {}, steps at {}",
+                    x(title),
+                    x("Info")
+                );
+                continue;
             }
             assert_title_lines_up(&mut app, title, &format!("{view:?}"), w, h);
         }

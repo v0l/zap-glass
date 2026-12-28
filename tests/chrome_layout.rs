@@ -7,11 +7,14 @@ use glass_bench::{Gpu, Rect, Renderer};
 use zap_glass::account_screen::account_avatar;
 use zap_glass::app::{App, STILL_NPUB, StillView, scale_for, still};
 use zap_glass::model::{RawEvent, Status, streams_from};
-use zap_glass::screen::{Page, go_live, header_profile, login_button, logo};
+use zap_glass::screen::{
+    Page, account_menu_item, create, go_live, header_profile, login_button, logo,
+};
 use zap_glass::theme::{app_look, app_theme};
 
 const HEADER_DP: f32 = 56.0;
 const BAR_PAD_DP: f32 = 16.0;
+const SIGNED_IN_PHONE_SEARCH_DP: f32 = 46.5;
 
 const SIZES: [(u32, u32); 4] = [(390, 844), (412, 900), (1280, 800), (1920, 1080)];
 
@@ -94,10 +97,15 @@ fn the_header_spans_the_window_with_its_rule_and_keeps_its_slots_apart() {
             let right = if view == StillView::Home {
                 vec![login_button()]
             } else {
-                vec![go_live(), header_profile()]
+                vec![go_live(), create(), header_profile()]
             };
             let search = part("search");
-            assert!(search.w >= 80.0 && search.w <= 460.0, "{size:?} {search:?}");
+            let floor = if view == StillView::Account && w < 768.0 {
+                SIGNED_IN_PHONE_SEARCH_DP - 1.0
+            } else {
+                80.0
+            };
+            assert!(search.w >= floor && search.w <= 460.0, "{size:?} {search:?}");
             assert!(s.rect(logo()).right() <= search.x, "{size:?}");
             let mut edge = search.right() + MIN_TOUCH_DP;
             let mut drawn = 0.0;
@@ -142,14 +150,37 @@ fn tap(app: &mut App, r: &mut Renderer, x: f32, y: f32) {
 fn tapping_the_header_changes_page() {
     let mut r = renderer();
     for size in [SIZES[0], SIZES[2]] {
-        for (id, page) in [(go_live(), Page::Live), (header_profile(), Page::Account)] {
-            let mut s = shot(&mut r, Page::Home, StillView::Account, None, size);
-            s.app.open(Page::Home);
-            s.app.frame(&[], 1.0 / 60.0, &mut r);
-            let (x, y) = s.rect(id).center();
-            tap(&mut s.app, &mut r, x, y);
-            assert_eq!(s.app.page(), &page, "{size:?}");
-        }
+        let mut s = shot(&mut r, Page::Home, StillView::Account, None, size);
+        s.app.open(Page::Home);
+        s.app.frame(&[], 1.0 / 60.0, &mut r);
+        let (x, y) = s.rect(go_live()).center();
+        tap(&mut s.app, &mut r, x, y);
+        assert_eq!(s.app.page(), &Page::Live, "{size:?}");
+        let mut s = shot(&mut r, Page::Home, StillView::Account, None, size);
+        s.app.open(Page::Home);
+        s.app.frame(&[], 1.0 / 60.0, &mut r);
+        let (x, y) = s.rect(header_profile()).center();
+        tap(&mut s.app, &mut r, x, y);
+        assert_eq!(s.app.page(), &Page::Home, "{size:?}");
+        assert!(s.app.shell.account_menu, "{size:?}");
+        let (x, y) = s.rect(account_menu_item(0)).center();
+        tap(&mut s.app, &mut r, x, y);
+        assert_eq!(s.app.page(), &Page::Account, "{size:?}");
+        assert!(!s.app.shell.account_menu, "{size:?}");
+        s.app.open(Page::Home);
+        s.app.frame(&[], 1.0 / 60.0, &mut r);
+        let (x, y) = s.rect(header_profile()).center();
+        tap(&mut s.app, &mut r, x, y);
+        let (x, y) = s.rect(account_menu_item(4)).center();
+        tap(&mut s.app, &mut r, x, y);
+        assert!(
+            s.app
+                .account
+                .intents
+                .iter()
+                .any(|i| matches!(i, zap_glass::account_screen::Intent::SignOut)),
+            "{size:?}"
+        );
     }
 }
 
