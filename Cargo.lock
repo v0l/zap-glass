@@ -3203,13 +3203,15 @@ checksum = "4050469837a6ff301cd14c1f8f24f88549e6d548f24f64e2148eb0f72cebc51f"
 [[package]]
 name = "lumina-video-core"
 version = "0.2.2"
-source = "git+https://github.com/v0l/lumina-video.git?rev=c191fe4ac10a36c1670be0ad3db00d4625cb0cf2#c191fe4ac10a36c1670be0ad3db00d4625cb0cf2"
+source = "git+https://github.com/v0l/lumina-video.git?rev=42ed75751fa4802040412ec001b31d11838ce5b8#42ed75751fa4802040412ec001b31d11838ce5b8"
 dependencies = [
+ "aes 0.8.4",
  "android-activity",
  "ash",
  "base64 0.22.1",
  "block2 0.6.2",
  "bytemuck",
+ "cbc 0.1.2",
  "cpal",
  "crossbeam-channel",
  "dispatch2",
@@ -3249,6 +3251,7 @@ dependencies = [
  "serde_json",
  "symphonia-codec-aac",
  "symphonia-core",
+ "sysinfo",
  "thiserror 2.0.21",
  "tokio",
  "tracing",
@@ -3634,6 +3637,15 @@ dependencies = [
  "tokio-stream",
  "tracing",
  "universal-time",
+]
+
+[[package]]
+name = "ntapi"
+version = "0.4.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c3b335231dfd352ffb0f8017f3b6027a4917f7df785ea2143d8af2adc66980ae"
+dependencies = [
+ "winapi",
 ]
 
 [[package]]
@@ -4073,6 +4085,16 @@ dependencies = [
  "objc2 0.6.5",
  "objc2-core-foundation",
  "objc2-core-graphics",
+]
+
+[[package]]
+name = "objc2-io-kit"
+version = "0.3.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "33fafba39597d6dc1fb709123dfa8289d39406734be322956a69f0931c73bb15"
+dependencies = [
+ "libc",
+ "objc2-core-foundation",
 ]
 
 [[package]]
@@ -6000,6 +6022,20 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8eab9a99a024a169fe8a903cf9d4a3b3601109bcc13bd9e3c6fff259138626c4"
 dependencies = [
  "libc",
+]
+
+[[package]]
+name = "sysinfo"
+version = "0.40.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0ebe31c61260d7bc4bfc204a2d096c428a4c9ef59ca48bfa693d17fec4f129ad"
+dependencies = [
+ "libc",
+ "memchr",
+ "ntapi",
+ "objc2-core-foundation",
+ "objc2-io-kit",
+ "windows",
 ]
 
 [[package]]
