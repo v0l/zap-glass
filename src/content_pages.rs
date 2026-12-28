@@ -378,7 +378,10 @@ impl Shell {
             let name = format!("popular.{i}");
             t.row().part("popular").align(Align::Center).named(&name);
             t.custom(popular_avatar(i), POPULAR_PICTURE_DP, POPULAR_PICTURE_DP)
+                .part("popular_picture")
+                .focusable()
                 .named(&format!("{name}.picture"));
+            thumbs.push(Thumb::link(popular_avatar(i), Page::Profile(host.clone())));
             thumbs.push(Thumb::new(
                 popular_avatar(i),
                 ThumbSource::avatar(view.social.picture(host)),

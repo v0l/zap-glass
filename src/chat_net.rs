@@ -60,6 +60,12 @@ pub fn zap_receipt_filter(coordinates: impl IntoIterator<Item = String>) -> Filt
         .custom_tags(tag('a'), coordinates)
 }
 
+pub fn received_zaps_filter(key: PublicKey) -> Filter {
+    Filter::new()
+        .kind(Kind::Custom(ZAP_RECEIPT_KIND))
+        .pubkey(key)
+}
+
 pub fn reaction_filter(message_ids: &[String]) -> Filter {
     Filter::new()
         .kind(Kind::Custom(REACTION_KIND))

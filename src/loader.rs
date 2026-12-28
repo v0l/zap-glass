@@ -11,7 +11,7 @@ use crate::browse::{
     FOLLOW_LIST_KIND, SHORT_KINDS, Social, TOP_STREAMERS, VIDEO_KINDS, WEB_APP_VIDEO_LIMIT,
     ZAP_WINDOW_SECS,
 };
-use crate::chat_net::{profile_filter, zap_receipt_filter};
+use crate::chat_net::{profile_filter, received_zaps_filter, zap_receipt_filter};
 use crate::fetch::{Nip11Limits, fetch_limits, live_filter, raw, search_filter};
 use crate::model::{
     FEED_WINDOW_SECS, LIVE_EVENT_KIND, PROVIDER_API_TAG, PROVIDER_KIND, RECOMMENDATION_KIND,
@@ -40,6 +40,7 @@ pub enum Family {
     Ranking,
     Providers,
     Recommendations,
+    Profile,
 }
 
 impl Family {
@@ -56,6 +57,7 @@ impl Family {
             Family::Ranking => "ranking",
             Family::Providers => "providers",
             Family::Recommendations => "recommendations",
+            Family::Profile => "profile",
         }
     }
 }
@@ -69,6 +71,7 @@ pub enum Need {
     Category(Vec<String>),
     Search(String),
     Providers,
+    Profile(String),
 }
 
 impl Need {
@@ -88,6 +91,7 @@ impl Need {
             | Page::Doc(_)
             | Page::Widgets => Need::Live,
             Page::Providers => Need::Providers,
+            Page::Profile(id) => Need::Profile(id.clone()),
             Page::Category(id) => match category(id) {
                 Some(c) => Need::Category(c.query_tags()),
                 None => Need::Live,
@@ -108,6 +112,7 @@ impl Need {
             Need::Topic(_) | Need::Category(_) => Family::Topic,
             Need::Search(_) => Family::Search,
             Need::Providers => Family::Providers,
+            Need::Profile(_) => Family::Profile,
         }
     }
 
@@ -116,6 +121,7 @@ impl Need {
             Need::Live | Need::Videos | Need::Shorts | Need::Providers => String::new(),
             Need::Topic(tags) | Need::Category(tags) => tags.join(","),
             Need::Search(t) => t.clone(),
+            Need::Profile(k) => k.clone(),
         }
     }
 }
@@ -246,6 +252,7 @@ impl Loader {
             zapped: BTreeSet::new(),
             ranked: None,
             recommended: BTreeSet::new(),
+            profile: None,
             generation: 0,
         };
         rt.spawn(hub.run(inputs));
@@ -319,6 +326,7 @@ struct Hub {
     zapped: BTreeSet<String>,
     ranked: Option<(Vec<String>, BTreeSet<String>)>,
     recommended: BTreeSet<String>,
+    profile: Option<String>,
     generation: u64,
 }
 
@@ -366,6 +374,13 @@ impl Hub {
                     }
                     Need::Search(term) => Query::Search(term.clone()),
                     Need::Providers => provider_query(),
+                    Need::Profile(key) => {
+                        let Ok(key) = PublicKey::parse(key) else {
+                            return;
+                        };
+                        self.profile = Some(key.to_hex());
+                        profile_query(key)
+                    }
                 };
                 self.ask(family, key, query);
             }
@@ -539,6 +554,16 @@ impl Hub {
                         .filter_map(|r| r.sender.clone()),
                 );
             }
+            if let Some(key) = &self.profile {
+                wanted.insert(key.clone());
+                wanted.extend(
+                    social
+                        .zaps
+                        .received_by(key)
+                        .iter()
+                        .filter_map(|r| r.sender.clone()),
+                );
+            }
             wanted.retain(|k| PublicKey::parse(k).is_ok());
             if !wanted.is_subset(&self.people) {
                 let new: Vec<PublicKey> = wanted
@@ -567,6 +592,22 @@ fn address(e: &RawEvent) -> String {
         .find(|t| t.len() > 1 && t[0] == "d")
         .map_or("", |t| t[1].as_str());
     format!("{}:{}:{d}", e.kind, e.pubkey)
+}
+
+fn profile_query(key: PublicKey) -> Query {
+    Query::Filters(vec![
+        Filter::new()
+            .kind(Kind::Custom(LIVE_EVENT_KIND))
+            .author(key),
+        Filter::new()
+            .kind(Kind::Custom(LIVE_EVENT_KIND))
+            .pubkey(key),
+        received_zaps_filter(key),
+        Filter::new()
+            .kinds(VIDEO_KINDS.map(Kind::Custom))
+            .author(key),
+        profile_filter(vec![key]),
+    ])
 }
 
 fn provider_query() -> Query {

@@ -291,6 +291,27 @@ fn dashboard_matches_the_site() {
 }
 
 #[test]
+fn profile_page_matches_the_site() {
+    let dir = format!("{}/tests/fixtures/site", env!("CARGO_MANIFEST_DIR"));
+    let site: Value =
+        serde_json::from_str(&std::fs::read_to_string(format!("{dir}/profile.json")).unwrap())
+            .unwrap();
+    let npub = site["url"].as_str().unwrap().rsplit('/').next().unwrap();
+    let pubkey = nostr_sdk::prelude::PublicKey::parse(npub)
+        .unwrap()
+        .to_hex();
+    page_matches(
+        "profile",
+        &format!("profile:{pubkey}"),
+        None,
+        &[
+            "banner", "picture", "name", "handle", "zap", "about", "stats", "live", "tabs", "card",
+            "empty", "aside", "supporter",
+        ],
+    );
+}
+
+#[test]
 fn widgets_page_matches_the_site() {
     page_matches("widgets", "widgets", None, &["title", "subtitle", "panel"]);
 }

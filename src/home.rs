@@ -26,7 +26,7 @@ pub const MENU_ITEMS: [(&str, &str); 5] = [
 const MENU_DIVIDERS: [usize; 2] = [2, 4];
 pub const SM_DP: f32 = 640.0;
 const PANEL_BESIDE_MIN_DP: f32 = 1100.0;
-const CARD_MIN_DP: f32 = 268.0;
+pub(crate) const CARD_MIN_DP: f32 = 268.0;
 const COVER_MIN_DP: f32 = 150.0;
 const COVER_MIN_SHARE: f32 = 0.45;
 const ZAP_ROWS: usize = 12;
@@ -214,7 +214,7 @@ fn opening(id: Id, s: &Stream, picture: Option<&String>) -> Thumb {
     Thumb::new(
         id,
         ThumbSource::Stream(picture.cloned()),
-        Some((id, s.id.clone())),
+        Some((id, screen::Page::Stream(s.id.clone()))),
     )
     .layer(ThumbLayer::Site)
 }
@@ -560,7 +560,10 @@ fn video_tile(t: &mut Tree, view: &View, v: &Video, i: usize, thumbs: &mut Vec<T
     let avatar = screen::video_avatar(i);
     let side = VIDEO_AVATAR_DP;
     t.custom(avatar, side, side)
+        .part("video_link_avatar")
+        .focusable()
         .named(&format!("{name}.avatar"));
+    thumbs.push(Thumb::link(avatar, screen::Page::Profile(v.host.clone())));
     thumbs.push(Thumb::new(
         avatar,
         ThumbSource::avatar(view.social.picture(&v.host)),

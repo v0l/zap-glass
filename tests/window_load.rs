@@ -332,6 +332,7 @@ fn check_page(win: &mut Window, world: &World, name: &str) {
         "tag" => Some("art".to_string()),
         "search" => Some("radio".to_string()),
         "stream" | "summary" | "popout" => Some(stream_id(&win.app)),
+        "profile" => Some(host.clone()),
         _ => None,
     };
     let page = Page::parse(name, arg.as_deref()).unwrap();
@@ -420,6 +421,13 @@ fn check_page(win: &mut Window, world: &World, name: &str) {
         Page::Doc(_) => assert!(shown(app, screen::list())),
         Page::Widgets => assert!(shown(app, screen::list())),
         Page::NotFound => assert!(shown(app, zap_glass::screen::back_streams())),
+        Page::Profile(_) => {
+            win.until("profile", |a| {
+                shown(a, zap_glass::profile_page::live())
+                    && shown(a, zap_glass::profile_page::supporter(0))
+                    && a.view.social.picture(&host).is_some()
+            });
+        }
     }
 }
 

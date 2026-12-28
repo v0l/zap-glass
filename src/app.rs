@@ -728,6 +728,9 @@ impl App {
     }
 
     fn chat_context(&self) -> Option<ChatContext> {
+        if let Page::Profile(key) = &self.shell.page {
+            return Some(self.profile_context(key));
+        }
         let id = self.chat_page()?;
         let s = self.view.streams.iter().find(|s| s.id == id)?;
         let scope = Scope::of(s);
@@ -739,6 +742,36 @@ impl App {
             lud16,
             emoji: self.chat.log.emoji_pool(),
         })
+    }
+
+    fn profile_context(&self, key: &str) -> ChatContext {
+        let live = crate::profile_page::live_stream(&self.view.streams, key);
+        let scope = live.map_or_else(
+            || Scope {
+                coordinate: String::new(),
+                host: key.to_string(),
+                goal: None,
+            },
+            |s| Scope {
+                host: key.to_string(),
+                ..Scope::of(s)
+            },
+        );
+        let relays = match live {
+            Some(s) => self.chat_relays(s),
+            None => self
+                .controller
+                .as_ref()
+                .map(|c| c.relays().to_vec())
+                .unwrap_or_default(),
+        };
+        let person = self.view.social.people.get(key);
+        ChatContext {
+            scope,
+            relays,
+            lud16: person.and_then(|p| p.lud16.clone()),
+            emoji: Vec::new(),
+        }
     }
 
     fn chat_relays(&self, s: &Stream) -> Vec<String> {
@@ -841,6 +874,12 @@ impl App {
         let field = |id: Id| ui.field_text(id).to_string();
         let picker_was_open = self.chat.emoji.open;
         self.chat.handle(&self.ui.responses, &field);
+        if matches!(self.shell.page, Page::Profile(_))
+            && self.ui.responses.clicked(crate::profile_page::zap())
+        {
+            self.chat.zap.open = true;
+            self.chat.zap.state = chat_screen::ZapState::Choose;
+        }
         if self.chat.emoji.open && !picker_was_open {
             self.focus_picker_search();
         }
@@ -1385,6 +1424,7 @@ impl App {
                     });
                     paint_avatar(p, theme, k, rect, image);
                 }
+                ThumbSource::Link => {}
                 ThumbSource::Category(g) => {
                     p.gradient(area, radius, Color::hex(g[0]), Color::hex(g[2]), 135.0);
                 }
