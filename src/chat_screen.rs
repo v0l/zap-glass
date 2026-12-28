@@ -798,7 +798,7 @@ impl ChatScreen {
         let title = format!("Zap {name}");
         let frame = dialog::Frame {
             id: zap_dialog(),
-            close: zap_close(),
+            kind: dialog::Kind::Closable(zap_close()),
             scroll: zap_scroll(),
             title: &title,
             title_part: "dialog_title_text",

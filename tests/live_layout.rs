@@ -7,9 +7,11 @@ use glass_bench::widgets::FixedMeasure;
 use zap_glass::app::{App, StillView, scale_for};
 use zap_glass::live_api::{API_PREFIX, ENDPOINTS, HIDDEN, request_url, shown_key, spec};
 use zap_glass::live_screen::{
-    EndpointView, InfoForm, IntroSelect, STEPS, Step, SummaryView, duration_text, page_scroll,
-    select_option, select_trigger,
+    EndpointView, InfoForm, IntroSelect, LiveIntent, STEPS, Step, SummaryView, accept_tos,
+    copy_key, copy_url, duration_text, endpoint_chip, page_scroll, select_option, select_trigger,
 };
+use zap_glass::model::Status;
+use zap_glass::screen::Page;
 
 const SIZES: [(f32, f32); 4] = [
     (390.0, 844.0),
@@ -115,23 +117,22 @@ fn every_dashboard_step_stays_inside_the_window_and_apart_at_every_size() {
 
 #[test]
 fn the_dashboard_is_one_column_when_compact_and_two_columns_when_wide() {
-    use zap_glass::live_screen::{save, show_key};
-    let narrow = app_at(390.0, 844.0, Step::Dashboard);
-    let wide = app_at(1280.0, 800.0, Step::Dashboard);
+    use zap_glass::live_dashboard::{open_topup, own_host};
+    let narrow = offline_at(390.0, 844.0);
+    let wide = offline_at(1280.0, 800.0);
     let rect = |a: &App, id| a.ui.responses.get(id).rect;
-    let n_key = rect(&narrow, show_key());
-    let n_save = rect(&narrow, save());
-    assert!(n_save.y > n_key.y, "stacked when compact");
+    let w = |id| rect(&wide, id);
+    let n = |id| rect(&narrow, id);
     assert!(
-        (n_save.x - n_key.x).abs() < n_key.w,
-        "same column when compact"
+        n(open_topup()).y > n(own_host()).bottom(),
+        "stacked when compact"
     );
-    let w_key = rect(&wide, show_key());
-    let w_save = rect(&wide, save());
+    assert!(n(copy_key()).x > 0.0 && n(open_topup()).right() <= 390.0);
     assert!(
-        w_save.x >= w_key.right(),
-        "info card beside the key card when wide"
+        w(open_topup()).y > w(own_host()).bottom(),
+        "wallet under the key card"
     );
+    assert!(w(open_topup()).right() <= 232.0 + 400.0 + 8.0);
 }
 
 #[test]
@@ -142,21 +143,143 @@ fn the_stream_key_is_hidden_until_asked_for() {
 }
 
 #[test]
-fn the_screen_never_paints_the_key_before_show_is_pressed() {
-    let mut app = App::new(zap_glass::theme::app_look(), scale_for(390.0, 844.0, 1.0));
-    app.show(StillView::Live(Step::Dashboard));
-    app.live.key_shown = false;
-    app.live.key_qr = None;
-    let mut m = FixedMeasure::default();
-    for _ in 0..4 {
-        app.frame(&[], 1.0 / 60.0, &mut m);
-    }
+fn the_stream_key_is_never_painted() {
+    let app = offline_at(390.0, 844.0);
     let key = app.live.current_key().unwrap().key.clone();
-    let _: &EndpointView = app.live.current_key().unwrap();
-    let text = format!("{:?}", app.ui.tree.nodes.len());
-    assert!(!text.contains(&key));
-    let p = app.paint(390.0, 844.0, None);
-    assert!(!format!("{:?}", p.items.len()).contains(&key));
+    let texts = texts(&app);
+    assert!(texts.iter().any(|t| t.starts_with('\u{2022}')), "{texts:?}");
+    assert!(!texts.iter().any(|t| t.contains(&key)), "{texts:?}");
+}
+
+#[test]
+fn terms_must_be_ticked_before_accept_sends_them() {
+    use zap_glass::live_dashboard::tos_check;
+    let mut app = offline_at(390.0, 844.0);
+    app.live.account.as_mut().unwrap().tos_accepted = false;
+    frames(&mut app);
+    tap(&mut app, accept_tos());
+    assert!(!app.live.intents.contains(&LiveIntent::AcceptTos));
+    tap(&mut app, tos_check());
+    tap(&mut app, accept_tos());
+    assert!(app.live.intents.contains(&LiveIntent::AcceptTos));
+}
+
+#[test]
+fn declining_the_terms_leaves_the_dashboard() {
+    use zap_glass::live_dashboard::tos_decline;
+    let mut app = offline_at(1280.0, 800.0);
+    app.open(Page::Live);
+    app.live.account.as_mut().unwrap().tos_accepted = false;
+    frames(&mut app);
+    tap(&mut app, tos_decline());
+    assert_eq!(app.page(), &Page::Home);
+}
+
+#[test]
+fn the_header_buttons_open_their_dialogs_and_the_dialogs_close() {
+    use zap_glass::live_dashboard::{Modal, edit_info, modal_close, open_settings, open_topup};
+    for (w, h) in SIZES {
+        let mut app = offline_at(w, h);
+        for (open, modal) in [
+            (edit_info(), Modal::Info),
+            (open_settings(), Modal::Settings),
+            (open_topup(), Modal::Topup),
+        ] {
+            tap(&mut app, open);
+            assert_eq!(app.live.modal, Some(modal), "{w}x{h}");
+            tap(&mut app, modal_close());
+            assert_eq!(app.live.modal, None, "{w}x{h} {modal:?}");
+        }
+    }
+}
+
+#[test]
+fn the_account_is_refreshed_each_minute_but_not_under_an_open_dialog() {
+    use zap_glass::live_dashboard::Modal;
+    let mut app = offline_at(1280.0, 800.0);
+    app.live.intents.clear();
+    app.live.modal = Some(Modal::Info);
+    app.live.tick(120.0);
+    assert!(app.live.intents.is_empty());
+    app.live.modal = None;
+    app.live.tick(61.0);
+    assert_eq!(app.live.intents, vec![LiveIntent::Refresh]);
+}
+
+#[test]
+fn copying_sends_the_key_and_the_url_of_the_chosen_quality() {
+    let mut app = offline_at(1280.0, 800.0);
+    tap(&mut app, endpoint_chip(1));
+    let e = app.live.current_key().unwrap().clone();
+    tap(&mut app, copy_key());
+    tap(&mut app, copy_url());
+    assert!(app.live.intents.contains(&LiveIntent::Copy(e.key)));
+    assert!(app.live.intents.contains(&LiveIntent::Copy(e.url)));
+}
+
+#[test]
+fn the_quality_cards_read_like_the_site() {
+    let e = |name: &str, capability: &str, unit: &str| EndpointView {
+        name: name.into(),
+        url: String::new(),
+        key: String::new(),
+        capabilities: vec![capability.into()],
+        cost_unit: unit.into(),
+        cost_rate: 2.5,
+    };
+    let good = e("RTMP-Good", "variant:2160:20000000", "min");
+    assert_eq!(good.label(), "Good");
+    assert_eq!(good.top_quality().as_deref(), Some("2160p"));
+    assert_eq!(good.sats_per_hour(), 150.0);
+    let raw = e("rtmps-Basic", "variant:source", "hour");
+    assert_eq!(raw.label(), "Basic");
+    assert_eq!(raw.top_quality().as_deref(), Some("as sent"));
+    assert_eq!(raw.sats_per_hour(), 2.5);
+    assert_eq!(e("x", "dvr:24", "min").top_quality(), None);
+}
+
+#[test]
+fn the_dearest_quality_comes_first_as_on_the_site() {
+    let endpoint = |name: &str, rate: f32| {
+        serde_json::json!({
+            "name": name, "url": "rtmp://x", "key": "k", "capabilities": [],
+            "cost": {"unit": "min", "rate": rate}
+        })
+    };
+    let info: zap_stream_api_common::AccountInfo = serde_json::from_value(serde_json::json!({
+        "endpoints": [endpoint("Basic", 0.01), endpoint("Good", 2.5)],
+        "balance": 0,
+        "tos": {"accepted": true, "link": ""},
+        "forwards": [],
+        "details": null,
+        "has_nwc": false
+    }))
+    .unwrap();
+    let view = zap_glass::live_screen::AccountView::from(&info);
+    let names: Vec<_> = view.endpoints.iter().map(|e| e.name.as_str()).collect();
+    assert_eq!(names, ["Good", "Basic"]);
+}
+
+fn frames(app: &mut App) {
+    for _ in 0..4 {
+        app.frame(&[], 1.0 / 60.0, &mut FixedMeasure::default());
+    }
+}
+
+fn offline_at(w: f32, h: f32) -> App {
+    let mut app = app_at(w, h, Step::Dashboard);
+    app.live.status = Status::Unknown;
+    frames(&mut app);
+    app
+}
+
+fn texts(app: &App) -> Vec<String> {
+    let tree = &app.ui.tree;
+    tree.nodes
+        .iter()
+        .map(|n| tree.node_text(n).to_string())
+        .filter(|t| !t.is_empty())
+        .collect()
 }
 
 #[test]

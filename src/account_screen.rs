@@ -690,6 +690,10 @@ pub(crate) fn copy_field(t: &mut Tree, field: &CopyField) {
 }
 
 pub(crate) fn panel(t: &mut Tree, n: usize, title: &str) {
+    panel_with(t, n, title, |_| {});
+}
+
+pub(crate) fn panel_with(t: &mut Tree, n: usize, title: &str, action: impl FnOnce(&mut Tree)) {
     t.col().part("settings_panel").named(&format!("panel.{n}"));
     t.row()
         .part("settings_panel_head")
@@ -697,6 +701,7 @@ pub(crate) fn panel(t: &mut Tree, n: usize, title: &str) {
         .named(&format!("panel.{n}.head"));
     t.text("settings_panel_title", title)
         .named(&format!("panel.{n}.title"));
+    action(t);
     t.end();
     t.col().part("settings_panel_body");
 }
