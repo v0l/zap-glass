@@ -179,8 +179,8 @@ fn title_of(name: &str) -> String {
         "search" => "Results for \u{200b}".to_string(),
         "account" => "Account".to_string(),
         "live" => "Go live".to_string(),
-        "videos" => "Videos".to_string(),
-        "shorts" => "Shorts".to_string(),
+        "videos" => "Latest Videos".to_string(),
+        "shorts" => "Latest Shorts".to_string(),
         "stream" => {
             let id = sample_arg(name).unwrap();
             let streams = streams_from(&fixture_events());

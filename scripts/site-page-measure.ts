@@ -3,7 +3,7 @@ import { finalizeEvent, generateSecretKey, getPublicKey } from "nostr-tools/pure
 import { decode } from "nostr-tools/nip19";
 import { PAGES, type Spec } from "./site-pages";
 import { BOX, type Box } from "./site-box";
-import { TITLES, videoEvents } from "./site-videos";
+import { TITLES, onlyThese, videoEvents } from "./site-videos";
 
 const SIZES = [
   [1280, 800],
@@ -81,28 +81,24 @@ function shownEvents(seen: any[], body: string, spec: Spec): any[] {
   return [...kept, ...events.filter(e => e.kind === 0 && people.has(e.pubkey))];
 }
 
-const VIDEO_KIND: Record<string, number> = { videos: 21, shorts: 22 };
-
 async function neutralise(page: Page, selectors: string[]): Promise<number> {
   return page.evaluate(
-    ({ selectors, titles }) =>
+    selectors =>
       Math.max(
         ...selectors.map(q => {
           const found = [...document.querySelectorAll(q)];
           found.forEach((el, i) => {
-            const text = q.includes("flex-col-reverse") ? `message ${i + 1}` : q.includes("font-medium") ? titles[i % titles.length] : "author · 1h ago";
+            const text = `message ${i + 1}`;
             const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-            let written = false;
             while (walker.nextNode()) {
               if (!walker.currentNode.textContent?.trim()) continue;
-              walker.currentNode.textContent = written && text.startsWith("author") ? "" : text;
-              written = true;
+              walker.currentNode.textContent = text;
             }
           });
           return found.length;
         }),
       ),
-    { selectors, titles: TITLES },
+    selectors,
   );
 }
 
@@ -129,6 +125,8 @@ async function measurePage(browser: Browser, out: string, name: string, spec: Sp
   const who = spec.signedIn ? throwawaySession() : undefined;
   if (who) await page.addInitScript(s => localStorage.setItem("session", s), who.session);
   await page.addInitScript(BOX);
+  const mocked = spec.videoKind ? videoEvents(spec.videoKind, TITLES.length) : undefined;
+  if (mocked) await onlyThese(page, mocked);
   const events = new Map<string, any>();
   page.on("websocket", ws =>
     ws.on("framereceived", f => {
@@ -188,11 +186,7 @@ async function measurePage(browser: Browser, out: string, name: string, spec: Sp
   }
   const now = Math.floor(Date.now() / 1000);
   await Bun.write(`${out}/${name}.json`, JSON.stringify({ url, now, viewer: who?.viewer, sizes }, null, 1) + "\n");
-  const shown = !spec.neutral
-    ? shownEvents([...events.values()], texts.join("\n"), spec)
-    : name in VIDEO_KIND
-      ? videoEvents(VIDEO_KIND[name], neutralised)
-      : chatEvents(url, neutralised);
+  const shown = mocked ?? (spec.neutral ? chatEvents(url, neutralised) : shownEvents([...events.values()], texts.join("\n"), spec));
   if (shown.length) await Bun.write(`${out}/${name}.events.json`, JSON.stringify(shown) + "\n");
   await context.close();
 }

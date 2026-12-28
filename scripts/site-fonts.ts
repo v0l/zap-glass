@@ -24,6 +24,7 @@ const faces: [string, string, Record<string, number>][] = [
     [20, 800],
     [22, 700],
     [24, 800],
+    [26, 700],
     [26, 800],
     [34, 800],
     [46, 800],

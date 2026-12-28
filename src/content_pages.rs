@@ -4,14 +4,14 @@ use glass_bench::widgets::{Align, Query, Tree};
 
 use crate::artwork::{COVER, has_cover};
 use crate::browse::{TOP_STREAMERS, compact_sats};
-use crate::home::{self, Cards};
+use crate::home::{self, Cards, VideoTiles};
 use crate::model::{
     CATEGORIES, Category, FEED_WINDOW_SECS, Stream, category, category_live_count, coordinate,
     sort_streams,
 };
 use crate::screen::{
     Page, Shell, Thumb, ThumbSource, View, chip, grouped, list, page_search, page_search_go,
-    popular_avatar, popular_scroll, show_more, tabs_scroll,
+    popular_avatar, popular_scroll, show_more, tabs_scroll, video_filter,
 };
 
 pub const PAST_PAGE: usize = 12;
@@ -236,6 +236,52 @@ impl Shell {
             t.action_button("button_more", show_more(), "more", None, "Show more");
             t.end();
         }
+        t.end();
+    }
+
+    pub(crate) fn videos_page(
+        &self,
+        t: &mut Tree,
+        q: &Query,
+        view: &View,
+        shorts: bool,
+        thumbs: &mut Vec<Thumb>,
+    ) {
+        let all = self.all_videos.as_ref() == Some(&self.page);
+        let items = if all {
+            view.videos(shorts)
+        } else {
+            view.subscribed(shorts)
+        };
+        let (title, grid) = if shorts {
+            ("Latest Shorts", "shorts")
+        } else {
+            ("Latest Videos", "videos")
+        };
+        let wide = home::has_side(view.size_dp.0);
+        t.scroll(list()).part("page_scroll").expand();
+        t.col().part("video_page");
+        self.relay_notice(t, view);
+        t.text("video_heading", title).named("title");
+        t.row().part("video_filters");
+        for (i, label) in ["All", "Subscriptions"].into_iter().enumerate() {
+            let off = !shorts && all != (i == 0);
+            let part = match (wide, off) {
+                (true, false) => "video_filter",
+                (true, true) => "video_filter_off",
+                (false, false) => "video_filter_small",
+                (false, true) => "video_filter_small_off",
+            };
+            t.action_button(part, video_filter(i), &format!("filter.{i}"), None, label);
+        }
+        t.end();
+        note(t, view, "Loading", "");
+        let tiles = VideoTiles {
+            name: grid,
+            items: &items,
+        };
+        home::video_tiles(t, q, view, tiles, thumbs);
+        t.end();
         t.end();
     }
 

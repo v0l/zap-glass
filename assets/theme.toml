@@ -855,6 +855,154 @@ color = "text"
 size = 14.5
 color = "layer_4"
 
+[parts.video_page]
+pad = 16
+
+[parts.video_heading]
+family = "Bricolage Grotesque"
+size = 26
+weight = 700
+leading = 1.15
+tracking = -0.015
+color = "text"
+
+[parts.video_filters]
+pad = [24, 0, 16, 0]
+gap = [0, 8]
+
+[parts.video_filter]
+hit = 44
+height = 32
+pad = [0, 12]
+radius = 16
+fill = "layer_1"
+
+[parts.video_filter_off]
+hit = 44
+height = 32
+pad = [0, 12]
+radius = 16
+fill = "layer_1/0.5"
+
+[parts.video_filter_small]
+hit = 44
+height = 26
+pad = [0, 12]
+radius = 13
+fill = "layer_1"
+
+[parts.video_filter_small_off]
+hit = 44
+height = 26
+pad = [0, 12]
+radius = 13
+fill = "layer_1/0.5"
+
+[parts.video_filter_text]
+size = 16
+weight = 600
+leading = 1
+color = "text"
+
+[parts.video_filter_off_text]
+size = 16
+weight = 600
+leading = 1
+color = "text/0.5"
+
+[parts.video_filter_small_text]
+size = 14
+weight = 600
+leading = 1
+color = "text"
+
+[parts.video_filter_small_off_text]
+size = 14
+weight = 600
+leading = 1
+color = "text/0.5"
+
+[parts."video_filter:hover"]
+alpha = 0.8
+
+[parts."video_filter:focus"]
+outline = "signal"
+outline_width = 2
+outline_offset = 2
+
+[parts."video_filter_off:hover"]
+alpha = 0.8
+
+[parts."video_filter_off:focus"]
+outline = "signal"
+outline_width = 2
+outline_offset = 2
+
+[parts."video_filter_small:hover"]
+alpha = 0.8
+
+[parts."video_filter_small:focus"]
+outline = "signal"
+outline_width = 2
+outline_offset = 2
+
+[parts."video_filter_small_off:hover"]
+alpha = 0.8
+
+[parts."video_filter_small_off:focus"]
+outline = "signal"
+outline_width = 2
+outline_offset = 2
+
+[parts.video_card]
+hit = 44
+gap = [8, 0]
+radius = 12
+
+[parts."video_card:focus"]
+outline = "signal"
+outline_width = 2
+outline_offset = 2
+
+[parts.video_media]
+radius = 12
+
+[parts.video_picture]
+radius = 12
+fill = "layer_1"
+
+[parts.video_placeholder]
+width = 60
+color = "#ffffff"
+
+[parts.video_tags]
+pad = 8
+
+[parts.video_duration]
+pad = [4, 8]
+radius = 8
+fill = "layer_2/0.6"
+
+[parts.video_duration_text]
+size = 14
+leading = 1.4286
+color = "text"
+
+[parts.video_info]
+gap = [0, 12]
+
+[parts.video_title]
+size = 16
+weight = 500
+leading = 1.5
+lines = 3
+color = "text"
+
+[parts.video_by]
+size = 16
+leading = 1.5
+color = "layer_4"
+
 [parts.tag]
 pad = [2, 8]
 gap = [0, 6]

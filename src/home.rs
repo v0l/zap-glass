@@ -1,4 +1,4 @@
-use glass_bench::core::flow::{Edges, Inset};
+use glass_bench::core::flow::{Edges, Inset, Justify};
 use glass_bench::widgets::components::{
     CoverCard, Hero, MediaCard, NavItem, StatPanel, StatRow, Tag,
 };
@@ -10,6 +10,7 @@ use crate::model::{CATEGORIES, FEED_WINDOW_SECS, Status, Stream, category, coord
 use crate::screen::{
     self, FOLLOWING_ROWS, NAV_ENTRIES, Thumb, ThumbLayer, ThumbSource, View, grouped,
 };
+use crate::stream_page::clock;
 
 pub(crate) const SIDE_MIN_DP: f32 = 1280.0;
 const MD_DP: f32 = 768.0;
@@ -387,6 +388,32 @@ pub fn cards(t: &mut Tree, q: &Query, view: &View, list: Cards, opens: &mut Vec<
     t.end();
 }
 
+pub struct VideoTiles<'a> {
+    pub name: &'a str,
+    pub items: &'a [&'a Video],
+}
+
+const VIDEO_AVATAR_DP: f32 = 40.0;
+const VIDEO_TITLE_MAX: usize = 50;
+const VIDEO_TITLE_KEPT: usize = 47;
+
+fn video_length(secs: u64) -> String {
+    let full = clock(secs);
+    if secs < 3600 {
+        full[3..].to_string()
+    } else {
+        full
+    }
+}
+
+fn video_title(title: &str) -> String {
+    if title.chars().count() <= VIDEO_TITLE_MAX {
+        return title.to_string();
+    }
+    let kept: String = title.chars().take(VIDEO_TITLE_KEPT).collect();
+    format!("{kept}...")
+}
+
 pub fn video_cards(t: &mut Tree, q: &Query, view: &View, videos: &[&Video], start: usize) {
     let grid = screen::stream_grid("result videos");
     let window = q.tile_window(grid, videos.len());
@@ -410,6 +437,86 @@ pub fn video_cards(t: &mut Tree, q: &Query, view: &View, videos: &[&Video], star
             note: None,
         });
     }
+    t.end();
+}
+
+pub fn video_tiles(
+    t: &mut Tree,
+    q: &Query,
+    view: &View,
+    list: VideoTiles,
+    thumbs: &mut Vec<Thumb>,
+) {
+    let grid = screen::stream_grid(list.name);
+    let window = q.tile_window(grid, list.items.len());
+    t.tiles(grid, "cards", list.items.len(), CARD_MIN_DP, window);
+    for (i, v) in list
+        .items
+        .iter()
+        .enumerate()
+        .take(window.end)
+        .skip(window.first)
+    {
+        video_tile(t, view, v, i, thumbs);
+    }
+    t.end();
+}
+
+fn video_tile(t: &mut Tree, view: &View, v: &Video, i: usize, thumbs: &mut Vec<Thumb>) {
+    let name = format!("card.{i}");
+    t.col()
+        .part("video_card")
+        .align_self(Align::Stretch, Align::Start)
+        .id(screen::video_card(i))
+        .focusable()
+        .named(&name);
+    t.stack()
+        .part("video_media")
+        .aspect(16.0 / 9.0)
+        .named(&format!("{name}.thumb"));
+    t.picture("video_picture", v.image.as_deref()).inset(FILL);
+    if v.image.is_none() {
+        t.svg("video_placeholder", "logo")
+            .align_self(Align::Center, Align::Stretch);
+    }
+    if let Some(secs) = v.duration {
+        t.row()
+            .part("video_tags")
+            .align(Align::Start)
+            .justify(Justify::End)
+            .inset(FILL);
+        t.tag(
+            &format!("{name}.duration"),
+            Tag {
+                part: "video_duration",
+                icon: None,
+                text: &video_length(secs),
+            },
+        );
+        t.end();
+    }
+    t.end();
+    t.row().part("video_info").align(Align::Start);
+    let avatar = screen::video_avatar(i);
+    let side = VIDEO_AVATAR_DP;
+    t.custom(avatar, side, side)
+        .named(&format!("{name}.avatar"));
+    thumbs.push(Thumb::new(
+        avatar,
+        ThumbSource::avatar(view.social.picture(&v.host)),
+        None,
+    ));
+    t.col().align(Align::Stretch).shrinks();
+    t.text("video_title", &video_title(&v.title))
+        .named(&format!("{name}.title"));
+    let by = format!(
+        "{} \u{b7} {}",
+        view.social.name(&v.host),
+        time_ago(v.created_at, view.now)
+    );
+    t.text("video_by", &by).named(&format!("{name}.by"));
+    t.end();
+    t.end();
     t.end();
 }
 

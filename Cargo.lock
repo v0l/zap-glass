@@ -63,6 +63,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ee2b2e91eb5db869ce567ad25f44ac14e1e3d1017d9866214b4314c108909860"
 dependencies = [
  "cfg-if",
+ "getrandom 0.3.4",
  "getrandom 0.4.4",
  "once_cell",
  "serde",
@@ -2170,7 +2171,7 @@ dependencies = [
 [[package]]
 name = "glass_bench"
 version = "0.1.0"
-source = "git+https://github.com/v0l/glass_bench?rev=ada0a8400b7ba41b597f0d89399def2d22398263#ada0a8400b7ba41b597f0d89399def2d22398263"
+source = "git+https://github.com/v0l/glass_bench?rev=57eb9c05888d3c4db7d2a6dbb07407c53958b415#57eb9c05888d3c4db7d2a6dbb07407c53958b415"
 dependencies = [
  "anyhow",
  "glass_bench_check",
@@ -2187,7 +2188,7 @@ dependencies = [
 [[package]]
 name = "glass_bench_check"
 version = "0.1.0"
-source = "git+https://github.com/v0l/glass_bench?rev=ada0a8400b7ba41b597f0d89399def2d22398263#ada0a8400b7ba41b597f0d89399def2d22398263"
+source = "git+https://github.com/v0l/glass_bench?rev=57eb9c05888d3c4db7d2a6dbb07407c53958b415#57eb9c05888d3c4db7d2a6dbb07407c53958b415"
 dependencies = [
  "glass_bench_core",
  "glass_bench_paint",
@@ -2197,7 +2198,7 @@ dependencies = [
 [[package]]
 name = "glass_bench_core"
 version = "0.1.0"
-source = "git+https://github.com/v0l/glass_bench?rev=ada0a8400b7ba41b597f0d89399def2d22398263#ada0a8400b7ba41b597f0d89399def2d22398263"
+source = "git+https://github.com/v0l/glass_bench?rev=57eb9c05888d3c4db7d2a6dbb07407c53958b415#57eb9c05888d3c4db7d2a6dbb07407c53958b415"
 dependencies = [
  "libm",
  "taffy",
@@ -2207,12 +2208,12 @@ dependencies = [
 [[package]]
 name = "glass_bench_fonts"
 version = "0.1.0"
-source = "git+https://github.com/v0l/glass_bench?rev=ada0a8400b7ba41b597f0d89399def2d22398263#ada0a8400b7ba41b597f0d89399def2d22398263"
+source = "git+https://github.com/v0l/glass_bench?rev=57eb9c05888d3c4db7d2a6dbb07407c53958b415#57eb9c05888d3c4db7d2a6dbb07407c53958b415"
 
 [[package]]
 name = "glass_bench_paint"
 version = "0.1.0"
-source = "git+https://github.com/v0l/glass_bench?rev=ada0a8400b7ba41b597f0d89399def2d22398263#ada0a8400b7ba41b597f0d89399def2d22398263"
+source = "git+https://github.com/v0l/glass_bench?rev=57eb9c05888d3c4db7d2a6dbb07407c53958b415#57eb9c05888d3c4db7d2a6dbb07407c53958b415"
 dependencies = [
  "bytemuck",
  "glass_bench_core",
@@ -2221,7 +2222,7 @@ dependencies = [
 [[package]]
 name = "glass_bench_render"
 version = "0.1.0"
-source = "git+https://github.com/v0l/glass_bench?rev=ada0a8400b7ba41b597f0d89399def2d22398263#ada0a8400b7ba41b597f0d89399def2d22398263"
+source = "git+https://github.com/v0l/glass_bench?rev=57eb9c05888d3c4db7d2a6dbb07407c53958b415#57eb9c05888d3c4db7d2a6dbb07407c53958b415"
 dependencies = [
  "anyhow",
  "bytemuck",
@@ -2240,7 +2241,7 @@ dependencies = [
 [[package]]
 name = "glass_bench_svg"
 version = "0.1.0"
-source = "git+https://github.com/v0l/glass_bench?rev=ada0a8400b7ba41b597f0d89399def2d22398263#ada0a8400b7ba41b597f0d89399def2d22398263"
+source = "git+https://github.com/v0l/glass_bench?rev=57eb9c05888d3c4db7d2a6dbb07407c53958b415#57eb9c05888d3c4db7d2a6dbb07407c53958b415"
 dependencies = [
  "glass_bench_paint",
  "log",
@@ -2250,7 +2251,7 @@ dependencies = [
 [[package]]
 name = "glass_bench_ui"
 version = "0.1.0"
-source = "git+https://github.com/v0l/glass_bench?rev=ada0a8400b7ba41b597f0d89399def2d22398263#ada0a8400b7ba41b597f0d89399def2d22398263"
+source = "git+https://github.com/v0l/glass_bench?rev=57eb9c05888d3c4db7d2a6dbb07407c53958b415#57eb9c05888d3c4db7d2a6dbb07407c53958b415"
 dependencies = [
  "glass_bench_core",
  "glass_bench_paint",
@@ -2262,7 +2263,7 @@ dependencies = [
 [[package]]
 name = "glass_bench_widgets"
 version = "0.1.0"
-source = "git+https://github.com/v0l/glass_bench?rev=ada0a8400b7ba41b597f0d89399def2d22398263#ada0a8400b7ba41b597f0d89399def2d22398263"
+source = "git+https://github.com/v0l/glass_bench?rev=57eb9c05888d3c4db7d2a6dbb07407c53958b415#57eb9c05888d3c4db7d2a6dbb07407c53958b415"
 dependencies = [
  "glass_bench_core",
  "glass_bench_paint",
@@ -6083,7 +6084,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.4.4",
+ "getrandom 0.3.4",
  "once_cell",
  "rustix 1.1.6",
  "windows-sys 0.61.2",

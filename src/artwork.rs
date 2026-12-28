@@ -26,12 +26,13 @@ const BODY_FACES: [&[u8]; 4] = [
     asset!("fonts", "InstrumentSans-700", "ttf"),
 ];
 
-const DISPLAY_FACES: [(f32, &[u8]); 9] = [
+const DISPLAY_FACES: [(f32, &[u8]); 10] = [
     (16.0, asset!("fonts", "Bricolage-16-500", "ttf")),
     (19.0, asset!("fonts", "Bricolage-19-700", "ttf")),
     (20.0, asset!("fonts", "Bricolage-20-800", "ttf")),
     (22.0, asset!("fonts", "Bricolage-22-700", "ttf")),
     (24.0, asset!("fonts", "Bricolage-24-800", "ttf")),
+    (26.0, asset!("fonts", "Bricolage-26-700", "ttf")),
     (26.0, asset!("fonts", "Bricolage-26-800", "ttf")),
     (34.0, asset!("fonts", "Bricolage-34-800", "ttf")),
     (46.0, asset!("fonts", "Bricolage-46-800", "ttf")),

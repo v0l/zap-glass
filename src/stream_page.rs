@@ -370,7 +370,7 @@ fn status_text(s: &Stream) -> &'static str {
     }
 }
 
-fn clock(secs: u64) -> String {
+pub(crate) fn clock(secs: u64) -> String {
     format!(
         "{:02}:{:02}:{:02}",
         secs / 3600,

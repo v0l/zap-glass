@@ -143,6 +143,7 @@ pub struct Video {
     pub title: String,
     pub image: Option<String>,
     pub short: bool,
+    pub duration: Option<u64>,
     pub created_at: u64,
     pub tags: Vec<String>,
 }
@@ -151,12 +152,20 @@ fn https(url: &str) -> Option<String> {
     url.starts_with("https://").then(|| url.to_string())
 }
 
-fn imeta_image(e: &RawEvent) -> Option<String> {
+fn imeta_fields(e: &RawEvent) -> impl Iterator<Item = &String> {
     e.tags
         .iter()
         .filter(|t| t.first().map(String::as_str) == Some("imeta"))
         .flat_map(|t| t.iter().skip(1))
-        .find_map(|f| f.strip_prefix("image ").and_then(https))
+}
+
+fn imeta_image(e: &RawEvent) -> Option<String> {
+    imeta_fields(e).find_map(|f| f.strip_prefix("image ").and_then(https))
+}
+
+fn seconds(text: &str) -> Option<u64> {
+    let secs: f64 = text.parse().ok()?;
+    (secs.is_finite() && secs >= 1.0).then_some(secs as u64)
 }
 
 pub fn video_from(e: &RawEvent) -> Option<Video> {
@@ -179,6 +188,9 @@ pub fn video_from(e: &RawEvent) -> Option<Video> {
             .or_else(|| tag("thumb").and_then(https))
             .or_else(|| imeta_image(e)),
         short,
+        duration: imeta_fields(e)
+            .find_map(|f| f.strip_prefix("duration ").and_then(seconds))
+            .or_else(|| tag("duration").and_then(seconds)),
         created_at: e.created_at,
         tags: e
             .tags
