@@ -1,7 +1,7 @@
 use glass_bench::ui::parts::PartStyle;
 
 use super::kit::{
-    Accent, DISPLAY, LAYER_0, LAYER_1, LAYER_2, LAYER_3, LAYER_4, LAYER_5, ON_PRIMARY, TEXT,
+    Accent, Build, DISPLAY, LAYER_0, LAYER_1, LAYER_2, LAYER_3, LAYER_4, LAYER_5, ON_PRIMARY, TEXT,
     body_muted, bordered, display, focus, focus_ring, gap_x, gap_y, live_dot, note, part, prose,
     ruled, small, small_strong, square,
 };

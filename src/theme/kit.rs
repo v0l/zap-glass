@@ -1,5 +1,6 @@
 use glass_bench::Color;
-use glass_bench::ui::parts::PartStyle;
+use glass_bench::render::TextAlign;
+use glass_bench::ui::parts::{PartStyle, Parts};
 
 #[derive(Clone, Copy)]
 pub struct Accent {
@@ -43,6 +44,97 @@ pub const GREY_F1: Color = rgb(0xf1f1f1);
 pub const LIVE_RED: Color = rgb(0xfb2c36);
 
 pub const DISPLAY: &str = "Bricolage Grotesque";
+
+pub fn set_all(parts: &mut Parts, add: &[(&'static str, PartStyle)]) {
+    for (name, style) in add {
+        parts.set(name, *style);
+    }
+}
+
+pub trait Build: Sized {
+    fn align(self, value: TextAlign) -> Self;
+    fn alpha(self, value: f32) -> Self;
+    fn angle(self, value: f32) -> Self;
+    fn bar(self, value: Color) -> Self;
+    fn bar_width(self, value: f32) -> Self;
+    fn clip(self, value: bool) -> Self;
+    fn color(self, value: Color) -> Self;
+    fn family(self, value: &'static str) -> Self;
+    fn fill(self, value: Color) -> Self;
+    fn gap(self, value: [f32; 2]) -> Self;
+    fn halo(self, value: Color) -> Self;
+    fn halo_width(self, value: f32) -> Self;
+    fn height(self, value: f32) -> Self;
+    fn hit(self, value: f32) -> Self;
+    fn leading(self, value: f32) -> Self;
+    fn line(self, value: Color) -> Self;
+    fn line_dash(self, value: [f32; 2]) -> Self;
+    fn line_edges(self, value: [f32; 4]) -> Self;
+    fn line_width(self, value: f32) -> Self;
+    fn lines(self, value: usize) -> Self;
+    fn margin(self, value: [f32; 4]) -> Self;
+    fn max_ch(self, value: f32) -> Self;
+    fn max_height(self, value: f32) -> Self;
+    fn max_width(self, value: f32) -> Self;
+    fn outline(self, value: Color) -> Self;
+    fn outline_offset(self, value: f32) -> Self;
+    fn outline_width(self, value: f32) -> Self;
+    fn pad(self, value: [f32; 4]) -> Self;
+    fn radius(self, value: f32) -> Self;
+    fn size(self, value: f32) -> Self;
+    fn stops(self, value: [Color; 3]) -> Self;
+    fn tabular(self, value: bool) -> Self;
+    fn tracking(self, value: f32) -> Self;
+    fn weight(self, value: u16) -> Self;
+    fn width(self, value: f32) -> Self;
+}
+
+macro_rules! build_field {
+    ($f:ident: $t:ty) => {
+        fn $f(mut self, value: $t) -> Self {
+            self.$f = Some(value);
+            self
+        }
+    };
+}
+
+impl Build for PartStyle {
+    build_field!(align: TextAlign);
+    build_field!(alpha: f32);
+    build_field!(angle: f32);
+    build_field!(bar: Color);
+    build_field!(bar_width: f32);
+    build_field!(clip: bool);
+    build_field!(color: Color);
+    build_field!(family: &'static str);
+    build_field!(fill: Color);
+    build_field!(gap: [f32; 2]);
+    build_field!(halo: Color);
+    build_field!(halo_width: f32);
+    build_field!(height: f32);
+    build_field!(hit: f32);
+    build_field!(leading: f32);
+    build_field!(line: Color);
+    build_field!(line_dash: [f32; 2]);
+    build_field!(line_edges: [f32; 4]);
+    build_field!(line_width: f32);
+    build_field!(lines: usize);
+    build_field!(margin: [f32; 4]);
+    build_field!(max_ch: f32);
+    build_field!(max_height: f32);
+    build_field!(max_width: f32);
+    build_field!(outline: Color);
+    build_field!(outline_offset: f32);
+    build_field!(outline_width: f32);
+    build_field!(pad: [f32; 4]);
+    build_field!(radius: f32);
+    build_field!(size: f32);
+    build_field!(stops: [Color; 3]);
+    build_field!(tabular: bool);
+    build_field!(tracking: f32);
+    build_field!(weight: u16);
+    build_field!(width: f32);
+}
 
 pub fn part() -> PartStyle {
     PartStyle::default()
