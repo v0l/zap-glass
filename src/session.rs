@@ -24,6 +24,7 @@ pub enum Outcome {
     Notice(String),
     Published(String),
     Chat(String),
+    Followed(crate::model::RawEvent),
     Zap(ZapUpdate),
     Profile(Profile),
     Picture(Result<String, String>),
@@ -253,11 +254,12 @@ impl Controller {
                 });
             }
             ChatIntent::Follow { key, on, known } => {
+                let own = self.relays.clone();
                 self.rt.spawn(async move {
                     let out = async {
                         let s = signer?;
                         let me = s.public_key().await?;
-                        let relays = Relays::connect(&ctx.relays, wait).await?;
+                        let relays = Relays::connect(&own, wait).await?;
                         let held = relays.follows_event(&me).await;
                         let whole = relays.all_connected().await;
                         relays.shutdown().await;
@@ -267,7 +269,12 @@ impl Controller {
                         }
                         let b = crate::chat::follow_builder(held.as_ref(), &key, on)?;
                         let ev = crate::chat::sign_builder(&*s, b).await?;
-                        crate::chat_net::publish(&ctx.relays, &ev, wait).await
+                        let sent = crate::chat_net::publish(&own, &ev, wait).await?;
+                        if sent.iter().any(|p| p.ok) {
+                            tracing::info!(on, event = %ev.id, "follow list published");
+                            let _ = tx.send(Outcome::Followed(crate::fetch::raw(&ev)));
+                        }
+                        Ok(sent)
                     }
                     .await;
                     let _ = tx.send(Outcome::Chat(publish_notice(out)));
@@ -330,6 +337,7 @@ impl Controller {
         while let Ok(o) = self.chat_rx.try_recv() {
             match o {
                 Outcome::Chat(n) => screen.notice = n,
+                Outcome::Followed(list) => screen.followed = Some(list),
                 Outcome::Zap(u) => {
                     screen.zap.state = match u {
                         ZapUpdate::Working(s) => ZapState::Working(s),
@@ -546,7 +554,7 @@ impl Controller {
                 }
                 Outcome::Picture(Err(e)) => screen.upload_error = Some(e),
                 Outcome::Checked(field, value, error) => screen.checked(field, &value, error),
-                Outcome::Chat(_) | Outcome::Zap(_) => {}
+                Outcome::Chat(_) | Outcome::Followed(_) | Outcome::Zap(_) => {}
                 Outcome::QrEnded(n) => {
                     screen.login.qr = None;
                     screen.login.qr_dismissed = true;

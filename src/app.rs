@@ -942,6 +942,13 @@ impl App {
         if let Some(c) = &self.controller {
             c.pump_chat(&mut self.chat);
         }
+        if let Some(list) = self.chat.followed.take() {
+            self.view.social.follows =
+                crate::browse::follows_of(std::slice::from_ref(&list), &list.pubkey);
+            if let Some(loader) = &self.loader {
+                loader.hold(list);
+            }
+        }
         let ui = &self.ui;
         let field = |id: Id| ui.field_text(id).to_string();
         let picker_was_open = self.chat.emoji.open;
@@ -1114,6 +1121,17 @@ impl App {
             } else {
                 PlayEvent::Play
             });
+        }
+        if r.acted(stream_page::go_live()) {
+            sends.push(PlayEvent::GoLive);
+        }
+        if r.acted(stream_page::speed()) {
+            let speed = self.watch.as_ref().unwrap().state.speed;
+            let at = crate::player_state::SPEEDS.iter().position(|s| *s == speed);
+            let speeds = crate::player_state::SPEEDS;
+            sends.push(PlayEvent::SetSpeed(
+                speeds[at.map_or(0, |i| (i + 1) % speeds.len())],
+            ));
         }
         if r.clicked(stream_page::mute()) {
             sends.push(PlayEvent::SetMuted(!muted));
