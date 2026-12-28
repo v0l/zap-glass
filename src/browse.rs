@@ -99,7 +99,10 @@ impl Zaps {
     }
 
     pub fn received_by(&self, pubkey: &str) -> &[ZapRow] {
-        self.recipients.get(pubkey).map(Vec::as_slice).unwrap_or(&[])
+        self.recipients
+            .get(pubkey)
+            .map(Vec::as_slice)
+            .unwrap_or(&[])
     }
 
     pub fn is_empty(&self) -> bool {

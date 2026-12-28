@@ -72,19 +72,13 @@ fn row(t: &mut Tree, view: &View, kit: &str, i: usize, e: &RawEvent, thumbs: &mu
     let name = format!("comment.{i}");
     let part = |of: &str| format!("{kit}_{of}");
     let person = view.social.people.get(&e.pubkey);
-    t.row()
-        .part(&part("row"))
-        .align(Align::Center)
-        .named(&name);
+    t.row().part(&part("row")).align(Align::Center).named(&name);
     t.picture(&part("picture"), Some(&picture_of(person, &e.pubkey)))
         .id(author(i))
         .focusable()
         .named(&format!("{name}.picture"));
     thumbs.push(Thumb::link(author(i), Page::Profile(e.pubkey.clone())));
-    t.col()
-        .part(&part("body"))
-        .flex(1.0)
-        .align(Align::Stretch);
+    t.col().part(&part("body")).flex(1.0).align(Align::Stretch);
     t.row().part(&part("head")).align(Align::Center);
     t.text(&part("name"), &view.social.name(&e.pubkey))
         .shrinks()

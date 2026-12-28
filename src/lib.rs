@@ -143,9 +143,7 @@ fn open_page(spec: &str) -> Result<screen::Page> {
         None => (spec, None),
     };
     screen::Page::parse(name, arg)
-        .or_else(|| {
-            screen::route(&format!("/{spec}")).filter(|p| *p != screen::Page::NotFound)
-        })
+        .or_else(|| screen::route(&format!("/{spec}")).filter(|p| *p != screen::Page::NotFound))
         .with_context(|| format!("unknown page {spec:?} or a missing argument"))
 }
 
