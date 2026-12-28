@@ -14,7 +14,7 @@ use crate::model::{
 use glass_bench::ui::BadgeMark as Mark;
 use glass_bench::widgets::components::{CoverCard, Tag};
 
-pub const PAGE_NAMES: [&str; 11] = [
+pub const PAGE_NAMES: [&str; 13] = [
     "home",
     "category",
     "tag",
@@ -22,6 +22,8 @@ pub const PAGE_NAMES: [&str; 11] = [
     "streams",
     "account",
     "stream",
+    "summary",
+    "popout",
     "live",
     "videos",
     "shorts",
@@ -69,6 +71,8 @@ pub enum Page {
     Videos,
     Shorts,
     Stream(String),
+    Summary(String),
+    Popout(String),
     NotFound,
 }
 
@@ -76,6 +80,8 @@ impl Page {
     pub fn name(&self) -> &'static str {
         match self {
             Page::Stream(_) => "stream",
+            Page::Summary(_) => "summary",
+            Page::Popout(_) => "popout",
             Page::Home => "home",
             Page::Streams => "streams",
             Page::CategoryIndex | Page::Category(_) => "category",
@@ -108,6 +114,8 @@ impl Page {
             "videos" => Page::Videos,
             "shorts" => Page::Shorts,
             "stream" => Page::Stream(arg?),
+            "summary" => Page::Summary(arg?),
+            "popout" => Page::Popout(arg?),
             "not-found" => Page::NotFound,
             _ => return None,
         })
@@ -136,7 +144,10 @@ impl Page {
     }
 
     pub fn nav_index(&self) -> usize {
-        if matches!(self, Page::NotFound | Page::Tag(_) | Page::Search(_)) {
+        if matches!(
+            self,
+            Page::NotFound | Page::Tag(_) | Page::Search(_) | Page::Summary(_)
+        ) {
             return usize::MAX;
         }
         match self.dest() {
@@ -583,6 +594,20 @@ impl Shell {
         pane.thumbs.clear();
         view.page = self.page.clone();
         let view = &*view;
+        if matches!(view.page, Page::Popout(_)) {
+            t.col()
+                .id(root())
+                .align_self(Align::Stretch, Align::Stretch)
+                .align(Align::Stretch);
+            if let Some(chat) = pane.chat {
+                chat.popout(t);
+            }
+            t.end();
+            if let Some(chat) = pane.chat {
+                chat.sheet(t, class);
+            }
+            return;
+        }
         let desk = home::has_side(view.size_dp.0);
         if desk {
             self.flyout = false;
@@ -647,6 +672,11 @@ impl Shell {
             t.end();
             return;
         }
+        if let Page::Summary(id) = &view.page {
+            crate::summary_page::build(t, view, id, *chat);
+            t.end();
+            return;
+        }
         if view.page == Page::Account {
             account.avatar_dp = view.theme.avatar_metrics().large_size;
             let m = Metrics::of(&view.theme);
@@ -679,7 +709,12 @@ impl Shell {
             }
             Page::Videos => self.videos_page(t, q, view, false, thumbs),
             Page::Shorts => self.videos_page(t, q, view, true, thumbs),
-            Page::Account | Page::Live | Page::LiveIntro(_) | Page::Stream(_) => {}
+            Page::Account
+            | Page::Live
+            | Page::LiveIntro(_)
+            | Page::Stream(_)
+            | Page::Summary(_)
+            | Page::Popout(_) => {}
             Page::NotFound => not_found(t, view),
         }
         t.end();
@@ -804,6 +839,8 @@ pub fn route(path: &str) -> Option<Page> {
         ["category", id] => Some(Page::Category(id.to_string())),
         ["settings"] | ["settings", "profile"] => Some(Page::Account),
         [id] if is_stream_id(id) => Some(Page::Stream(id.to_string())),
+        ["summary", id] if is_stream_id(id) => Some(Page::Summary(id.to_string())),
+        ["chat", id] if is_stream_id(id) => Some(Page::Popout(id.to_string())),
         _ => Some(Page::NotFound),
     }
 }
@@ -817,7 +854,7 @@ pub fn sample_arg(name: &str) -> Option<&'static str> {
         "category" => Some("music"),
         "tag" => Some("music"),
         "search" => Some("radio"),
-        "stream" => Some(SAMPLE_STREAM_ID),
+        "stream" | "summary" | "popout" => Some(SAMPLE_STREAM_ID),
         _ => None,
     }
 }

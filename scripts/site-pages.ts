@@ -6,6 +6,7 @@ export type Spec = {
   groups?: Record<string, [string, Record<string, string>]>;
   neutral?: string[];
   videoKind?: number;
+  replay?: boolean;
   keepLive?: boolean;
   keepAll?: boolean;
   plain?: boolean;
@@ -338,6 +339,7 @@ export const PAGES: Record<string, Spec> = {
   },
   summary: {
     path: "@summary",
+    replay: true,
     parts: {
       title: "main h3",
       text: "main h3 + p",

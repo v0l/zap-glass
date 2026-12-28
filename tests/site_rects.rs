@@ -280,6 +280,22 @@ fn stream_chat_matches_the_site() {
 }
 
 #[test]
+fn summary_and_popout_pages_match_the_site() {
+    page_matches(
+        "summary",
+        "summary:Lain's first stream",
+        None,
+        &["title", "text", "stats", "chart", "panel"],
+    );
+    page_matches(
+        "popout",
+        "popout:Blockfill: the weekly highscore chase in the browser",
+        None,
+        &["chat"],
+    );
+}
+
+#[test]
 fn videos_and_shorts_pages_match_the_site() {
     for page in ["videos", "shorts"] {
         page_matches(page, page, Some("all"), &["title", "filter", "card"]);

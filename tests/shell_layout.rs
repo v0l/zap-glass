@@ -181,7 +181,7 @@ fn title_of(name: &str) -> String {
         "live" => "Go live".to_string(),
         "videos" => "Latest Videos".to_string(),
         "shorts" => "Latest Shorts".to_string(),
-        "stream" => {
+        "stream" | "summary" => {
             let id = sample_arg(name).unwrap();
             let streams = streams_from(&fixture_events());
             let stream = streams.iter().find(|s| s.id == id).unwrap();
@@ -289,8 +289,8 @@ fn assert_first_content_lines_up(app: &mut App, what: &str, w: f32, h: f32) {
 }
 
 #[test]
-fn tag_and_search_pages_select_no_nav_entry() {
-    for name in ["tag", "search"] {
+fn pages_outside_the_nav_select_no_nav_entry() {
+    for name in ["tag", "search", "summary"] {
         let app = app_at(name, 1280.0, 800.0);
         for i in 0..NAV_ENTRIES.len() {
             let node = app.ui.tree.nodes.iter().find(|n| n.id == nav_entry(i));
@@ -392,6 +392,11 @@ fn every_page_title_starts_at_the_content_left_edge() {
                 }
                 continue;
             }
+            if name == "popout" {
+                let chat = rect(&app, zap_glass::stream_page::chat());
+                assert_eq!((chat.x, chat.w), (0.0, w), "{name} {w}");
+                continue;
+            }
             if name == "stream" && !has_side(w) {
                 let v = rect(&app, zap_glass::stream_page::video_area());
                 assert_eq!((v.x, v.y), (0.0, 0.0), "{name} {w}");
@@ -474,8 +479,9 @@ fn the_rail_is_there_from_1280_and_the_drawer_button_below_it() {
             let app = app_at(name, w, h);
             let entry = rect(&app, nav_entry(0));
             let menu = rect(&app, hamburger());
-            assert_eq!(entry.w > 0.0, has_side(w), "{name} {w}");
-            let headerless = name == "stream" && !has_side(w);
+            let bare = name == "popout";
+            assert_eq!(entry.w > 0.0, has_side(w) && !bare, "{name} {w}");
+            let headerless = bare || (name == "stream" && !has_side(w));
             assert_eq!(menu.w > 0.0, !has_side(w) && !headerless, "{name} {w}");
         }
     }
@@ -495,7 +501,7 @@ fn regions_do_not_overlap_and_stay_inside_the_window() {
             let bar = part("app_bar");
             assert_eq!(
                 bar.is_none(),
-                name == "stream" && !has_side(w),
+                name == "popout" || (name == "stream" && !has_side(w)),
                 "{name} top bar at {w}"
             );
             let mut regions: Vec<_> = bar
@@ -506,7 +512,7 @@ fn regions_do_not_overlap_and_stay_inside_the_window() {
                 regions.push(Labelled::new("nav", side));
             }
             let phone_stream = name == "stream" && !has_side(w);
-            if name != "account" && name != "live" && !phone_stream {
+            if name != "account" && name != "live" && name != "popout" && !phone_stream {
                 regions.push(Labelled::new("list", rect(&app, list())));
             }
             assert!(
@@ -547,7 +553,7 @@ fn every_tap_target_is_at_least_the_minimum_touch_size() {
                     );
                 }
             }
-            assert!(seen > 0, "{name} {w}");
+            assert_eq!(seen > 0, name != "popout", "{name} {w}");
         }
     }
 }
@@ -594,7 +600,9 @@ fn compact_has_no_bottom_nav_and_wide_has_a_side_rail() {
             let app = app_at(name, w, h);
             let tree = &app.ui.tree;
             let rail = tree.nodes.iter().find(|n| tree.part_of(n) == Some("side"));
-            if has_side(w) {
+            if name == "popout" {
+                assert!(rail.is_none(), "{name} {w}");
+            } else if has_side(w) {
                 let n = rail.unwrap().rect;
                 assert_eq!(n.x, 0.0, "{name} {w}");
                 assert_eq!(n.y, HEADER_DP, "{name} {w}");
