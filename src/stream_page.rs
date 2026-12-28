@@ -1,4 +1,4 @@
-use glass_bench::core::flow::Inset;
+use glass_bench::core::flow::{Inset, Justify};
 use glass_bench::widgets::{Align, Id, Space, Tree};
 
 use crate::browse::compact_sats;
@@ -174,9 +174,8 @@ pub fn build(
     } else {
         t.col().expand().align(Align::Stretch);
         video(t, Some(h), false, s, w);
-        t.col().expand().pad(Space::Sm).align(Align::Stretch);
+        phone_bar(t, view, s);
         chat_panel(t, chat, None);
-        t.end();
         t.end();
     }
 }
@@ -452,12 +451,7 @@ fn host_row(t: &mut Tree, view: &View, s: &Stream) {
     t.end();
     t.row().part("stream_actions").align(Align::Center);
     pill(t, "stream_share", share(), "action.0", "share", "Share");
-    let payable = view
-        .social
-        .people
-        .get(&s.host)
-        .is_some_and(|p| p.lud16.is_some());
-    if payable {
+    if payable(view, s) {
         pill(t, "stream_zap", zap(), "action.1", "zap-filled", "Zap");
     }
     t.end();
@@ -539,6 +533,24 @@ fn info(t: &mut Tree, view: &View, s: &Stream, w: &Watch) {
     t.end();
     host_row(t, view, s);
     about_card(t, s, w.summary_open);
+    t.end();
+}
+
+fn payable(view: &View, s: &Stream) -> bool {
+    view.social
+        .people
+        .get(&s.host)
+        .is_some_and(|p| p.lud16.is_some())
+}
+
+fn phone_bar(t: &mut Tree, view: &View, s: &Stream) {
+    t.row()
+        .part("stream_phone_bar")
+        .justify(Justify::End)
+        .align(Align::Center);
+    if payable(view, s) {
+        pill(t, "stream_zap", zap(), "action.1", "zap-filled", "Zap");
+    }
     t.end();
 }
 

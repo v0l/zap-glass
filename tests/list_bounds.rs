@@ -5,7 +5,6 @@ use std::time::Instant;
 use glass_bench::core::SizeClass;
 use glass_bench::core::input::{Event, Point};
 use glass_bench::core::input::{KeyName, Mods};
-use glass_bench::widgets::tree::BADGE;
 use glass_bench::widgets::{FixedMeasure, Id};
 use support::SIZES;
 use zap_glass::account_screen::{SessionView, follows_list};
@@ -326,7 +325,7 @@ fn reaction_events(target: &str, n: usize) -> Vec<RawEvent> {
 }
 
 #[test]
-fn chat_builds_no_more_badges_per_message_than_the_web_app_row_limit() {
+fn chat_builds_no_more_reactions_per_message_than_the_web_app_row_limit() {
     let badges = |n: usize| {
         let s = stream(0, Status::Live);
         let scope = Scope::of(&s);
@@ -348,7 +347,6 @@ fn chat_builds_no_more_badges_per_message_than_the_web_app_row_limit() {
         a.ui.tree
             .nodes
             .iter()
-            .filter(|node| node.flags & BADGE != 0)
             .filter(|node| a.ui.tree.node_text(node).starts_with(":reaction"))
             .count()
     };

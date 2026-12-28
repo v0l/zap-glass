@@ -26,6 +26,7 @@ fn run_rects(events: &str, extra: &[&str], w: u32, h: u32, now: u64) -> BTreeMap
         .args(["--width", &w.to_string(), "--height", &h.to_string()])
         .args(["--now", &now.to_string()])
         .args(extra)
+        .env("TZ", "UTC")
         .output()
         .unwrap();
     assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
@@ -242,6 +243,23 @@ fn category_tag_and_search_pages_match_the_site() {
         None,
         &["title", "section", "card"],
     );
+}
+
+#[test]
+fn stream_chat_matches_the_site() {
+    page_matches(
+        "stream",
+        "stream:Blockfill: the weekly highscore chase in the browser",
+        None,
+        &["chat"],
+    );
+    page_matches(
+        "stream-in",
+        "stream:Tournaments, ladders and highscores · Login via Nostr",
+        None,
+        &["chat"],
+    );
+    page_matches("ended", "stream:Lain's first stream", None, &["chat"]);
 }
 
 #[test]

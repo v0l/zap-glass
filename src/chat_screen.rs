@@ -1,26 +1,26 @@
 use glass_bench::core::SizeClass;
+use glass_bench::core::flow::Justify;
 use glass_bench::core::input::KeyName;
 use glass_bench::core::scale::MIN_TOUCH_DP;
 use glass_bench::core::text_focus::KeyboardHint;
 use glass_bench::ui::qr::QrModules;
-use glass_bench::widgets::{Align, Id, Responses, Role, Space, Surface, Tree};
+use glass_bench::widgets::{Align, Id, Piece, Responses, Role, Run, Space, Tree};
 
 use crate::chat::{
-    ChatLog, Item, Message, Seg, WEB_APP_CHAT_LIMIT_ROWS, Zap, emoji_only, format_sats, segments,
-    unicode_label,
+    ChatLog, Item, Message, Seg, WEB_APP_CHAT_LIMIT_ROWS, Zap, format_sats, format_zap_sats,
+    picture_of, segments,
 };
 use crate::complete::{Completion, complete};
+use crate::model::{Status, Stream};
 use crate::zap::WEB_APP_SATS_PRESETS;
 
 pub const ZAP_SHEET_MAX_DP: f32 = 420.0;
 pub const SHEET_MARGIN_DP: f32 = 16.0;
 pub const EMOJI_DP: f32 = 20.0;
-pub const EMOJI_ONLY_DP: f32 = 40.0;
 pub const QR_SIDE_DP: f32 = 220.0;
-pub const LINK_RGB: u32 = 0x6EA8FE;
-pub const MENTION_RGB: u32 = 0xFFB000;
-pub const ZAP_RGB: u32 = 0xFFB000;
-pub const MAX_TEXT_LINES: usize = u16::MAX as usize;
+pub const TOP_ZAPPERS: usize = 10;
+pub const NAMED_MARKERS: usize = 20;
+const NO_CHAT_WEEK_SECS: u64 = 7 * 24 * 60 * 60;
 
 pub fn list() -> Id {
     Id::new("chat-list")
@@ -37,8 +37,14 @@ pub fn suggestion(i: usize) -> Id {
 pub fn suggestion_image(i: usize) -> Id {
     Id::new("chat-suggestion-image").index(i as u32)
 }
-pub fn zap_open() -> Id {
-    Id::new("chat-zap-open")
+pub fn emoji_button() -> Id {
+    Id::new("chat-emoji-button")
+}
+pub fn picker() -> Id {
+    Id::new("chat-picker")
+}
+pub fn zappers() -> Id {
+    Id::new("chat-zappers")
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ReactionChoice {
@@ -149,10 +155,11 @@ pub struct ChatScreen {
     pub wallet: bool,
     pub clear_composer: bool,
     pub avatar_dp: f32,
-    pub stick: bool,
     pub max_len: Option<usize>,
-    pub last_rows: usize,
-    pub stick_frames: u8,
+    pub starts: Option<u64>,
+    pub ends: Option<u64>,
+    pub closed: bool,
+    pub now: u64,
     pub picker: Option<usize>,
     pub suggest: Completion,
     pub highlighted: usize,
@@ -210,28 +217,52 @@ impl ChatScreen {
     }
 
     pub fn rows(&self) -> Vec<&Item> {
-        let all = self.log.visible();
+        let since = self
+            .starts
+            .unwrap_or_else(|| self.now.saturating_sub(NO_CHAT_WEEK_SECS));
+        let all: Vec<&Item> = self
+            .log
+            .visible()
+            .into_iter()
+            .filter(|i| i.created_at() >= since && self.ends.is_none_or(|e| i.created_at() <= e))
+            .collect();
         let from = all.len().saturating_sub(WEB_APP_CHAT_LIMIT_ROWS);
         all[from..].to_vec()
     }
 
-    pub fn note_rows(&mut self) -> bool {
-        let n = self.rows().len();
-        let grew = n != self.last_rows;
-        self.last_rows = n;
-        grew
+    fn timeline(&self) -> Vec<Line<'_>> {
+        let mut events: Vec<(u64, Line<'_>)> = self
+            .rows()
+            .into_iter()
+            .enumerate()
+            .map(|(i, item)| (item.created_at(), Line::Item(i, item)))
+            .collect();
+        if let Some(at) = self.starts {
+            let first = events.partition_point(|e| e.0 < at);
+            events.insert(first, (at, Line::Rule("Stream started")));
+        }
+        if let Some(at) = self.ends {
+            let after = events.partition_point(|e| e.0 <= at);
+            events.insert(after, (at, Line::Rule("Stream ended")));
+        }
+        let mut out = Vec::with_capacity(events.len());
+        let mut day = None;
+        for (at, line) in events {
+            let next = date_label(at);
+            if day.as_ref().is_some_and(|d| *d != next) {
+                out.push(Line::Date(next.clone()));
+            }
+            day = Some(next);
+            out.push(line);
+        }
+        out
     }
 
-    pub fn avatar_overlays(&self) -> Vec<(Id, String)> {
-        self.rows()
-            .iter()
-            .enumerate()
-            .filter_map(|(i, item)| {
-                let who = item.sender()?;
-                let url = self.log.person(who)?.picture.clone()?;
-                Some((avatar(i), url))
-            })
-            .collect()
+    pub fn follow(&mut self, s: &Stream, now: u64) {
+        self.starts = (s.starts > 0).then_some(s.starts);
+        self.ends = (s.ends > 0).then_some(s.ends);
+        self.closed = s.status != Status::Live;
+        self.now = now;
     }
 
     pub fn emoji_overlays(&self) -> Vec<(Id, String)> {
@@ -244,6 +275,20 @@ impl ChatScreen {
             }
         }
         out
+    }
+
+    pub fn top_zappers(&self) -> Vec<(Option<String>, u64)> {
+        let mut totals: Vec<(Option<String>, u64)> = Vec::new();
+        for item in self.log.visible().into_iter().rev() {
+            let Item::Zap(z) = item else { continue };
+            match totals.iter_mut().find(|t| t.0 == z.sender) {
+                Some(t) => t.1 += z.sats(),
+                None => totals.push((z.sender.clone(), z.sats())),
+            }
+        }
+        totals.sort_by_key(|t| std::cmp::Reverse(t.1));
+        totals.truncate(TOP_ZAPPERS);
+        totals
     }
 
     pub fn reaction_choices(&self) -> Vec<ReactionChoice> {
@@ -279,8 +324,11 @@ impl ChatScreen {
                 Item::Zap(z) => (z.id.clone(), z.sender.clone().unwrap_or_default()),
             })
             .collect();
+        if r.cancelled(picker()) {
+            self.picker = None;
+        }
         for (i, (id, author)) in rows.iter().enumerate() {
-            if r.clicked(like(i)) {
+            if self.signed_in && r.clicked(like(i)) {
                 self.picker = if self.picker == Some(i) {
                     None
                 } else {
@@ -309,10 +357,6 @@ impl ChatScreen {
                 self.intents.push(ChatIntent::Send(text));
                 self.clear_composer = true;
             }
-        }
-        if r.clicked(zap_open()) {
-            self.zap.open = true;
-            self.zap.state = ZapState::Choose;
         }
         if r.clicked(zap_close()) || r.cancelled(zap_dialog()) {
             self.zap.open = false;
@@ -347,50 +391,137 @@ impl ChatScreen {
     }
 
     pub fn build(&self, t: &mut Tree, width: Option<f32>) {
+        let wide = width.is_some();
+        let part = if wide { "chat_panel" } else { "chat_sheet" };
         let b = t
-            .panel()
+            .col()
+            .part(part)
             .id(crate::stream_page::chat())
-            .gap(Space::Sm)
-            .align(Align::Stretch);
+            .align(Align::Stretch)
+            .named("chat");
         match width {
             Some(w) => b.w(w),
             None => b.expand(),
         };
-        self.goal(t);
-        t.scroll(list()).expand();
-        t.col().gap(Space::Sm).pad(Space::Xs).align(Align::Stretch);
-        let rows = self.rows();
-        if rows.is_empty() {
-            t.label("No messages yet").dim();
+        if wide {
+            t.text("chat_title", "Stream chat").named("chat.title");
+        } else {
+            t.row()
+                .part("chat_handle")
+                .justify(Justify::Center)
+                .named("chat.handle");
+            t.stack().part("chat_handle_bar");
+            t.end();
+            t.end();
         }
-        for (i, item) in rows.iter().enumerate() {
-            match item {
-                Item::Message(m) => self.message(t, i, m),
-                Item::Zap(z) => self.zap_row(t, i, z),
+        self.zapper_row(t, wide);
+        self.goal(t);
+        let b = t
+            .scroll(list())
+            .part(if wide { "chat_list" } else { "chat_list_sheet" })
+            .expand()
+            .from_end()
+            .named("chat.list");
+        b.named(match (wide, self.closed) {
+            (true, false) => "chat.composer.0",
+            (true, true) => "chat.composer",
+            (false, _) => "chat.list",
+        });
+        t.col()
+            .part(if wide { "chat_rows" } else { "chat_rows_sheet" })
+            .align(Align::Stretch);
+        let lines = self.timeline();
+        let mut markers = lines
+            .iter()
+            .filter(|l| !matches!(l, Line::Item(..)))
+            .count();
+        let many = markers > 1;
+        for line in &lines {
+            match line {
+                Line::Item(i, Item::Message(m)) => self.message(t, *i, m),
+                Line::Item(i, Item::Zap(z)) => self.zap_card(t, *i, z),
+                Line::Rule(_) | Line::Date(_) => {
+                    markers -= 1;
+                    let name = match (many, markers) {
+                        (false, _) => Some("chat.marker".to_string()),
+                        (true, n) if n < NAMED_MARKERS => Some(format!("chat.marker.{n}")),
+                        _ => None,
+                    };
+                    marker(t, line, name.as_deref());
+                }
             }
         }
         t.end();
         t.end();
-        self.composer(t);
+        if !self.closed {
+            self.composer(t, wide);
+        }
         if !self.notice.is_empty() {
             t.label(&self.notice).role(Role::Hint).wrap_lines(3);
         }
         t.end();
     }
 
+    fn zapper_row(&self, t: &mut Tree, wide: bool) {
+        let zappers = self.top_zappers();
+        if zappers.is_empty() {
+            return;
+        }
+        t.scroll_x(self::zappers()).part(if wide {
+            "chat_zappers"
+        } else {
+            "chat_zappers_sheet"
+        });
+        t.row().part("chat_zapper_list").align(Align::Start);
+        for (i, (who, sats)) in zappers.iter().enumerate() {
+            let name = if zappers.len() > 1 {
+                format!("chat.zappers.{i}")
+            } else {
+                "chat.zappers".to_string()
+            };
+            t.row()
+                .part("chat_zapper")
+                .align(Align::Center)
+                .named(&name);
+            match who {
+                Some(who) => {
+                    t.picture("chat_zapper_face", Some(&self.picture(who)));
+                }
+                None => {
+                    t.text("chat_zapper_text", "Anon");
+                }
+            }
+            t.row().part("chat_zapper_sum").align(Align::Center);
+            t.svg("chat_zapper_icon", "zap-filled");
+            t.text("chat_zapper_text", &format_sats(*sats))
+                .named(&format!("{name}.text"));
+            t.end();
+            t.end();
+        }
+        t.end();
+        t.end();
+    }
+
+    fn picture(&self, who: &str) -> String {
+        picture_of(self.log.person(who), who)
+    }
+
     fn goal(&self, t: &mut Tree) {
         let Some(g) = self.log.goal() else { return };
-        t.col().id(goal_bar()).gap(Space::Xs).align(Align::Stretch);
+        t.col()
+            .part("chat_goal")
+            .id(goal_bar())
+            .align(Align::Stretch);
         if !g.description.is_empty() {
             t.label(&g.description).wrap_lines(2);
         }
         t.progress(self.log.goal_progress().unwrap_or(0.0));
-        t.label(&format!(
-            "{} of {} sats",
-            format_sats(self.log.raised_msat() / 1000),
-            format_sats(g.target_msat / 1000)
-        ))
-        .role(Role::Hint);
+        t.row().justify(Justify::SpaceBetween);
+        let raised = format!("{} sats", format_sats(self.log.raised_msat() / 1000));
+        t.text("chat_goal_sats", &raised);
+        let target = format!("Goal: {}", format_sats(g.target_msat / 1000));
+        t.text("chat_goal_text", &target);
+        t.end();
         t.end();
     }
 
@@ -399,120 +530,157 @@ impl ChatScreen {
     }
 
     fn message(&self, t: &mut Tree, i: usize, m: &Message) {
-        let segs = segments(&m.content, &m.emoji);
-        let big = emoji_only(&segs);
-        t.row().gap(Space::Sm).align(Align::Start);
+        let message = t
+            .col()
+            .part("chat_message")
+            .id(like(i))
+            .align(Align::Stretch);
+        if self.signed_in {
+            message.focusable();
+        }
+        let host = self.log.scope().is_some_and(|s| s.host == m.pubkey);
         let name = self.name(&m.pubkey);
-        t.tile(&name.chars().next().map(String::from).unwrap_or_default())
-            .id(avatar(i))
-            .size(self.avatar_dp, self.avatar_dp);
-        t.col().expand().gap(Space::Xs).align(Align::Stretch);
-        t.label(&name).role(Role::Hint).wrap_lines(1);
-        self.body(t, i, &segs, big);
+        let name_part = if host { "chat_name_host" } else { "chat_name" };
+        let face = self.picture(&m.pubkey);
+        let mut pieces = vec![Piece::Picture {
+            part: "chat_face",
+            source: Some(&face),
+            id: Some(avatar(i)),
+        }];
+        if host {
+            pieces.push(Piece::Svg {
+                part: "chat_host_mark",
+                name: "signal",
+                id: None,
+            });
+        }
+        pieces.push(Piece::Text(Run {
+            text: &name,
+            part: Some(name_part),
+            id: None,
+        }));
+        let segs = segments(&m.content, &m.emoji);
+        let mentions: Vec<String> = segs
+            .iter()
+            .filter_map(|s| match s {
+                Seg::Mention(p) => Some(self.name(p)),
+                _ => None,
+            })
+            .collect();
+        let mut mentions = mentions.iter();
+        pieces.push(plain(" "));
+        let mut emoji = 0;
+        for s in &segs {
+            pieces.push(match s {
+                Seg::Text(x) | Seg::Unicode(x) => plain(x),
+                Seg::Mention(_) => linked(mentions.next().map_or("", String::as_str)),
+                Seg::Link(u) => linked(u),
+                Seg::Emoji { .. } => {
+                    emoji += 1;
+                    Piece::Picture {
+                        part: "chat_emoji",
+                        source: None,
+                        id: Some(emoji_node(i, emoji - 1)),
+                    }
+                }
+            });
+        }
+        t.inline("chat_text", &pieces);
         let reactions = self.log.reactions_for(&m.id);
-        t.wrap().gap(Space::Xs).align(Align::Center);
-        t.button(like(i), "React").disabled(!self.signed_in);
+        if !reactions.is_empty() {
+            let pool = self.log.emoji_pool();
+            t.wrap().part("chat_reactions").align(Align::Center);
+            for (content, _) in reactions {
+                let shown = match content.as_str() {
+                    "+" => "\u{1f49c}",
+                    "-" => "\u{1f44e}",
+                    other => other,
+                };
+                let custom = shown.trim_matches(':');
+                match pool.iter().find(|(name, _)| name == custom) {
+                    Some((_, url)) => t.picture("chat_emoji", Some(url)),
+                    None => t.text("chat_reaction", shown),
+                };
+            }
+            t.end();
+        }
         if self.picker == Some(i) {
+            t.menu(picker(), like(i));
+            t.wrap().part("chat_picker").align(Align::Center);
             for (j, c) in self.reaction_choices().iter().enumerate() {
                 t.button(pick(i, j), &c.label);
             }
-        }
-        for (content, n) in reactions {
-            let shown = match content.as_str() {
-                "+" => format!("{WEB_APP_LIKE_LABEL} {n}"),
-                "-" => format!("{WEB_APP_DISLIKE_LABEL} {n}"),
-                other => format!("{} {n}", unicode_or_text(other)),
-            };
-            t.badge(&shown);
-        }
-        t.end();
-        t.end();
-        t.end();
-    }
-
-    fn body(&self, t: &mut Tree, i: usize, segs: &[Seg], big: bool) {
-        if segs.iter().all(|s| matches!(s, Seg::Text(_))) {
-            let text: String = segs
-                .iter()
-                .map(|s| match s {
-                    Seg::Text(x) => x.as_str(),
-                    _ => "",
-                })
-                .collect();
-            t.label(&text).wrap_lines(MAX_TEXT_LINES);
-            return;
-        }
-        t.wrap().gap(Space::Xs).align(Align::Center);
-        let mut j = 0;
-        for s in segs {
-            match s {
-                Seg::Text(x) => {
-                    for w in x.split_whitespace() {
-                        t.label(w).wrap_lines(1);
-                    }
-                }
-                Seg::Mention(p) => {
-                    t.label(&format!("@{}", self.name(p)))
-                        .tint(MENTION_RGB)
-                        .wrap_lines(1);
-                }
-                Seg::Link(u) => {
-                    t.label(u).tint(LINK_RGB).wrap_lines(1);
-                }
-                Seg::Emoji { code, .. } => {
-                    let side = if big { EMOJI_ONLY_DP } else { EMOJI_DP };
-                    t.custom(emoji_node(i, j), side, side);
-                    let _ = code;
-                    j += 1;
-                }
-                Seg::Unicode(g) => {
-                    let l = t.label(&unicode_label(g)).wrap_lines(1);
-                    if big {
-                        l.text_size(20.0);
-                    }
-                }
-            }
+            t.end();
+            t.end();
         }
         t.end();
     }
 
-    fn zap_row(&self, t: &mut Tree, i: usize, z: &Zap) {
+    fn zap_card(&self, t: &mut Tree, i: usize, z: &Zap) {
         let who = match &z.sender {
             Some(s) => self.name(s),
-            None => "Anonymous".to_string(),
+            None => "Anon".to_string(),
         };
-        let b = t
-            .col()
-            .gap(Space::Xs)
-            .pad(Space::Sm)
-            .surface(Surface::Raised)
+        t.col()
+            .part(if z.big() { "chat_zap_big" } else { "chat_zap" })
             .align(Align::Stretch);
-        if z.big() {
-            b.tint(ZAP_RGB);
+        t.row().part("chat_zap_head").align(Align::Center);
+        t.row().part("chat_zap_who").flex(1.0).align(Align::Center);
+        if let Some(sender) = &z.sender {
+            t.picture("chat_zap_face", Some(&self.picture(sender)))
+                .id(avatar(i));
         }
-        t.row().gap(Space::Sm).align(Align::Center);
-        t.label(&who).wrap_lines(1).expand();
-        t.badge(&format!("{} sats", format_sats(z.sats())));
+        t.text("chat_zap_name", &who).shrinks();
+        t.end();
+        t.row().part("chat_zap_sum").align(Align::Center);
+        t.svg("chat_zap_icon", "zap-filled");
+        let sum = format!("{} sats", format_zap_sats(z.sats()));
+        t.text("chat_zap_sats", &sum);
+        t.end();
         t.end();
         if !z.message.is_empty() {
-            t.label(&z.message).wrap_lines(MAX_TEXT_LINES);
+            t.text("chat_zap_message", &z.message);
         }
-        let _ = i;
         t.end();
     }
 
-    fn composer(&self, t: &mut Tree) {
-        if !self.signed_in {
-            t.label("Sign in to chat and zap")
-                .role(Role::Hint)
-                .wrap_lines(2);
-            return;
+    fn composer(&self, t: &mut Tree, wide: bool) {
+        let (part, outer, inner) = match (wide, self.signed_in) {
+            (true, false) => ("chat_composer", "chat.composer.1", None),
+            (true, true) => ("chat_composer", "chat.composer.1", Some("chat.input")),
+            (false, _) => ("chat_composer_sheet", "chat.composer", Some("chat.input")),
+        };
+        if self.signed_in {
+            self.suggestions(t);
         }
-        self.suggestions(t);
-        t.row().gap(Space::Sm).align(Align::Center);
-        t.field(composer(), "Write a message").expand();
-        t.button(send(), "Send");
-        t.button(zap_open(), "Zap");
+        t.col().part(part).align(Align::Stretch).named(outer);
+        if !self.signed_in {
+            t.row().align(Align::Start);
+            t.text("chat_login", "Log in to chat.").named("chat.input");
+            t.end();
+        } else {
+            t.row().part("chat_box").align(Align::Center);
+            let field = t.field(composer(), "Message").part("chat_field").flex(1.0);
+            if let Some(name) = inner {
+                field.named(name);
+            }
+            for (k, id, icon) in [(0, emoji_button(), "face"), (1, send(), "send")] {
+                let part = if k == 0 {
+                    "chat_emoji_button"
+                } else {
+                    "chat_send"
+                };
+                t.row()
+                    .part(part)
+                    .id(id)
+                    .focusable()
+                    .align(Align::Center)
+                    .named(&format!("chat.button.{k}"));
+                t.svg(&format!("{part}_icon"), icon);
+                t.end();
+            }
+            t.end();
+        }
         t.end();
     }
 
@@ -621,10 +789,66 @@ pub fn image_emoji(m: &Message) -> Vec<String> {
         .collect()
 }
 
-fn unicode_or_text(content: &str) -> String {
-    if emojis::get(content).is_some() {
-        unicode_label(content)
-    } else {
-        content.to_string()
+enum Line<'a> {
+    Item(usize, &'a Item),
+    Rule(&'static str),
+    Date(String),
+}
+
+fn marker(t: &mut Tree, line: &Line<'_>, name: Option<&str>) {
+    match line {
+        Line::Rule(text) => {
+            let row = t.row().part("chat_rule").align(Align::Center);
+            if let Some(name) = name {
+                row.named(name);
+            }
+            t.stack().part("chat_rule_line").flex(1.0);
+            t.end();
+            let label = t.text("chat_rule_text", text);
+            if let Some(name) = name {
+                label.named(&format!("{name}.text"));
+            }
+            t.stack().part("chat_rule_line").flex(1.0);
+            t.end();
+            t.end();
+        }
+        Line::Date(date) => {
+            let row = t.row().part("chat_date").justify(Justify::Center);
+            if let Some(name) = name {
+                row.named(name);
+            }
+            let label = t.text("chat_date_text", date);
+            if let Some(name) = name {
+                label.named(&format!("{name}.text"));
+            }
+            t.end();
+        }
+        Line::Item(..) => {}
     }
+}
+
+fn date_label(secs: u64) -> String {
+    chrono::DateTime::from_timestamp(secs as i64, 0)
+        .map(|d| {
+            d.with_timezone(&chrono::Local)
+                .format("%b %-d, %Y")
+                .to_string()
+        })
+        .unwrap_or_default()
+}
+
+fn plain(text: &str) -> Piece<'_> {
+    Piece::Text(Run {
+        text,
+        part: None,
+        id: None,
+    })
+}
+
+fn linked(text: &str) -> Piece<'_> {
+    Piece::Text(Run {
+        text,
+        part: Some("chat_link"),
+        id: None,
+    })
 }

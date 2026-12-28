@@ -1215,6 +1215,287 @@ height = 44
 width = 28
 height = 44
 
+[parts.stream_phone_bar]
+height = 64
+margin = [20, 0, 0, 0]
+pad = [0, 16]
+
+[parts.chat_panel]
+fill = "layer_1"
+line = "layer_3"
+line_width = 1
+radius = 16
+gap = [4, 0]
+clip = true
+
+[parts.chat_sheet]
+pad = [0, 12]
+gap = [4, 0]
+
+[parts.chat_title]
+pad = [16, 16, 4, 16]
+size = 15
+leading = 1.15
+weight = 600
+color = "text"
+
+[parts.chat_handle]
+height = 8
+margin = [8, 0, 8, 0]
+
+[parts.chat_handle_bar]
+width = 40
+height = 8
+radius = 4
+fill = "layer_3"
+
+[parts.chat_zappers]
+height = 32
+pad = [0, 16, 4, 16]
+
+[parts.chat_zappers_sheet]
+height = 28
+
+[parts.chat_zapper_list]
+gap = [0, 6]
+
+[parts.chat_zapper]
+pad = [4, 10, 4, 4]
+gap = [0, 4]
+radius = 999
+fill = "layer_2"
+
+[parts.chat_zapper_face]
+width = 20
+height = 20
+radius = 10
+fill = "layer_1"
+
+[parts.chat_zapper_sum]
+gap = [0, 4]
+
+[parts.chat_zapper_icon]
+width = 14
+height = 14
+color = "primary"
+
+[parts.chat_zapper_text]
+size = 14
+leading = 1.4286
+weight = 600
+tabular = true
+color = "text"
+
+[parts.chat_goal]
+pad = [0, 16]
+gap = [8, 0]
+
+[parts.chat_goal_sats]
+size = 12
+weight = 600
+color = "primary"
+
+[parts.chat_goal_text]
+size = 12
+color = "layer_4"
+
+[parts.chat_list]
+line = "layer_3"
+line_edges = [1, 0, 0, 0]
+
+[parts.chat_list_sheet]
+
+[parts.chat_rows]
+pad = [8, 16]
+gap = [10, 0]
+
+[parts.chat_rows_sheet]
+gap = [10, 0]
+
+[parts.chat_message]
+gap = [4, 0]
+
+[parts.chat_text]
+size = 15
+leading = 1.6
+lines = 1000
+color = "text"
+
+[parts.chat_face]
+width = 24
+height = 24
+radius = 12
+margin = [0, 8, 0, 0]
+fill = "layer_1"
+
+[parts.chat_host_mark]
+width = 16
+height = 16
+margin = [0, 8, 0, 0]
+color = "primary"
+
+[parts.chat_name]
+weight = 600
+color = "#8fa8ff"
+
+[parts.chat_name_host]
+weight = 600
+color = "primary"
+
+[parts.chat_link]
+color = "primary"
+
+[parts.chat_emoji]
+width = 24
+height = 24
+
+[parts.chat_reactions]
+gap = [4, 4]
+
+[parts.chat_reaction]
+size = 15
+leading = 1.6
+pad = [0, 4]
+radius = 999
+fill = "layer_2"
+color = "text"
+
+[parts.chat_picker]
+pad = [8, 8]
+gap = [4, 4]
+radius = 8
+fill = "layer_1"
+line = "layer_2"
+line_width = 1
+
+[parts.chat_rule]
+pad = [4, 0]
+gap = [0, 12]
+
+[parts.chat_rule_line]
+height = 1
+fill = "layer_3"
+
+[parts.chat_rule_text]
+size = 12
+leading = 1.3333
+weight = 600
+color = "layer_4"
+
+[parts.chat_date]
+
+[parts.chat_date_text]
+size = 12
+leading = 1.3333
+color = "layer_4"
+
+[parts.chat_zap]
+pad = [8, 12]
+gap = [4, 0]
+radius = 12
+fill = "primary/0.05"
+line = "primary/0.3"
+line_width = 1
+
+[parts.chat_zap_big]
+pad = [8, 12]
+gap = [4, 0]
+radius = 12
+fill = "primary/0.15"
+line = "primary"
+line_width = 1
+
+[parts.chat_zap_head]
+gap = [0, 8]
+
+[parts.chat_zap_who]
+gap = [0, 8]
+
+[parts.chat_zap_face]
+width = 24
+height = 24
+radius = 12
+fill = "layer_1"
+
+[parts.chat_zap_name]
+size = 16
+weight = 500
+color = "text"
+lines = 1
+
+[parts.chat_zap_sum]
+gap = [0, 4]
+
+[parts.chat_zap_icon]
+width = 14
+height = 14
+color = "primary"
+
+[parts.chat_zap_sats]
+size = 16
+weight = 600
+tabular = true
+color = "primary"
+
+[parts.chat_zap_message]
+size = 14
+leading = 1.4286
+lines = 40
+color = "layer_5"
+
+[parts.chat_composer]
+pad = [12, 16]
+line = "layer_3"
+line_edges = [1, 0, 0, 0]
+
+[parts.chat_composer_sheet]
+pad = [12, 0]
+line = "layer_3"
+line_edges = [1, 0, 0, 0]
+
+[parts.chat_login]
+size = 14
+leading = 1.4286
+color = "layer_4"
+
+[parts.chat_box]
+pad = [8, 12]
+radius = 12
+fill = "layer_2"
+line = "layer_3"
+line_width = 1
+
+[parts."chat_box:focus"]
+line = "signal"
+
+[parts.chat_field]
+height = 27
+size = 18
+leading = 1.5
+color = "text"
+
+[parts.chat_emoji_button]
+width = 36
+height = 20
+pad = [0, 8]
+hit = 44
+color = "layer_4"
+
+[parts.chat_emoji_button_icon]
+width = 20
+height = 20
+
+[parts.chat_send]
+width = 36
+height = 20
+pad = [0, 8]
+hit = 44
+color = "primary"
+
+[parts.chat_send_icon]
+width = 20
+height = 20
+
 [parts.stream_pip_icon]
 width = 28
 height = 24

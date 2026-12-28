@@ -23,7 +23,7 @@ use crate::history;
 use crate::images::ImageStore;
 use crate::loader::{Loader, Need, Setup};
 use crate::lumina::LuminaPlayer;
-use crate::model::Stream;
+use crate::model::{RawEvent, Stream};
 use crate::player_state::Event as PlayEvent;
 use crate::preview::{self, Preview};
 use crate::screen::{Page, Pane, Shell, Thumb, ThumbLayer, ThumbSource, View, list};
@@ -51,8 +51,6 @@ pub fn look_named(theme: &str) -> Look {
         _ => crate::theme::app_look(),
     }
 }
-
-pub const STICK_SETTLE_FRAMES: u8 = 8;
 
 pub struct App {
     pub ui: Ui,
@@ -593,9 +591,7 @@ impl App {
         } else {
             self.ui.field_mut(id).caret()
         };
-        if self.chat.offer(&text, caret) && self.chat.stick {
-            self.chat.stick_frames = STICK_SETTLE_FRAMES;
-        }
+        self.chat.offer(&text, caret);
     }
 
     fn chat_context(&self) -> Option<ChatContext> {
@@ -653,7 +649,6 @@ impl App {
         self.chat = ChatScreen {
             log: ChatLog::new(scope.clone()),
             stream: Some(id),
-            stick: true,
             ..ChatScreen::default()
         };
         match ChatFeed::start(relays, scope, viewer, connect_wait) {
@@ -667,8 +662,33 @@ impl App {
         }
     }
 
+    pub fn seed_chat(&mut self, events: &[RawEvent], signed_in: bool) {
+        let Page::Stream(id) = &self.shell.page else {
+            return;
+        };
+        let Some(s) = self.view.streams.iter().find(|s| &s.id == id) else {
+            return;
+        };
+        let mut log = ChatLog::new(Scope::of(s));
+        log.ingest_all(events.iter());
+        self.chat_stream = Some(id.clone());
+        self.chat = ChatScreen {
+            log,
+            stream: Some(id.clone()),
+            signed_in,
+            ..ChatScreen::default()
+        };
+        self.chat.follow(s, self.view.now);
+    }
+
     fn drive_chat(&mut self) {
         self.follow_chat();
+        let followed = self.chat_stream.as_ref();
+        if let Some(s) = self.view.streams.iter().find(|s| Some(&s.id) == followed)
+            && self.chat_feed.is_some()
+        {
+            self.chat.follow(s, self.view.now);
+        }
         if let Some(f) = &self.chat_feed {
             for e in f.drain() {
                 self.chat.log.ingest(&e);
@@ -704,24 +724,6 @@ impl App {
             if let (Some(c), Some(ctx)) = (&self.controller, self.chat_context()) {
                 c.chat_action(intent, ctx);
             }
-        }
-        if self.chat.note_rows() {
-            self.chat.stick_frames = STICK_SETTLE_FRAMES;
-        }
-        if self.chat.stick_frames > 0 {
-            self.chat.stick_frames -= 1;
-            self.stick_chat();
-        }
-    }
-
-    fn stick_chat(&mut self) {
-        let content = self
-            .ui
-            .scroller(chat_screen::list())
-            .map(|s| s.content())
-            .unwrap_or(0.0);
-        if content > 0.0 {
-            self.ui.scroll_to_row(chat_screen::list(), 1, content);
         }
     }
 
@@ -1062,18 +1064,20 @@ impl App {
         }
         let k = self.ui.scale.factor;
         let theme = self.ui.look.theme;
-        let avatars = self.chat.avatar_overlays().into_iter().map(|w| (w, true));
-        let emoji = self.chat.emoji_overlays().into_iter().map(|w| (w, false));
-        let in_list = avatars
-            .chain(emoji)
-            .map(|((id, url), is_avatar)| (id, url, is_avatar, view));
+        let in_list = self
+            .chat
+            .emoji_overlays()
+            .into_iter()
+            .map(|(id, url)| (id, url, false, self.ui.responses.get(id).rect, view));
         let offered = self
             .chat
             .suggestion_overlays()
             .into_iter()
-            .map(|(id, url, person)| (id, url, person, self.node_rect(id)));
-        for (id, url, is_avatar, view) in in_list.chain(offered).collect::<Vec<_>>() {
-            let rect = self.node_rect(id);
+            .map(|(id, url, person)| {
+                let rect = self.node_rect(id);
+                (id, url, person, rect, rect)
+            });
+        for (id, url, is_avatar, rect, view) in in_list.chain(offered).collect::<Vec<_>>() {
             let top = rect.y.max(view.y);
             let bottom = rect.bottom().min(view.bottom());
             if rect.w <= 0.0 || bottom <= top || self.in_dialog(id) != dialog {
@@ -1323,7 +1327,6 @@ impl App {
         self.chat = ChatScreen {
             log,
             signed_in: true,
-            stick: true,
             ..ChatScreen::default()
         };
         self.chat.zap.open = zap;
@@ -1428,6 +1431,7 @@ pub struct StillRequest<'a> {
     pub theme: &'a str,
     pub page: Page,
     pub streams: Vec<Stream>,
+    pub events: &'a [RawEvent],
     pub social: crate::browse::Social,
     pub now: u64,
     pub image_dir: Option<&'a Path>,
@@ -1525,7 +1529,9 @@ pub fn write_still(gpu: Arc<Gpu>, req: StillRequest) -> Result<()> {
     load_fonts(&mut r.text);
     let scale = scale_for(req.width as f32, req.height as f32, req.factor);
     let mut app = App::with_view(look_named(req.theme), scale, req.page, req.streams, req.now);
+    let signed_in = req.social.signed_in;
     app.set_social(req.social);
+    app.seed_chat(req.events, signed_in);
     match (&req.core, req.view) {
         (Some(core), StillView::Live(step)) => show_from_core(&mut r, &mut app, core, step)?,
         _ => app.show(req.view),

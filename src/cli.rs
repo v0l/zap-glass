@@ -829,6 +829,13 @@ pub fn run_images(
             .into_iter()
             .filter_map(|v| v.image),
     );
+    urls.extend(events.iter().filter_map(|e| {
+        let sender = match e.kind {
+            crate::chat::CHAT_KIND => e.pubkey.clone(),
+            _ => crate::chat::parse_zap(e)?.sender?,
+        };
+        Some(crate::chat::picture_of(people.get(&sender), &sender))
+    }));
     let mut seen = std::collections::BTreeSet::new();
     urls.retain(|u| seen.insert(u.clone()));
     urls.truncate(max.unwrap_or(usize::MAX));

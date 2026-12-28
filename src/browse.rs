@@ -264,6 +264,10 @@ pub fn follows_of(events: &[RawEvent], viewer: &str) -> BTreeSet<String> {
 }
 
 pub fn compact_sats(n: u64) -> String {
+    short_sats(n, 0)
+}
+
+pub fn short_sats(n: u64, decimals: usize) -> String {
     const UNITS: [(u64, &str); 3] = [(1_000, "K"), (1_000_000, "M"), (1_000_000_000, "G")];
     if n < 2_000 {
         return crate::screen::grouped(n);
@@ -275,10 +279,12 @@ pub fn compact_sats(n: u64) -> String {
     } else {
         2
     };
-    let mut scaled = (n as f64 / UNITS[index].0 as f64).round() as u64;
-    while index < UNITS.len() - 1 && scaled >= 1000 {
+    let scale = 10f64.powi(decimals as i32);
+    let in_unit = |index: usize| (n as f64 / UNITS[index].0 as f64 * scale).round() / scale;
+    let mut scaled = in_unit(index);
+    while index < UNITS.len() - 1 && scaled >= 1000.0 {
         index += 1;
-        scaled = (n as f64 / UNITS[index].0 as f64).round() as u64;
+        scaled = in_unit(index);
     }
     format!("{scaled}{}", UNITS[index].1)
 }

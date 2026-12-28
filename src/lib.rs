@@ -299,10 +299,15 @@ fn dispatch(cli: Cli) -> Result<()> {
             let theme = get_effective(&store, "ui.theme")?;
             let level = get_effective(&store, "log.level")?;
             let _guard = logging::init(&paths.logs(), &level, false).ok();
-            let page = screen::Page::parse(&page, arg.as_deref())
+            let mut page = screen::Page::parse(&page, arg.as_deref())
                 .with_context(|| format!("unknown page {page:?} or a missing argument"))?;
-            let events = cli::read_fixtures(&fixture)?;
+            let mut events = cli::read_fixtures(&fixture)?;
             let now = now.unwrap_or_else(|| events.iter().map(|e| e.created_at).max().unwrap_or(0));
+            if let screen::Page::Stream(wanted) = &mut page
+                && let Some(id) = model::show_titled(&mut events, wanted, now)
+            {
+                *wanted = id;
+            }
             let social = browse::Social::from_events(&events, now, viewer.as_deref());
             let streams = match &live {
                 Some(u) => vec![app::live_stream(u)],
@@ -337,6 +342,7 @@ fn dispatch(cli: Cli) -> Result<()> {
                     theme: &theme,
                     page,
                     streams,
+                    events: &events,
                     social,
                     now,
                     image_dir: images.as_deref(),

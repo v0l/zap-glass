@@ -1,7 +1,7 @@
 use nostr::event::{EventBuilder, FinalizeEvent, Kind, Tag};
 use nostr::key::Keys;
 use zap_glass::chat::{
-    CHAT_KIND, ChatLog, Item, Scope, Seg, emoji_only, format_sats, message_builder, sample_events,
+    CHAT_KIND, ChatLog, Item, Scope, Seg, format_sats, message_builder, sample_events,
     sample_scope, segments,
 };
 use zap_glass::model::RawEvent;
@@ -175,10 +175,62 @@ fn text_splits_into_mentions_links_custom_emoji_and_unicode_emoji() {
 }
 
 #[test]
-fn an_emoji_only_message_is_recognised() {
-    assert!(emoji_only(&segments("\u{1F389}\u{1F389} \u{1F44D}", &[])));
-    assert!(!emoji_only(&segments("hi \u{1F389}", &[])));
-    assert!(!emoji_only(&segments("", &[])));
+fn punctuation_around_a_mention_is_kept() {
+    let keys = Keys::generate();
+    let npub = nostr::nips::nip19::ToBech32::to_bech32(&keys.public_key()).unwrap();
+    let segs = segments(&format!("(nostr:{npub}), hi"), &[]);
+    assert_eq!(
+        segs,
+        vec![
+            Seg::Text("(".to_string()),
+            Seg::Mention(keys.public_key().to_hex()),
+            Seg::Text("), hi".to_string()),
+        ]
+    );
+}
+
+#[test]
+fn zappers_with_equal_totals_list_the_newest_first_like_the_site() {
+    let events: Vec<RawEvent> =
+        serde_json::from_str(include_str!("fixtures/site/stream.events.json")).unwrap();
+    let scope = Scope::of(&zap_glass::model::streams_from(&events)[0]);
+    let mut screen = zap_glass::chat_screen::ChatScreen {
+        log: zap_glass::chat::ChatLog::new(scope),
+        ..Default::default()
+    };
+    screen.log.ingest_all(events.iter());
+    let latest = |who: &Option<String>| {
+        screen
+            .log
+            .visible()
+            .iter()
+            .filter_map(|i| match i {
+                zap_glass::chat::Item::Zap(z) if &z.sender == who => Some(z.created_at),
+                _ => None,
+            })
+            .max()
+    };
+    let top = screen.top_zappers();
+    let mut ties = 0;
+    for pair in top.windows(2).filter(|p| p[0].1 == p[1].1) {
+        ties += 1;
+        assert!(latest(&pair[0].0) > latest(&pair[1].0), "{top:?}");
+    }
+    assert!(ties > 0, "{top:?}");
+}
+
+#[test]
+fn a_chat_name_is_the_handle_then_a_short_npub_like_the_site() {
+    let events: Vec<RawEvent> =
+        serde_json::from_str(include_str!("fixtures/site/ended.events.json")).unwrap();
+    let scope = Scope::of(&zap_glass::model::streams_from(&events)[0]);
+    let mut log = ChatLog::new(scope);
+    log.ingest_all(events.iter());
+    let host = log.scope().unwrap().host.clone();
+    assert_eq!(log.display_name(&host), "laingerxeshear");
+    let nobody = Keys::generate().public_key();
+    let npub = nostr::nips::nip19::ToBech32::to_bech32(&nobody).unwrap();
+    assert_eq!(log.display_name(&nobody.to_hex()), npub[..12]);
 }
 
 #[test]
@@ -187,9 +239,10 @@ fn amounts_parse_and_format() {
     assert!(zap::parse_amount("0").is_err());
     assert!(zap::parse_amount("abc").is_err());
     assert_eq!(format_sats(21), "21");
-    assert_eq!(format_sats(1500), "1.5K");
+    assert_eq!(format_sats(1500), "1,500");
     assert_eq!(format_sats(21_000), "21K");
-    assert_eq!(format_sats(1_000_000), "1.0M");
+    assert_eq!(format_sats(2_550), "2.55K");
+    assert_eq!(format_sats(1_000_000), "1M");
 }
 
 #[test]
