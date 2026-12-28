@@ -592,16 +592,67 @@ fn an_empty_relay_ends_in_the_empty_state() {
     assert!(win.app.view.failures.is_empty() && win.app.view.streams.is_empty());
 }
 
+fn lines(app: &App) -> Vec<String> {
+    let tree = &app.ui.tree;
+    tree.nodes
+        .iter()
+        .map(|n| tree.node_text(n).to_string())
+        .collect()
+}
+
 #[test]
-fn an_unreachable_relay_is_named_in_the_error_state() {
+fn a_partly_failed_load_shows_no_relay_error() {
+    need("nak");
+    let relay = LocalRelay::start_with(25, None);
+    let dead = "ws://127.0.0.1:1".to_string();
+    let mut win = Window::open(vec![relay.url.clone(), dead.clone()], None, NARROW);
+    let id = Keys::generate().public_key().to_hex();
+    for name in PAGE_NAMES {
+        let arg = match name {
+            "category" => Some("music"),
+            "tag" => Some("art"),
+            "search" => Some("radio"),
+            "stream" | "summary" | "popout" | "profile" => Some(id.as_str()),
+            "doc" => Some("tos"),
+            _ => None,
+        };
+        let page = Page::parse(name, arg).unwrap();
+        win.app.open(page);
+        win.until(name, loaded);
+        assert!(!win.app.view.unreachable, "{name}");
+        let raw: Vec<String> = lines(&win.app)
+            .into_iter()
+            .filter(|t| t.contains("Could not load") || t.contains(&dead))
+            .filter(|_| !matches!(name, "account" | "widgets"))
+            .collect();
+        assert!(raw.is_empty(), "{name}: {raw:?}");
+    }
+}
+
+#[test]
+fn a_load_every_relay_failed_says_so_once() {
     let dead = "ws://127.0.0.1:1".to_string();
     let mut win = Window::open(vec![dead.clone()], None, NARROW);
-    for page in [Page::Home, Page::Videos, Page::Search("x".to_string())] {
-        win.app.open(page);
+    for page in [
+        Page::Home,
+        Page::Streams,
+        Page::Videos,
+        Page::Shorts,
+        Page::CategoryIndex,
+        Page::Category("music".to_string()),
+        Page::Tag("art".to_string()),
+        Page::Search("x".to_string()),
+    ] {
+        win.app.open(page.clone());
         win.until("error state", loaded);
         assert!(win.app.view.unreachable && !win.app.view.loading);
         assert_eq!(win.app.view.failures.len(), 1);
         assert_eq!(win.app.view.failures[0].0, dead);
         assert!(!win.app.view.failures[0].1.is_empty());
+        let said: Vec<String> = lines(&win.app)
+            .into_iter()
+            .filter(|t| t.contains("Could not load") || t.contains(&dead))
+            .collect();
+        assert_eq!(said, ["Could not load from any relay"], "{page:?}");
     }
 }

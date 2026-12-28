@@ -11,18 +11,6 @@ use zap_glass::screen::{
 };
 
 #[test]
-fn a_failed_relay_adds_nothing_to_a_home_page_that_has_streams() {
-    let mut app = app_with("home", 1280.0, 800.0, None);
-    app.view.failures = vec![("wss://relay.example.com".to_string(), "timeout".to_string())];
-    let relay = zap_glass::screen::notice("wss://relay.example.com");
-    step(&mut app, &[]);
-    assert!(app.ui.tree.find(relay).is_none());
-    app.view.streams.clear();
-    step(&mut app, &[]);
-    assert!(app.ui.tree.find(relay).is_some());
-}
-
-#[test]
 fn show_more_on_a_category_page_shows_the_next_past_streams() {
     let mut app = app_with("category", 1280.0, 800.0, None);
     let template = app
