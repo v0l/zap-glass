@@ -219,6 +219,18 @@ fn started(events: &str) -> u64 {
 }
 
 #[test]
+fn sign_in_dialogs_match_the_site() {
+    for (name, view) in [
+        ("login", "login"),
+        ("login-key", "login-key"),
+        ("login-remote", "login-remote"),
+        ("signup", "signup"),
+    ] {
+        page_matches(name, "home", Some(view), &["dialog"]);
+    }
+}
+
+#[test]
 fn stream_page_phone_bar_matches_the_site() {
     page_matches(
         "stream",
@@ -300,6 +312,27 @@ fn dashboard_matches_the_site() {
         "live",
         None,
         &["status", "title", "header", "panel", "dialog"],
+    );
+}
+
+#[test]
+fn profile_page_matches_the_site() {
+    let dir = format!("{}/tests/fixtures/site", env!("CARGO_MANIFEST_DIR"));
+    let site: Value =
+        serde_json::from_str(&std::fs::read_to_string(format!("{dir}/profile.json")).unwrap())
+            .unwrap();
+    let npub = site["url"].as_str().unwrap().rsplit('/').next().unwrap();
+    let pubkey = nostr_sdk::prelude::PublicKey::parse(npub)
+        .unwrap()
+        .to_hex();
+    page_matches(
+        "profile",
+        &format!("profile:{pubkey}"),
+        None,
+        &[
+            "banner", "picture", "name", "handle", "zap", "about", "stats", "live", "tabs", "card",
+            "empty", "aside", "supporter",
+        ],
     );
 }
 

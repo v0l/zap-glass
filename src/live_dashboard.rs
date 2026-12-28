@@ -438,7 +438,6 @@ impl LiveScreen {
             title,
             title_part: "dialog_title_text",
             icon: None,
-            tight: false,
             tallest_dp,
         };
         dialog::dialog(t, frame, |t| {
@@ -499,7 +498,6 @@ impl LiveScreen {
             title: "Accept the terms of service to continue",
             title_part: "dialog_title_text",
             icon: None,
-            tight: false,
             tallest_dp: CONFIRM_TALLEST_DP,
         };
         let small = t.width < SM_DP;

@@ -52,6 +52,10 @@ fn web_name(name: &str, page: &Page) -> String {
         known.map_or(w, |n| n.1).to_string()
     };
     let name = name.split('.').map(word).collect::<Vec<_>>().join(".");
+    let name = match (page, name.strip_prefix("tabs.")) {
+        (Page::Profile(_), Some(tab)) => format!("tabs.item.{tab}"),
+        _ => name,
+    };
     name.replace("hero.flag", "hero.live")
         .replace("hero.action", "hero.watch")
 }

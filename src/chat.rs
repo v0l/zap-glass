@@ -141,6 +141,9 @@ pub struct Person {
     pub nip05: Option<String>,
     pub picture: Option<String>,
     pub lud16: Option<String>,
+    pub banner: Option<String>,
+    pub about: Option<String>,
+    pub website: Option<String>,
 }
 
 fn tag_value<'a>(e: &'a RawEvent, name: &str) -> Option<&'a str> {
@@ -260,6 +263,9 @@ pub fn parse_person(e: &RawEvent) -> Option<Person> {
         nip05: m.nip05,
         picture: m.picture.filter(|p| safe_image_url(p)),
         lud16: m.lud16,
+        banner: m.banner.filter(|p| safe_image_url(p)),
+        about: m.about.filter(|a| !a.trim().is_empty()),
+        website: m.website.filter(|w| !w.trim().is_empty()),
     })
 }
 

@@ -23,16 +23,21 @@ pub struct Frame<'a> {
     pub title: &'a str,
     pub title_part: &'a str,
     pub icon: Option<&'a str>,
-    pub tight: bool,
+    pub tallest_dp: f32,
+}
+
+pub struct Modal<'a> {
+    pub id: Id,
+    pub kind: Kind,
+    pub scroll: Id,
+    pub panel: &'a str,
+    pub sheet: &'a str,
+    pub width_dp: f32,
     pub tallest_dp: f32,
 }
 
 pub fn dialog(t: &mut Tree, frame: Frame<'_>, body: impl FnOnce(&mut Tree)) {
-    let sheet = t.width < SM_DP;
-    let (widest, wide_part, sheet_part) = match frame.kind {
-        Kind::Closable(_) if frame.tight => {
-            (WIDTH_DP, "dialog_panel_tight", "dialog_sheet_tight")
-        }
+    let (width_dp, panel, sheet) = match frame.kind {
         Kind::Closable(_) => (WIDTH_DP, "dialog_panel", "dialog_sheet"),
         Kind::Confirm => (
             CONFIRM_WIDTH_DP,
@@ -40,10 +45,42 @@ pub fn dialog(t: &mut Tree, frame: Frame<'_>, body: impl FnOnce(&mut Tree)) {
             "dialog_confirm_sheet",
         ),
     };
+    let shell = Modal {
+        id: frame.id,
+        kind: frame.kind,
+        scroll: frame.scroll,
+        panel,
+        sheet,
+        width_dp,
+        tallest_dp: frame.tallest_dp,
+    };
+    modal(t, shell, |t| {
+        title(t, frame.title_part, frame.title, frame.icon);
+        body(t);
+    });
+}
+
+pub fn title(t: &mut Tree, part: &str, text: &str, icon: Option<&str>) {
+    t.row()
+        .part("dialog_title")
+        .align(Align::Center)
+        .named("dialog.title");
+    t.text(part, text).shrinks().named("dialog.title.text");
+    if let Some(icon) = icon {
+        t.svg("dialog_title_icon", icon);
+    }
+    t.end();
+}
+
+pub fn modal(t: &mut Tree, frame: Modal<'_>, body: impl FnOnce(&mut Tree)) {
+    let sheet = t.width < SM_DP;
     let (width, panel) = if sheet {
-        (t.width, sheet_part)
+        (t.width, frame.sheet)
     } else {
-        ((t.width - OUTER_PAD_DP * 2.0).clamp(0.0, widest), wide_part)
+        (
+            (t.width - OUTER_PAD_DP * 2.0).clamp(0.0, frame.width_dp),
+            frame.panel,
+        )
     };
     let room = (t.height - OUTER_PAD_DP).max(0.0);
     let scrolls = room < frame.tallest_dp;
@@ -62,17 +99,6 @@ pub fn dialog(t: &mut Tree, frame: Frame<'_>, body: impl FnOnce(&mut Tree)) {
         t.scroll(frame.scroll);
     }
     t.col().part(panel).align(Align::Stretch).named("dialog");
-    t.row()
-        .part("dialog_title")
-        .align(Align::Center)
-        .named("dialog.title");
-    t.text(frame.title_part, frame.title)
-        .shrinks()
-        .named("dialog.title.text");
-    if let Some(icon) = frame.icon {
-        t.svg("dialog_title_icon", icon);
-    }
-    t.end();
     body(t);
     t.end();
     if scrolls {

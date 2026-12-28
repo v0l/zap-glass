@@ -345,17 +345,17 @@ pub fn dialog(t: &mut Tree, state: &UploadState) {
     }
     let [.., add, remove] = disabled_controls();
     let desk = has_side(t.width);
-    let frame = dialog::Frame {
+    let frame = dialog::Modal {
         id: servers_dialog(),
         kind: dialog::Kind::Closable(servers_close()),
         scroll: servers_scroll(),
-        title: "Media Server List",
-        title_part: "dialog_title_text",
-        icon: None,
-        tight: true,
+        panel: "dialog_panel_tight",
+        sheet: "dialog_sheet_tight",
+        width_dp: dialog::WIDTH_DP,
         tallest_dp: SERVERS_TALLEST_DP,
     };
-    dialog::dialog(t, frame, |t| {
+    dialog::modal(t, frame, |t| {
+        dialog::title(t, "dialog_title_text", "Media Server List", None);
         for server in servers() {
             t.row()
                 .part("upload_server")

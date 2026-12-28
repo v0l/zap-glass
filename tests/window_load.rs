@@ -332,6 +332,7 @@ fn check_page(win: &mut Window, world: &World, name: &str) {
         "tag" => Some("art".to_string()),
         "search" => Some("radio".to_string()),
         "stream" | "summary" | "popout" => Some(stream_id(&win.app)),
+        "profile" => Some(host.clone()),
         _ => None,
     };
     let page = Page::parse(name, arg.as_deref()).unwrap();
@@ -410,10 +411,7 @@ fn check_page(win: &mut Window, world: &World, name: &str) {
                     .iter()
                     .any(|p| !p.recommendations.is_empty())
             });
-            assert!(shown(
-                &win.app,
-                zap_glass::providers_page::owner_picture(0)
-            ));
+            assert!(shown(&win.app, zap_glass::providers_page::owner_picture(0)));
             assert!(thumb_urls(&win.app).contains(&world.picture));
         }
         Page::Download => assert!(shown(app, zap_glass::download_page::store_plate(0))),
@@ -421,6 +419,13 @@ fn check_page(win: &mut Window, world: &World, name: &str) {
         Page::Widgets => assert!(shown(app, screen::list())),
         Page::Upload => assert!(shown(app, zap_glass::upload_page::manage())),
         Page::NotFound => assert!(shown(app, zap_glass::screen::back_streams())),
+        Page::Profile(_) => {
+            win.until("profile", |a| {
+                shown(a, zap_glass::profile_page::live())
+                    && shown(a, zap_glass::profile_page::supporter(0))
+                    && a.view.social.picture(&host).is_some()
+            });
+        }
     }
 }
 

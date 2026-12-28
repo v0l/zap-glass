@@ -188,7 +188,7 @@ fn title_of(name: &str) -> String {
         "category" => "Music".to_string(),
         "tag" => "#".to_string(),
         "search" => "Results for \u{200b}".to_string(),
-        "account" => "Account".to_string(),
+        "account" => "Settings".to_string(),
         "videos" => "Latest Videos".to_string(),
         "shorts" => "Latest Shorts".to_string(),
         "stream" | "summary" => {
@@ -509,6 +509,18 @@ fn every_page_title_starts_at_the_content_left_edge() {
                 assert_eq!(content.len(), 1, "{w}: {content:?}");
                 assert_eq!(content[0].0, "Please login first.", "{w}");
                 assert!((content[0].1 - left).abs() < 0.5, "{w}: {content:?}");
+                continue;
+            }
+            if name == "profile" {
+                app.ui.inspect = true;
+                app.frame(&[], 1.0 / 60.0, &mut FixedMeasure::default());
+                let picture = app.ui.named_parts().find(|s| s.name == "picture.0");
+                let x = picture.expect("profile picture").node.rect.x;
+                let left = if has_side(w) { SIDE_DP } else { 0.0 };
+                let edge = left + if w < 640.0 { 16.0 } else { 32.0 };
+                if (x - edge).abs() >= 0.5 {
+                    wrong.push(format!("{name} {w}: picture at {x}, content at {edge}"));
+                }
                 continue;
             }
             let title = if name == "category" && arg.is_none() {
