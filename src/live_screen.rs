@@ -91,6 +91,17 @@ impl Step {
     }
 }
 
+pub fn intro_step(name: &str) -> Option<Step> {
+    Some(match name {
+        "step-1" => Step::Info,
+        "step-2" => Step::Category,
+        "step-3" => Step::Forward,
+        "step-4" => Step::Goal,
+        "final" => Step::Final,
+        _ => return None,
+    })
+}
+
 pub fn title_field() -> Id {
     Id::new("live-title")
 }

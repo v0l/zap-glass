@@ -101,6 +101,9 @@ pub fn rects_from(
     let home = matches!(page, Page::Home);
     let mut app = App::with_view(app_look(), scale, page.clone(), streams_from(events), now);
     app.set_social(Social::from_events(events, now, viewer));
+    if let Page::LiveIntro(step) = page {
+        app.show(StillView::Live(step));
+    }
     if let Some(view) = view {
         app.show(view);
     }
