@@ -1,4 +1,4 @@
-use glass_bench::core::flow::Inset;
+use glass_bench::core::flow::{Inset, Justify};
 use glass_bench::widgets::{Align, Id, Space, Tree};
 
 use crate::browse::compact_sats;
@@ -8,7 +8,9 @@ use crate::model::{Status, Stream};
 use crate::player_state::{Phase, PlayerState, Quality};
 use crate::screen::{View, list};
 
-pub const CHAT_WIDTH_DP: f32 = 400.0;
+pub const PHONE_GAP_DP: f32 = 20.0;
+const PHONE_BAR_DP: f32 = 64.0;
+const CHAT_WIDTH_DP: f32 = 400.0;
 pub const CHAT_WIDTH_WIDE_DP: f32 = 440.0;
 pub const TAILWIND_2XL_MIN_DP: f32 = 1536.0;
 pub const VIDEO_ASPECT: f32 = 16.0 / 9.0;
@@ -173,10 +175,15 @@ pub fn build(
         t.end();
     } else {
         t.col().expand().align(Align::Stretch);
+        let above = h + PHONE_GAP_DP + PHONE_BAR_DP;
+        let window = view.size_dp.1;
+        t.col()
+            .h(above * window / (above + window))
+            .align(Align::Stretch);
         video(t, Some(h), false, s, w);
-        t.col().expand().pad(Space::Sm).align(Align::Stretch);
-        chat_panel(t, chat, None);
+        phone_bar(t, view, s);
         t.end();
+        chat_panel(t, chat, None);
         t.end();
     }
 }
@@ -452,12 +459,7 @@ fn host_row(t: &mut Tree, view: &View, s: &Stream) {
     t.end();
     t.row().part("stream_actions").align(Align::Center);
     pill(t, "stream_share", share(), "action.0", "share", "Share");
-    let payable = view
-        .social
-        .people
-        .get(&s.host)
-        .is_some_and(|p| p.lud16.is_some());
-    if payable {
+    if payable(view, s) {
         pill(t, "stream_zap", zap(), "action.1", "zap-filled", "Zap");
     }
     t.end();
@@ -539,6 +541,24 @@ fn info(t: &mut Tree, view: &View, s: &Stream, w: &Watch) {
     t.end();
     host_row(t, view, s);
     about_card(t, s, w.summary_open);
+    t.end();
+}
+
+fn payable(view: &View, s: &Stream) -> bool {
+    view.social
+        .people
+        .get(&s.host)
+        .is_some_and(|p| p.lud16.is_some())
+}
+
+fn phone_bar(t: &mut Tree, view: &View, s: &Stream) {
+    t.row()
+        .part("stream_phone_bar")
+        .justify(Justify::End)
+        .align(Align::Center);
+    if payable(view, s) {
+        pill(t, "stream_zap", zap(), "action.1", "zap-filled", "Zap");
+    }
     t.end();
 }
 

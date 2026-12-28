@@ -649,12 +649,26 @@ pub fn unicode_label(g: &str) -> String {
 }
 
 pub fn format_sats(sats: u64) -> String {
-    match sats {
-        s if s >= 1_000_000 => format!("{:.1}M", s as f64 / 1_000_000.0),
-        s if s >= 10_000 => format!("{}K", s / 1000),
-        s if s >= 1000 => format!("{:.1}K", s as f64 / 1000.0),
-        s => s.to_string(),
+    if sats < 2_000 {
+        return crate::screen::grouped(sats);
     }
+    let (unit, suffix) = match sats {
+        s if s < 1_000_000 => (1_000.0, "K"),
+        s if s < 1_000_000_000 => (1_000_000.0, "M"),
+        _ => (1_000_000_000.0, "G"),
+    };
+    let scaled = format!("{:.2}", sats as f64 / unit);
+    let trimmed = scaled.trim_end_matches('0').trim_end_matches('.');
+    format!("{trimmed}{suffix}")
+}
+
+pub fn format_zap_sats(sats: u64) -> String {
+    for (unit, suffix) in [(1_000_000_000, "G"), (1_000_000, "M"), (1_000, "K")] {
+        if sats >= unit && sats >= 2_000 && sats % unit == 0 {
+            return format!("{}{suffix}", sats / unit);
+        }
+    }
+    sats.to_string()
 }
 
 pub fn parse_pubkey(text: &str) -> Option<PublicKey> {
