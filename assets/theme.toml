@@ -26,7 +26,7 @@ tab_pad = 24.0
 tab_gap = 8.0
 button_height = 44.0
 button_pad = 16.0
-pill_gap = 8.0
+pill_gap = 10.0
 message_gap = 8.0
 toast_max_w = 360.0
 
@@ -123,6 +123,7 @@ primary = "#ffb000"
 primary_bright = "#ffc200"
 on_primary = "#1a1100"
 signal = "#4d7cff"
+white = "#ffffff"
 
 [parts.app_bar]
 height = 56
@@ -134,6 +135,9 @@ fill = "layer_0"
 
 [parts.bar_group]
 gap = [0, 12]
+
+[parts.bar_account]
+gap = [0, 8]
 
 [parts.home_link]
 hit = 44
@@ -185,7 +189,7 @@ hit = 44
 width = 32
 height = 32
 radius = 16
-fill = "layer_3"
+fill = "layer_1"
 
 [parts."avatar:focus"]
 outline = "signal"
@@ -272,8 +276,8 @@ leading = 1
 
 [parts.button_outline]
 hit = 44
-height = 32
-pad = [0, 12]
+height = 36
+pad = [8, 12]
 gap = [0, 8]
 radius = 12
 line = "layer_3"
@@ -292,6 +296,79 @@ outline_offset = 2
 size = 16
 weight = 600
 leading = 1
+
+[parts.button_outline_small]
+hit = 44
+height = 32
+pad = [6, 12]
+gap = [0, 8]
+radius = 12
+line = "layer_3"
+line_width = 1
+color = "text"
+
+[parts."button_outline_small:hover"]
+line = "layer_4"
+
+[parts."button_outline_small:focus"]
+outline = "signal"
+outline_width = 2
+outline_offset = 2
+
+[parts.button_outline_small_text]
+size = 14
+weight = 600
+leading = 1
+
+[parts.button_create]
+hit = 44
+width = 44
+height = 36
+radius = 12
+color = "text"
+
+[parts."button_create:hover"]
+fill = "layer_2"
+
+[parts."button_create:focus"]
+outline = "signal"
+outline_width = 2
+outline_offset = 2
+
+[parts.button_create_icon]
+width = 20
+height = 20
+
+[parts.menu]
+width = 160
+pad = [12, 0]
+radius = 12
+fill = "layer_2"
+line = "layer_3"
+line_width = 1
+
+[parts.menu_item]
+hit = 44
+pad = [12, 24]
+gap = [0, 16]
+
+[parts."menu_item:hover"]
+fill = "layer_3"
+
+[parts.menu_icon]
+width = 24
+height = 24
+
+[parts.menu_text]
+size = 16
+weight = 700
+leading = 1.25
+color = "white"
+
+[parts.menu_divider]
+height = 24
+margin = [8, 0]
+fill = "#0000001f"
 
 [parts.button_icon]
 width = 18
@@ -1089,6 +1166,174 @@ color = "text"
 size = 14
 leading = 1.4286
 color = "layer_4"
+
+[parts.intro_title]
+family = "Bricolage Grotesque"
+size = 26
+weight = 700
+leading = 1.15
+tracking = -0.015
+lines = 2
+color = "text"
+
+[parts.intro_text]
+size = 16
+weight = 400
+leading = 1.5
+lines = 4
+color = "layer_5"
+
+[parts.intro_label]
+size = 14
+weight = 500
+leading = 1.4286
+color = "layer_4"
+
+[parts.intro_note]
+size = 12.8
+weight = 400
+leading = 1.5
+color = "layer_4"
+
+[parts.intro_step]
+size = 14
+weight = 600
+leading = 1.4286
+color = "layer_4"
+
+[parts.intro_step_done]
+size = 14
+weight = 600
+leading = 1.4286
+color = "text"
+
+[parts.intro_bar]
+height = 4
+radius = 2
+fill = "layer_3"
+
+[parts.intro_bar_done]
+height = 4
+radius = 2
+fill = "primary"
+
+[parts.intro_field]
+fill = "layer_2"
+radius = 12
+pad = [0, 16]
+
+[parts.intro_box]
+fill = "layer_2"
+radius = 12
+pad = [8, 16]
+
+[parts.intro_plain]
+size = 16
+weight = 500
+leading = 1.5
+color = "text"
+
+[parts.intro_input]
+size = 16
+weight = 500
+leading = 1.5
+color = "text"
+
+[parts.intro_select_text]
+size = 16
+weight = 500
+leading = 1.5
+color = "text"
+
+[parts.intro_button]
+pad = [10, 12]
+hit = 44
+radius = 999
+fill = "primary"
+color = "on_primary"
+
+[parts.intro_button_text]
+size = 16
+weight = 600
+leading = 1
+
+[parts.intro_button_small]
+pad = [10, 12]
+hit = 44
+radius = 999
+fill = "primary"
+color = "on_primary"
+
+[parts.intro_button_small_text]
+size = 14
+weight = 600
+leading = 1
+
+[parts.intro_forward]
+pad = [8, 12]
+hit = 44
+radius = 999
+fill = "primary"
+color = "on_primary"
+
+[parts.intro_forward_text]
+size = 16
+weight = 600
+leading = 1
+
+[parts.intro_forward_small]
+pad = [6, 12]
+hit = 44
+radius = 999
+fill = "primary"
+color = "on_primary"
+
+[parts.intro_forward_small_text]
+size = 14
+weight = 600
+leading = 1
+
+[parts.intro_upload]
+pad = [8, 12]
+hit = 44
+gap = [0, 8]
+radius = 999
+fill = "layer_2"
+color = "text"
+
+[parts.intro_upload_text]
+size = 16
+weight = 600
+leading = 1
+
+[parts.intro_upload_small]
+pad = [8, 12]
+hit = 44
+gap = [0, 8]
+radius = 999
+fill = "layer_2"
+color = "text"
+
+[parts.intro_upload_small_text]
+size = 14
+weight = 600
+leading = 1
+
+[parts.intro_upload_icon]
+width = 14
+height = 14
+
+[parts.intro_menu]
+fill = "layer_1"
+line = "layer_3"
+line_width = 1
+radius = 12
+pad = [8, 8]
+
+[parts.intro_option]
+pad = [8, 8]
+radius = 8
+hit = 44
 
 [parts.notfound]
 max_width = 560

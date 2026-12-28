@@ -219,6 +219,23 @@ fn page_matches_fails_when_a_prefix_has_no_keys() {
 }
 
 #[test]
+fn go_live_intro_steps_match_the_site() {
+    for step in ["step-1", "step-2", "step-3", "step-4", "final"] {
+        page_matches(
+            step,
+            &format!("live:{step}"),
+            None,
+            &["steps", "title", "text", "input", "button", "note"],
+        );
+    }
+}
+
+#[test]
+fn signed_in_header_and_menu_match_the_site() {
+    page_matches("menu", "home", Some("account-menu"), &["header", "menu"]);
+}
+
+#[test]
 fn not_found() {
     page_matches(
         "not-found",
