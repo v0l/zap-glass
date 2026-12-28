@@ -1,6 +1,6 @@
 use glass_bench::Theme;
 use glass_bench::core::SizeClass;
-use glass_bench::widgets::{Align, Id, Metrics, Query, Responses, Space, Tree};
+use glass_bench::widgets::{Align, Id, Metrics, Query, Responses, Tree};
 
 use crate::account_screen::AccountScreen;
 use crate::artwork::{COVER, has_cover};
@@ -592,7 +592,7 @@ impl Shell {
             .align_self(Align::Stretch, Align::Stretch)
             .align(Align::Stretch);
         let watching = matches!(&view.page, Page::Stream(id)
-            if view.streams.iter().any(|s| &s.id == id));
+            if view.loading || view.streams.iter().any(|s| &s.id == id));
         if desk || !watching {
             home::header(t, view);
         }
@@ -635,14 +635,11 @@ impl Shell {
         } = pane;
         t.col().expand().align(Align::Stretch);
         if let Page::Stream(id) = &view.page {
-            let stream = view.streams.iter().find(|s| &s.id == id);
-            if stream.is_none() && view.loading {
-                t.col().pad(Space::Md);
-                t.label("Loading stream").dim();
-                t.end();
-            } else {
-                let rail = home::side_width(view);
-                crate::stream_page::build(t, view, rail, stream, *watch, *chat);
+            let rail = home::side_width(view);
+            match view.streams.iter().find(|s| &s.id == id) {
+                Some(s) => crate::stream_page::build(t, view, rail, s, *watch, *chat),
+                None if view.loading => crate::stream_page::loading(t, view, rail),
+                None => not_found(t, view),
             }
             t.end();
             return;

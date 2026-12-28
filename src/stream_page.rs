@@ -144,16 +144,10 @@ pub fn build(
     t: &mut Tree,
     view: &View,
     rail_dp: f32,
-    stream: Option<&Stream>,
+    s: &Stream,
     watch: Option<&Watch>,
     chat: Option<&ChatScreen>,
 ) {
-    let Some(s) = stream else {
-        t.col().pad(Space::Md);
-        t.label("Stream not found").dim();
-        t.end();
-        return;
-    };
     let default = Watch::new(&s.id);
     let w = watch.unwrap_or(&default);
     let h = video_height(view.size_dp, rail_dp);
@@ -180,17 +174,38 @@ pub fn build(
     }
 }
 
+pub fn loading(t: &mut Tree, view: &View, rail_dp: f32) {
+    let h = video_height(view.size_dp, rail_dp);
+    let side = has_side(view.size_dp.0);
+    if side {
+        t.row().part("stream_page").expand().align(Align::Stretch);
+        t.col().part("stream_column").expand().align(Align::Stretch);
+    } else {
+        t.col().expand().align(Align::Stretch);
+    }
+    player_box(t, h, side);
+    t.end();
+    t.end();
+    if side {
+        t.stack().w(chat_width(view.size_dp.0));
+        t.end();
+        t.end();
+    }
+}
+
+fn player_box(t: &mut Tree, h: f32, rounded: bool) {
+    let part = if rounded {
+        "stream_player"
+    } else {
+        "stream_player_flush"
+    };
+    t.stack().part(part).align(Align::Stretch).named("player");
+    t.custom(video_area(), 0.0, h).w(-1.0);
+}
+
 fn video(t: &mut Tree, h: Option<f32>, rounded: bool, s: &Stream, w: &Watch) {
     match h {
-        Some(h) => {
-            let part = if rounded {
-                "stream_player"
-            } else {
-                "stream_player_flush"
-            };
-            t.stack().part(part).align(Align::Stretch).named("player");
-            t.custom(video_area(), 0.0, h).w(-1.0);
-        }
+        Some(h) => player_box(t, h, rounded),
         None => {
             t.stack()
                 .part("stream_player_flush")

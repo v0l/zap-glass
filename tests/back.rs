@@ -1,6 +1,6 @@
 mod support;
 
-use glass_bench::core::input::{Button, Event, KeyName, Mods, Point};
+use glass_bench::core::input::{Button, Event, KeyName, Mods, Point, TouchPhase};
 use glass_bench::widgets::{FixedMeasure, Id};
 use support::app_with;
 use zap_glass::app::App;
@@ -79,6 +79,25 @@ fn back_walks_the_history_and_then_leaves_the_app() {
     assert_eq!(app.page(), &Page::Home);
     assert!(app.take_leave());
     assert!(!app.take_leave());
+}
+
+#[test]
+fn a_swipe_in_from_the_left_edge_leaves_a_stream_for_home_on_a_phone() {
+    let mut app = app_with("home", 390.0, 844.0, None);
+    let id = app.view.streams[0].id.clone();
+    app.open(Page::Stream(id));
+    frames(&mut app, &[]);
+    let touch = |phase, x| Event::Touch {
+        id: 1,
+        phase,
+        at: Point { x, y: 600.0 },
+    };
+    frames(&mut app, &[touch(TouchPhase::Started, 4.0)]);
+    for x in [40.0, 80.0, 120.0, 160.0] {
+        frames(&mut app, &[touch(TouchPhase::Moved, x)]);
+    }
+    frames(&mut app, &[touch(TouchPhase::Ended, 160.0)]);
+    assert_eq!(app.page(), &Page::Home);
 }
 
 #[test]
