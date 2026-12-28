@@ -41,7 +41,7 @@ directories = "6"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 tracing-appender = "0.2"
-nostr = { version = "0.45", features = ["std", "os-rng", "nip44", "nip46", "nip98"] }
+nostr = { version = "0.45", features = ["std", "os-rng", "nip44", "nip46"] }
 nostr-connect = "0.45"
 nostr-sdk = "0.45"
 tokio = { version = "1", features = ["rt-multi-thread", "time", "macros"] }
