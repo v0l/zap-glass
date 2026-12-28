@@ -929,3 +929,15 @@ leading = 1
 [parts.intro_upload_icon]
 width = 14
 height = 14
+
+[parts.intro_menu]
+fill = "layer_1"
+line = "layer_3"
+line_width = 1
+radius = 12
+pad = [8, 8]
+
+[parts.intro_option]
+pad = [8, 8]
+radius = 8
+hit = 44

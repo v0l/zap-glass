@@ -264,6 +264,44 @@ pub fn page_scroll() -> Id {
     Id::new("live-scroll")
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum IntroSelect {
+    Category,
+    Platform,
+    Goal,
+    Currency,
+}
+
+pub const INTRO_SELECTS: [IntroSelect; 4] = [
+    IntroSelect::Category,
+    IntroSelect::Platform,
+    IntroSelect::Goal,
+    IntroSelect::Currency,
+];
+
+pub fn select_trigger(kind: IntroSelect) -> Id {
+    Id::new("live-select").index(kind as u32)
+}
+
+pub fn select_option(kind: IntroSelect, i: usize) -> Id {
+    Id::new("live-select-option").index(kind as u32 * 32 + i as u32)
+}
+
+pub fn select_menu() -> Id {
+    Id::new("live-select-menu")
+}
+
+pub const CURRENCIES: [&str; 2] = ["SATS", "USD"];
+
+pub fn select_options(kind: IntroSelect) -> Vec<&'static str> {
+    match kind {
+        IntroSelect::Category => CATEGORIES.iter().map(|c| c.name).collect(),
+        IntroSelect::Platform => FORWARD_PLATFORMS.to_vec(),
+        IntroSelect::Goal => vec!["New Goal"],
+        IntroSelect::Currency => CURRENCIES.to_vec(),
+    }
+}
+
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct EndpointView {
     pub name: String,
@@ -478,6 +516,9 @@ pub struct LiveScreen {
     pub fill: Vec<(Id, String)>,
     pub requested: bool,
     pub zaps_requested: Option<String>,
+    pub menu: Option<IntroSelect>,
+    pub platform: usize,
+    pub currency: usize,
 }
 
 impl Default for LiveScreen {
@@ -499,6 +540,9 @@ impl Default for LiveScreen {
             fill: Vec::new(),
             requested: false,
             zaps_requested: None,
+            menu: None,
+            platform: 0,
+            currency: 0,
         }
     }
 }
@@ -600,6 +644,7 @@ impl LiveScreen {
     pub fn go(&mut self, step: Step) {
         self.step = step;
         self.notice.clear();
+        self.menu = None;
         self.queue_fill();
     }
 
@@ -686,6 +731,35 @@ impl LiveScreen {
         for (i, c) in CATEGORIES.iter().enumerate() {
             if r.clicked(category_chip(i)) {
                 self.form.set_category(c.id);
+            }
+        }
+        if r.cancelled(select_menu()) {
+            self.menu = None;
+        }
+        for kind in INTRO_SELECTS {
+            if r.clicked(select_trigger(kind)) {
+                self.menu = if self.menu == Some(kind) {
+                    None
+                } else {
+                    Some(kind)
+                };
+            }
+        }
+        if let Some(kind) = self.menu {
+            for j in 0..select_options(kind).len() {
+                if r.clicked(select_option(kind, j)) {
+                    match kind {
+                        IntroSelect::Category => {
+                            if let Some(c) = CATEGORIES.get(j) {
+                                self.form.set_category(c.id);
+                            }
+                        }
+                        IntroSelect::Platform => self.platform = j,
+                        IntroSelect::Goal => {}
+                        IntroSelect::Currency => self.currency = j,
+                    }
+                    self.menu = None;
+                }
             }
         }
         if r.clicked(save()) {
@@ -1051,8 +1125,7 @@ impl LiveScreen {
     fn wizard_category(&self, t: &mut Tree, desk: bool) {
         t.col().gap(Space::Xs).align(Align::Stretch);
         t.label("Category").part("intro_label");
-        let category = self.selected_category();
-        self.select_box(t, "input.0", &category, 40.0, false, None);
+        self.select_box(t, IntroSelect::Category, 40.0, false, None);
         t.end();
         t.col().gap(Space::Xs).align(Align::Stretch);
         t.label("Tags").part("intro_label");
@@ -1069,7 +1142,7 @@ impl LiveScreen {
         t.col().gap(Space::Sm).align(Align::Stretch);
         if desk {
             t.row().gap(Space::Sm).align(Align::Stretch);
-            self.select_box(t, "input.0", FORWARD_PLATFORMS[0], 40.0, true, None);
+            self.select_box(t, IntroSelect::Platform, 40.0, true, None);
             self.input_box(
                 t,
                 forward_name_field(),
@@ -1080,7 +1153,7 @@ impl LiveScreen {
             );
             t.end();
         } else {
-            self.select_box(t, "input.0", FORWARD_PLATFORMS[0], 38.0, false, None);
+            self.select_box(t, IntroSelect::Platform, 38.0, false, None);
             self.input_box(
                 t,
                 forward_name_field(),
@@ -1121,7 +1194,7 @@ impl LiveScreen {
 
     fn wizard_goal(&self, t: &mut Tree, desk: bool) {
         t.label(GOAL_HELP).part("intro_text").named("text");
-        self.select_box(t, "input.0", "New Goal", 38.0, false, None);
+        self.select_box(t, IntroSelect::Goal, 38.0, false, None);
         let row_w = if desk { WIZARD_MAX_DP } else { t.width - 32.0 };
         let (num, sel) = goal_amount_widths(row_w);
         t.row().gap(Space::Sm).align(Align::Stretch);
@@ -1138,18 +1211,34 @@ impl LiveScreen {
             .h(24.0)
             .keyboard(KeyboardHint::Number);
         t.end();
-        self.select_box(t, "input.3", "SATS", 40.0, false, Some(sel));
+        self.select_box(t, IntroSelect::Currency, 40.0, false, Some(sel));
         t.end();
         t.end();
         self.primary_button(t, desk, next_button(), "Continue", "button");
     }
 
-    fn select_box(&self, t: &mut Tree, name: &str, text: &str, h: f32, flex: bool, w: Option<f32>) {
+    fn select_box(&self, t: &mut Tree, kind: IntroSelect, h: f32, flex: bool, w: Option<f32>) {
+        let name = match kind {
+            IntroSelect::Category | IntroSelect::Platform | IntroSelect::Goal => "input.0",
+            IntroSelect::Currency => "input.3",
+        };
+        let text = match kind {
+            IntroSelect::Category => self.selected_category(),
+            IntroSelect::Platform => {
+                FORWARD_PLATFORMS[self.platform.min(FORWARD_PLATFORMS.len() - 1)].to_string()
+            }
+            IntroSelect::Goal => "New Goal".to_string(),
+            IntroSelect::Currency => {
+                CURRENCIES[self.currency.min(CURRENCIES.len() - 1)].to_string()
+            }
+        };
         let mut b = t
             .col()
             .part("intro_box")
             .h(h)
             .align(Align::Stretch)
+            .id(select_trigger(kind))
+            .focusable()
             .named(name);
         if let Some(w) = w {
             b = b.w(w);
@@ -1158,7 +1247,36 @@ impl LiveScreen {
             b = b.flex(1.0);
         }
         let _ = b;
-        t.label(text).part("intro_plain").wrap_lines(1);
+        t.label(&text).part("intro_plain").wrap_lines(1);
+        t.end();
+        if self.menu != Some(kind) {
+            return;
+        }
+        let full = (t.width - crate::home::side_width_dp(t.width)).min(WIZARD_COLUMN_DP) - 32.0;
+        let panel = if let Some(w) = w {
+            w
+        } else if flex {
+            (full - 8.0) * 0.5
+        } else {
+            full
+        };
+        t.menu(select_menu(), select_trigger(kind));
+        t.col()
+            .part("intro_menu")
+            .gap(Space::Xs)
+            .align(Align::Stretch)
+            .w(panel);
+        for (j, opt) in select_options(kind).iter().enumerate() {
+            t.row()
+                .part("intro_option")
+                .align(Align::Stretch)
+                .id(select_option(kind, j))
+                .focusable()
+                .named(&format!("{name}.option.{j}"));
+            t.label(opt).part("intro_plain").wrap_lines(1);
+            t.end();
+        }
+        t.end();
         t.end();
     }
 
@@ -1167,7 +1285,7 @@ impl LiveScreen {
         self.primary_button(t, desk, open_dashboard(), "Go to Dashboard", "button");
     }
 
-    fn selected_category(&self) -> String {
+    pub fn selected_category(&self) -> String {
         self.form
             .category_tag()
             .and_then(|t| t.strip_prefix("internal:"))
