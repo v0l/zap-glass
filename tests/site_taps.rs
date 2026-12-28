@@ -7,7 +7,7 @@ use support::app_with;
 use zap_glass::app::App;
 use zap_glass::screen::{
     Page, card, chip, drawer_close, featured_watch, hamburger, login_button, logo, nav_dialog,
-    nav_entry, search_field,
+    nav_entry, search_field, show_more,
 };
 
 #[test]
@@ -20,6 +20,53 @@ fn a_failed_relay_adds_nothing_to_a_home_page_that_has_streams() {
     app.view.streams.clear();
     step(&mut app, &[]);
     assert!(app.ui.tree.find(relay).is_some());
+}
+
+#[test]
+fn show_more_on_a_category_page_shows_the_next_past_streams() {
+    let mut app = app_with("category", 1280.0, 800.0, None);
+    let template = app
+        .view
+        .streams
+        .iter()
+        .find(|s| s.recording.is_some())
+        .cloned()
+        .expect("a recorded stream in the fixture");
+    app.view.streams = (0..40)
+        .map(|i| {
+            let mut s = template.clone();
+            s.id = format!("past{i}");
+            s.d = format!("past{i}");
+            s.status = zap_glass::model::Status::Ended;
+            s.tags = vec!["music".into()];
+            s
+        })
+        .collect();
+    app.ui.inspect = true;
+    let cards = |app: &mut App| {
+        step(app, &[]);
+        app.ui
+            .named_parts()
+            .filter(|s| s.name.starts_with("card.") && s.name.matches('.').count() == 1)
+            .count()
+    };
+    assert_eq!(cards(&mut app), 12);
+    for _ in 0..30 {
+        step(
+            &mut app,
+            &[
+                Event::PointerMoved(Point { x: 700.0, y: 500.0 }),
+                Event::Wheel {
+                    dx: 0.0,
+                    dy: -2000.0,
+                    lines: false,
+                    mods: Default::default(),
+                },
+            ],
+        );
+    }
+    tap(&mut app, show_more());
+    assert_eq!(cards(&mut app), 36);
 }
 
 #[test]

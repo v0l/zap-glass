@@ -7,7 +7,9 @@ use std::time::Duration;
 
 use common::{LocalRelay, loopback_only};
 use zap_glass::config::{SETTINGS_LIST, parse_relays};
+use zap_glass::loader::{Loader, Need, Setup};
 use zap_glass::model::{LIVE_EVENT_KIND, RawEvent};
+use zap_glass::screen::Page;
 
 fn fixture_events() -> Vec<RawEvent> {
     serde_json::from_str(include_str!("fixtures/live_events.json")).unwrap()
@@ -106,6 +108,74 @@ fn search_sends_the_filter_to_a_local_relay() {
     let found = zap_glass::fetch::search_all(&urls, "a", Duration::from_secs(10)).unwrap();
     assert!(found.len() <= zap_glass::fetch::SEARCH_LIMIT);
     assert!(found.iter().all(|e| e.kind == LIVE_EVENT_KIND));
+}
+
+#[test]
+fn a_category_page_ranks_streamers_by_every_zap_it_ever_got() {
+    use nostr::nips::nip57::ZapRequestData;
+    use nostr::prelude::*;
+    need("nak");
+    let (host, zapper) = (Keys::generate(), Keys::generate());
+    let then = zap_glass::loader::unix_now() - 40 * 24 * 60 * 60;
+    let tag = |parts: &[&str]| Tag::parse(parts.iter().copied()).unwrap();
+    let sign = |keys: &Keys, builder: EventBuilder| {
+        let e = builder
+            .custom_created_at(Timestamp::from_secs(then))
+            .finalize(keys)
+            .unwrap();
+        zap_glass::fetch::raw(&e)
+    };
+    let request = ZapRequestData::new(
+        host.public_key(),
+        [RelayUrl::parse("ws://127.0.0.1:1").unwrap()],
+    )
+    .amount(5_000_000)
+    .into_event_builder()
+    .finalize(&zapper)
+    .unwrap();
+    let events = vec![
+        sign(
+            &host,
+            EventBuilder::new(Kind::Custom(LIVE_EVENT_KIND), "").tags([
+                tag(&["d", "old"]),
+                tag(&["status", "ended"]),
+                tag(&["t", "internal:gaming"]),
+            ]),
+        ),
+        sign(
+            &zapper,
+            EventBuilder::new(Kind::ZapReceipt, "").tags([
+                tag(&["p", &host.public_key().to_hex()]),
+                tag(&["a", &format!("30311:{}:old", host.public_key().to_hex())]),
+                tag(&["description", &request.as_json()]),
+            ]),
+        ),
+        sign(
+            &host,
+            EventBuilder::new(Kind::Metadata, r#"{"name":"Old Favourite"}"#),
+        ),
+    ];
+    let jsonl = write_jsonl(&events);
+    let relay = LocalRelay::start_with(5, Some(jsonl.path()));
+    let urls = vec![relay.url.clone()];
+    loopback_only(&urls);
+    let mut loader = Loader::start(Setup {
+        relays: urls.clone(),
+        search_relays: urls,
+        wait: Duration::from_secs(10),
+    })
+    .unwrap();
+    let wanted = Need::of(&Page::Category("gaming".into()));
+    loader.need(wanted.clone());
+    let view = loader.wait_settled(&wanted);
+    let coordinate = format!("30311:{}:old", host.public_key().to_hex());
+    let hex = host.public_key().to_hex();
+    assert_eq!(
+        view.social.zaps.top_recipients([coordinate.as_str()], 6),
+        vec![(hex.clone(), 5_000)]
+    );
+    assert_eq!(view.social.zaps.sats(&coordinate), 0);
+    assert_eq!(view.social.name(&hex), "Old Favourite");
 }
 
 #[test]

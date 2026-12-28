@@ -87,6 +87,47 @@ fn replays(streams: Vec<Stream>) -> Vec<Stream> {
     kept
 }
 
+pub(crate) fn listed(view: &View) -> Vec<(&'static str, Vec<Stream>)> {
+    let held = |keep: &dyn Fn(&Stream) -> bool| -> Vec<Stream> {
+        view.streams.iter().filter(|s| keep(s)).cloned().collect()
+    };
+    match &view.page {
+        Page::Category(id) => {
+            let Some(c) = category(id) else {
+                return Vec::new();
+            };
+            let sorted = sort_streams(&held(&|s| c.holds(s)), view.now, view.now);
+            vec![
+                ("Live now", sorted.live),
+                ("Past streams", replays(sorted.ended)),
+            ]
+        }
+        Page::Tag(tag) => {
+            let tagged = held(&|s| s.tags.iter().any(|x| x.eq_ignore_ascii_case(tag)));
+            let sorted = sort_streams(&tagged, view.now, FEED_WINDOW_SECS);
+            vec![("Live", sorted.live), ("Ended", replays(sorted.ended))]
+        }
+        Page::Search(_) => view
+            .sections()
+            .into_iter()
+            .filter(|s| s.0 != "Planned")
+            .map(|(name, items)| match name {
+                "Ended" => (name, replays(items)),
+                _ => (name, items),
+            })
+            .collect(),
+        _ => view.sections(),
+    }
+}
+
+fn of(lists: &[(&'static str, Vec<Stream>)], name: &str) -> Vec<Stream> {
+    lists
+        .iter()
+        .find(|l| l.0 == name)
+        .map(|l| l.1.clone())
+        .unwrap_or_default()
+}
+
 fn note(t: &mut Tree, view: &View, loading: &str, empty: &str) {
     let text = if view.loading {
         loading
@@ -156,20 +197,20 @@ impl Shell {
             .filter(|s| c.holds(s))
             .cloned()
             .collect();
-        let sorted = sort_streams(&held, view.now, view.now);
-        let past = replays(sorted.ended);
+        let lists = listed(view);
+        let (live, past) = (of(&lists, "Live now"), of(&lists, "Past streams"));
         self.chips(t, c);
-        self.head(t, view, c, &sorted.live);
+        self.head(t, view, c, &live);
         self.popular(t, view, &held, thumbs);
         t.col().part("page_section");
         t.text("section_title_text", "Live now")
             .named("popular.title.1");
-        if sorted.live.is_empty() {
+        if live.is_empty() {
             note(t, view, "Loading streams", "Nobody is live here right now.");
         } else {
             let list = Cards {
                 name: "category live",
-                items: &sorted.live,
+                items: &live,
                 start: 0,
                 zapped: true,
             };
@@ -186,7 +227,7 @@ impl Shell {
         let list = Cards {
             name: "category past",
             items: &past[..shown],
-            start: sorted.live.len(),
+            start: live.len(),
             zapped: false,
         };
         home::cards(t, q, view, list, thumbs);
@@ -310,17 +351,11 @@ impl Shell {
                 ("title.rest", "page_title_text", tag),
             ],
         );
-        let held: Vec<Stream> = view
-            .streams
-            .iter()
-            .filter(|s| s.tags.iter().any(|x| x.eq_ignore_ascii_case(tag)))
-            .cloned()
-            .collect();
-        let sorted = sort_streams(&held, view.now, FEED_WINDOW_SECS);
+        let lists = listed(view);
         let found = Results {
-            live: sorted.live,
+            live: of(&lists, "Live"),
             videos: false,
-            ended: replays(sorted.ended),
+            ended: of(&lists, "Ended"),
         };
         self.results(t, q, view, found, thumbs);
     }
@@ -350,19 +385,11 @@ impl Shell {
                 ("title.term", "page_title_hash", term),
             ],
         );
-        let mut live = Vec::new();
-        let mut ended = Vec::new();
-        for (name, items) in view.sections() {
-            match name {
-                "Live" => live = items,
-                "Ended" => ended = items,
-                _ => {}
-            }
-        }
+        let lists = listed(view);
         let found = Results {
-            live,
+            live: of(&lists, "Live"),
             videos: true,
-            ended: replays(ended),
+            ended: of(&lists, "Ended"),
         };
         self.results(t, q, view, found, thumbs);
     }
