@@ -29,11 +29,14 @@ pub mod live_stream;
 pub mod loader;
 pub mod logging;
 pub mod lumina;
+pub mod media;
 pub mod model;
 pub mod paths;
 pub mod play;
 pub mod player_state;
 pub mod preview;
+pub mod profile_check;
+pub mod profile_cli;
 pub mod prose_page;
 pub mod rects;
 pub mod screen;
@@ -460,6 +463,21 @@ fn dispatch(cli: Cli) -> Result<()> {
                 },
                 &mut std::io::stdout(),
             )
+        }
+        Command::Profile { action } => {
+            let store = cli::open_store(&paths)?;
+            let _guard =
+                logging::init(&paths.logs(), &get_effective(&store, "log.level")?, false).ok();
+            let (relays, wait) = cli::relay_settings(&store)?;
+            let secs: u64 = get_effective(&store, "auth.signer_timeout_secs")?.parse()?;
+            let auth = auth::Auth::new(vault::platform_store());
+            let ctx = profile_cli::ProfileContext {
+                auth: &auth,
+                relays: &relays,
+                wait,
+                timeout: std::time::Duration::from_secs(secs),
+            };
+            profile_cli::run_profile(&action, &ctx, &mut std::io::stdin(), &mut std::io::stdout())
         }
         Command::Config { action } => {
             let store = cli::open_store(&paths)?;

@@ -211,6 +211,11 @@ impl Auth {
         self.vault.get(NWC_ACCOUNT)
     }
 
+    pub async fn connect_wallet(&self, text: &str, timeout: Duration) -> Result<()> {
+        crate::zap::check_wallet(crate::zap::parse_nwc(text)?, timeout).await?;
+        self.set_nwc(text)
+    }
+
     pub fn set_nwc(&self, text: &str) -> Result<()> {
         let uri = crate::zap::parse_nwc(text)?;
         self.vault.set(NWC_ACCOUNT, text.trim())?;

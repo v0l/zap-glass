@@ -233,6 +233,27 @@ pub fn nwc_summary(uri: &NostrWalletConnectUri) -> String {
     )
 }
 
+pub async fn check_wallet(uri: NostrWalletConnectUri, timeout: Duration) -> Result<()> {
+    let summary = nwc_summary(&uri);
+    let started = Instant::now();
+    let client = nwc::NostrWalletConnect::builder(uri)
+        .timeout(timeout)
+        .build();
+    let result = client.get_info().await;
+    client.shutdown().await;
+    let millis = started.elapsed().as_millis() as u64;
+    match result {
+        Ok(_) => {
+            tracing::info!(wallet = %summary, millis, "wallet answered get_info");
+            Ok(())
+        }
+        Err(e) => {
+            tracing::error!(wallet = %summary, millis, error = %e, "wallet get_info failed");
+            Err(anyhow!("wallet did not answer: {e}"))
+        }
+    }
+}
+
 pub async fn pay_with_nwc(
     uri: NostrWalletConnectUri,
     bolt11: &str,

@@ -179,11 +179,14 @@ impl Controller {
         let nwc = self.auth.nwc().ok().flatten();
         match intent {
             ChatIntent::SetWallet(text) => {
-                let r = self.auth.set_nwc(&text);
-                let _ = tx.send(Outcome::Chat(match r {
-                    Ok(()) => "Wallet connected".to_string(),
-                    Err(e) => format!("{e:#}"),
-                }));
+                let auth = self.auth.clone();
+                self.rt.spawn(async move {
+                    let r = auth.connect_wallet(&text, timeout).await;
+                    let _ = tx.send(Outcome::Chat(match r {
+                        Ok(()) => "Wallet connected".to_string(),
+                        Err(e) => format!("{e:#}"),
+                    }));
+                });
             }
             ChatIntent::Copy(_) => {}
             ChatIntent::Send(text) => {

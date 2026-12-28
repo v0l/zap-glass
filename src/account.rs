@@ -141,6 +141,10 @@ impl Relays {
         self.latest(who, Kind::ContactList).await
     }
 
+    pub async fn media_servers_event(&self, who: &PublicKey) -> Result<Option<Event>> {
+        self.latest(who, Kind::BlossomServerList).await
+    }
+
     pub async fn publish(&self, event: &Event) -> Result<usize> {
         let out = self
             .client
