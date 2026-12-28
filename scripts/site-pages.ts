@@ -5,6 +5,7 @@ export type Spec = {
   parts?: Record<string, string>;
   groups?: Record<string, [string, Record<string, string>]>;
   neutral?: string[];
+  videoKind?: number;
   keepLive?: boolean;
   keepAll?: boolean;
   plain?: boolean;
@@ -34,9 +35,8 @@ const streamCard: [string, Record<string, string>] = [
 
 const videoList: Omit<Spec, "path"> = {
   clicks: ["main button:has-text('All')"],
-  parts: { title: "main h2", filter: "main h2 + div > button" },
+  parts: { title: "main h2", filter: "main h2 ~ div.flex > button" },
   groups: { card: videoCard },
-  neutral: ["main span.font-medium a", "main span.text-layer-4"],
 };
 
 const modal = "div.fixed.inset-0 > div.relative";
@@ -129,8 +129,8 @@ const streamParts: Record<string, string> = {
 };
 
 export const PAGES: Record<string, Spec> = {
-  videos: { path: "/videos", ...videoList },
-  shorts: { path: "/shorts", ...videoList },
+  videos: { path: "/videos", videoKind: 21, ...videoList },
+  shorts: { path: "/shorts", videoKind: 22, ...videoList },
   categories: {
     path: "/category",
     keepLive: true,

@@ -1,3 +1,5 @@
+import type { Page } from "playwright-core";
+import { matchFilters } from "nostr-tools/filter";
 import { finalizeEvent, generateSecretKey } from "nostr-tools/pure";
 
 export const TITLES = [
@@ -14,7 +16,8 @@ export const TITLES = [
 export function videoEvents(kind: number, count: number) {
   const author = generateSecretKey();
   const start = Math.floor(Date.now() / 1000);
-  return Array.from({ length: count }, (_, i) => {
+  const profile = finalizeEvent({ kind: 0, created_at: start - 3600, content: JSON.stringify({ name: "author" }), tags: [] }, author);
+  const videos = Array.from({ length: count }, (_, i) => {
     const title = TITLES[i % TITLES.length];
     const duration = 60 * (i + 3);
     return finalizeEvent(
@@ -27,4 +30,23 @@ export function videoEvents(kind: number, count: number) {
       author,
     );
   });
+  return [profile, ...videos];
+}
+
+export async function onlyThese(page: Page, events: ReturnType<typeof videoEvents>) {
+  await page.route("https://zap.stream/**", async route => {
+    if (route.request().resourceType() !== "document") return route.continue();
+    const response = await route.fetch();
+    const body = (await response.text()).replace(/<script[^>]*id="ssr-data"[^>]*>[\s\S]*?<\/script>/, "");
+    await route.fulfill({ response, body });
+  });
+  await page.routeWebSocket(/^wss?:/, ws =>
+    ws.onMessage(data => {
+      const [verb, id, ...filters] = JSON.parse(data.toString());
+      if (verb === "EVENT") ws.send(JSON.stringify(["OK", id.id, true, ""]));
+      if (verb !== "REQ") return;
+      for (const e of events) if (matchFilters(filters, e)) ws.send(JSON.stringify(["EVENT", id, e]));
+      ws.send(JSON.stringify(["EOSE", id]));
+    }),
+  );
 }
