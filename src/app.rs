@@ -1314,6 +1314,7 @@ pub enum StillView {
     Zap,
     AllVideos,
     Menu,
+    AccountMenu,
     Live(crate::live_screen::Step),
 }
 
@@ -1341,6 +1342,10 @@ impl App {
         }
         if view == StillView::Menu {
             self.shell.flyout = true;
+            return;
+        }
+        if view == StillView::AccountMenu {
+            self.shell.account_menu = true;
             return;
         }
         if view == StillView::AllVideos {
