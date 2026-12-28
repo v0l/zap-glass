@@ -14,6 +14,7 @@ use zap_glass::theme::{app_look, app_theme};
 
 const HEADER_DP: f32 = 56.0;
 const BAR_PAD_DP: f32 = 16.0;
+const SIGNED_IN_PHONE_SEARCH_DP: f32 = 46.5;
 
 const SIZES: [(u32, u32); 4] = [(390, 844), (412, 900), (1280, 800), (1920, 1080)];
 
@@ -99,7 +100,12 @@ fn the_header_spans_the_window_with_its_rule_and_keeps_its_slots_apart() {
                 vec![go_live(), create(), header_profile()]
             };
             let search = part("search");
-            assert!(search.w >= 32.0 && search.w <= 460.0, "{size:?} {search:?}");
+            let floor = if view == StillView::Account && w < 768.0 {
+                SIGNED_IN_PHONE_SEARCH_DP - 1.0
+            } else {
+                80.0
+            };
+            assert!(search.w >= floor && search.w <= 460.0, "{size:?} {search:?}");
             assert!(s.rect(logo()).right() <= search.x, "{size:?}");
             let mut edge = search.right() + MIN_TOUCH_DP;
             let mut drawn = 0.0;
