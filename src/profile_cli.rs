@@ -70,8 +70,7 @@ pub fn run_profile(
                     Some(rt.block_on(signer.public_key())?)
                 }
             };
-            let nip05_error =
-                who.and_then(|w| profile_check::check_nip05(nip05, &w, ctx.wait));
+            let nip05_error = who.and_then(|w| profile_check::check_nip05(nip05, &w, ctx.wait));
             let lud16_error = profile_check::check_lud16(lud16, ctx.wait);
             let nip05_message = nip05_error.map(|e| e.message());
             let lud16_message = lud16_error.map(|e| e.message());
