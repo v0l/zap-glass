@@ -313,6 +313,13 @@ fn categories_page_matches_the_site() {
 }
 
 #[test]
+fn text_pages_match_the_site() {
+    for name in ["tos", "privacy", "privacy-youtube", "delete-account", "faq"] {
+        page_matches(name, name, None, &["h1", "h2", "h3", "p", "item"]);
+    }
+}
+
+#[test]
 fn corner_radii_match_the_site() {
     let site = site();
     let now = site["now"].as_u64().unwrap();
