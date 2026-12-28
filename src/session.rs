@@ -66,6 +66,8 @@ pub struct Controller {
     rx: Receiver<Outcome>,
     chat_tx: crate::wake::Outbox<Outcome>,
     chat_rx: Receiver<Outcome>,
+    list_tx: crate::wake::Outbox<crate::relations::Reply>,
+    list_rx: Receiver<crate::relations::Reply>,
 }
 
 impl Controller {
@@ -81,6 +83,7 @@ impl Controller {
             .build()?;
         let (tx, rx) = channel();
         let (chat_tx, chat_rx) = channel();
+        let (list_tx, list_rx) = channel();
         let wake = crate::wake::WakeSlot::new();
         Ok(Controller {
             auth: Arc::new(auth),
@@ -95,8 +98,10 @@ impl Controller {
             wake: wake.clone(),
             tx: crate::wake::Outbox::new(tx, wake.clone()),
             rx,
-            chat_tx: crate::wake::Outbox::new(chat_tx, wake),
+            chat_tx: crate::wake::Outbox::new(chat_tx, wake.clone()),
             chat_rx,
+            list_tx: crate::wake::Outbox::new(list_tx, wake),
+            list_rx,
         })
     }
 
@@ -321,6 +326,40 @@ impl Controller {
                 });
             }
         }
+    }
+
+    pub fn read_lists(&self, viewer: String) {
+        let signer = self.signer();
+        let (relays, wait, tx) = (self.relays.clone(), self.relay_wait, self.list_tx.clone());
+        self.rt.spawn(async move {
+            let read = async { crate::lists::read(signer?.as_ref(), &relays, wait).await };
+            match read.await {
+                Ok(held) => {
+                    let _ = tx.send(crate::relations::Reply::Read { viewer, held });
+                }
+                Err(e) => tracing::warn!("own lists not read: {e:#}"),
+            }
+        });
+    }
+
+    pub fn change_list(&self, viewer: String, change: crate::lists::ListChange) {
+        let signer = self.signer();
+        let (relays, wait, tx) = (self.relays.clone(), self.relay_wait, self.list_tx.clone());
+        self.rt.spawn(async move {
+            let publish = async {
+                crate::lists::publish(signer?.as_ref(), &relays, wait, &change).await
+            };
+            let result = publish.await.map_err(|e| format!("{e:#}"));
+            let _ = tx.send(crate::relations::Reply::Changed {
+                viewer,
+                change,
+                result,
+            });
+        });
+    }
+
+    pub fn list_replies(&self) -> impl Iterator<Item = crate::relations::Reply> {
+        self.list_rx.try_iter()
     }
 
     pub fn pump_chat(&self, screen: &mut crate::chat_screen::ChatScreen) {

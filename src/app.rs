@@ -707,6 +707,7 @@ impl App {
         }
         self.drive_clip(dt);
         self.drive_chat();
+        self.drive_lists();
         if let Some(c) = &self.controller {
             c.pump(&mut self.account);
         }
@@ -784,6 +785,45 @@ impl App {
             self.ui.field_mut(id).caret()
         };
         self.chat.offer(&text, caret);
+    }
+
+    fn drive_lists(&mut self) {
+        let viewer = self.view.social.viewer.clone();
+        let entered = self.view.lists.adopt(viewer.as_deref());
+        if let (true, Some(c), Some(v)) = (entered, &self.controller, &viewer) {
+            c.read_lists(v.clone());
+        }
+        if let Some(c) = &self.controller {
+            for reply in c.list_replies() {
+                if let crate::relations::Reply::Changed {
+                    result: Ok(crate::lists::ListResult::Published { event, .. }),
+                    ..
+                } = &reply
+                    && let Some(loader) = &self.loader
+                {
+                    loader.hold(event);
+                }
+                self.view.lists.take(reply);
+            }
+        }
+        let Page::Profile(who) = &self.shell.page else {
+            self.view.lists.problem = None;
+            return;
+        };
+        let clip = self
+            .view
+            .social
+            .clips_of(who)
+            .enumerate()
+            .find(|(i, _)| self.ui.responses.clicked(crate::profile_page::clip_card(*i)));
+        if let Some((_, c)) = clip {
+            (self.open_url)(&c.url);
+        }
+        let loaded = &self.view.social.follows;
+        let change = self.view.lists.clicked(&self.ui.responses, who, loaded);
+        if let (Some(change), Some(c), Some(viewer)) = (change, &self.controller, viewer) {
+            c.change_list(viewer, change);
+        }
     }
 
     fn chat_context(&self, zap: bool) -> Option<ChatContext> {
@@ -1726,6 +1766,7 @@ pub enum StillView {
     Zap,
     ZapCustom,
     AllVideos,
+    Clips,
     Menu,
     AccountMenu,
     Servers,
@@ -1764,6 +1805,12 @@ impl App {
         }
         if view == StillView::Servers {
             self.shell.upload.servers = true;
+            return;
+        }
+        if view == StillView::Clips {
+            if let Page::Profile(key) = &self.shell.page {
+                self.shell.profile_tab = (key.clone(), 2);
+            }
             return;
         }
         if view == StillView::AllVideos {

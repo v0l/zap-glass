@@ -5,8 +5,10 @@ use glass_bench::widgets::{Align, Id, Query, Tree};
 use crate::browse::{Clip, ZapRow, compact_sats};
 use crate::home::{self, VideoTiles};
 use crate::model::{Status, Stream};
+use crate::relations;
 use crate::screen::{self, Page, Thumb, View, grouped, list};
 
+const XL_DP: f32 = 1280.0;
 const SMALL_DP: f32 = 640.0;
 const BESIDE_DP: f32 = 1200.0;
 const BANNER_DP: f32 = 260.0;
@@ -254,8 +256,28 @@ impl Profile<'_> {
         }
         t.end();
         t.end();
-        if person.and_then(|p| p.lud16.as_ref()).is_some() {
-            self.zap_button(t);
+        self.actions(t);
+        t.end();
+    }
+
+    fn actions(&self, t: &mut Tree) {
+        let zaps = self.person().is_some_and(|p| p.lud16.is_some());
+        let signed_in = self.view.signed_in;
+        if !zaps && !signed_in {
+            return;
+        }
+        let compact = self.view.size_dp.0 < XL_DP;
+        t.col().part("profile_zap_slot").align(Align::Stretch);
+        if signed_in {
+            t.row().part("profile_actions").align(Align::Center);
+        }
+        if zaps {
+            self.zap_button(t, compact, signed_in && self.small);
+        }
+        if signed_in {
+            let loaded = &self.view.social.follows;
+            relations::buttons(t, &self.view.lists, self.pubkey, loaded, compact);
+            t.end();
         }
         t.end();
     }
@@ -300,10 +322,12 @@ impl Profile<'_> {
         t.end();
     }
 
-    fn zap_button(&self, t: &mut Tree) {
-        let size = if self.small { "_small" } else { "" };
-        t.col().part("profile_zap_slot").align(Align::Stretch);
-        t.col().align(Align::Center).named("zap.0");
+    fn zap_button(&self, t: &mut Tree, compact: bool, fill: bool) {
+        let size = if compact { "_small" } else { "" };
+        let slot = t.col().align(Align::Center).named("zap.0");
+        if fill {
+            slot.flex(1.0);
+        }
         t.row()
             .part(&format!("profile_zap{size}"))
             .align(Align::Center)
@@ -313,7 +337,6 @@ impl Profile<'_> {
         t.svg("profile_zap_icon", "zap-filled");
         t.text(&format!("profile_zap{size}_text"), "Zap")
             .named("zap.1.text");
-        t.end();
         t.end();
         t.end();
     }

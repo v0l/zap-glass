@@ -4683,6 +4683,89 @@ outline = "signal"
 outline_width = 2
 outline_offset = 2
 
+[parts.profile_actions]
+gap = [0, 8]
+
+[parts.profile_action]
+hit = 44
+pad = [8, 12]
+gap = [0, 8]
+radius = 18
+fill = "#262626"
+color = "#ffffff"
+
+[parts."profile_action:hover"]
+alpha = 0.8
+
+[parts."profile_action:focus"]
+outline = "signal"
+outline_width = 2
+outline_offset = 2
+
+[parts."profile_action:disabled"]
+alpha = 0.2
+
+[parts.profile_action_text]
+size = 16
+weight = 600
+leading = 1
+
+[parts.profile_action_small]
+hit = 44
+pad = [6, 12]
+gap = [0, 8]
+radius = 16
+fill = "#262626"
+color = "#ffffff"
+
+[parts."profile_action_small:hover"]
+alpha = 0.8
+
+[parts."profile_action_small:focus"]
+outline = "signal"
+outline_width = 2
+outline_offset = 2
+
+[parts."profile_action_small:disabled"]
+alpha = 0.2
+
+[parts.profile_action_small_text]
+size = 14
+weight = 600
+leading = 1
+
+[parts.profile_action_icon]
+width = 20
+height = 20
+
+[parts.list_body]
+gap = [20, 0]
+
+[parts.list_text]
+size = 16
+leading = 1.5
+lines = 4
+color = "text"
+
+[parts.list_buttons]
+gap = [0, 8]
+
+[parts.list_create]
+hit = 44
+pad = [8, 12]
+radius = 18
+fill = "primary"
+color = "on_primary"
+
+[parts."list_create:focus"]
+outline = "signal"
+outline_width = 2
+
+[parts.list_create_text]
+size = 16
+weight = 600
+leading = 1
+
 [parts.profile_zap_icon]
 width = 16
 height = 16

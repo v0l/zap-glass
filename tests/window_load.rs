@@ -462,6 +462,7 @@ fn check_data(app: &App, world: &World) {
         previewing: _,
         avatar: _,
         signed_in: _,
+        lists: _,
     } = app.view.clone();
     assert_eq!(streams.len(), 2);
     assert!(now + 60 > unix_now() && tile_w > 0.0 && size_dp.0 > 0.0);
@@ -472,6 +473,7 @@ fn check_data(app: &App, world: &World) {
         follows,
         signed_in,
         videos,
+        clips,
         talk: _,
         viewer: _,
         providers,
@@ -484,6 +486,7 @@ fn check_data(app: &App, world: &World) {
     assert_eq!(people[&host].name, "Hosty");
     assert_eq!(follows.into_iter().collect::<Vec<_>>(), [host]);
     assert!(signed_in);
+    assert!(clips.is_empty());
     assert_eq!(videos.len(), 2);
     assert_eq!(providers.len(), 1);
     assert_eq!(providers[0].recommendations.len(), 1);

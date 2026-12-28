@@ -248,6 +248,7 @@ pub struct View {
     pub previewing: bool,
     pub avatar: Option<String>,
     pub signed_in: bool,
+    pub lists: crate::relations::MyLists,
 }
 
 impl View {
@@ -267,6 +268,7 @@ impl View {
             previewing: false,
             avatar: None,
             signed_in: false,
+            lists: Default::default(),
         }
     }
 
@@ -789,6 +791,9 @@ impl Shell {
             (&view.page, pane.share)
         {
             share.build(t);
+        }
+        if matches!(view.page, Page::Profile(_)) {
+            crate::relations::dialog(t, &view.lists);
         }
         if view.page == Page::Upload {
             crate::upload_page::dialog(t, &self.upload);
