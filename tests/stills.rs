@@ -51,6 +51,19 @@ fn every_page_renders_a_still_at_phone_and_desktop_size() {
 }
 
 #[test]
+fn a_still_takes_the_argument_after_a_colon_in_the_page() {
+    need_file(SOFTWARE_ICD, "a software Vulkan driver");
+    let dir = tempfile::tempdir().unwrap();
+    let fixture = include_str!("fixtures/live_events.json");
+    let events: Vec<zap_glass::model::RawEvent> = serde_json::from_str(fixture).unwrap();
+    let title = zap_glass::model::streams_from(&events)[0].title.clone();
+    let out = dir.path().join("x.png");
+    let (code, err) = still(&format!("stream:{title}"), "390", "844", &out);
+    assert_eq!(code, 0, "{err}");
+    assert!(out.metadata().unwrap().len() > 1000);
+}
+
+#[test]
 fn an_unknown_page_exits_one_without_a_window() {
     let dir = tempfile::tempdir().unwrap();
     let (code, err) = still("nope", "390", "844", &dir.path().join("x.png"));

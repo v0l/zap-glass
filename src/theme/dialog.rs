@@ -2,9 +2,9 @@ use glass_bench::render::TextAlign;
 use glass_bench::ui::parts::PartStyle;
 
 use super::kit::{
-    Accent, BUTTON_NEUTRAL, LAYER_1, LAYER_2, LAYER_3, LAYER_4, LAYER_5, ON_PRIMARY, TEXT, WHITE,
-    body, body_medium, bordered, dimmed, display, focus, focus_ring, gap_x, label, label_small,
-    note, part, small, small_strong, square,
+    Accent, BUTTON_NEUTRAL, Build, LAYER_1, LAYER_2, LAYER_3, LAYER_4, LAYER_5, ON_PRIMARY, TEXT,
+    WHITE, body, body_medium, bordered, dimmed, display, focus, focus_ring, gap_x, label,
+    label_small, note, part, small, small_strong, square,
 };
 
 pub fn parts(c: Accent) -> Vec<(&'static str, PartStyle)> {

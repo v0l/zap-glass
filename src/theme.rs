@@ -46,7 +46,7 @@ fn build(accent: Color, colours: Accent) -> Theme {
         profile::parts(colours),
         clips::parts(colours),
     ] {
-        theme.parts.set_all(&parts);
+        kit::set_all(&mut theme.parts, &parts);
     }
     for (name, dot) in settings::dots() {
         theme.parts.set(&name, dot);

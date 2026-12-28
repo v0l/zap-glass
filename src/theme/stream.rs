@@ -1,9 +1,9 @@
 use glass_bench::ui::parts::PartStyle;
 
 use super::kit::{
-    Accent, BUTTON_NEUTRAL, GREY_EE, LAYER_0, LAYER_1, LAYER_2, LAYER_3, LAYER_5, ON_PRIMARY, TEXT,
-    WHITE, WHITE_20, body, bordered, dimmed, display, focus, gap_x, gap_y, label, label_small,
-    live_dot, note, part, prose, rgb, ruled, small, small_strong, square,
+    Accent, BUTTON_NEUTRAL, Build, GREY_EE, LAYER_0, LAYER_1, LAYER_2, LAYER_3, LAYER_5,
+    ON_PRIMARY, TEXT, WHITE, WHITE_20, body, bordered, dimmed, display, focus, gap_x, gap_y, label,
+    label_small, live_dot, note, part, prose, rgb, ruled, small, small_strong, square,
 };
 
 pub fn parts(c: Accent) -> Vec<(&'static str, PartStyle)> {
@@ -116,10 +116,9 @@ pub fn parts(c: Accent) -> Vec<(&'static str, PartStyle)> {
         ("summary_name", small().weight(500).color(TEXT)),
         ("summary_count", small().color(LAYER_5)),
         ("summary_sats", small().weight(600).color(c.primary)),
-        ("stream_pip_icon", part().width(28.0).height(24.0)),
         (
             "stream_live_edge",
-            gap_x(7.0).width(51.4).pad([0.0, 0.0, 0.0, 2.0]),
+            gap_x(7.0).hit(44.0).width(51.4).pad([0.0, 0.0, 0.0, 2.0]),
         ),
         (
             "stream_edge_dot",
@@ -136,17 +135,7 @@ pub fn parts(c: Accent) -> Vec<(&'static str, PartStyle)> {
             "stream_track_ahead",
             part().height(4.0).radius(2.0).fill(WHITE_20),
         ),
-        (
-            "stream_track",
-            part().height(4.0).radius(2.0).fill(c.primary),
-        ),
-        (
-            "stream_thumb",
-            square(10.0)
-                .radius(5.0)
-                .fill(WHITE)
-                .margin([0.0, 0.0, 0.0, -5.0]),
-        ),
+
         ("stream_volume", part().width(100.0).hit(44.0)),
         (
             "stream_menu",

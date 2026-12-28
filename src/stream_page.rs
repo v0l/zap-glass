@@ -88,6 +88,10 @@ pub fn retry() -> Id {
 pub fn follow() -> Id {
     Id::new("stream-follow")
 }
+pub fn go_live() -> Id {
+    Id::new("stream-live")
+}
+
 pub fn seek() -> Id {
     Id::new("stream-seek")
 }
@@ -379,7 +383,7 @@ fn controls(t: &mut Tree, w: &Watch, alpha: f32, timeline: Timeline) {
     );
     let after_range = if timeline == Timeline::Live {
         live_edge(t);
-        live_range(t);
+        live_gap(t);
         3
     } else {
         let (rate, time) = match timeline {
@@ -422,12 +426,7 @@ fn controls(t: &mut Tree, w: &Watch, alpha: f32, timeline: Timeline) {
     if timeline == Timeline::Live {
         rendition(t, st);
     }
-    t.row()
-        .part("stream_pip")
-        .align(Align::Center)
-        .named("player.control.6")
-        .shrinks();
-    t.svg("stream_pip_icon", "pip");
+    t.row().part("stream_pip").shrinks();
     t.end();
     icon_control(
         t,
@@ -449,6 +448,8 @@ fn controls(t: &mut Tree, w: &Watch, alpha: f32, timeline: Timeline) {
 fn live_edge(t: &mut Tree) {
     t.row()
         .part("stream_live_edge")
+        .id(go_live())
+        .focusable()
         .align(Align::Center)
         .named("player.control.1");
     t.stack().part("stream_edge_dot");
@@ -457,20 +458,8 @@ fn live_edge(t: &mut Tree) {
     t.end();
 }
 
-fn live_range(t: &mut Tree) {
-    t.row()
-        .part("stream_range")
-        .flex(1.0)
-        .align(Align::Center)
-        .named("player.control.2");
-    t.stack().part("stream_track").flex(1.0);
-    t.end();
-    thumb(t);
-    t.end();
-}
-
-fn thumb(t: &mut Tree) {
-    t.stack().part("stream_thumb");
+fn live_gap(t: &mut Tree) {
+    t.row().part("stream_range").flex(1.0);
     t.end();
 }
 

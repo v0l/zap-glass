@@ -180,6 +180,7 @@ pub struct ChatScreen {
     pub notice: String,
     pub zap: ZapSheet,
     pub intents: Vec<ChatIntent>,
+    pub followed: Option<crate::model::RawEvent>,
     pub signed_in: bool,
     pub wallet: bool,
     pub clear_composer: bool,

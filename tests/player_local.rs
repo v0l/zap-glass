@@ -73,6 +73,10 @@ struct Server {
 }
 
 fn serve(dir: PathBuf, stall_after_segments: usize) -> Server {
+    serve_with(dir, stall_after_segments, true)
+}
+
+fn serve_with(dir: PathBuf, stall_after_segments: usize, ranges: bool) -> Server {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let port = listener.local_addr().unwrap().port();
     let stall = Arc::new(AtomicBool::new(false));
@@ -116,11 +120,14 @@ fn serve(dir: PathBuf, stall_after_segments: usize) -> Server {
                         } else {
                             "video/mp2t"
                         };
-                        let from = head
-                            .to_lowercase()
-                            .split("range: bytes=")
-                            .nth(1)
-                            .and_then(|r| r.split('-').next()?.parse::<usize>().ok())
+                        let from = ranges
+                            .then(|| {
+                                head.to_lowercase()
+                                    .split("range: bytes=")
+                                    .nth(1)
+                                    .and_then(|r| r.split('-').next()?.parse::<usize>().ok())
+                            })
+                            .flatten()
                             .filter(|_| path.ends_with(".mp4"))
                             .map(|f| f.min(body.len()));
                         let status = match from {
@@ -129,7 +136,8 @@ fn serve(dir: PathBuf, stall_after_segments: usize) -> Server {
                                 body.len() - 1,
                                 body.len()
                             ),
-                            None => "200 OK\r\nAccept-Ranges: bytes".to_string(),
+                            None if ranges => "200 OK\r\nAccept-Ranges: bytes".to_string(),
+                            None => "200 OK".to_string(),
                         };
                         let body = &body[from.unwrap_or(0)..];
                         let _ = write!(
@@ -214,6 +222,15 @@ fn pump_until(
 
 #[test]
 fn a_dead_file_falls_back_to_the_next_then_seeks_and_loops() {
+    dead_file_then_seek_and_loop(true);
+}
+
+#[test]
+fn a_dead_file_falls_back_to_the_next_then_seeks_and_loops_without_range() {
+    dead_file_then_seek_and_loop(false);
+}
+
+fn dead_file_then_seek_and_loop(ranges: bool) {
     need_player_tools();
     let dir = tempfile::tempdir().unwrap();
     let made = std::process::Command::new("ffmpeg")
@@ -225,7 +242,7 @@ fn a_dead_file_falls_back_to_the_next_then_seeks_and_loops() {
         .status()
         .unwrap();
     assert!(made.success());
-    let srv = serve(dir.path().to_path_buf(), usize::MAX);
+    let srv = serve_with(dir.path().to_path_buf(), usize::MAX, ranges);
     let at = |name: &str| format!("http://127.0.0.1:{}/{name}", srv.port);
     let mut p = player();
     p.set_looped(true);

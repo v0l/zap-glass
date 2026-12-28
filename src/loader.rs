@@ -297,6 +297,15 @@ impl Loader {
         }
     }
 
+    pub fn hold(&self, event: RawEvent) {
+        let _ = self.tx.send(Input::Reply {
+            relay: String::new(),
+            family: Family::Follows,
+            generation: 0,
+            reply: Reply::Event(event),
+        });
+    }
+
     pub fn latest(&self) -> &Snapshot {
         &self.latest
     }
