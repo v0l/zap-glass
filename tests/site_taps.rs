@@ -88,6 +88,31 @@ fn the_search_box_takes_the_signal_border_while_typing() {
     assert!(!ringed(&mut idle));
 }
 
+#[test]
+fn text_typed_in_the_header_search_box_is_light_on_the_dark_box() {
+    let mut app = app_with("home", 1280.0, 800.0, None);
+    tap(&mut app, search_field());
+    step(&mut app, &[Event::Text("zapvertype".into())]);
+    for _ in 0..30 {
+        step(&mut app, &[]);
+    }
+    app.paint(1280.0, 800.0, None);
+    let ui = &app.ui;
+    let ink = ui
+        .ops
+        .iter()
+        .find_map(|op| match op {
+            DrawOp::Text { style, s, .. }
+                if &ui.ops_text[s.0 as usize..(s.0 + s.1) as usize] == "zapvertype" =>
+            {
+                Some(style.color)
+            }
+            _ => None,
+        })
+        .expect("typed text painted");
+    assert!(ink.r > 0.5 && ink.g > 0.5 && ink.b > 0.5, "{ink:?}");
+}
+
 fn step(app: &mut App, events: &[Event]) {
     app.frame(events, 1.0 / 60.0, &mut FixedMeasure::default());
 }
