@@ -2489,7 +2489,7 @@ fill = "primary/0.2"
 size = 16
 weight = 600
 leading = 1
-color = "#171316"
+color = "on_primary"
 
 [parts."dialog_auth_button:focus"]
 outline = "signal"
