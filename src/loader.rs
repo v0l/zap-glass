@@ -8,7 +8,8 @@ use nostr_sdk::prelude::*;
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
 
 use crate::browse::{
-    FOLLOW_LIST_KIND, SHORT_KINDS, Social, VIDEO_KINDS, WEB_APP_VIDEO_LIMIT, ZAP_WINDOW_SECS,
+    FOLLOW_LIST_KIND, SHORT_KINDS, Social, TOP_STREAMERS, VIDEO_KINDS, WEB_APP_VIDEO_LIMIT,
+    ZAP_WINDOW_SECS,
 };
 use crate::chat_net::{profile_filter, zap_receipt_filter};
 use crate::fetch::{Nip11Limits, fetch_limits, live_filter, raw, search_filter};
@@ -34,6 +35,7 @@ pub enum Family {
     Follows,
     People,
     Zaps,
+    Ranking,
 }
 
 impl Family {
@@ -47,6 +49,7 @@ impl Family {
             Family::Follows => "follows",
             Family::People => "people",
             Family::Zaps => "zaps",
+            Family::Ranking => "ranking",
         }
     }
 }
@@ -57,6 +60,7 @@ pub enum Need {
     Videos,
     Shorts,
     Topic(Vec<String>),
+    Category(Vec<String>),
     Search(String),
 }
 
@@ -71,13 +75,14 @@ impl Need {
             | Page::LiveIntro(_)
             | Page::Stream(_) => Need::Live,
             Page::Category(id) => match category(id) {
-                Some(c) => Need::Topic(c.tags.iter().map(|t| t.to_string()).collect()),
+                Some(c) => Need::Category(c.query_tags()),
                 None => Need::Live,
             },
             Page::Tag(t) => Need::Topic(vec![t.clone()]),
             Page::Search(t) => Need::Search(t.clone()),
             Page::Videos => Need::Videos,
             Page::Shorts => Need::Shorts,
+            Page::NotFound => Need::Live,
         }
     }
 
@@ -86,7 +91,7 @@ impl Need {
             Need::Live => Family::Live,
             Need::Videos => Family::Videos,
             Need::Shorts => Family::Shorts,
-            Need::Topic(_) => Family::Topic,
+            Need::Topic(_) | Need::Category(_) => Family::Topic,
             Need::Search(_) => Family::Search,
         }
     }
@@ -94,7 +99,7 @@ impl Need {
     pub fn key(&self) -> String {
         match self {
             Need::Live | Need::Videos | Need::Shorts => String::new(),
-            Need::Topic(tags) => tags.join(","),
+            Need::Topic(tags) | Need::Category(tags) => tags.join(","),
             Need::Search(t) => t.clone(),
         }
     }
@@ -151,6 +156,8 @@ enum Query {
     Search(String),
     People(Vec<PublicKey>),
     Zaps(Vec<String>),
+    History(Vec<String>),
+    Ranking(Vec<String>),
 }
 
 #[derive(Clone, Debug)]
@@ -222,6 +229,7 @@ impl Loader {
             viewer: None,
             people: BTreeSet::new(),
             zapped: BTreeSet::new(),
+            ranked: None,
             generation: 0,
         };
         rt.spawn(hub.run(inputs));
@@ -293,6 +301,7 @@ struct Hub {
     viewer: Option<String>,
     people: BTreeSet<String>,
     zapped: BTreeSet<String>,
+    ranked: Option<(Vec<String>, BTreeSet<String>)>,
     generation: u64,
 }
 
@@ -334,6 +343,10 @@ impl Hub {
                     Need::Videos => video_query(VIDEO_KINDS),
                     Need::Shorts => video_query(SHORT_KINDS),
                     Need::Topic(tags) => Query::Live(tags.iter().cloned().map(Some).collect()),
+                    Need::Category(tags) => {
+                        self.ranked = Some((tags.clone(), BTreeSet::new()));
+                        Query::History(tags.clone())
+                    }
                     Need::Search(term) => Query::Search(term.clone()),
                 };
                 self.ask(family, key, query);
@@ -441,9 +454,32 @@ impl Hub {
                 self.ask(Family::Zaps, all.len().to_string(), Query::Zaps(all));
             }
         }
+        if self.idle(Family::Ranking)
+            && let Some((tags, asked)) = &mut self.ranked
+        {
+            let wanted: BTreeSet<String> = streams
+                .iter()
+                .filter(|s| s.tags.iter().any(|t| tags.contains(t)))
+                .map(stream_coordinate)
+                .collect();
+            if !wanted.is_subset(asked) {
+                asked.extend(wanted);
+                let all: Vec<String> = asked.iter().cloned().collect();
+                self.ask(Family::Ranking, all.len().to_string(), Query::Ranking(all));
+            }
+        }
         if self.idle(Family::People) {
             let mut wanted: BTreeSet<String> = streams.iter().map(|s| s.host.clone()).collect();
             wanted.extend(social.videos.iter().map(|v| v.host.clone()));
+            if let Some((_, asked)) = &self.ranked {
+                wanted.extend(
+                    social
+                        .zaps
+                        .top_recipients(asked.iter().map(String::as_str), TOP_STREAMERS)
+                        .into_iter()
+                        .map(|(k, _)| k),
+                );
+            }
             for s in streams {
                 wanted.extend(
                     social
@@ -531,6 +567,18 @@ fn requests(query: &Query, limits: &Nip11Limits, now: u64) -> Vec<Vec<Filter>> {
                 })
                 .collect(),
         ],
+        Query::History(tags) => vec![
+            tags.iter()
+                .map(|t| live_filter(Some(t), None, 0, limits.max_limit))
+                .collect(),
+        ],
+        Query::Ranking(coordinates) => {
+            let item = coordinates.iter().map(String::len).max().unwrap_or(1) + 3;
+            chunked(coordinates, limits, &zap_receipt_filter([]), item)
+                .into_iter()
+                .map(|c| vec![capped(zap_receipt_filter(c))])
+                .collect()
+        }
         Query::Search(term) => vec![vec![search_filter(term)]],
         Query::People(keys) => {
             let item = keys.first().map_or(1, |k| k.to_hex().len() + 3);

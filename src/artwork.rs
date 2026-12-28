@@ -26,19 +26,53 @@ const BODY_FACES: [&[u8]; 4] = [
     asset!("fonts", "InstrumentSans-700", "ttf"),
 ];
 
-const DISPLAY_FACES: [(f32, &[u8]); 9] = [
+const DISPLAY_FACES: [(f32, &[u8]); 10] = [
     (16.0, asset!("fonts", "Bricolage-16-500", "ttf")),
     (19.0, asset!("fonts", "Bricolage-19-700", "ttf")),
     (20.0, asset!("fonts", "Bricolage-20-800", "ttf")),
     (22.0, asset!("fonts", "Bricolage-22-700", "ttf")),
-    (26.0, asset!("fonts", "Bricolage-26-800", "ttf")),
+    (24.0, asset!("fonts", "Bricolage-24-800", "ttf")),
     (26.0, asset!("fonts", "Bricolage-26-700", "ttf")),
+    (26.0, asset!("fonts", "Bricolage-26-800", "ttf")),
     (34.0, asset!("fonts", "Bricolage-34-800", "ttf")),
     (46.0, asset!("fonts", "Bricolage-46-800", "ttf")),
     (52.0, asset!("fonts", "Bricolage-52-800", "ttf")),
 ];
 
-const ICONS: [(&str, SvgColor, &[u8]); 12] = [
+const ICONS: [(&str, SvgColor, &[u8]); 25] = [
+    ("face", SvgColor::Mono, asset!("icons", "face", "svg")),
+    ("send", SvgColor::Mono, asset!("icons", "send", "svg")),
+    ("play", SvgColor::Mono, asset!("icons", "play", "svg")),
+    ("pause", SvgColor::Mono, asset!("icons", "pause", "svg")),
+    (
+        "volume-off",
+        SvgColor::Mono,
+        asset!("icons", "volume-off", "svg"),
+    ),
+    (
+        "volume-high",
+        SvgColor::Mono,
+        asset!("icons", "volume-high", "svg"),
+    ),
+    (
+        "rendition",
+        SvgColor::Mono,
+        asset!("icons", "rendition", "svg"),
+    ),
+    ("pip", SvgColor::Mono, asset!("icons", "pip", "svg")),
+    (
+        "fullscreen",
+        SvgColor::Mono,
+        asset!("icons", "fullscreen", "svg"),
+    ),
+    (
+        "fullscreen-exit",
+        SvgColor::Mono,
+        asset!("icons", "fullscreen-exit", "svg"),
+    ),
+    ("user", SvgColor::Mono, asset!("icons", "user", "svg")),
+    ("share", SvgColor::Mono, asset!("icons", "share", "svg")),
+    ("plus", SvgColor::Mono, asset!("icons", "plus", "svg")),
     ("logo", SvgColor::Mono, asset!("icons", "logo", "svg")),
     ("flag-us", SvgColor::Own, asset!("icons", "flag-us", "svg")),
     ("signal", SvgColor::Mono, asset!("icons", "signal", "svg")),

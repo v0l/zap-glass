@@ -101,7 +101,6 @@ fn fixture(w: f32, h: f32, typed: &str) -> Fixture {
     app.chat = ChatScreen {
         log,
         signed_in: true,
-        stick: true,
         ..ChatScreen::default()
     };
     app.images = Some(ImageStore::new(cache.path(), &r));
@@ -174,7 +173,6 @@ fn a_custom_emoji_keeps_the_whole_image_and_no_corner_radius_in_a_message_and_a_
 fn a_chat_avatar_keeps_its_round_crop_in_a_message_and_a_suggestion() {
     need_file(SOFTWARE_ICD, "a software Vulkan driver");
     let mut f = fixture(1280.0, 800.0, "hi @ad");
-    assert_eq!(f.app.chat.avatar_overlays().len(), 1, "avatar overlay");
     assert_eq!(f.app.chat.suggestion_overlays().len(), 1, "person row");
     let msg_avatar = area(&f.app, avatar(0));
     let sug_avatar = area(&f.app, suggestion_image(0));

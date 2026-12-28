@@ -70,7 +70,9 @@ pub fn complete(log: &ChatLog, text: &str, caret: usize) -> Completion {
             .filter_map(|(k, p)| {
                 let npub = PublicKey::parse(k).ok()?.to_bech32().ok()?;
                 Some(Suggestion {
-                    label: log.display_name(k),
+                    label: Some(p.name.clone())
+                        .filter(|n| !n.is_empty())
+                        .unwrap_or_else(|| log.display_name(k)),
                     insert: format!("@{npub}"),
                     image: p.picture.clone(),
                     person: true,

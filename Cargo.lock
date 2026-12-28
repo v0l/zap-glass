@@ -63,6 +63,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ee2b2e91eb5db869ce567ad25f44ac14e1e3d1017d9866214b4314c108909860"
 dependencies = [
  "cfg-if",
+ "getrandom 0.3.4",
  "getrandom 0.4.4",
  "once_cell",
  "serde",
@@ -2170,7 +2171,7 @@ dependencies = [
 [[package]]
 name = "glass_bench"
 version = "0.1.0"
-source = "git+https://github.com/v0l/glass_bench?rev=2db80fd7b98bef28849f9ca6fb8d2b125e329de9#2db80fd7b98bef28849f9ca6fb8d2b125e329de9"
+source = "git+https://github.com/v0l/glass_bench?rev=57eb9c05888d3c4db7d2a6dbb07407c53958b415#57eb9c05888d3c4db7d2a6dbb07407c53958b415"
 dependencies = [
  "anyhow",
  "glass_bench_check",
@@ -2187,7 +2188,7 @@ dependencies = [
 [[package]]
 name = "glass_bench_check"
 version = "0.1.0"
-source = "git+https://github.com/v0l/glass_bench?rev=2db80fd7b98bef28849f9ca6fb8d2b125e329de9#2db80fd7b98bef28849f9ca6fb8d2b125e329de9"
+source = "git+https://github.com/v0l/glass_bench?rev=57eb9c05888d3c4db7d2a6dbb07407c53958b415#57eb9c05888d3c4db7d2a6dbb07407c53958b415"
 dependencies = [
  "glass_bench_core",
  "glass_bench_paint",
@@ -2197,7 +2198,7 @@ dependencies = [
 [[package]]
 name = "glass_bench_core"
 version = "0.1.0"
-source = "git+https://github.com/v0l/glass_bench?rev=2db80fd7b98bef28849f9ca6fb8d2b125e329de9#2db80fd7b98bef28849f9ca6fb8d2b125e329de9"
+source = "git+https://github.com/v0l/glass_bench?rev=57eb9c05888d3c4db7d2a6dbb07407c53958b415#57eb9c05888d3c4db7d2a6dbb07407c53958b415"
 dependencies = [
  "libm",
  "taffy",
@@ -2207,12 +2208,12 @@ dependencies = [
 [[package]]
 name = "glass_bench_fonts"
 version = "0.1.0"
-source = "git+https://github.com/v0l/glass_bench?rev=2db80fd7b98bef28849f9ca6fb8d2b125e329de9#2db80fd7b98bef28849f9ca6fb8d2b125e329de9"
+source = "git+https://github.com/v0l/glass_bench?rev=57eb9c05888d3c4db7d2a6dbb07407c53958b415#57eb9c05888d3c4db7d2a6dbb07407c53958b415"
 
 [[package]]
 name = "glass_bench_paint"
 version = "0.1.0"
-source = "git+https://github.com/v0l/glass_bench?rev=2db80fd7b98bef28849f9ca6fb8d2b125e329de9#2db80fd7b98bef28849f9ca6fb8d2b125e329de9"
+source = "git+https://github.com/v0l/glass_bench?rev=57eb9c05888d3c4db7d2a6dbb07407c53958b415#57eb9c05888d3c4db7d2a6dbb07407c53958b415"
 dependencies = [
  "bytemuck",
  "glass_bench_core",
@@ -2221,7 +2222,7 @@ dependencies = [
 [[package]]
 name = "glass_bench_render"
 version = "0.1.0"
-source = "git+https://github.com/v0l/glass_bench?rev=2db80fd7b98bef28849f9ca6fb8d2b125e329de9#2db80fd7b98bef28849f9ca6fb8d2b125e329de9"
+source = "git+https://github.com/v0l/glass_bench?rev=57eb9c05888d3c4db7d2a6dbb07407c53958b415#57eb9c05888d3c4db7d2a6dbb07407c53958b415"
 dependencies = [
  "anyhow",
  "bytemuck",
@@ -2240,7 +2241,7 @@ dependencies = [
 [[package]]
 name = "glass_bench_svg"
 version = "0.1.0"
-source = "git+https://github.com/v0l/glass_bench?rev=2db80fd7b98bef28849f9ca6fb8d2b125e329de9#2db80fd7b98bef28849f9ca6fb8d2b125e329de9"
+source = "git+https://github.com/v0l/glass_bench?rev=57eb9c05888d3c4db7d2a6dbb07407c53958b415#57eb9c05888d3c4db7d2a6dbb07407c53958b415"
 dependencies = [
  "glass_bench_paint",
  "log",
@@ -2250,7 +2251,7 @@ dependencies = [
 [[package]]
 name = "glass_bench_ui"
 version = "0.1.0"
-source = "git+https://github.com/v0l/glass_bench?rev=2db80fd7b98bef28849f9ca6fb8d2b125e329de9#2db80fd7b98bef28849f9ca6fb8d2b125e329de9"
+source = "git+https://github.com/v0l/glass_bench?rev=57eb9c05888d3c4db7d2a6dbb07407c53958b415#57eb9c05888d3c4db7d2a6dbb07407c53958b415"
 dependencies = [
  "glass_bench_core",
  "glass_bench_paint",
@@ -2262,7 +2263,7 @@ dependencies = [
 [[package]]
 name = "glass_bench_widgets"
 version = "0.1.0"
-source = "git+https://github.com/v0l/glass_bench?rev=2db80fd7b98bef28849f9ca6fb8d2b125e329de9#2db80fd7b98bef28849f9ca6fb8d2b125e329de9"
+source = "git+https://github.com/v0l/glass_bench?rev=57eb9c05888d3c4db7d2a6dbb07407c53958b415#57eb9c05888d3c4db7d2a6dbb07407c53958b415"
 dependencies = [
  "glass_bench_core",
  "glass_bench_paint",
@@ -2544,7 +2545,7 @@ checksum = "62d75c6c4b2ce8385bdbe2bd2355b3df6a50f75d42b18d460d05c6e094c025b3"
 [[package]]
 name = "hwmedia"
 version = "0.2.0"
-source = "git+https://github.com/v0l/hwmedia?rev=3160464b990efa45232d93f01a78971746e952f1#3160464b990efa45232d93f01a78971746e952f1"
+source = "git+https://github.com/v0l/hwmedia?rev=39c88301a486bbf07d28a46e9e1ac48f1a607605#39c88301a486bbf07d28a46e9e1ac48f1a607605"
 dependencies = [
  "ash",
  "cudarc",
@@ -3203,13 +3204,15 @@ checksum = "4050469837a6ff301cd14c1f8f24f88549e6d548f24f64e2148eb0f72cebc51f"
 [[package]]
 name = "lumina-video-core"
 version = "0.2.2"
-source = "git+https://github.com/v0l/lumina-video.git?rev=2dd27b9ceded8cc765098871d5f099eccd4d9ab8#2dd27b9ceded8cc765098871d5f099eccd4d9ab8"
+source = "git+https://github.com/v0l/lumina-video.git?rev=f7939ba5dcbc38a62dbb06884a4a85f28e45d71f#f7939ba5dcbc38a62dbb06884a4a85f28e45d71f"
 dependencies = [
+ "aes 0.8.4",
  "android-activity",
  "ash",
  "base64 0.22.1",
  "block2 0.6.2",
  "bytemuck",
+ "cbc 0.1.2",
  "cpal",
  "crossbeam-channel",
  "dispatch2",
@@ -3225,6 +3228,7 @@ dependencies = [
  "jni 0.21.1",
  "libc",
  "libloading 0.8.9",
+ "m3u8-rs",
  "ndk",
  "ndk-context",
  "ndk-sys",
@@ -3248,6 +3252,7 @@ dependencies = [
  "serde_json",
  "symphonia-codec-aac",
  "symphonia-core",
+ "sysinfo",
  "thiserror 2.0.21",
  "tokio",
  "tracing",
@@ -3258,6 +3263,16 @@ dependencies = [
  "wgpu",
  "wgpu-hal",
  "windows",
+]
+
+[[package]]
+name = "m3u8-rs"
+version = "6.0.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c94fe25bd0d08c68fd0fac4f9537f747246579cd270658fa9fee3d10af382716"
+dependencies = [
+ "chrono",
+ "nom 7.1.3",
 ]
 
 [[package]]
@@ -3623,6 +3638,15 @@ dependencies = [
  "tokio-stream",
  "tracing",
  "universal-time",
+]
+
+[[package]]
+name = "ntapi"
+version = "0.4.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c3b335231dfd352ffb0f8017f3b6027a4917f7df785ea2143d8af2adc66980ae"
+dependencies = [
+ "winapi",
 ]
 
 [[package]]
@@ -4062,6 +4086,16 @@ dependencies = [
  "objc2 0.6.5",
  "objc2-core-foundation",
  "objc2-core-graphics",
+]
+
+[[package]]
+name = "objc2-io-kit"
+version = "0.3.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "33fafba39597d6dc1fb709123dfa8289d39406734be322956a69f0931c73bb15"
+dependencies = [
+ "libc",
+ "objc2-core-foundation",
 ]
 
 [[package]]
@@ -5992,6 +6026,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "sysinfo"
+version = "0.40.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0ebe31c61260d7bc4bfc204a2d096c428a4c9ef59ca48bfa693d17fec4f129ad"
+dependencies = [
+ "libc",
+ "memchr",
+ "ntapi",
+ "objc2-core-foundation",
+ "objc2-io-kit",
+ "windows",
+]
+
+[[package]]
 name = "system-configuration"
 version = "0.8.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -6036,7 +6084,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.4.4",
+ "getrandom 0.3.4",
  "once_cell",
  "rustix 1.1.6",
  "windows-sys 0.61.2",
@@ -7815,6 +7863,7 @@ dependencies = [
  "arboard",
  "async-trait",
  "base64 0.22.1",
+ "chrono",
  "clap",
  "directories",
  "emojis",

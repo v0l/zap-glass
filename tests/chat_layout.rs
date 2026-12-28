@@ -3,10 +3,11 @@ use glass_bench::check::{Labelled, outside, overlapping_pairs};
 use glass_bench::core::SizeClass;
 use glass_bench::widgets::FixedMeasure;
 use zap_glass::app::{App, StillView, scale_for};
+use zap_glass::browse::Social;
 use zap_glass::chat_screen::{list, zap_close, zap_pay};
-use zap_glass::model::{RawEvent, streams_from};
+use zap_glass::model::{RawEvent, show_titled, streams_from};
 use zap_glass::screen::{Page, SAMPLE_STREAM_ID};
-use zap_glass::stream_page::chat;
+use zap_glass::stream_page::{chat, zap};
 
 const SIZES: [(f32, f32, SizeClass); 4] = [
     (390.0, 844.0, SizeClass::Compact),
@@ -121,6 +122,70 @@ fn chat_controls_stay_inside_the_window_and_do_not_overlap() {
         assert!(
             overlapping_pairs(&clipped, 0.5).is_empty(),
             "overlap at {w}"
+        );
+    }
+}
+
+#[test]
+fn the_phone_zap_action_covers_no_chat_part_and_takes_a_tap() {
+    use glass_bench::core::input::{Event, Point, TouchPhase};
+    for (w, h) in [(390.0, 844.0), (412.0, 900.0)] {
+        let mut events: Vec<RawEvent> =
+            serde_json::from_str(include_str!("fixtures/site/stream.events.json")).unwrap();
+        let now = events.iter().map(|e| e.created_at).max().unwrap();
+        let title = "Blockfill: the weekly highscore chase in the browser";
+        let id = show_titled(&mut events, title, now).unwrap();
+        let mut app = App::with_view(
+            zap_glass::theme::app_look(),
+            scale_for(w, h, 1.0),
+            Page::Stream(id),
+            streams_from(&events),
+            now,
+        );
+        app.set_social(Social::from_events(&events, now, None));
+        app.seed_chat(&events, false);
+        app.ui.inspect = true;
+        let mut m = FixedMeasure::default();
+        for _ in 0..24 {
+            app.frame(&[], 1.0 / 60.0, &mut m);
+        }
+        let action = rect(&app, zap());
+        assert!(action.w > 0.0 && action.bottom() <= h, "{w}: {action:?}");
+        let parts: Vec<(String, Rect)> = app
+            .ui
+            .named_parts()
+            .map(|p| (p.name.to_string(), p.node.rect))
+            .filter(|p| p.0 == "chat" || p.0.starts_with("chat."))
+            .collect();
+        assert!(parts.iter().any(|p| p.0.starts_with("chat.zappers.")));
+        let list_rect = rect(&app, list());
+        for (name, part) in parts {
+            let part = if name.starts_with("chat.marker") {
+                let top = part.y.max(list_rect.y);
+                let bottom = part.bottom().min(list_rect.bottom());
+                Rect::new(part.x, top, part.w, (bottom - top).max(0.0))
+            } else {
+                part
+            };
+            let apart = part.h <= 0.0
+                || action.right() <= part.x
+                || part.right() <= action.x
+                || action.bottom() <= part.y
+                || part.bottom() <= action.y;
+            assert!(apart, "{w}: zap {action:?} covers {name} {part:?}");
+        }
+        let at = Point {
+            x: action.x + action.w / 2.0,
+            y: action.y + action.h / 2.0,
+        };
+        assert!(!app.chat.zap.open);
+        for phase in [TouchPhase::Started, TouchPhase::Ended] {
+            app.frame(&[Event::Touch { id: 1, phase, at }], 1.0 / 60.0, &mut m);
+        }
+        app.frame(&[], 1.0 / 60.0, &mut m);
+        assert!(
+            app.chat.zap.open,
+            "{w}: the tap did not open the zap dialog"
         );
     }
 }

@@ -26,8 +26,8 @@ default = []
 hwmedia = ["lumina-video-core/hwmedia"]
 
 [dependencies]
-glass_bench = { git = "https://github.com/v0l/glass_bench", rev = "2db80fd7b98bef28849f9ca6fb8d2b125e329de9", features = ["bundled-fonts", "kit", "winit", "check", "toml"] }
-glass_bench_svg = { git = "https://github.com/v0l/glass_bench", rev = "2db80fd7b98bef28849f9ca6fb8d2b125e329de9" }
+glass_bench = { git = "https://github.com/v0l/glass_bench", rev = "57eb9c05888d3c4db7d2a6dbb07407c53958b415", features = ["bundled-fonts", "color-emoji", "kit", "winit", "check", "toml"] }
+glass_bench_svg = { git = "https://github.com/v0l/glass_bench", rev = "57eb9c05888d3c4db7d2a6dbb07407c53958b415" }
 wgpu = { version = "30", default-features = false, features = ["std", "parking_lot", "wgsl", "vulkan", "metal", "dx12"] }
 winit = { version = "0.30", default-features = false, features = ["rwh_06", "x11", "wayland", "wayland-dlopen"] }
 pollster = "0.4"
@@ -57,6 +57,7 @@ nwc = "0.45"
 lnurl-rs = { version = "0.11", default-features = false, features = ["blocking"] }
 lightning-invoice = "0.34"
 emojis = "0.9"
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
 linkify = "0.10"
 unicode-segmentation = "1"
 
@@ -65,13 +66,13 @@ keyring = "4"
 arboard = { version = "3", default-features = false, features = ["wayland-data-control"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
-lumina-video-core = { git = "https://github.com/v0l/lumina-video.git", rev = "2dd27b9ceded8cc765098871d5f099eccd4d9ab8", default-features = false, features = ["ffmpeg", "device-audio", "hwmedia"] }
+lumina-video-core = { git = "https://github.com/v0l/lumina-video.git", rev = "f7939ba5dcbc38a62dbb06884a4a85f28e45d71f", default-features = false, features = ["ffmpeg", "device-audio", "hwmedia"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
-lumina-video-core = { git = "https://github.com/v0l/lumina-video.git", rev = "2dd27b9ceded8cc765098871d5f099eccd4d9ab8", default-features = false, features = ["ffmpeg", "device-audio", "hwmedia"] }
+lumina-video-core = { git = "https://github.com/v0l/lumina-video.git", rev = "f7939ba5dcbc38a62dbb06884a4a85f28e45d71f", default-features = false, features = ["ffmpeg", "device-audio", "hwmedia"] }
 
 [target.'cfg(target_os = "windows")'.dependencies]
-lumina-video-core = { git = "https://github.com/v0l/lumina-video.git", rev = "2dd27b9ceded8cc765098871d5f099eccd4d9ab8", default-features = false, features = ["ffmpeg", "device-audio", "windows-native-video"] }
+lumina-video-core = { git = "https://github.com/v0l/lumina-video.git", rev = "f7939ba5dcbc38a62dbb06884a4a85f28e45d71f", default-features = false, features = ["ffmpeg", "device-audio", "windows-native-video"] }
 
 [target.'cfg(target_os = "ios")'.dependencies]
 keyring-core = "1"

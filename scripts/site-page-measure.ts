@@ -3,7 +3,7 @@ import { finalizeEvent, generateSecretKey, getPublicKey } from "nostr-tools/pure
 import { decode } from "nostr-tools/nip19";
 import { PAGES, type Spec } from "./site-pages";
 import { BOX, type Box } from "./site-box";
-import { TITLES, videoEvents } from "./site-videos";
+import { TITLES, onlyThese, videoEvents } from "./site-videos";
 
 const SIZES = [
   [1280, 800],
@@ -31,11 +31,47 @@ function collect(v: any, into: Map<string, any>) {
   Object.values(v).forEach(x => collect(x, into));
 }
 
-function shownEvents(events: any[], body: string): any[] {
+const isLive = (e: any) => e.kind === 30311 && e.tags.some((t: string[]) => t[0] === "status" && t[1] === "live");
+
+function latest(events: any[]): any[] {
+  const held = new Map<string, any>();
+  for (const e of events) {
+    const replaceable = e.kind === 0 || (e.kind >= 30000 && e.kind < 40000);
+    const key = replaceable ? address(e) : e.id;
+    const old = held.get(key);
+    if (!old || old.created_at < e.created_at) held.set(key, e);
+  }
+  return [...held.values()];
+}
+
+const address = (e: any) => `${e.kind}:${e.pubkey}:${e.tags.find((t: string[]) => t[0] === "d")?.[1] ?? ""}`;
+
+const PICTOGRAPHS = /\p{Extended_Pictographic}\uFE0F?\s*/gu;
+
+const unpictured = (e: any) => ({
+  ...e,
+  tags: e.tags.map((t: string[]) => (t[0] === "title" ? [t[0], t[1].replace(PICTOGRAPHS, "")] : t)),
+});
+
+async function unpicture(page: Page) {
+  await page.evaluate(source => {
+    const pictographs = new RegExp(source, "gu");
+    const walker = document.createTreeWalker(document.querySelector("main")!, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const text = walker.currentNode.textContent!;
+      if (text.search(pictographs) >= 0) walker.currentNode.textContent = text.replace(pictographs, "");
+    }
+  }, PICTOGRAPHS.source);
+}
+
+function shownEvents(seen: any[], body: string, spec: Spec): any[] {
+  const events = latest(seen).map(e => (spec.plain ? unpictured(e) : e));
+  const zapped = new Set(events.filter(e => e.kind === 9735).map(e => e.tags.find((t: string[]) => t[0] === "a")?.[1]));
   const text = (e: any) => [e.tags.find((t: string[]) => t[0] === "title")?.[1], e.content].filter(Boolean);
   const counts = new Map<number, number>();
   const kept = events.filter(e => {
     if (e.kind === 0 || !KEPT_KINDS.includes(e.kind)) return false;
+    if ((spec.keepLive && isLive(e)) || (spec.keepZapped && e.kind === 30311 && zapped.has(address(e)))) return true;
     const shown = [1311, 9041, 9735].includes(e.kind) || text(e).some(s => body.includes(s.slice(0, 24)));
     if (!shown || (!UNCAPPED.includes(e.kind) && (counts.get(e.kind) ?? 0) >= PER_KIND)) return false;
     counts.set(e.kind, (counts.get(e.kind) ?? 0) + 1);
@@ -45,28 +81,24 @@ function shownEvents(events: any[], body: string): any[] {
   return [...kept, ...events.filter(e => e.kind === 0 && people.has(e.pubkey))];
 }
 
-const VIDEO_KIND: Record<string, number> = { videos: 21, shorts: 22 };
-
 async function neutralise(page: Page, selectors: string[]): Promise<number> {
   return page.evaluate(
-    ({ selectors, titles }) =>
+    selectors =>
       Math.max(
         ...selectors.map(q => {
           const found = [...document.querySelectorAll(q)];
           found.forEach((el, i) => {
-            const text = q.includes("flex-col-reverse") ? `message ${i + 1}` : q.includes("font-medium") ? titles[i % titles.length] : "author · 1h ago";
+            const text = `message ${i + 1}`;
             const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-            let written = false;
             while (walker.nextNode()) {
               if (!walker.currentNode.textContent?.trim()) continue;
-              walker.currentNode.textContent = written && text.startsWith("author") ? "" : text;
-              written = true;
+              walker.currentNode.textContent = text;
             }
           });
           return found.length;
         }),
       ),
-    { selectors, titles: TITLES },
+    selectors,
   );
 }
 
@@ -93,6 +125,8 @@ async function measurePage(browser: Browser, out: string, name: string, spec: Sp
   const who = spec.signedIn ? throwawaySession() : undefined;
   if (who) await page.addInitScript(s => localStorage.setItem("session", s), who.session);
   await page.addInitScript(BOX);
+  const mocked = spec.videoKind ? videoEvents(spec.videoKind, TITLES.length) : undefined;
+  if (mocked) await onlyThese(page, mocked);
   const events = new Map<string, any>();
   page.on("websocket", ws =>
     ws.on("framereceived", f => {
@@ -115,6 +149,7 @@ async function measurePage(browser: Browser, out: string, name: string, spec: Sp
       await page.locator(c).first().click({ timeout: 5000 }).catch(() => console.log(name, `${w}x${h}`, "no click", c));
       await page.waitForTimeout(1500);
     }
+    if (spec.plain) await unpicture(page);
     if (spec.neutral) neutralised = Math.max(neutralised, await neutralise(page, spec.neutral));
     const boxes = await page.evaluate(
       ({ parts, groups }) => {
@@ -123,6 +158,8 @@ async function measurePage(browser: Browser, out: string, name: string, spec: Sp
         const add = (key: string, el: Element) => {
           const b = box(el);
           if (b) found[key] = b;
+          const link = key.endsWith(".host") ? el.querySelector("a") : null;
+          if (b && link) b.color = getComputedStyle(link).color;
         };
         for (const [key, q] of Object.entries(parts)) {
           const all = [...document.querySelectorAll(q)].slice(0, 20);
@@ -143,16 +180,13 @@ async function measurePage(browser: Browser, out: string, name: string, spec: Sp
     );
     sizes[`${w}x${h}`] = boxes;
     texts.push(...Object.values(boxes).map((b: any) => b.text ?? ""));
+    if (spec.keepAll) texts.push(await page.locator("main").innerText());
     await page.screenshot({ path: `${out}/shots/${name}-${w}x${h}.png` });
     console.log(name, `${w}x${h}`, Object.keys(boxes).length);
   }
   const now = Math.floor(Date.now() / 1000);
   await Bun.write(`${out}/${name}.json`, JSON.stringify({ url, now, viewer: who?.viewer, sizes }, null, 1) + "\n");
-  const shown = !spec.neutral
-    ? shownEvents([...events.values()], texts.join("\n"))
-    : name in VIDEO_KIND
-      ? videoEvents(VIDEO_KIND[name], neutralised)
-      : chatEvents(url, neutralised);
+  const shown = mocked ?? (spec.neutral ? chatEvents(url, neutralised) : shownEvents([...events.values()], texts.join("\n"), spec));
   if (shown.length) await Bun.write(`${out}/${name}.events.json`, JSON.stringify(shown) + "\n");
   await context.close();
 }

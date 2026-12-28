@@ -58,6 +58,21 @@ pub const CATEGORIES: [Category; 7] = [
     },
 ];
 
+impl Category {
+    pub fn query_tags(&self) -> Vec<String> {
+        self.tags
+            .iter()
+            .map(|t| t.to_string())
+            .chain([format!("internal:{}", self.id)])
+            .collect()
+    }
+
+    pub fn holds(&self, s: &Stream) -> bool {
+        let tags = self.query_tags();
+        s.tags.iter().any(|t| tags.contains(t))
+    }
+}
+
 pub fn category(id: &str) -> Option<&'static Category> {
     let id = id.strip_prefix("internal:").unwrap_or(id);
     CATEGORIES.iter().find(|c| c.id == id)
@@ -261,6 +276,25 @@ pub fn streams_from(events: &[RawEvent]) -> Vec<Stream> {
         .collect()
 }
 
+pub fn show_titled(events: &mut Vec<RawEvent>, title: &str, now: u64) -> Option<String> {
+    events.retain(|e| e.kind != LIVE_EVENT_KIND || e.created_at <= now);
+    let chosen = events
+        .iter()
+        .filter(|e| e.kind == LIVE_EVENT_KIND && first(e, "title") == Some(title))
+        .max_by_key(|e| e.created_at)?
+        .clone();
+    events.retain(|e| {
+        e.kind != LIVE_EVENT_KIND
+            || e.pubkey != chosen.pubkey
+            || first(e, "d") != first(&chosen, "d")
+            || e.created_at <= chosen.created_at
+    });
+    streams_from(events)
+        .into_iter()
+        .find(|s| s.title == title)
+        .map(|s| s.id)
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Sorted {
     pub live: Vec<Stream>,
@@ -306,7 +340,7 @@ pub fn pick_featured<'a>(live: &'a [Stream], zaps: &crate::browse::Zaps) -> Opti
 }
 
 pub fn category_live_count(live: &[Stream], c: &Category) -> (usize, u64) {
-    let in_cat: Vec<&Stream> = live.iter().filter(|s| s.has_any_tag(c.tags)).collect();
+    let in_cat: Vec<&Stream> = live.iter().filter(|s| c.holds(s)).collect();
     (
         in_cat.len(),
         in_cat.iter().map(|s| s.watching.unwrap_or(0)).sum(),
