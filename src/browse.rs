@@ -28,6 +28,7 @@ pub struct Zaps {
     totals: BTreeMap<String, u64>,
     rows: BTreeMap<String, Vec<ZapRow>>,
     received: BTreeMap<String, BTreeMap<String, u64>>,
+    recipients: BTreeMap<String, Vec<ZapRow>>,
 }
 
 fn tagged<'a>(e: &'a RawEvent, name: &str) -> Option<&'a str> {
@@ -46,7 +47,19 @@ impl Zaps {
             if !seen.insert(e.id.as_str()) {
                 continue;
             }
-            let (Some(coordinate), Some(zap)) = (tagged(e, "a"), parse_zap(e)) else {
+            let Some(zap) = parse_zap(e) else {
+                continue;
+            };
+            zaps.recipients
+                .entry(zap.recipient.clone())
+                .or_default()
+                .push(ZapRow {
+                    sender: zap.sender.clone(),
+                    msat: zap.amount_msat,
+                    message: zap.message.clone(),
+                    created_at: zap.created_at,
+                });
+            let Some(coordinate) = tagged(e, "a") else {
                 continue;
             };
             let coordinate = coordinate.to_string();
@@ -69,7 +82,7 @@ impl Zaps {
                 created_at: zap.created_at,
             });
         }
-        for rows in zaps.rows.values_mut() {
+        for rows in zaps.rows.values_mut().chain(zaps.recipients.values_mut()) {
             rows.sort_by_key(|r| std::cmp::Reverse(r.created_at));
         }
         zaps
@@ -81,6 +94,10 @@ impl Zaps {
 
     pub fn rows(&self, coordinate: &str) -> &[ZapRow] {
         self.rows.get(coordinate).map(Vec::as_slice).unwrap_or(&[])
+    }
+
+    pub fn received_by(&self, pubkey: &str) -> &[ZapRow] {
+        self.recipients.get(pubkey).map(Vec::as_slice).unwrap_or(&[])
     }
 
     pub fn is_empty(&self) -> bool {

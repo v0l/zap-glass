@@ -32,6 +32,7 @@ pub mod live_session;
 pub mod live_stream;
 pub mod loader;
 pub mod logging;
+pub mod login_screen;
 pub mod lumina;
 pub mod media;
 pub mod model;
@@ -42,6 +43,7 @@ pub mod player_state;
 pub mod preview;
 pub mod profile_check;
 pub mod profile_cli;
+pub mod profile_page;
 pub mod prose_page;
 pub mod providers_page;
 pub mod rects;
@@ -131,6 +133,9 @@ fn still_view(name: &str) -> Result<app::StillView> {
     Ok(match name {
         "home" => app::StillView::Home,
         "login" => app::StillView::Login,
+        "login-key" => app::StillView::LoginKey,
+        "login-remote" => app::StillView::LoginRemote,
+        "signup" => app::StillView::Signup,
         "account" => app::StillView::Account,
         "account-errors" => app::StillView::AccountErrors,
         "watch" => app::StillView::Watch,
@@ -151,7 +156,7 @@ fn still_view(name: &str) -> Result<app::StillView> {
         {
             Some(step) => app::StillView::Live(step),
             None => anyhow::bail!(
-                "unknown view {other:?}, use home, login, account, watch, chat, chat-mention, chat-emoji, emoji, share, share-compose, zap, zap-custom, menu, account-menu, all or live-<step>"
+                "unknown view {other:?}, use home, login, login-key, login-remote, signup, account, watch, chat, chat-mention, chat-emoji, emoji, share, share-compose, zap, zap-custom, menu, account-menu, all or live-<step>"
             ),
         },
     })

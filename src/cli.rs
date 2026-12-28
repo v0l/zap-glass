@@ -127,7 +127,7 @@ pub enum Command {
         #[arg(
             long,
             default_value = "home",
-            help = "home, login, account, watch, menu or all (the All tab of videos and shorts)"
+            help = "home, login, login-key, login-remote, signup, account, watch, menu or all (the All tab of videos and shorts)"
         )]
         view: String,
         #[arg(
@@ -640,6 +640,23 @@ pub fn screen_of(page: &crate::screen::Page, snapshot: &crate::loader::Snapshot)
         });
         sections.push(section_out("Stream", title.into_iter().collect()));
     }
+    if let Page::Profile(key) = page {
+        hosts.push(key.clone());
+        let live = crate::profile_page::live_stream(&view.streams, key);
+        images.extend(live.and_then(|s| s.image.clone()));
+        let title = live.map(|s| s.display_title().to_string());
+        sections.push(section_out("Live now", title.into_iter().collect()));
+        let past = crate::profile_page::past_streams(&view.streams, key);
+        images.extend(past.iter().filter_map(|s| s.image.clone()));
+        let titles = past.iter().map(|s| s.display_title().to_string());
+        sections.push(section_out("Past streams", titles.collect()));
+        let top = crate::profile_page::supporters(view.social.zaps.received_by(key));
+        hosts.extend(top.iter().map(|t| t.0.clone()));
+        let titles = top
+            .iter()
+            .map(|(k, sats)| format!("{} {sats} sats", view.social.name(k)));
+        sections.push(section_out("Top supporters", titles.collect()));
+    }
     if *page == Page::Providers {
         let providers = &view.social.providers;
         hosts.extend(providers.iter().map(|p| p.pubkey.clone()));
@@ -831,15 +848,15 @@ pub fn run_images(
     max_texture_side: u32,
 ) -> Result<()> {
     let events = read_fixtures(fixtures)?;
-    let now = events.iter().map(|e| e.created_at).max().unwrap_or(0);
     let streams = crate::model::streams_from(&events);
-    let sorted = crate::model::sort_streams(&streams, now, crate::model::FEED_WINDOW_SECS);
     let people = crate::browse::people_from(&events);
     std::fs::create_dir_all(dir)?;
     let mut urls: Vec<String> = Vec::new();
-    for s in &sorted.live {
+    for s in &streams {
         urls.extend(s.image.clone());
-        urls.extend(people.get(&s.host).and_then(|p| p.picture.clone()));
+        let host = people.get(&s.host);
+        urls.extend(host.and_then(|p| p.picture.clone()));
+        urls.extend(host.and_then(|p| p.banner.clone()));
     }
     urls.extend(
         crate::browse::videos_from(&events)

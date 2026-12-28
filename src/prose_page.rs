@@ -136,7 +136,8 @@ pub fn build(t: &mut Tree, view: &View, doc: &Doc) {
         (false, false) => "prose",
     });
     body = if md {
-        body.align(Align::Stretch).align_self(Align::Center, Align::Start)
+        body.align(Align::Stretch)
+            .align_self(Align::Center, Align::Start)
     } else {
         body.flex(1.0).align(Align::Stretch)
     };
@@ -146,7 +147,10 @@ pub fn build(t: &mut Tree, view: &View, doc: &Doc) {
         let block = &doc.block[i];
         if is_item(block) {
             let gap = block.gap;
-            t.col().part("prose_list").align(Align::Stretch).gaps(0.0, gap);
+            t.col()
+                .part("prose_list")
+                .align(Align::Stretch)
+                .gaps(0.0, gap);
             while i < doc.block.len() && is_item(&doc.block[i]) {
                 item(t, &doc.block[i], &mut counts);
                 i += 1;

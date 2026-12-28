@@ -6,16 +6,20 @@ use crate::account_screen::{AccountScreen, account_tab};
 use crate::artwork::{COVER, has_cover};
 use crate::browse::{Social, compact_sats};
 use crate::content_pages::{PAST_MORE, PAST_PAGE};
-use crate::widgets_page::WidgetsState;
 use crate::home;
+use crate::login_screen;
+use crate::profile_page;
+use nostr_sdk::prelude::PublicKey;
 use crate::model::{
     CATEGORIES, FEED_WINDOW_SECS, Sorted, Status, Stream, category, category_live_count,
     pick_featured, sort_streams,
 };
+use crate::widgets_page::WidgetsState;
 use glass_bench::ui::BadgeMark as Mark;
 use glass_bench::widgets::components::{CoverCard, Tag};
 
-pub const PAGE_NAMES: [&str; 16] = [
+pub const PAGE_NAMES: [&str; 17] = [
+    "profile",
     "providers",
     "app",
     "home",
@@ -33,6 +37,7 @@ pub const PAGE_NAMES: [&str; 16] = [
     "not-found",
     "widgets",
 ];
+const SAMPLE_PUBKEY: &str = "df42e03e89c3b2a05a895b7c0ce46e0c1ce10518926dcd9dca8e203e494d249c";
 pub const SAMPLE_STREAM_ID: &str =
     "12903c1c23ffd5bff499cf4287d034e2b7539dd27ea428d189be7b7c354dc451";
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -82,6 +87,7 @@ pub enum Page {
     Popout(String),
     Doc(String),
     Widgets,
+    Profile(String),
     NotFound,
 }
 
@@ -104,6 +110,7 @@ impl Page {
             Page::Download => "app",
             Page::Doc(_) => "doc",
             Page::Widgets => "widgets",
+            Page::Profile(_) => "profile",
             Page::NotFound => "not-found",
         }
     }
@@ -122,6 +129,7 @@ impl Page {
             "account" if arg.as_deref() == Some("profile") => Page::AccountProfile,
             "account" => Page::Account,
             "widgets" => Page::Widgets,
+            "profile" => Page::Profile(arg?),
             "live" => match arg {
                 Some(a) => Page::LiveIntro(crate::live_screen::intro_step(&a)?),
                 None => Page::Live,
@@ -175,6 +183,7 @@ impl Page {
                 | Page::Summary(_)
                 | Page::Doc(_)
                 | Page::Widgets
+                | Page::Profile(_)
         ) {
             return usize::MAX;
         }
@@ -324,6 +333,7 @@ pub enum ThumbSource {
     Avatar {
         url: Option<String>,
     },
+    Link,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -337,12 +347,16 @@ pub enum ThumbLayer {
 pub struct Thumb {
     pub id: Id,
     pub source: ThumbSource,
-    pub opens: Option<(Id, String)>,
+    pub opens: Option<(Id, Page)>,
     pub layer: ThumbLayer,
 }
 
 impl Thumb {
-    pub fn new(id: Id, source: ThumbSource, opens: Option<(Id, String)>) -> Thumb {
+    pub fn link(id: Id, page: Page) -> Thumb {
+        Thumb::new(id, ThumbSource::Link, Some((id, page))).layer(ThumbLayer::Site)
+    }
+
+    pub fn new(id: Id, source: ThumbSource, opens: Option<(Id, Page)>) -> Thumb {
         Thumb {
             id,
             source,
@@ -501,6 +515,7 @@ pub struct Shell {
     pub account_menu: bool,
     pub widgets: WidgetsState,
     pub past: (String, usize),
+    pub profile_tab: (String, usize),
     pub all_videos: Option<Page>,
     pub open_link: Option<&'static str>,
 }
@@ -517,6 +532,7 @@ impl Shell {
             account_menu: false,
             widgets: WidgetsState::default(),
             past: (String::new(), PAST_PAGE),
+            profile_tab: (String::new(), 0),
             all_videos: None,
             open_link: None,
         }
@@ -527,7 +543,7 @@ impl Shell {
             if let Some((c, s)) = &th.opens
                 && r.clicked(*c)
             {
-                self.page = Page::Stream(s.clone());
+                self.page = s.clone();
                 self.flyout = false;
             }
         }
@@ -570,9 +586,6 @@ impl Shell {
         if r.clicked(chip(0)) {
             self.page = Page::Streams;
         }
-        if r.clicked(login_button()) {
-            self.page = Page::Account;
-        }
         if r.clicked(header_profile()) {
             self.account_menu = !self.account_menu;
         }
@@ -591,10 +604,17 @@ impl Shell {
         if r.clicked(back_streams()) {
             self.page = Page::Streams;
         }
-        if r.clicked(show_more())
-            && let Page::Category(id) = &self.page
+        if r.clicked(show_more()) {
+            match &self.page {
+                Page::Category(id) => self.past = (id.clone(), self.past_shown(id) + PAST_MORE),
+                Page::Profile(id) => self.past = (id.clone(), self.past_shown(id) + PAST_PAGE),
+                _ => {}
+            }
+        }
+        if let Page::Profile(id) = &self.page
+            && let Some(i) = (0..profile_page::TABS.len()).find(|i| r.clicked(profile_page::tab(*i)))
         {
-            self.past = (id.clone(), self.past_shown(id) + PAST_MORE);
+            self.profile_tab = (id.clone(), i);
         }
         if r.clicked(page_search_go()) || r.activated(page_search()) {
             let text = q.field_text(page_search()).trim().to_string();
@@ -611,13 +631,24 @@ impl Shell {
     }
 
     pub fn apply_menu(&mut self, r: &Responses, account: &mut AccountScreen) {
+        if r.clicked(login_button()) {
+            account.notice.clear();
+            account.login.show(login_screen::Step::Welcome);
+        }
         for (i, (label, _)) in home::MENU_ITEMS.iter().enumerate() {
             if !r.clicked(account_menu_item(i)) {
                 continue;
             }
             self.account_menu = false;
             match *label {
-                "Profile" | "Settings" => self.page = Page::Account,
+                "Profile" => {
+                    self.page = account
+                        .session
+                        .as_ref()
+                        .and_then(|s| PublicKey::parse(&s.npub).ok())
+                        .map_or(Page::Account, |k| Page::Profile(k.to_hex()))
+                }
+                "Settings" => self.page = Page::Account,
                 "Logout" => account.intents.push(crate::account_screen::Intent::SignOut),
                 other => tracing::info!(item = other, "account menu item has no page yet"),
             }
@@ -635,6 +666,9 @@ impl Shell {
         let (r, q) = input;
         self.apply(r, q);
         self.apply_menu(r, pane.account);
+        if let Some(link) = login_screen::apply(r, q, pane.account) {
+            self.open_link = Some(link);
+        }
         if self.page == Page::Widgets {
             self.widgets.apply(r, q, pane.account);
         }
@@ -682,7 +716,7 @@ impl Shell {
         if self.account_menu && view.signed_in {
             home::account_menu(t);
         }
-        if let (Page::Stream(_), Some(chat)) = (&view.page, pane.chat) {
+        if let (Page::Stream(_) | Page::Profile(_), Some(chat)) = (&view.page, pane.chat) {
             chat_overlays(t, q, view, chat);
         }
         if let (Page::Stream(_), Some(share)) = (&view.page, pane.share) {
@@ -691,6 +725,7 @@ impl Shell {
         if matches!(view.page, Page::Live | Page::LiveIntro(_)) {
             pane.live.sheet(t);
         }
+        login_screen::build(t, q, pane.account);
     }
 
     fn main(
@@ -720,7 +755,12 @@ impl Shell {
         if let Page::Stream(id) = &view.page {
             let rail = home::side_width(view);
             match view.streams.iter().find(|s| &s.id == id) {
-                Some(s) => crate::stream_page::build(t, view, rail, s, *watch, *chat),
+                Some(s) => {
+                    crate::stream_page::build(t, view, rail, s, *watch, *chat);
+                    for id in crate::stream_page::owner_links() {
+                        thumbs.push(Thumb::link(id, Page::Profile(s.host.clone())));
+                    }
+                }
                 None if view.loading => crate::stream_page::loading(t, view, rail),
                 None => not_found(t, view),
             }
@@ -733,7 +773,7 @@ impl Shell {
             return;
         }
         if matches!(view.page, Page::Account | Page::AccountProfile) {
-            account.build(t, (r, q), class, &view.page, view.size_dp.0);
+            account.build(t, (r, q), &view.page, view.size_dp.0);
             t.end();
             return;
         }
@@ -751,6 +791,15 @@ impl Shell {
         }
         match &view.page {
             Page::Widgets => crate::widgets_page::build(t, q, view, account, &self.widgets),
+            Page::Profile(id) => {
+                let tab = if self.profile_tab.0 == *id {
+                    self.profile_tab.1
+                } else {
+                    0
+                };
+                let shown = (tab, self.past_shown(id));
+                profile_page::build(t, q, view, id, shown, thumbs)
+            }
             Page::Home | Page::Streams => home::page(t, q, view, thumbs),
             Page::CategoryIndex => self.category_index(t, view),
             Page::Category(_) | Page::Tag(_) | Page::Search(_) => {
@@ -850,10 +899,15 @@ fn chat_overlays(t: &mut Tree, q: &Query, view: &View, chat: &crate::chat_screen
         chat.emoji.build(t, q, &chat.log.emoji_pool());
     }
     let host = match &view.page {
-        Page::Stream(id) | Page::Popout(id) => view.streams.iter().find(|s| &s.id == id),
+        Page::Stream(id) | Page::Popout(id) => view
+            .streams
+            .iter()
+            .find(|s| &s.id == id)
+            .map(|s| s.host.as_str()),
+        Page::Profile(id) => Some(id.as_str()),
         _ => None,
     };
-    let name = host.map(|s| view.social.name(&s.host)).unwrap_or_default();
+    let name = host.map(|h| view.social.name(h)).unwrap_or_default();
     chat.sheet(t, &name);
 }
 
@@ -912,6 +966,9 @@ pub fn route(path: &str) -> Option<Page> {
         ["privacy-youtube-widget"] => Some(Page::Doc("privacy-youtube".to_string())),
         ["delete-account"] => Some(Page::Doc("delete-account".to_string())),
         ["faq"] => Some(Page::Doc("faq".to_string())),
+        ["p", id] => Some(
+            PublicKey::parse(id).map_or(Page::NotFound, |k| Page::Profile(k.to_hex())),
+        ),
         [id] if is_stream_id(id) => Some(Page::Stream(id.to_string())),
         ["summary", id] if is_stream_id(id) => Some(Page::Summary(id.to_string())),
         ["chat", id] if is_stream_id(id) => Some(Page::Popout(id.to_string())),
@@ -929,6 +986,7 @@ pub fn sample_arg(name: &str) -> Option<&'static str> {
         "tag" => Some("music"),
         "search" => Some("radio"),
         "stream" | "summary" | "popout" => Some(SAMPLE_STREAM_ID),
+        "profile" => Some(SAMPLE_PUBKEY),
         _ => None,
     }
 }

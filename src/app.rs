@@ -16,7 +16,6 @@ use glass_bench::{Color, Gpu, Painter, Rect, Renderer, Scale};
 
 use crate::account_screen::{
     ABOUT_FIELD, AccountScreen, CHECKED_FIELDS, PROFILE_LIMITS, profile_field, profile_texts,
-    qr_node,
 };
 use crate::artwork::{Artwork, Paints, load_fonts};
 use crate::chat::{ChatLog, Scope};
@@ -27,6 +26,7 @@ use crate::emoji_picker;
 use crate::history;
 use crate::images::ImageStore;
 use crate::loader::{Loader, Need, Setup};
+use crate::login_screen::{Step, bunker_field, name_field, nsec_field};
 use crate::lumina::LuminaPlayer;
 use crate::model::{RawEvent, Stream};
 use crate::player_state::Event as PlayEvent;
@@ -174,7 +174,6 @@ impl App {
 
     pub fn attach(&mut self, controller: Controller) {
         self.account.session = controller.session_view();
-        self.account.store_name = controller.auth().store_name().to_string();
         self.account.wallet = controller.has_wallet();
         if self.account.session.is_some() {
             self.account
@@ -185,24 +184,32 @@ impl App {
     }
 
     pub fn show_qr(&mut self, text: &str) {
-        self.account.qr = QrModules::new(text);
+        self.account.login.qr = Some(text.to_string());
     }
 
-    fn on_account(&self) -> bool {
-        matches!(self.shell.page, Page::Account | Page::AccountProfile)
+    fn forget_login_fields(&mut self) {
+        if self.account.login.open {
+            return;
+        }
+        for id in [nsec_field(), bunker_field(), name_field()] {
+            if !self.ui.field_text(id).is_empty() {
+                self.ui.field_mut(id).set_text("");
+            }
+        }
     }
 
     fn follow_qr(&mut self) {
-        let wanted = self.on_account() && self.account.session.is_none();
+        let wanted = self.account.login.wants_qr() && self.account.session.is_none();
         let Some(c) = &self.controller else { return };
-        if wanted && self.account.qr.is_none() && !self.account.qr_dismissed {
-            self.account.qr = c.start_qr().and_then(|t| QrModules::new(&t));
-            self.account.qr_dismissed = self.account.qr.is_none();
-        } else if !wanted && self.account.qr.is_some() {
+        let login = &mut self.account.login;
+        if wanted && login.qr.is_none() && !login.qr_dismissed {
+            login.qr = c.start_qr();
+            login.qr_dismissed = login.qr.is_none();
+        } else if !wanted && login.qr.is_some() {
             c.cancel_qr();
-            self.account.qr = None;
+            login.qr = None;
         } else if !wanted {
-            self.account.qr_dismissed = false;
+            login.qr_dismissed = false;
         }
     }
 
@@ -593,6 +600,7 @@ impl App {
             }
         }
         self.follow_qr();
+        self.forget_login_fields();
         self.view.theme = self.ui.look.theme;
         self.chat.avatar_dp = self.view.theme.avatar_metrics().size;
         self.sync_account();
@@ -728,6 +736,9 @@ impl App {
     }
 
     fn chat_context(&self) -> Option<ChatContext> {
+        if let Page::Profile(key) = &self.shell.page {
+            return Some(self.profile_context(key));
+        }
         let id = self.chat_page()?;
         let s = self.view.streams.iter().find(|s| s.id == id)?;
         let scope = Scope::of(s);
@@ -739,6 +750,36 @@ impl App {
             lud16,
             emoji: self.chat.log.emoji_pool(),
         })
+    }
+
+    fn profile_context(&self, key: &str) -> ChatContext {
+        let live = crate::profile_page::live_stream(&self.view.streams, key);
+        let scope = live.map_or_else(
+            || Scope {
+                coordinate: String::new(),
+                host: key.to_string(),
+                goal: None,
+            },
+            |s| Scope {
+                host: key.to_string(),
+                ..Scope::of(s)
+            },
+        );
+        let relays = match live {
+            Some(s) => self.chat_relays(s),
+            None => self
+                .controller
+                .as_ref()
+                .map(|c| c.relays().to_vec())
+                .unwrap_or_default(),
+        };
+        let person = self.view.social.people.get(key);
+        ChatContext {
+            scope,
+            relays,
+            lud16: person.and_then(|p| p.lud16.clone()),
+            emoji: Vec::new(),
+        }
     }
 
     fn chat_relays(&self, s: &Stream) -> Vec<String> {
@@ -841,6 +882,12 @@ impl App {
         let field = |id: Id| ui.field_text(id).to_string();
         let picker_was_open = self.chat.emoji.open;
         self.chat.handle(&self.ui.responses, &field);
+        if matches!(self.shell.page, Page::Profile(_))
+            && self.ui.responses.clicked(crate::profile_page::zap())
+        {
+            self.chat.zap.open = true;
+            self.chat.zap.state = chat_screen::ZapState::Choose;
+        }
         if self.chat.emoji.open && !picker_was_open {
             self.focus_picker_search();
         }
@@ -1297,9 +1344,6 @@ impl App {
 
     fn paint_qr(&self, p: &mut Painter, dialog: bool) {
         let mut shown = Vec::new();
-        if self.on_account() && self.account.session.is_none() {
-            shown.push((self.account.qr.as_ref(), qr_node()));
-        }
         if self.shell.page == Page::Live {
             shown.push((self.live.topup_qr.as_ref(), crate::live_screen::topup_qr()));
         }
@@ -1385,6 +1429,7 @@ impl App {
                     });
                     paint_avatar(p, theme, k, rect, image);
                 }
+                ThumbSource::Link => {}
                 ThumbSource::Category(g) => {
                     p.gradient(area, radius, Color::hex(g[0]), Color::hex(g[2]), 135.0);
                 }
@@ -1421,7 +1466,7 @@ impl App {
 #[cfg(test)]
 mod keyboard_tests {
     use super::*;
-    use crate::account_screen::{bunker_field, nsec_field};
+    use crate::login_screen::{bunker_field, nsec_field};
     use glass_bench::widgets::FixedMeasure;
 
     #[test]
@@ -1430,14 +1475,14 @@ mod keyboard_tests {
         let mut app = App::new(look_named("cinema"), scale);
         let mut meas = FixedMeasure::default();
         app.frame(&[], 0.016, &mut meas);
-        app.show(StillView::Login);
-        for _ in 0..3 {
-            app.frame(&[], 0.016, &mut meas);
-        }
-        for (id, hint) in [
-            (bunker_field(), KeyboardHint::Url),
-            (nsec_field(), KeyboardHint::Password),
+        for (view, id, hint) in [
+            (StillView::LoginRemote, bunker_field(), KeyboardHint::Url),
+            (StillView::LoginKey, nsec_field(), KeyboardHint::Password),
         ] {
+            app.show(view);
+            for _ in 0..3 {
+                app.frame(&[], 0.016, &mut meas);
+            }
             assert_eq!(app.ui.field_mut(id).keyboard(), hint);
         }
     }
@@ -1497,6 +1542,9 @@ fn paint_avatar(
 pub enum StillView {
     Home,
     Login,
+    LoginKey,
+    LoginRemote,
+    Signup,
     Account,
     AccountErrors,
     Watch,
@@ -1611,18 +1659,29 @@ impl App {
             self.live.topup_qr = QrModules::new("lnbc210n1sampleinvoiceforstills");
             return;
         }
+        let step = match view {
+            StillView::Login => Some(Step::Welcome),
+            StillView::LoginKey => Some(Step::Key),
+            StillView::LoginRemote => Some(Step::Remote),
+            StillView::Signup => Some(Step::Signup),
+            _ => None,
+        };
+        if let Some(step) = step {
+            self.account.login.show(step);
+            if step == Step::Remote {
+                let sample = vec!["ws://127.0.0.1:7777".to_string()];
+                if let Ok((uri, _)) = crate::auth::Auth::client_flow(&sample) {
+                    self.show_qr(&uri.to_string());
+                }
+            }
+            return;
+        }
         if view == StillView::AccountErrors {
             self.shell.page = Page::AccountProfile;
             self.view.page = Page::AccountProfile;
         } else if !(view == StillView::Account && self.shell.page == Page::AccountProfile) {
             self.shell.page = Page::Account;
             self.view.page = Page::Account;
-        }
-        if view == StillView::Login {
-            let sample = vec!["ws://127.0.0.1:7777".to_string()];
-            if let Ok((uri, _)) = crate::auth::Auth::client_flow(&sample) {
-                self.show_qr(&uri.to_string());
-            }
         }
         if matches!(view, StillView::Account | StillView::AccountErrors) {
             self.account.session = Some(crate::account_screen::SessionView {
