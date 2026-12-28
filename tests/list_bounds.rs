@@ -5,11 +5,10 @@ use std::time::Instant;
 use glass_bench::core::SizeClass;
 use glass_bench::core::input::{Event, Point};
 use glass_bench::core::input::{KeyName, Mods};
-use glass_bench::widgets::tree::BADGE;
 use glass_bench::widgets::{FixedMeasure, Id};
 use support::SIZES;
 use zap_glass::account_screen::{SessionView, follows_list};
-use zap_glass::app::{App, scale_for};
+use zap_glass::app::{App, StillView, scale_for};
 use zap_glass::browse::{Social, Video};
 use zap_glass::chat::{ChatLog, Scope, WEB_APP_CHAT_LIMIT_ROWS};
 use zap_glass::model::{RawEvent, Status, Stream};
@@ -43,6 +42,7 @@ fn stream(i: usize, status: Status) -> Stream {
 
 fn video(i: usize, short: bool) -> Video {
     Video {
+        duration: Some(60),
         id: format!("v{i}"),
         host: format!("{i:064x}"),
         title: format!("clip {i}"),
@@ -135,6 +135,9 @@ fn app(m: Member, w: f32, h: f32, n: usize) -> App {
         NOW,
     );
     fill(&mut app, m, n);
+    if matches!(m, Member::Videos | Member::Shorts) {
+        app.show(StillView::AllVideos);
+    }
     settle(&mut app, 4);
     app
 }
@@ -322,7 +325,7 @@ fn reaction_events(target: &str, n: usize) -> Vec<RawEvent> {
 }
 
 #[test]
-fn chat_builds_no_more_badges_per_message_than_the_web_app_row_limit() {
+fn chat_builds_no_more_reactions_per_message_than_the_web_app_row_limit() {
     let badges = |n: usize| {
         let s = stream(0, Status::Live);
         let scope = Scope::of(&s);
@@ -344,7 +347,6 @@ fn chat_builds_no_more_badges_per_message_than_the_web_app_row_limit() {
         a.ui.tree
             .nodes
             .iter()
-            .filter(|node| node.flags & BADGE != 0)
             .filter(|node| a.ui.tree.node_text(node).starts_with(":reaction"))
             .count()
     };

@@ -23,7 +23,7 @@ use crate::history;
 use crate::images::ImageStore;
 use crate::loader::{Loader, Need, Setup};
 use crate::lumina::LuminaPlayer;
-use crate::model::Stream;
+use crate::model::{RawEvent, Stream};
 use crate::player_state::Event as PlayEvent;
 use crate::preview::{self, Preview};
 use crate::screen::{Page, Pane, Shell, Thumb, ThumbLayer, ThumbSource, View, list};
@@ -51,8 +51,6 @@ pub fn look_named(theme: &str) -> Look {
         _ => crate::theme::app_look(),
     }
 }
-
-pub const STICK_SETTLE_FRAMES: u8 = 8;
 
 pub struct App {
     pub ui: Ui,
@@ -112,7 +110,7 @@ impl App {
     pub fn with_view(look: Look, scale: Scale, page: Page, streams: Vec<Stream>, now: u64) -> App {
         let mut view = View::new(page.clone(), streams, now);
         view.theme = look.theme;
-        App {
+        let mut app = App {
             ui: Ui::new(look, scale),
             nav: history::start(&page),
             leave: false,
@@ -137,6 +135,16 @@ impl App {
             canned: None,
             canned_tex: None,
             wake: None,
+        };
+        app.show_search_term();
+        app
+    }
+
+    fn show_search_term(&mut self) {
+        if let Page::Search(term) = &self.shell.page {
+            for id in [crate::screen::search_field(), crate::screen::page_search()] {
+                self.ui.field_mut(id).set_text(term);
+            }
         }
     }
 
@@ -246,14 +254,10 @@ impl App {
     fn show_previous(&mut self) {
         self.nav.drain_events();
         let page = self.nav.current().clone();
-        if let Page::Search(term) = &page {
-            self.ui
-                .field_mut(crate::screen::search_field())
-                .set_text(term);
-        }
         tracing::info!(page = page.name(), depth = self.nav.depth(), "back");
         self.shell.page = page.clone();
         self.view.page = page;
+        self.show_search_term();
     }
 
     fn follow_history(&mut self, back: Option<BackKind>) {
@@ -444,6 +448,9 @@ impl App {
             self.set_streams(s.streams);
             self.set_social(s.social);
         }
+        if matches!(self.shell.page, Page::Stream(_)) {
+            self.view.now = crate::loader::unix_now();
+        }
         if let Some(loader) = &self.loader {
             let s = loader.latest();
             self.view.loading = s.loading(&need);
@@ -468,6 +475,12 @@ impl App {
     }
 
     pub fn frame(&mut self, events: &[Event], dt: f32, meas: &mut dyn Measurer) -> FrameInfo {
+        if let Some(w) = self.watch.as_mut() {
+            let pointed = events
+                .iter()
+                .any(|e| matches!(e, Event::PointerMoved(_) | Event::PointerButton { .. }));
+            w.idle_secs = if pointed { 0.0 } else { w.idle_secs + dt };
+        }
         let events = self.take_suggestion_keys(events);
         let events = &self.take_in_page_back(events);
         let class = self.class();
@@ -498,6 +511,7 @@ impl App {
         let picture = &self.account.profile.picture;
         self.view.avatar = Some(picture.clone()).filter(|p| !p.is_empty());
         self.view.previewing = self.preview.has_picture();
+        let was = self.view.page.clone();
         let shell = &mut self.shell;
         let view = &mut self.view;
         let thumbs = &mut self.thumbs;
@@ -516,6 +530,9 @@ impl App {
             shell.build(t, (r, q), class, view, &mut pane)
         };
         let info = self.ui.frame(&mut self.nav, events, dt, meas, &mut build);
+        if self.shell.page != was {
+            self.show_search_term();
+        }
         self.follow_history(info.back);
         self.drive_chat();
         if let Some(c) = &self.controller {
@@ -574,9 +591,7 @@ impl App {
         } else {
             self.ui.field_mut(id).caret()
         };
-        if self.chat.offer(&text, caret) && self.chat.stick {
-            self.chat.stick_frames = STICK_SETTLE_FRAMES;
-        }
+        self.chat.offer(&text, caret);
     }
 
     fn chat_context(&self) -> Option<ChatContext> {
@@ -634,7 +649,6 @@ impl App {
         self.chat = ChatScreen {
             log: ChatLog::new(scope.clone()),
             stream: Some(id),
-            stick: true,
             ..ChatScreen::default()
         };
         match ChatFeed::start(relays, scope, viewer, connect_wait) {
@@ -648,8 +662,33 @@ impl App {
         }
     }
 
+    pub fn seed_chat(&mut self, events: &[RawEvent], signed_in: bool) {
+        let Page::Stream(id) = &self.shell.page else {
+            return;
+        };
+        let Some(s) = self.view.streams.iter().find(|s| &s.id == id) else {
+            return;
+        };
+        let mut log = ChatLog::new(Scope::of(s));
+        log.ingest_all(events.iter());
+        self.chat_stream = Some(id.clone());
+        self.chat = ChatScreen {
+            log,
+            stream: Some(id.clone()),
+            signed_in,
+            ..ChatScreen::default()
+        };
+        self.chat.follow(s, self.view.now);
+    }
+
     fn drive_chat(&mut self) {
         self.follow_chat();
+        let followed = self.chat_stream.as_ref();
+        if let Some(s) = self.view.streams.iter().find(|s| Some(&s.id) == followed)
+            && self.chat_feed.is_some()
+        {
+            self.chat.follow(s, self.view.now);
+        }
         if let Some(f) = &self.chat_feed {
             for e in f.drain() {
                 self.chat.log.ingest(&e);
@@ -685,24 +724,6 @@ impl App {
             if let (Some(c), Some(ctx)) = (&self.controller, self.chat_context()) {
                 c.chat_action(intent, ctx);
             }
-        }
-        if self.chat.note_rows() {
-            self.chat.stick_frames = STICK_SETTLE_FRAMES;
-        }
-        if self.chat.stick_frames > 0 {
-            self.chat.stick_frames -= 1;
-            self.stick_chat();
-        }
-    }
-
-    fn stick_chat(&mut self) {
-        let content = self
-            .ui
-            .scroller(chat_screen::list())
-            .map(|s| s.content())
-            .unwrap_or(0.0);
-        if content > 0.0 {
-            self.ui.scroll_to_row(chat_screen::list(), 1, content);
         }
     }
 
@@ -785,19 +806,28 @@ impl App {
                 sends.push(PlayEvent::SetVolume(v));
             }
         }
-        if r.changed(stream_page::quality()) {
-            let i = r.index(stream_page::quality()) as usize;
+        if r.clicked(stream_page::retry()) {
+            sends.push(PlayEvent::Retry);
+        }
+        let theatre = r.clicked(stream_page::theatre());
+        let menu = r.clicked(stream_page::quality());
+        let summary = r.clicked(stream_page::about());
+        let listed = self
+            .watch
+            .as_ref()
+            .map_or(0, |w| w.state.qualities.len() + 1);
+        let chosen = (0..listed).find(|i| r.clicked(stream_page::quality_option(*i)));
+        if let Some(i) = chosen {
             let q = i
                 .checked_sub(1)
                 .and_then(|p| self.watch.as_ref().unwrap().state.qualities.get(p))
                 .map(|q| q.index);
             sends.push(PlayEvent::SelectQuality(q));
         }
-        if r.clicked(stream_page::retry()) {
-            sends.push(PlayEvent::Retry);
+        if r.clicked(stream_page::zap()) {
+            self.chat.zap.open = true;
+            self.chat.zap.state = chat_screen::ZapState::Choose;
         }
-        let theatre = r.clicked(stream_page::theatre());
-        let back = r.clicked(stream_page::back());
         for e in sends {
             let pause = matches!(e, PlayEvent::Pause);
             let play = matches!(e, PlayEvent::Play);
@@ -808,16 +838,10 @@ impl App {
                 p.set_paused(pause);
             }
         }
-        if let Some(w) = self.watch.as_mut()
-            && theatre
-        {
-            w.theatre = !w.theatre;
-        }
-        if back {
-            if self.nav.pop() {
-                self.show_previous();
-            }
-            return;
+        if let Some(w) = self.watch.as_mut() {
+            w.theatre ^= theatre;
+            w.summary_open ^= summary;
+            w.qualities_open = (w.qualities_open ^ menu) && chosen.is_none();
         }
         let stream = self.view.streams.iter().find(|s| s.id == id);
         let awaited = stream.is_none() && self.view.loading;
@@ -868,8 +892,26 @@ impl App {
             return;
         }
         let px = Rect::new(area.x * k, area.y * k, area.w * k, area.h * k);
-        let radius = self.ui.look.theme.radii.card * k;
-        p.fill(px, radius, Color::new(0.0, 0.0, 0.0, 1.0));
+        p.fill(px, self.video_radius() * k, Color::new(0.0, 0.0, 0.0, 1.0));
+    }
+
+    fn round_video(&self, p: &mut Painter) {
+        let radius = self.video_radius() * self.ui.scale.factor;
+        let area = self.node_px(stream_page::video_area());
+        if radius > 0.0 && area.w > 0.0 {
+            p.push_clip(self.clip_px(stream_page::video_area()));
+            preview::round_corners(p, area, radius, self.ui.look.theme.ink);
+            p.pop_clip();
+        }
+    }
+
+    fn video_radius(&self) -> f32 {
+        let theatre = self.watch.as_ref().is_some_and(|w| w.theatre);
+        if theatre || !crate::home::has_side(self.view.size_dp.0) {
+            return 0.0;
+        }
+        let part = self.ui.look.theme.parts.get("stream_player");
+        part.and_then(|p| p.radius).unwrap_or(0.0)
     }
 
     fn paint_video(&mut self, p: &mut Painter, r: Option<&mut Renderer>) {
@@ -880,6 +922,7 @@ impl App {
             return;
         }
         let px = Rect::new(area.x * k, area.y * k, area.w * k, area.h * k);
+        let radius = self.video_radius() * k;
         let Some(rend) = r else { return };
         if w.canned
             && let Some(c) = &self.canned
@@ -902,7 +945,7 @@ impl App {
                     id,
                     size,
                     at,
-                    0.0,
+                    radius,
                     (0.5, 0.5),
                     Color::new(1.0, 1.0, 1.0, 1.0),
                 );
@@ -969,14 +1012,15 @@ impl App {
         p.push_clip(self.clip_px(stream_page::video_area()));
         self.paint_video_backdrop(&mut p);
         p.pop_clip();
+        p.push_clip(self.clip_px(stream_page::video_area()));
+        self.paint_video(&mut p, r.as_deref_mut());
+        p.pop_clip();
+        self.round_video(&mut p);
         self.ui.paint_ops();
         let split = self.ui.dialog_op.unwrap_or(self.ui.ops.len());
         self.replay(&mut p, r.as_deref_mut(), 0..split);
         self.paint_thumbs(&mut p, r.as_deref_mut(), false);
         self.paint_chat_images(&mut p, r.as_deref_mut(), false);
-        p.push_clip(self.clip_px(stream_page::video_area()));
-        self.paint_video(&mut p, r.as_deref_mut());
-        p.pop_clip();
         self.paint_qr(&mut p, false);
         self.replay(&mut p, r.as_deref_mut(), split..self.ui.ops.len());
         self.paint_thumbs(&mut p, r.as_deref_mut(), true);
@@ -1020,18 +1064,20 @@ impl App {
         }
         let k = self.ui.scale.factor;
         let theme = self.ui.look.theme;
-        let avatars = self.chat.avatar_overlays().into_iter().map(|w| (w, true));
-        let emoji = self.chat.emoji_overlays().into_iter().map(|w| (w, false));
-        let in_list = avatars
-            .chain(emoji)
-            .map(|((id, url), is_avatar)| (id, url, is_avatar, view));
+        let in_list = self
+            .chat
+            .emoji_overlays()
+            .into_iter()
+            .map(|(id, url)| (id, url, false, self.ui.responses.get(id).rect, view));
         let offered = self
             .chat
             .suggestion_overlays()
             .into_iter()
-            .map(|(id, url, person)| (id, url, person, self.node_rect(id)));
-        for (id, url, is_avatar, view) in in_list.chain(offered).collect::<Vec<_>>() {
-            let rect = self.node_rect(id);
+            .map(|(id, url, person)| {
+                let rect = self.node_rect(id);
+                (id, url, person, rect, rect)
+            });
+        for (id, url, is_avatar, rect, view) in in_list.chain(offered).collect::<Vec<_>>() {
             let top = rect.y.max(view.y);
             let bottom = rect.bottom().min(view.bottom());
             if rect.w <= 0.0 || bottom <= top || self.in_dialog(id) != dialog {
@@ -1266,6 +1312,7 @@ pub enum StillView {
     Mention,
     Emoji,
     Zap,
+    AllVideos,
     Menu,
     AccountMenu,
     Live(crate::live_screen::Step),
@@ -1281,7 +1328,6 @@ impl App {
         self.chat = ChatScreen {
             log,
             signed_in: true,
-            stick: true,
             ..ChatScreen::default()
         };
         self.chat.zap.open = zap;
@@ -1296,6 +1342,10 @@ impl App {
         }
         if view == StillView::Menu {
             self.shell.flyout = true;
+            return;
+        }
+        if view == StillView::AllVideos {
+            self.shell.all_videos = Some(self.shell.page.clone());
             return;
         }
         if matches!(view, StillView::Chat | StillView::Zap) {
@@ -1382,6 +1432,7 @@ pub struct StillRequest<'a> {
     pub theme: &'a str,
     pub page: Page,
     pub streams: Vec<Stream>,
+    pub events: &'a [RawEvent],
     pub social: crate::browse::Social,
     pub now: u64,
     pub image_dir: Option<&'a Path>,
@@ -1479,7 +1530,9 @@ pub fn write_still(gpu: Arc<Gpu>, req: StillRequest) -> Result<()> {
     load_fonts(&mut r.text);
     let scale = scale_for(req.width as f32, req.height as f32, req.factor);
     let mut app = App::with_view(look_named(req.theme), scale, req.page, req.streams, req.now);
+    let signed_in = req.social.signed_in;
     app.set_social(req.social);
+    app.seed_chat(req.events, signed_in);
     match (&req.core, req.view) {
         (Some(core), StillView::Live(step)) => show_from_core(&mut r, &mut app, core, step)?,
         _ => app.show(req.view),

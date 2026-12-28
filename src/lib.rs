@@ -15,6 +15,7 @@ pub mod cli;
 pub mod clipboard;
 pub mod complete;
 pub mod config;
+mod content_pages;
 pub mod fetch;
 pub mod gpu;
 pub mod history;
@@ -125,13 +126,14 @@ fn still_view(name: &str) -> Result<app::StillView> {
         "zap" => app::StillView::Zap,
         "menu" => app::StillView::Menu,
         "account-menu" => app::StillView::AccountMenu,
+        "all" => app::StillView::AllVideos,
         other => match other
             .strip_prefix("live-")
             .and_then(live_screen::Step::parse)
         {
             Some(step) => app::StillView::Live(step),
             None => anyhow::bail!(
-                "unknown view {other:?}, use home, login, account, watch, chat, chat-mention, chat-emoji, zap, menu, account-menu or live-<step>"
+                "unknown view {other:?}, use home, login, account, watch, chat, chat-mention, chat-emoji, zap, menu, account-menu, all or live-<step>"
             ),
         },
     })
@@ -189,17 +191,11 @@ fn dispatch(cli: Cli) -> Result<()> {
                 screen::Page::parse(&name, arg.as_deref())
                     .with_context(|| format!("unknown page {page:?} or a missing argument"))?
             };
-            let events = cli::read_fixtures(&fixture)?;
+            let mut events = cli::read_fixtures(&fixture)?;
             let now = now.unwrap_or_else(|| events.iter().map(|e| e.created_at).max().unwrap_or(0));
-            if let screen::Page::Stream(title) = &mut page
-                && let Some(id) = model::streams_from(&events)
-                    .iter()
-                    .find(|s| s.title == *title)
-                    .map(|s| s.id.clone())
-            {
-                *title = id;
-            } else if matches!(&page, screen::Page::Stream(_)) {
-                anyhow::bail!("no stream with that title");
+            if let screen::Page::Stream(title) = &mut page {
+                *title = model::show_titled(&mut events, title, now)
+                    .context("no stream with that title")?;
             }
             let boxes = rects::rects_from(
                 &events,
@@ -303,10 +299,15 @@ fn dispatch(cli: Cli) -> Result<()> {
             let theme = get_effective(&store, "ui.theme")?;
             let level = get_effective(&store, "log.level")?;
             let _guard = logging::init(&paths.logs(), &level, false).ok();
-            let page = screen::Page::parse(&page, arg.as_deref())
+            let mut page = screen::Page::parse(&page, arg.as_deref())
                 .with_context(|| format!("unknown page {page:?} or a missing argument"))?;
-            let events = cli::read_fixtures(&fixture)?;
+            let mut events = cli::read_fixtures(&fixture)?;
             let now = now.unwrap_or_else(|| events.iter().map(|e| e.created_at).max().unwrap_or(0));
+            if let screen::Page::Stream(wanted) = &mut page
+                && let Some(id) = model::show_titled(&mut events, wanted, now)
+            {
+                *wanted = id;
+            }
             let social = browse::Social::from_events(&events, now, viewer.as_deref());
             let streams = match &live {
                 Some(u) => vec![app::live_stream(u)],
@@ -341,6 +342,7 @@ fn dispatch(cli: Cli) -> Result<()> {
                     theme: &theme,
                     page,
                     streams,
+                    events: &events,
                     social,
                     now,
                     image_dir: images.as_deref(),
