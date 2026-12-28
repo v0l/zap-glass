@@ -41,9 +41,7 @@ pub fn stream_grid(heading: &str) -> Id {
     Id::new("stream-grid").child(heading)
 }
 
-pub const SHORT_ASPECT: f32 = 9.0 / 16.0;
 pub const CONTENT_MAX_DP: f32 = 1560.0;
-pub const TILE_ASPECT: f32 = 16.0 / 9.0;
 const CATEGORY_MIN_DP: f32 = 160.0;
 const CATEGORY_MIN_SHARE: f32 = 0.45;
 
@@ -235,6 +233,12 @@ impl View {
             .iter()
             .filter(|v| v.short == shorts)
             .collect()
+    }
+
+    pub fn subscribed(&self, shorts: bool) -> Vec<&crate::browse::Video> {
+        let mut videos = self.videos(shorts);
+        videos.retain(|v| self.social.follows.contains(&v.host));
+        videos
     }
 
     pub fn featured(&self) -> Option<Stream> {

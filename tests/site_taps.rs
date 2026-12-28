@@ -7,7 +7,7 @@ use support::app_with;
 use zap_glass::app::App;
 use zap_glass::screen::{
     Page, card, chip, drawer_close, featured_watch, hamburger, login_button, logo, nav_dialog,
-    nav_entry, search_field, show_more,
+    nav_entry, search_field, show_more, video_card, video_filter,
 };
 
 #[test]
@@ -126,6 +126,33 @@ fn the_rail_tabs_hero_and_cards_open_their_pages() {
     let mut app = app_with("videos", 1280.0, 800.0, None);
     tap(&mut app, logo());
     assert_eq!(app.page(), &Page::Home);
+}
+
+#[test]
+fn videos_and_shorts_list_subscriptions_until_all_is_tapped() {
+    for (name, entry) in [("videos", 1), ("shorts", 2)] {
+        let mut app = app_with(name, 1280.0, 800.0, None);
+        assert!(
+            app.ui.tree.find(video_card(0)).is_none(),
+            "{name} signed out"
+        );
+        tap(&mut app, video_filter(0));
+        assert!(app.ui.tree.find(video_card(0)).is_some(), "{name} all");
+        tap(&mut app, video_filter(1));
+        assert!(
+            app.ui.tree.find(video_card(0)).is_none(),
+            "{name} subscriptions"
+        );
+        let host = app.view.videos(name == "shorts")[0].host.clone();
+        app.view.social.follows.insert(host);
+        step(&mut app, &[]);
+        assert!(app.ui.tree.find(video_card(0)).is_some(), "{name} followed");
+        app.view.social.follows.clear();
+        tap(&mut app, video_filter(0));
+        tap(&mut app, logo());
+        tap(&mut app, nav_entry(entry));
+        assert!(app.ui.tree.find(video_card(0)).is_none(), "{name} reopened");
+    }
 }
 
 #[test]

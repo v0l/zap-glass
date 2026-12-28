@@ -388,11 +388,9 @@ pub fn cards(t: &mut Tree, q: &Query, view: &View, list: Cards, opens: &mut Vec<
     t.end();
 }
 
-pub struct VideoCards<'a> {
+pub struct VideoTiles<'a> {
     pub name: &'a str,
     pub items: &'a [&'a Video],
-    pub start: usize,
-    pub id: fn(usize) -> Id,
 }
 
 const VIDEO_AVATAR_DP: f32 = 40.0;
@@ -416,35 +414,60 @@ fn video_title(title: &str) -> String {
     format!("{kept}...")
 }
 
-pub fn video_cards(
+pub fn video_cards(t: &mut Tree, q: &Query, view: &View, videos: &[&Video], start: usize) {
+    let grid = screen::stream_grid("result videos");
+    let window = q.tile_window(grid, videos.len());
+    t.tiles(grid, "cards", videos.len(), CARD_MIN_DP, window);
+    for (k, v) in videos
+        .iter()
+        .enumerate()
+        .take(window.end)
+        .skip(window.first)
+    {
+        let i = start + k;
+        t.media_card(&MediaCard {
+            id: screen::card(i),
+            name: &format!("card.{i}"),
+            picture: v.image.as_deref(),
+            placeholder: "logo",
+            left: None,
+            right: None,
+            title: &v.title,
+            by: &view.social.name(&v.host),
+            note: None,
+        });
+    }
+    t.end();
+}
+
+pub fn video_tiles(
     t: &mut Tree,
     q: &Query,
     view: &View,
-    list: VideoCards,
+    list: VideoTiles,
     thumbs: &mut Vec<Thumb>,
 ) {
     let grid = screen::stream_grid(list.name);
     let window = q.tile_window(grid, list.items.len());
     t.tiles(grid, "cards", list.items.len(), CARD_MIN_DP, window);
-    for (k, v) in list
+    for (i, v) in list
         .items
         .iter()
         .enumerate()
         .take(window.end)
         .skip(window.first)
     {
-        let i = list.start + k;
-        video_card(t, view, v, (list.id)(i), i, thumbs);
+        video_tile(t, view, v, i, thumbs);
     }
     t.end();
 }
 
-fn video_card(t: &mut Tree, view: &View, v: &Video, id: Id, i: usize, thumbs: &mut Vec<Thumb>) {
+fn video_tile(t: &mut Tree, view: &View, v: &Video, i: usize, thumbs: &mut Vec<Thumb>) {
     let name = format!("card.{i}");
     t.col()
         .part("video_card")
         .align_self(Align::Stretch, Align::Start)
-        .id(id)
+        .id(screen::video_card(i))
         .focusable()
         .named(&name);
     t.stack()

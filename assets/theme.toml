@@ -882,8 +882,7 @@ hit = 44
 height = 32
 pad = [0, 12]
 radius = 16
-fill = "layer_1"
-alpha = 0.5
+fill = "layer_1/0.5"
 
 [parts.video_filter_small]
 hit = 44
@@ -897,8 +896,7 @@ hit = 44
 height = 26
 pad = [0, 12]
 radius = 13
-fill = "layer_1"
-alpha = 0.5
+fill = "layer_1/0.5"
 
 [parts.video_filter_text]
 size = 16
@@ -910,7 +908,7 @@ color = "text"
 size = 16
 weight = 600
 leading = 1
-color = "text"
+color = "text/0.5"
 
 [parts.video_filter_small_text]
 size = 14
@@ -922,7 +920,39 @@ color = "text"
 size = 14
 weight = 600
 leading = 1
-color = "text"
+color = "text/0.5"
+
+[parts."video_filter:hover"]
+alpha = 0.8
+
+[parts."video_filter:focus"]
+outline = "signal"
+outline_width = 2
+outline_offset = 2
+
+[parts."video_filter_off:hover"]
+alpha = 0.8
+
+[parts."video_filter_off:focus"]
+outline = "signal"
+outline_width = 2
+outline_offset = 2
+
+[parts."video_filter_small:hover"]
+alpha = 0.8
+
+[parts."video_filter_small:focus"]
+outline = "signal"
+outline_width = 2
+outline_offset = 2
+
+[parts."video_filter_small_off:hover"]
+alpha = 0.8
+
+[parts."video_filter_small_off:focus"]
+outline = "signal"
+outline_width = 2
+outline_offset = 2
 
 [parts.video_card]
 hit = 44
@@ -943,7 +973,7 @@ fill = "layer_1"
 
 [parts.video_placeholder]
 width = 60
-color = "layer_3"
+color = "#ffffff"
 
 [parts.video_tags]
 pad = 8

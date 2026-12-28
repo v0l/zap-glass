@@ -4,14 +4,14 @@ use glass_bench::widgets::{Align, Query, Tree};
 
 use crate::artwork::{COVER, has_cover};
 use crate::browse::{TOP_STREAMERS, compact_sats};
-use crate::home::{self, Cards, VideoCards};
+use crate::home::{self, Cards, VideoTiles};
 use crate::model::{
     CATEGORIES, Category, FEED_WINDOW_SECS, Stream, category, category_live_count, coordinate,
     sort_streams,
 };
 use crate::screen::{
-    Page, Shell, Thumb, ThumbSource, View, card, chip, grouped, list, page_search, page_search_go,
-    popular_avatar, popular_scroll, show_more, tabs_scroll, video_card, video_filter,
+    Page, Shell, Thumb, ThumbSource, View, chip, grouped, list, page_search, page_search_go,
+    popular_avatar, popular_scroll, show_more, tabs_scroll, video_filter,
 };
 
 pub const PAST_PAGE: usize = 12;
@@ -248,10 +248,11 @@ impl Shell {
         thumbs: &mut Vec<Thumb>,
     ) {
         let all = self.all_videos.as_ref() == Some(&self.page);
-        let mut items = view.videos(shorts);
-        if !all {
-            items.retain(|v| view.social.follows.contains(&v.host));
-        }
+        let items = if all {
+            view.videos(shorts)
+        } else {
+            view.subscribed(shorts)
+        };
         let (title, grid) = if shorts {
             ("Latest Shorts", "shorts")
         } else {
@@ -275,13 +276,11 @@ impl Shell {
         }
         t.end();
         note(t, view, "Loading", "");
-        let cards = VideoCards {
+        let tiles = VideoTiles {
             name: grid,
             items: &items,
-            start: 0,
-            id: video_card,
         };
-        home::video_cards(t, q, view, cards, thumbs);
+        home::video_tiles(t, q, view, tiles, thumbs);
         t.end();
         t.end();
     }
@@ -504,13 +503,7 @@ impl Shell {
         }
         if !videos.is_empty() {
             heading(t, "Videos");
-            let list = VideoCards {
-                name: "result videos",
-                items: &videos,
-                start: at,
-                id: card,
-            };
-            home::video_cards(t, q, view, list, thumbs);
+            home::video_cards(t, q, view, &videos, at);
             at += videos.len();
         }
         if !followed.is_empty() && !others.is_empty() {

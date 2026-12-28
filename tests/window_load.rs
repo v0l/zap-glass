@@ -12,7 +12,7 @@ use nostr::event::{Event, EventBuilder, FinalizeEvent, IntoEventBuilder, Kind, T
 use nostr::key::Keys;
 use nostr::nips::nip57::ZapRequestData;
 use nostr::types::{RelayUrl, Timestamp};
-use zap_glass::app::{App, STILL_SETTLE_FRAMES};
+use zap_glass::app::{App, STILL_SETTLE_FRAMES, StillView};
 use zap_glass::auth::Auth;
 use zap_glass::browse::Social;
 use zap_glass::loader::{Need, Setup, unix_now};
@@ -340,6 +340,9 @@ fn check_page(win: &mut Window, world: &World, name: &str) {
         }
         Page::CategoryIndex => assert!(shown(app, screen::tile(0))),
         Page::Videos | Page::Shorts => {
+            win.app.show(StillView::AllVideos);
+            win.until("all videos", |a| shown(a, screen::video_card(0)));
+            let app = &win.app;
             assert!(shown(app, screen::video_card(0)), "{name} has no videos");
             assert_eq!(app.view.videos(page == Page::Shorts).len(), 1, "{name}");
             assert!(thumb_urls(app).iter().any(|u| u.ends_with("/video.png")));

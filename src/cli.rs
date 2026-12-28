@@ -121,7 +121,7 @@ pub enum Command {
         #[arg(
             long,
             default_value = "home",
-            help = "home, login, account, watch or menu"
+            help = "home, login, account, watch, menu or all (the All tab of videos and shorts)"
         )]
         view: String,
         #[arg(
@@ -591,6 +591,9 @@ pub fn screen_of(
         images.extend(videos.iter().filter_map(|v| v.image.clone()));
         let titles = videos.iter().map(|v| v.title.clone()).collect();
         sections.push(section_out(page.name(), titles));
+        let subscribed = view.subscribed(*page == Page::Shorts);
+        let titles = subscribed.iter().map(|v| v.title.clone()).collect();
+        sections.push(section_out("Subscriptions", titles));
     }
     if *page == Page::CategoryIndex {
         let live =
