@@ -118,7 +118,11 @@ pub enum Command {
         scale: f32,
         #[arg(long)]
         out: PathBuf,
-        #[arg(long, value_name = "X,Y", help = "Rest the pointer here before drawing")]
+        #[arg(
+            long,
+            value_name = "X,Y",
+            help = "Rest the pointer here before drawing"
+        )]
         hover: Option<String>,
         #[arg(
             long,
