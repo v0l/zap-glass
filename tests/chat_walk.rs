@@ -9,13 +9,15 @@ use nostr::event::{EventBuilder, FinalizeEvent, Kind, Tag};
 use nostr::key::Keys;
 use zap_glass::app::{App, STILL_SETTLE_FRAMES, look_named, scale_for, still};
 use zap_glass::auth::Auth;
+use zap_glass::browse::Social;
 use zap_glass::chat::{ChatLog, Item, REACTION_KIND};
 use zap_glass::chat_net;
-use zap_glass::chat_screen::{ZapState, composer, like, pick, send, zap_amount, zap_open, zap_pay};
+use zap_glass::chat_screen::{ZapState, composer, like, pick, send, zap_amount, zap_pay};
 use zap_glass::images;
 use zap_glass::model::streams_from;
 use zap_glass::screen::Page;
 use zap_glass::session::Controller;
+use zap_glass::stream_page::zap;
 use zap_glass::vault::MemoryStore;
 
 mod common;
@@ -154,6 +156,7 @@ impl Walk {
         .unwrap();
     }
 
+    #[track_caller]
     fn click(&mut self, id: glass_bench::widgets::Id) {
         let rect = self.app.ui.responses.get(id).rect;
         assert!(rect.w > 0.0, "{id:?} is not on screen");
@@ -315,6 +318,14 @@ fn walk(w: u32, h: u32, offset: u16, out: &std::path::Path) {
         200,
     );
     app.images = Some(images::ImageStore::new(&cache, &r));
+    app.set_social(Social::from_events(
+        &std::iter::once(&live)
+            .chain(seed.iter())
+            .map(ev)
+            .collect::<Vec<_>>(),
+        200,
+        None,
+    ));
     app.attach(controller);
     let mut walk = Walk {
         app,
@@ -371,7 +382,7 @@ fn walk(w: u32, h: u32, offset: u16, out: &std::path::Path) {
     );
     let _ = REACTION_KIND;
 
-    walk.click(zap_open());
+    walk.click(zap());
     walk.shot("6-zap-sheet");
     walk.type_into(zap_amount(), &SPEC_INVOICE_SATS.to_string());
     walk.click(zap_pay());

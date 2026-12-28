@@ -489,10 +489,15 @@ impl ChatLog {
     }
 
     pub fn display_name(&self, pubkey: &str) -> String {
-        match self.person(pubkey) {
-            Some(p) if !p.name.is_empty() => p.name.clone(),
-            _ => pubkey.chars().take(8).collect(),
-        }
+        self.person(pubkey)
+            .and_then(|p| {
+                [p.username.as_deref(), Some(p.name.as_str())]
+                    .into_iter()
+                    .flatten()
+                    .find(|n| !n.trim().is_empty())
+                    .map(str::to_string)
+            })
+            .unwrap_or_else(|| crate::browse::short_npub(pubkey))
     }
 
     fn set_person(&mut self, e: &RawEvent) -> bool {
@@ -528,16 +533,23 @@ fn is_shortcode_char(c: char) -> bool {
     c.is_ascii_alphanumeric() || c == '_'
 }
 
-fn mention_of(token: &str) -> Option<String> {
+fn mention_at(token: &str) -> Option<(String, usize)> {
     let body = token.strip_prefix("nostr:")?;
     let end = body
         .find(|c: char| !c.is_ascii_alphanumeric())
         .unwrap_or(body.len());
-    match Nip19::from_bech32(&body[..end]).ok()? {
-        Nip19::Pubkey(p) => Some(p.to_hex()),
-        Nip19::Profile(p) => Some(p.public_key.to_hex()),
-        _ => None,
-    }
+    let key = match Nip19::from_bech32(&body[..end]).ok()? {
+        Nip19::Pubkey(p) => p.to_hex(),
+        Nip19::Profile(p) => p.public_key.to_hex(),
+        _ => return None,
+    };
+    Some((key, "nostr:".len() + end))
+}
+
+pub fn picture_of(person: Option<&Person>, pubkey: &str) -> String {
+    person
+        .and_then(|p| p.picture.clone())
+        .unwrap_or_else(|| format!("https://nostr-rs-api.v0l.io/avatar/robots/{pubkey}.webp"))
 }
 
 fn push_text(out: &mut Vec<Seg>, s: &str) {
@@ -552,8 +564,12 @@ fn push_text(out: &mut Vec<Seg>, s: &str) {
 }
 
 fn scan_token(token: &str, emoji: &[(String, String)], out: &mut Vec<Seg>) {
-    if let Some(p) = mention_of(token) {
-        out.push(Seg::Mention(p));
+    if let Some(at) = token.find("nostr:")
+        && let Some((mention, len)) = mention_at(&token[at..])
+    {
+        push_text(out, &token[..at]);
+        out.push(Seg::Mention(mention));
+        push_text(out, &token[at + len..]);
         return;
     }
     let finder = {
@@ -629,42 +645,13 @@ pub fn segments(content: &str, emoji: &[(String, String)]) -> Vec<Seg> {
     out
 }
 
-pub fn emoji_only(segs: &[Seg]) -> bool {
-    let mut any = false;
-    for s in segs {
-        match s {
-            Seg::Emoji { .. } | Seg::Unicode(_) => any = true,
-            Seg::Text(t) if t.trim().is_empty() => {}
-            _ => return false,
-        }
-    }
-    any
-}
-
-pub fn unicode_label(g: &str) -> String {
-    emojis::get(g)
-        .and_then(|e| e.shortcode())
-        .map(|s| format!(":{s}:"))
-        .unwrap_or_else(|| "?".to_string())
-}
-
 pub fn format_sats(sats: u64) -> String {
-    if sats < 2_000 {
-        return crate::screen::grouped(sats);
-    }
-    let (unit, suffix) = match sats {
-        s if s < 1_000_000 => (1_000.0, "K"),
-        s if s < 1_000_000_000 => (1_000_000.0, "M"),
-        _ => (1_000_000_000.0, "G"),
-    };
-    let scaled = format!("{:.2}", sats as f64 / unit);
-    let trimmed = scaled.trim_end_matches('0').trim_end_matches('.');
-    format!("{trimmed}{suffix}")
+    crate::browse::short_sats(sats, 2)
 }
 
 pub fn format_zap_sats(sats: u64) -> String {
     for (unit, suffix) in [(1_000_000_000, "G"), (1_000_000, "M"), (1_000, "K")] {
-        if sats >= unit && sats >= 2_000 && sats % unit == 0 {
+        if sats >= unit && sats >= 2_000 && sats.is_multiple_of(unit) {
             return format!("{}{suffix}", sats / unit);
         }
     }

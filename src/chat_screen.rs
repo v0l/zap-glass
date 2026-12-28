@@ -1,14 +1,14 @@
 use glass_bench::core::SizeClass;
+use glass_bench::core::flow::Justify;
 use glass_bench::core::input::KeyName;
 use glass_bench::core::scale::MIN_TOUCH_DP;
 use glass_bench::core::text_focus::KeyboardHint;
 use glass_bench::ui::qr::QrModules;
-use glass_bench::core::flow::Justify;
 use glass_bench::widgets::{Align, Id, Piece, Responses, Role, Run, Space, Tree};
 
 use crate::chat::{
     ChatLog, Item, Message, Seg, WEB_APP_CHAT_LIMIT_ROWS, Zap, format_sats, format_zap_sats,
-    segments,
+    picture_of, segments,
 };
 use crate::complete::{Completion, complete};
 use crate::model::{Status, Stream};
@@ -279,7 +279,7 @@ impl ChatScreen {
 
     pub fn top_zappers(&self) -> Vec<(Option<String>, u64)> {
         let mut totals: Vec<(Option<String>, u64)> = Vec::new();
-        for item in self.log.visible() {
+        for item in self.log.visible().into_iter().rev() {
             let Item::Zap(z) = item else { continue };
             match totals.iter_mut().find(|t| t.0 == z.sender) {
                 Some(t) => t.1 += z.sats(),
@@ -406,7 +406,10 @@ impl ChatScreen {
         if wide {
             t.text("chat_title", "Stream chat").named("chat.title");
         } else {
-            t.row().part("chat_handle").named("chat.handle");
+            t.row()
+                .part("chat_handle")
+                .justify(Justify::Center)
+                .named("chat.handle");
             t.stack().part("chat_handle_bar");
             t.end();
             t.end();
@@ -482,7 +485,7 @@ impl ChatScreen {
                 .named(&name);
             match who {
                 Some(who) => {
-                    t.picture("chat_zapper_face", self.picture(who));
+                    t.picture("chat_zapper_face", Some(&self.picture(who)));
                 }
                 None => {
                     t.text("chat_zapper_text", "Anon");
@@ -499,8 +502,8 @@ impl ChatScreen {
         t.end();
     }
 
-    fn picture(&self, who: &str) -> Option<&str> {
-        self.log.person(who)?.picture.as_deref()
+    fn picture(&self, who: &str) -> String {
+        picture_of(self.log.person(who), who)
     }
 
     fn goal(&self, t: &mut Tree) {
@@ -537,14 +540,11 @@ impl ChatScreen {
         }
         let host = self.log.scope().is_some_and(|s| s.host == m.pubkey);
         let name = self.name(&m.pubkey);
-        let name_part = if host {
-            "chat_name_host"
-        } else {
-            "chat_name"
-        };
+        let name_part = if host { "chat_name_host" } else { "chat_name" };
+        let face = self.picture(&m.pubkey);
         let mut pieces = vec![Piece::Picture {
             part: "chat_face",
-            source: self.picture(&m.pubkey),
+            source: Some(&face),
             id: Some(avatar(i)),
         }];
         if host {
@@ -588,14 +588,19 @@ impl ChatScreen {
         t.inline("chat_text", &pieces);
         let reactions = self.log.reactions_for(&m.id);
         if !reactions.is_empty() {
+            let pool = self.log.emoji_pool();
             t.wrap().part("chat_reactions").align(Align::Center);
-            for (content, n) in reactions {
+            for (content, _) in reactions {
                 let shown = match content.as_str() {
                     "+" => "\u{1f49c}",
                     "-" => "\u{1f44e}",
                     other => other,
                 };
-                t.text("chat_reaction", &format!("{shown} {n}"));
+                let custom = shown.trim_matches(':');
+                match pool.iter().find(|(name, _)| name == custom) {
+                    Some((_, url)) => t.picture("chat_emoji", Some(url)),
+                    None => t.text("chat_reaction", shown),
+                };
             }
             t.end();
         }
@@ -617,19 +622,12 @@ impl ChatScreen {
             None => "Anon".to_string(),
         };
         t.col()
-            .part(if z.big() {
-                "chat_zap_big"
-            } else {
-                "chat_zap"
-            })
+            .part(if z.big() { "chat_zap_big" } else { "chat_zap" })
             .align(Align::Stretch);
         t.row().part("chat_zap_head").align(Align::Center);
-        t.row()
-            .part("chat_zap_who")
-            .flex(1.0)
-            .align(Align::Center);
+        t.row().part("chat_zap_who").flex(1.0).align(Align::Center);
         if let Some(sender) = &z.sender {
-            t.picture("chat_zap_face", self.picture(sender))
+            t.picture("chat_zap_face", Some(&self.picture(sender)))
                 .id(avatar(i));
         }
         t.text("chat_zap_name", &who).shrinks();
@@ -650,11 +648,7 @@ impl ChatScreen {
         let (part, outer, inner) = match (wide, self.signed_in) {
             (true, false) => ("chat_composer", "chat.composer.1", None),
             (true, true) => ("chat_composer", "chat.composer.1", Some("chat.input")),
-            (false, _) => (
-                "chat_composer_sheet",
-                "chat.composer",
-                Some("chat.input"),
-            ),
+            (false, _) => ("chat_composer_sheet", "chat.composer", Some("chat.input")),
         };
         if self.signed_in {
             self.suggestions(t);
@@ -662,8 +656,7 @@ impl ChatScreen {
         t.col().part(part).align(Align::Stretch).named(outer);
         if !self.signed_in {
             t.row().align(Align::Start);
-            t.text("chat_login", "Log in to chat.")
-                .named("chat.input");
+            t.text("chat_login", "Log in to chat.").named("chat.input");
             t.end();
         } else {
             t.row().part("chat_box").align(Align::Center);
@@ -672,7 +665,11 @@ impl ChatScreen {
                 field.named(name);
             }
             for (k, id, icon) in [(0, emoji_button(), "face"), (1, send(), "send")] {
-                let part = if k == 0 { "chat_emoji_button" } else { "chat_send" };
+                let part = if k == 0 {
+                    "chat_emoji_button"
+                } else {
+                    "chat_send"
+                };
                 t.row()
                     .part(part)
                     .id(id)
@@ -832,7 +829,11 @@ fn marker(t: &mut Tree, line: &Line<'_>, name: Option<&str>) {
 
 fn date_label(secs: u64) -> String {
     chrono::DateTime::from_timestamp(secs as i64, 0)
-        .map(|d| d.with_timezone(&chrono::Local).format("%b %-d, %Y").to_string())
+        .map(|d| {
+            d.with_timezone(&chrono::Local)
+                .format("%b %-d, %Y")
+                .to_string()
+        })
         .unwrap_or_default()
 }
 

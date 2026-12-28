@@ -174,6 +174,7 @@ pub fn build(
         chat_panel(t, chat, Some(chat_width(view.size_dp.0)));
         t.end();
     } else {
+        t.stack().expand().align(Align::Stretch);
         t.col().expand().align(Align::Stretch);
         let above = h + PHONE_GAP_DP + PHONE_BAR_DP;
         let window = view.size_dp.1;
@@ -181,9 +182,10 @@ pub fn build(
             .h(above * window / (above + window))
             .align(Align::Stretch);
         video(t, Some(h), false, s, w);
-        phone_bar(t, view, s);
         t.end();
         chat_panel(t, chat, None);
+        t.end();
+        phone_bar(t, view, s, h + PHONE_GAP_DP);
         t.end();
     }
 }
@@ -551,9 +553,15 @@ fn payable(view: &View, s: &Stream) -> bool {
         .is_some_and(|p| p.lud16.is_some())
 }
 
-fn phone_bar(t: &mut Tree, view: &View, s: &Stream) {
+fn phone_bar(t: &mut Tree, view: &View, s: &Stream, top: f32) {
     t.row()
         .part("stream_phone_bar")
+        .inset(Inset {
+            left: Some(0.0),
+            top: Some(top),
+            right: Some(0.0),
+            bottom: None,
+        })
         .justify(Justify::End)
         .align(Align::Center);
     if payable(view, s) {

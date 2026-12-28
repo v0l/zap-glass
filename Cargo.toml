@@ -57,6 +57,7 @@ nwc = "0.45"
 lnurl-rs = { version = "0.11", default-features = false, features = ["blocking"] }
 lightning-invoice = "0.34"
 emojis = "0.9"
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
 linkify = "0.10"
 unicode-segmentation = "1"
 

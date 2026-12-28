@@ -52,7 +52,6 @@ pub fn look_named(theme: &str) -> Look {
     }
 }
 
-
 pub struct App {
     pub ui: Ui,
     pub nav: NavStack<Page>,
@@ -679,12 +678,15 @@ impl App {
             signed_in,
             ..ChatScreen::default()
         };
+        self.chat.follow(s, self.view.now);
     }
 
     fn drive_chat(&mut self) {
         self.follow_chat();
         let followed = self.chat_stream.as_ref();
-        if let Some(s) = self.view.streams.iter().find(|s| Some(&s.id) == followed) {
+        if let Some(s) = self.view.streams.iter().find(|s| Some(&s.id) == followed)
+            && self.chat_feed.is_some()
+        {
             self.chat.follow(s, self.view.now);
         }
         if let Some(f) = &self.chat_feed {
@@ -1424,6 +1426,7 @@ pub struct StillRequest<'a> {
     pub theme: &'a str,
     pub page: Page,
     pub streams: Vec<Stream>,
+    pub events: &'a [RawEvent],
     pub social: crate::browse::Social,
     pub now: u64,
     pub image_dir: Option<&'a Path>,
@@ -1521,7 +1524,9 @@ pub fn write_still(gpu: Arc<Gpu>, req: StillRequest) -> Result<()> {
     load_fonts(&mut r.text);
     let scale = scale_for(req.width as f32, req.height as f32, req.factor);
     let mut app = App::with_view(look_named(req.theme), scale, req.page, req.streams, req.now);
+    let signed_in = req.social.signed_in;
     app.set_social(req.social);
+    app.seed_chat(req.events, signed_in);
     match (&req.core, req.view) {
         (Some(core), StillView::Live(step)) => show_from_core(&mut r, &mut app, core, step)?,
         _ => app.show(req.view),
