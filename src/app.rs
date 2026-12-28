@@ -24,8 +24,6 @@ use crate::chat_screen::{self, ChatIntent, ChatScreen};
 use crate::clips::scroll_of;
 use crate::config::ConfigStore;
 use crate::deck::{self, Deck};
-use crate::shorts_page::{self, Reel};
-use crate::talk::Subject;
 use crate::emoji_picker;
 use crate::history;
 use crate::images::ImageStore;
@@ -39,7 +37,9 @@ use crate::profile_check::FieldError;
 use crate::screen::{Page, Pane, Shell, Thumb, ThumbLayer, ThumbSource, View, list};
 use crate::session::{ChatContext, Controller};
 use crate::share::{self, Share, ShareIntent};
+use crate::shorts_page::{self, Reel};
 use crate::stream_page::{self, Watch};
+use crate::talk::Subject;
 use glass_bench::ui::qr::{QrModules, paint_qr, qr_size};
 
 pub fn scale_for(width_px: f32, height_px: f32, factor: f32) -> Scale {
@@ -251,6 +251,7 @@ impl App {
                 self.account.notice = format!("Could not save the colour: {e:#}");
             }
         }
+        self.fill_signup_fields();
         let shown = self.shell.page == Page::AccountProfile && self.account.session.is_some();
         let fill = self.account.fill.take().is_some();
         if shown && (fill || !self.profile_shown) {
@@ -273,6 +274,51 @@ impl App {
         }
     }
 
+    fn fill_signup_fields(&mut self) {
+        let login = &self.account.login;
+        if !login.open {
+            self.account.login.filled = None;
+            return;
+        }
+        let step = login.step;
+        if login.filled == Some(step) {
+            return;
+        }
+        match step {
+            Step::Signup => {
+                let name = self.account.profile.name.clone();
+                self.ui.field_mut(name_field()).set_text(&name);
+            }
+            Step::Wallet => {
+                let address = match login.address.clone() {
+                    Some(address) => address,
+                    None => {
+                        let Some(session) = &self.account.session else {
+                            return;
+                        };
+                        let key = match nostr::key::PublicKey::parse(&session.npub) {
+                            Ok(key) => key.to_hex(),
+                            Err(e) => {
+                                tracing::error!("reading the new public key: {e}");
+                                return;
+                            }
+                        };
+                        self.account
+                            .intents
+                            .push(crate::account_screen::Intent::SignupBalance);
+                        format!("{key}@{}", crate::share::web_host())
+                    }
+                };
+                self.ui
+                    .field_mut(crate::login_screen::address_field())
+                    .set_text(&address);
+                self.account.login.address = Some(address);
+            }
+            _ => {}
+        }
+        self.account.login.filled = Some(step);
+    }
+
     fn lowercase_field(&mut self, id: Id) -> String {
         let text = self.ui.field_text(id).to_string();
         let lower = text.to_lowercase();
@@ -291,11 +337,7 @@ impl App {
     pub fn sign_in_still(&mut self, viewer: Option<&str>) {
         let signs_in = matches!(
             self.shell.page,
-            Page::Account
-                | Page::AccountProfile
-                | Page::Widgets
-                | Page::Live
-                | Page::Upload
+            Page::Account | Page::AccountProfile | Page::Widgets | Page::Live | Page::Upload
         );
         if signs_in && let Some(key) = viewer.and_then(|v| nostr::key::PublicKey::parse(v).ok()) {
             if self.shell.page == Page::Live {
@@ -1817,6 +1859,8 @@ pub enum StillView {
     LoginKey,
     LoginRemote,
     Signup,
+    SignupWallet,
+    SignupKey,
     Account,
     AccountErrors,
     Watch,
@@ -1960,14 +2004,24 @@ impl App {
             StillView::LoginKey => Some(Step::Key),
             StillView::LoginRemote => Some(Step::Remote),
             StillView::Signup => Some(Step::Signup),
+            StillView::SignupWallet => Some(Step::Wallet),
+            StillView::SignupKey => Some(Step::SaveKey),
             _ => None,
         };
         if let Some(step) = step {
             self.account.login.show(step);
+            if step == Step::Wallet {
+                self.account.login.address =
+                    Some(format!("{}@{}", "f5".repeat(32), crate::share::web_host()));
+            }
+            if step == Step::SaveKey {
+                let sample = format!("nsec1{}", "q".repeat(58));
+                self.account.login.key_hint = Some(crate::login_screen::key_hint(&sample));
+            }
             if step == Step::Remote {
                 let sample = vec!["ws://127.0.0.1:7777".to_string()];
                 if let Ok((uri, _)) = crate::auth::Auth::client_flow(&sample) {
-                    self.show_qr(&uri.to_string());
+                    self.show_qr(&crate::auth::Auth::client_link(&uri));
                 }
             }
             return;

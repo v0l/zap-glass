@@ -3,14 +3,15 @@ use glass_bench::core::text_focus::KeyboardHint;
 use glass_bench::widgets::{Align, Id, Query, Responses, Run, Tree};
 
 use crate::account::Profile;
-use crate::account_screen::{AccountScreen, Intent};
+use crate::account_screen::{AccountScreen, Intent, copy_secret};
 use crate::dialog;
 
 const DIALOG_WIDTH_DP: f32 = 440.0;
 const WELCOME_TALLEST_DP: f32 = 660.0;
 const KEY_TALLEST_DP: f32 = 360.0;
 const REMOTE_TALLEST_DP: f32 = 620.0;
-const SIGNUP_TALLEST_DP: f32 = 380.0;
+const SIGNUP_TALLEST_DP: f32 = 480.0;
+const KEY_HINT_END: usize = 14;
 const LINK_HEAD: usize = 18;
 const LINK_TAIL: usize = 18;
 const SIGNUP_STEPS: usize = 3;
@@ -34,6 +35,14 @@ pub enum Step {
     Key,
     Remote,
     Signup,
+    Wallet,
+    SaveKey,
+}
+
+impl Step {
+    fn is_signup(self) -> bool {
+        matches!(self, Step::Signup | Step::Wallet | Step::SaveKey)
+    }
 }
 
 #[derive(Debug)]
@@ -44,6 +53,12 @@ pub struct LoginScreen {
     pub qr_dismissed: bool,
     pub android_available: bool,
     finishing: bool,
+    pub address: Option<String>,
+    pub filled: Option<Step>,
+    pub key_hint: Option<String>,
+    pub key_saved: bool,
+    pub free_sats: u64,
+    minted: bool,
 }
 
 impl Default for LoginScreen {
@@ -55,6 +70,12 @@ impl Default for LoginScreen {
             qr_dismissed: false,
             android_available: cfg!(target_os = "android"),
             finishing: false,
+            address: None,
+            filled: None,
+            key_hint: None,
+            key_saved: false,
+            free_sats: 0,
+            minted: false,
         }
     }
 }
@@ -72,20 +93,23 @@ impl LoginScreen {
     }
 
     pub fn signing_up(&self) -> bool {
-        self.open && self.step == Step::Signup
+        self.open && self.step.is_signup()
     }
 
     fn settle(&mut self, signed_in: bool) {
-        if signed_in && self.step != Step::Signup {
+        if signed_in && !self.step.is_signup() {
             self.open = false;
         }
     }
 
-    pub fn published(&mut self) {
-        if self.finishing {
-            self.open = false;
+    pub fn published(&mut self) -> bool {
+        let advance = self.finishing && self.step == Step::Wallet;
+        if advance {
+            self.step = Step::SaveKey;
             self.finishing = false;
+            tracing::info!(step = ?self.step, "sign in dialog");
         }
+        advance
     }
 }
 
@@ -149,6 +173,31 @@ pub fn continue_button() -> Id {
     Id::new("login-continue")
 }
 
+pub fn address_field() -> Id {
+    Id::new("login-address")
+}
+
+pub fn key_copy() -> Id {
+    Id::new("login-key-copy")
+}
+
+pub fn key_saved_box() -> Id {
+    Id::new("login-key-saved")
+}
+
+pub fn finish_button() -> Id {
+    Id::new("login-finish")
+}
+
+fn leave(account: &mut AccountScreen) {
+    account.notice.clear();
+    account.copied = None;
+    if std::mem::take(&mut account.login.minted) {
+        tracing::info!(step = ?account.login.step, "sign up abandoned, forgetting its key");
+        account.intents.push(Intent::SignOut);
+    }
+}
+
 pub fn apply(r: &Responses, q: &Query, account: &mut AccountScreen) -> Option<&'static str> {
     let signed_in = account.session.is_some();
     account.login.settle(signed_in);
@@ -157,7 +206,7 @@ pub fn apply(r: &Responses, q: &Query, account: &mut AccountScreen) -> Option<&'
     }
     if r.clicked(login_close()) || r.cancelled(login_dialog()) {
         account.login.open = false;
-        account.notice.clear();
+        leave(account);
         return None;
     }
     let mut go = None;
@@ -192,16 +241,32 @@ pub fn apply(r: &Responses, q: &Query, account: &mut AccountScreen) -> Option<&'
             }
         }
         Step::Signup => signup(r, q, account),
+        Step::Wallet => wallet(r, q, account),
+        Step::SaveKey => save_key(r, account),
     }
     if r.clicked(login_back()) {
-        go = Some(Step::Welcome);
+        if account.login.step == Step::Wallet {
+            account.login.address = Some(q.field_text(address_field()).to_string());
+        }
+        go = Some(match account.login.step {
+            Step::Wallet => Step::Signup,
+            _ => Step::Welcome,
+        });
     }
     if let Some(step) = go {
         account.notice.clear();
         account.copied = None;
+        let from = account.login.step;
+        if step == Step::Welcome && from.is_signup() {
+            leave(account);
+        }
         account.login.show(step);
-        if step == Step::Signup {
+        if step == Step::Signup && from == Step::Welcome {
             account.profile = Profile::default();
+            account.login.address = None;
+            account.login.key_hint = None;
+            account.login.key_saved = false;
+            account.login.free_sats = 0;
         }
     }
     (0..EXTENSIONS.len())
@@ -238,19 +303,54 @@ fn signup(r: &Responses, q: &Query, account: &mut AccountScreen) {
     }
     if account.session.is_none() {
         account.intents.push(Intent::Generate);
+        account.login.minted = true;
     }
     if pick {
         account.upload_error = None;
         account.intents.push(Intent::PickPicture);
     }
     if next {
-        account.login.finishing = true;
         let profile = Profile {
             name,
             ..account.profile.clone()
         };
-        account.set_profile(profile.clone());
-        account.intents.push(Intent::SaveProfile(profile));
+        account.set_profile(profile);
+        account.notice.clear();
+        account.login.show(Step::Wallet);
+    }
+}
+
+fn wallet(r: &Responses, q: &Query, account: &mut AccountScreen) {
+    if !r.clicked(continue_button()) && !r.activated(address_field()) {
+        return;
+    }
+    let address = q.field_text(address_field()).trim().to_string();
+    if address.is_empty() {
+        return;
+    }
+    account.notice.clear();
+    account.login.address = Some(address.clone());
+    account.login.finishing = true;
+    let profile = Profile {
+        lud16: address,
+        ..account.profile.clone()
+    };
+    account.set_profile(profile.clone());
+    account.intents.push(Intent::SignupProfile(profile));
+}
+
+fn save_key(r: &Responses, account: &mut AccountScreen) {
+    if r.clicked(key_copy()) {
+        account.intents.push(Intent::CopySecret);
+    }
+    if r.clicked(key_saved_box()) {
+        account.login.key_saved = !account.login.key_saved;
+    }
+    if r.clicked(finish_button()) && account.login.key_saved {
+        tracing::info!("sign up finished");
+        account.login.minted = false;
+        account.login.open = false;
+        account.copied = None;
     }
 }
 
@@ -263,7 +363,7 @@ pub fn build(t: &mut Tree, q: &Query, account: &AccountScreen) {
         Step::Welcome => WELCOME_TALLEST_DP,
         Step::Key => KEY_TALLEST_DP,
         Step::Remote => REMOTE_TALLEST_DP,
-        Step::Signup => SIGNUP_TALLEST_DP,
+        Step::Signup | Step::Wallet | Step::SaveKey => SIGNUP_TALLEST_DP,
     };
     let frame = dialog::Modal {
         id: login_dialog(),
@@ -279,6 +379,8 @@ pub fn build(t: &mut Tree, q: &Query, account: &AccountScreen) {
         Step::Key => key(t, q, account),
         Step::Remote => remote(t, q, account),
         Step::Signup => profile(t, q, account),
+        Step::Wallet => address_step(t, q, account),
+        Step::SaveKey => key_step(t, account),
     });
 }
 
@@ -401,15 +503,17 @@ fn rule(t: &mut Tree) {
 
 fn header(t: &mut Tree, step: Option<usize>) {
     t.row().part("dialog_auth_header").align(Align::Center);
-    t.row()
-        .part("dialog_auth_back")
-        .id(login_back())
-        .focusable()
-        .align(Align::Center)
-        .justify(Justify::Center)
-        .named("dialog.back");
-    t.svg("dialog_auth_back_icon", "chevron-left");
-    t.end();
+    if step != Some(SIGNUP_STEPS - 1) {
+        t.row()
+            .part("dialog_auth_back")
+            .id(login_back())
+            .focusable()
+            .align(Align::Center)
+            .justify(Justify::Center)
+            .named("dialog.back");
+        t.svg("dialog_auth_back_icon", "chevron-left");
+        t.end();
+    }
     if let Some(done) = step {
         t.row()
             .part("dialog_auth_steps")
@@ -544,7 +648,10 @@ fn remote(t: &mut Tree, q: &Query, account: &AccountScreen) {
         .focusable()
         .align(Align::Center)
         .named("dialog.copy");
-    t.text("dialog_auth_copy_text", &shortened(uri));
+    t.text(
+        "dialog_auth_copy_text",
+        &shortened(uri, LINK_HEAD, LINK_TAIL),
+    );
     let icon = if account.copied == Some(copy_link()) {
         "check"
     } else {
@@ -555,14 +662,103 @@ fn remote(t: &mut Tree, q: &Query, account: &AccountScreen) {
     t.end();
 }
 
-fn shortened(uri: &str) -> String {
-    let count = uri.chars().count();
-    if count <= LINK_HEAD + LINK_TAIL {
-        return uri.to_string();
+pub fn key_hint(nsec: &str) -> String {
+    shortened(nsec, KEY_HINT_END, KEY_HINT_END)
+}
+
+fn shortened(text: &str, head: usize, tail: usize) -> String {
+    let count = text.chars().count();
+    if count <= head + tail {
+        return text.to_string();
     }
-    let head: String = uri.chars().take(LINK_HEAD).collect();
-    let tail: String = uri.chars().skip(count - LINK_TAIL).collect();
-    format!("{head}...{tail}")
+    let start: String = text.chars().take(head).collect();
+    let end: String = text.chars().skip(count - tail).collect();
+    format!("{start}...{end}")
+}
+
+fn address_step(t: &mut Tree, q: &Query, account: &AccountScreen) {
+    top(
+        t,
+        Some(1),
+        "Get paid by viewers",
+        &[plain(
+            "Zaps from viewers go to this lightning address. We made you one, or paste your own.",
+        )],
+        "dialog.text",
+    );
+    if account.login.free_sats > 0 {
+        t.row().part("dialog_auth_bonus").align(Align::Center);
+        t.svg("dialog_auth_bonus_icon", "zap-filled");
+        t.text(
+            "dialog_auth_bonus_text",
+            &format!(
+                "You have {} sats of free streaming on us.",
+                crate::screen::grouped(account.login.free_sats)
+            ),
+        )
+        .named("dialog.bonus");
+        t.end();
+    }
+    t.col().part("dialog_auth_entry").align(Align::Stretch);
+    input(
+        t,
+        "Lightning address",
+        address_field(),
+        "eg. name@wallet.com",
+        KeyboardHint::Text,
+    );
+    t.text(
+        "dialog_auth_hint",
+        "You can always replace it with your own address later.",
+    )
+    .named("dialog.hint");
+    t.end();
+    notice(t, account);
+    primary(t, continue_button(), "Continue", filled(q, address_field()));
+}
+
+fn key_step(t: &mut Tree, account: &AccountScreen) {
+    top(
+        t,
+        Some(2),
+        "Save your key",
+        &[plain(
+            "This key is your account. There is no password reset, so if you lose it, the account is gone for good.",
+        )],
+        "dialog.text",
+    );
+    t.row()
+        .part("dialog_auth_key")
+        .id(key_copy())
+        .focusable()
+        .align(Align::Center)
+        .named("dialog.key");
+    t.text(
+        "dialog_auth_key_text",
+        account.login.key_hint.as_deref().unwrap_or_default(),
+    )
+    .flex(1.0);
+    let icon = if account.copied == Some(copy_secret()) {
+        "check"
+    } else {
+        "copy"
+    };
+    t.svg("dialog_auth_copy_icon", icon);
+    t.end();
+    dialog::checkbox(
+        t,
+        dialog::Checkbox {
+            id: key_saved_box(),
+            on: account.login.key_saved,
+            label: "I saved my key somewhere safe, like a password manager",
+            row: "dialog_auth_saved",
+            holder: Some("dialog_auth_saved_tick"),
+            unchecked: "dialog_auth_saved_box",
+            label_part: "dialog_auth_saved_label",
+        },
+    );
+    notice(t, account);
+    primary(t, finish_button(), "Finish", account.login.key_saved);
 }
 
 fn profile(t: &mut Tree, q: &Query, account: &AccountScreen) {

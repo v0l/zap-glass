@@ -499,11 +499,7 @@ impl Shown<'_> {
         };
         let now = i == self.reel.at;
         let id = |own: Id| {
-            if now {
-                own
-            } else {
-                own.index(i as u32)
-            }
+            if now { own } else { own.index(i as u32) }
         };
         let echo = self.view.social.talk.echo(&v.names());
         let liked = self
@@ -539,10 +535,7 @@ impl Shown<'_> {
             } else {
                 part.to_string()
             };
-            let item = t
-                .col()
-                .part(&format!("{part}_item"))
-                .align(Align::Center);
+            let item = t.col().part(&format!("{part}_item")).align(Align::Center);
             if now {
                 item.named(&format!("reel.action.{k}"));
             }
@@ -558,11 +551,7 @@ impl Shown<'_> {
     fn words(&self, t: &mut Tree, i: usize, v: &Video, room: &Room, thumbs: &mut Vec<Thumb>) {
         let now = i == self.reel.at;
         let id = |own: Id| {
-            if now {
-                own
-            } else {
-                own.index(i as u32)
-            }
+            if now { own } else { own.index(i as u32) }
         };
         let person = self.view.social.people.get(&v.host);
         let taken = if room.phone { PHONE_ACTIONS_DP } else { 0.0 };
@@ -574,11 +563,7 @@ impl Shown<'_> {
                 "reel_words"
             })
             .align(Align::Stretch);
-        let who = t
-            .row()
-            .part("reel_who")
-            .w(width)
-            .align(Align::Center);
+        let who = t.row().part("reel_who").w(width).align(Align::Center);
         if now {
             who.named("reel.author");
         }
@@ -591,7 +576,8 @@ impl Shown<'_> {
         thumbs.push(Thumb::link(id(owner()), Page::Profile(v.host.clone())));
         let picture = crate::chat::picture_of(person, &v.host);
         t.picture("reel_picture", Some(&picture));
-        t.text("reel_name", &self.view.social.name(&v.host)).shrinks();
+        t.text("reel_name", &self.view.social.name(&v.host))
+            .shrinks();
         t.end();
         let own = self.view.social.viewer.as_ref() == Some(&v.host);
         if !own {
@@ -600,7 +586,11 @@ impl Shown<'_> {
             } else {
                 ("reel_follow", "Follow")
             };
-            let name = if now { "reel.follow" } else { "reel.follow.other" };
+            let name = if now {
+                "reel.follow"
+            } else {
+                "reel.follow.other"
+            };
             t.action_button(part, id(stream_page::follow()), name, None, label);
         }
         t.end();

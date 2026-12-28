@@ -755,38 +755,38 @@ impl ChatScreen {
         placeholder: &str,
         (outer, inner, button): (Option<&str>, Option<&str>, &str),
     ) {
-            let row = t.row().part("chat_box").align(Align::Center);
-            if let Some(name) = outer {
-                row.named(name);
-            }
-            let field = t
-                .field(composer(), placeholder)
-                .part(if outer.is_some() {
-                    "comment_field"
-                } else {
-                    "chat_field"
-                })
-                .surface_none()
-                .flex(1.0);
-            if let Some(name) = inner {
-                field.named(name);
-            }
-            for (k, id, icon) in [(0, emoji_button(), "face"), (1, send(), "send")] {
-                let part = if k == 0 {
-                    "chat_emoji_button"
-                } else {
-                    "chat_send"
-                };
-                t.row()
-                    .part(part)
-                    .id(id)
-                    .focusable()
-                    .align(Align::Center)
-                    .named(&format!("{button}.{k}"));
-                t.svg(&format!("{part}_icon"), icon);
-                t.end();
-            }
+        let row = t.row().part("chat_box").align(Align::Center);
+        if let Some(name) = outer {
+            row.named(name);
+        }
+        let field = t
+            .field(composer(), placeholder)
+            .part(if outer.is_some() {
+                "comment_field"
+            } else {
+                "chat_field"
+            })
+            .surface_none()
+            .flex(1.0);
+        if let Some(name) = inner {
+            field.named(name);
+        }
+        for (k, id, icon) in [(0, emoji_button(), "face"), (1, send(), "send")] {
+            let part = if k == 0 {
+                "chat_emoji_button"
+            } else {
+                "chat_send"
+            };
+            t.row()
+                .part(part)
+                .id(id)
+                .focusable()
+                .align(Align::Center)
+                .named(&format!("{button}.{k}"));
+            t.svg(&format!("{part}_icon"), icon);
             t.end();
+        }
+        t.end();
     }
 
     fn suggestions(&self, t: &mut Tree) {

@@ -8,17 +8,17 @@ use crate::browse::{SHORT_KINDS, Social, VIDEO_KINDS, Video, compact_sats};
 use crate::content_pages::{PAST_MORE, PAST_PAGE};
 use crate::home;
 use crate::login_screen;
-use crate::profile_page;
-use crate::shorts_page::Reel;
-use nostr_sdk::prelude::PublicKey;
 use crate::model::{
     CATEGORIES, FEED_WINDOW_SECS, Sorted, Status, Stream, category, category_live_count,
     pick_featured, sort_streams,
 };
+use crate::profile_page;
+use crate::shorts_page::Reel;
 use crate::upload_page::UploadState;
 use crate::widgets_page::WidgetsState;
 use glass_bench::ui::BadgeMark as Mark;
 use glass_bench::widgets::components::{CoverCard, Tag};
+use nostr_sdk::prelude::PublicKey;
 
 pub const PAGE_NAMES: [&str; 20] = [
     "profile",
@@ -665,7 +665,8 @@ impl Shell {
             }
         }
         if let Page::Profile(id) = &self.page
-            && let Some(i) = (0..profile_page::TABS.len()).find(|i| r.clicked(profile_page::tab(*i)))
+            && let Some(i) =
+                (0..profile_page::TABS.len()).find(|i| r.clicked(profile_page::tab(*i)))
         {
             self.profile_tab = (id.clone(), i);
         }
@@ -782,10 +783,8 @@ impl Shell {
         if let (Page::Short(_), Some(reel)) = (&view.page, pane.reel) {
             shown_reel(view, reel, (pane.watch, pane.waiting), pane.chat).overlay(t, pane.thumbs);
         }
-        if let (
-            Page::Stream(_) | Page::Profile(_) | Page::Video(_) | Page::Short(_),
-            Some(chat),
-        ) = (&view.page, pane.chat)
+        if let (Page::Stream(_) | Page::Profile(_) | Page::Video(_) | Page::Short(_), Some(chat)) =
+            (&view.page, pane.chat)
         {
             chat_overlays(t, q, view, chat);
         }
@@ -1091,9 +1090,9 @@ pub fn route(path: &str) -> Option<Page> {
         ["privacy-youtube-widget"] => Some(Page::Doc("privacy-youtube".to_string())),
         ["delete-account"] => Some(Page::Doc("delete-account".to_string())),
         ["faq"] => Some(Page::Doc("faq".to_string())),
-        ["p", id] => Some(
-            PublicKey::parse(id).map_or(Page::NotFound, |k| Page::Profile(k.to_hex())),
-        ),
+        ["p", id] => {
+            Some(PublicKey::parse(id).map_or(Page::NotFound, |k| Page::Profile(k.to_hex())))
+        }
         [id] if is_stream_id(id) => Some(Page::Stream(id.to_string())),
         [id] if clip_link(id).is_some() => clip_link(id),
         ["summary", id] if is_stream_id(id) => Some(Page::Summary(id.to_string())),

@@ -121,6 +121,10 @@ impl Auth {
         Ok(public)
     }
 
+    pub fn client_link(uri: &NostrConnectUri) -> String {
+        format!("{uri}&name={}", crate::share::web_host())
+    }
+
     pub fn client_flow(relays: &[String]) -> Result<(NostrConnectUri, Keys)> {
         let app = Keys::generate();
         let relays = relays
@@ -130,7 +134,7 @@ impl Auth {
         let uri = NostrConnectUri::Client {
             public_key: app.public_key(),
             relays,
-            metadata: nostr::nips::nip46::NostrConnectMetadata::new("zap.stream"),
+            metadata: nostr::nips::nip46::NostrConnectMetadata::new(crate::share::web_host()),
             secret: Keys::generate().public_key().to_hex(),
         };
         Ok((uri, app))

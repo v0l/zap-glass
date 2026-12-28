@@ -73,9 +73,7 @@ impl Source {
         };
         let mut found: Vec<Source> = if named("imeta").next().is_some() {
             named("imeta")
-                .filter_map(|t| {
-                    Source::read(t.iter().skip(1).filter_map(|f| f.split_once(' ')))
-                })
+                .filter_map(|t| Source::read(t.iter().skip(1).filter_map(|f| f.split_once(' '))))
                 .collect()
         } else {
             let fields = e
@@ -188,7 +186,12 @@ mod tests {
     #[test]
     fn the_largest_variant_the_device_can_play_comes_first() {
         let e = event(&[
-            &["imeta", "url https://a.example/small.mp4", "m video/mp4", "dim 640x360"],
+            &[
+                "imeta",
+                "url https://a.example/small.mp4",
+                "m video/mp4",
+                "dim 640x360",
+            ],
             &[
                 "imeta",
                 "url https://a.example/big.mp4",
@@ -196,8 +199,18 @@ mod tests {
                 "dim 3840x2160",
                 "fallback https://b.example/big.mp4",
             ],
-            &["imeta", "url https://a.example/mid.webm", "m video/webm; codecs=\"vp9\"", "dim 1920x1080"],
-            &["imeta", "url https://a.example/poster.jpg", "m image/jpeg", "dim 4000x4000"],
+            &[
+                "imeta",
+                "url https://a.example/mid.webm",
+                "m video/webm; codecs=\"vp9\"",
+                "dim 1920x1080",
+            ],
+            &[
+                "imeta",
+                "url https://a.example/poster.jpg",
+                "m image/jpeg",
+                "dim 4000x4000",
+            ],
         ]);
         let all = Source::all(&e);
         let full = device(&CODECS, Some(16384));
@@ -223,8 +236,18 @@ mod tests {
     #[test]
     fn every_device_gets_a_route_or_a_reason() {
         let e = event(&[
-            &["imeta", "url https://a.example/1.mp4", "m video/mp4; codecs=\"hvc1.1.6\"", "dim 3840x2160"],
-            &["imeta", "url https://a.example/2.mp4", "m video/mp4; codecs=\"avc1.64001f\"", "dim 1280x720"],
+            &[
+                "imeta",
+                "url https://a.example/1.mp4",
+                "m video/mp4; codecs=\"hvc1.1.6\"",
+                "dim 3840x2160",
+            ],
+            &[
+                "imeta",
+                "url https://a.example/2.mp4",
+                "m video/mp4; codecs=\"avc1.64001f\"",
+                "dim 1280x720",
+            ],
         ]);
         let all = Source::all(&e);
         for bits in 0..1u32 << CODECS.len() {
@@ -237,8 +260,7 @@ mod tests {
             for side in [None, Some(1024), Some(2048), Some(8192)] {
                 let plan = plan(&all, &device(&has, side));
                 assert_eq!(plan.len(), 2);
-                for (choice, (codec, longest)) in
-                    plan.iter().zip([("hevc", 3840), ("h264", 1280)])
+                for (choice, (codec, longest)) in plan.iter().zip([("hevc", 3840), ("h264", 1280)])
                 {
                     let fits = has.contains(&codec) && side.is_none_or(|s| s >= longest);
                     assert_eq!(choice.refused.is_none(), fits, "{codec} {has:?} {side:?}");

@@ -198,7 +198,7 @@ fn a_private_key_signs_in_and_closes_the_dialog() {
 }
 
 #[test]
-fn creating_an_account_stays_open_until_the_profile_is_published() {
+fn creating_an_account_signs_out_again_when_closed_before_finishing() {
     let relay = common::LocalRelay::start_with(92, None);
     let mut app = with_controller(&relay.url);
     tap(&mut app, login_button());
@@ -208,31 +208,15 @@ fn creating_an_account_stays_open_until_the_profile_is_published() {
         .set_text("Satoshi");
     frames(&mut app, &[]);
     tap(&mut app, login_screen::continue_button());
+    assert_eq!(app.account.login.step, Step::Wallet);
     assert!(signed_in_within(&mut app, Duration::from_secs(20), |a| {
-        !a.account.login.open
+        !a.ui.field_text(login_screen::address_field()).is_empty()
     }));
     assert!(app.account.session.is_some());
     assert_eq!(app.account.profile.name, "Satoshi");
-    assert!(
-        app.account.notice.starts_with("Published"),
-        "{}",
-        app.account.notice
-    );
-    assert_eq!(app.account.login.step, Step::Signup);
-}
-
-#[test]
-fn a_profile_that_cannot_be_published_keeps_sign_up_open_with_the_reason() {
-    let mut app = with_controller("ws://127.0.0.1:1");
-    tap(&mut app, login_button());
-    tap(&mut app, login_screen::create_account());
-    app.ui
-        .field_mut(login_screen::name_field())
-        .set_text("Satoshi");
-    frames(&mut app, &[]);
-    tap(&mut app, login_screen::continue_button());
+    tap(&mut app, login_screen::login_close());
     assert!(signed_in_within(&mut app, Duration::from_secs(20), |a| {
-        !a.account.notice.is_empty()
+        a.account.session.is_none()
     }));
-    assert!(app.account.login.open);
+    assert!(!app.account.login.open);
 }

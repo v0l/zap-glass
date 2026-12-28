@@ -140,8 +140,10 @@ impl Talk {
             .filter_map(|n| self.comments.get(*n))
             .flatten()
             .collect();
-        let mut found: Vec<&RawEvent> =
-            ids.into_iter().filter_map(|id| self.notes.get(id)).collect();
+        let mut found: Vec<&RawEvent> = ids
+            .into_iter()
+            .filter_map(|id| self.notes.get(id))
+            .collect();
         found.sort_by(|a, b| b.created_at.cmp(&a.created_at).then(a.id.cmp(&b.id)));
         found
     }
@@ -186,7 +188,11 @@ mod tests {
         ];
         let talk = Talk::from_events(&events);
         let names = ["v", "34235:k:d"];
-        let ids: Vec<&str> = talk.comments(&names).iter().map(|e| e.id.as_str()).collect();
+        let ids: Vec<&str> = talk
+            .comments(&names)
+            .iter()
+            .map(|e| e.id.as_str())
+            .collect();
         assert_eq!(ids, ["c2", "c1"]);
         assert_eq!(talk.echo(&names).likes.len(), 2);
         assert_eq!(talk.echo(&["c1"]).reposts.len(), 1);

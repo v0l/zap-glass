@@ -179,7 +179,14 @@ fn people(t: &mut Tree, view: &View, video: &Video, thumbs: &mut Vec<Thumb>) {
     pill(t, &part, stream_page::share(), "action.0", "share", "Share");
     if can_pay(view, &video.host) {
         let part = sized("clip_zap");
-        pill(t, &part, stream_page::zap(), "action.1", "zap-filled", "Zap");
+        pill(
+            t,
+            &part,
+            stream_page::zap(),
+            "action.1",
+            "zap-filled",
+            "Zap",
+        );
     }
     t.end();
 }
@@ -210,13 +217,7 @@ fn summary(t: &mut Tree, view: &View, video: &Video, open: bool) {
     t.end();
 }
 
-fn aside(
-    t: &mut Tree,
-    view: &View,
-    video: &Video,
-    width: Option<f32>,
-    thumbs: &mut Vec<Thumb>,
-) {
+fn aside(t: &mut Tree, view: &View, video: &Video, width: Option<f32>, thumbs: &mut Vec<Thumb>) {
     let col = t.col().part("clip_aside").align(Align::Stretch);
     if let Some(width) = width {
         col.w(width);

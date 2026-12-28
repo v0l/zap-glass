@@ -57,7 +57,9 @@ pub fn pump(watch: &mut Watch, player: &mut LuminaPlayer) {
 }
 
 pub fn set_playing(watch: &mut Watch, player: Option<&mut LuminaPlayer>, on: bool) {
-    let fx = watch.state.apply(if on { Event::Play } else { Event::Pause });
+    let fx = watch
+        .state
+        .apply(if on { Event::Play } else { Event::Pause });
     if let Some(p) = player {
         p.apply(fx);
         p.set_paused(!on);

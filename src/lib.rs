@@ -145,9 +145,7 @@ fn open_page(spec: &str) -> Result<screen::Page> {
         None => (spec, None),
     };
     screen::Page::parse(name, arg)
-        .or_else(|| {
-            screen::route(&format!("/{spec}")).filter(|p| *p != screen::Page::NotFound)
-        })
+        .or_else(|| screen::route(&format!("/{spec}")).filter(|p| *p != screen::Page::NotFound))
         .with_context(|| format!("unknown page {spec:?} or a missing argument"))
 }
 
@@ -158,6 +156,8 @@ fn still_view(name: &str) -> Result<app::StillView> {
         "login-key" => app::StillView::LoginKey,
         "login-remote" => app::StillView::LoginRemote,
         "signup" => app::StillView::Signup,
+        "signup-wallet" => app::StillView::SignupWallet,
+        "signup-key" => app::StillView::SignupKey,
         "account" => app::StillView::Account,
         "account-errors" => app::StillView::AccountErrors,
         "watch" => app::StillView::Watch,

@@ -218,7 +218,12 @@ impl App {
         if sliding || !playing {
             return;
         }
-        let Some(next) = self.reel.as_ref().and_then(|r| r.next()).map(str::to_string) else {
+        let Some(next) = self
+            .reel
+            .as_ref()
+            .and_then(|r| r.next())
+            .map(str::to_string)
+        else {
             return;
         };
         if self.spare.as_ref().is_some_and(|d| d.watch.id == next) {

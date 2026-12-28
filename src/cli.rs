@@ -133,7 +133,7 @@ pub enum Command {
         #[arg(
             long,
             default_value = "home",
-            help = "home, login, login-key, login-remote, signup, account, watch, menu, clips (the Clips tab of a profile), servers or all (the All tab of videos and shorts)"
+            help = "home, login, login-key, login-remote, signup, signup-wallet, signup-key, account, watch, menu, clips (the Clips tab of a profile), servers or all (the All tab of videos and shorts)"
         )]
         view: String,
         #[arg(
@@ -925,7 +925,8 @@ pub fn watched_events(
     store: &dyn crate::config::ConfigStore,
     page: &crate::screen::Page,
 ) -> Result<Vec<crate::model::RawEvent>> {
-    let relays = crate::config::parse_relays(&crate::config::get_effective(store, "account.relays")?)?;
+    let relays =
+        crate::config::parse_relays(&crate::config::get_effective(store, "account.relays")?)?;
     let secs = crate::config::get_effective(store, "account.relay_timeout_secs")?.parse()?;
     let wait = std::time::Duration::from_secs(secs);
     let filters = crate::loader::watch_filters(page.clip().unwrap_or_default())

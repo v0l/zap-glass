@@ -149,6 +149,8 @@ fn the_login_screen_fits_every_width_without_sideways_overflow() {
     controls_stay_inside_and_apart(StillView::LoginKey);
     controls_stay_inside_and_apart(StillView::LoginRemote);
     controls_stay_inside_and_apart(StillView::Signup);
+    controls_stay_inside_and_apart(StillView::SignupWallet);
+    controls_stay_inside_and_apart(StillView::SignupKey);
 }
 
 #[test]

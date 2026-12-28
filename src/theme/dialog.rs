@@ -3,8 +3,8 @@ use glass_bench::ui::parts::PartStyle;
 
 use super::kit::{
     Accent, BUTTON_NEUTRAL, Build, LAYER_1, LAYER_2, LAYER_3, LAYER_4, LAYER_5, ON_PRIMARY, TEXT,
-    WHITE, body, body_medium, bordered, dimmed, display, focus, gap_x, gap_y, label, label_small,
-    note, part, small_strong, square,
+    WHITE, body, body_medium, bordered, dimmed, display, focus, focus_ring, gap_x, gap_y, label,
+    label_small, note, part, small, small_strong, square,
 };
 
 pub fn parts(c: Accent) -> Vec<(&'static str, PartStyle)> {
@@ -154,6 +154,49 @@ pub fn parts(c: Accent) -> Vec<(&'static str, PartStyle)> {
             part().size(13.0).leading(1.5).color(WHITE),
         ),
         ("dialog_auth_copy_icon", square(14.0).color(TEXT)),
+        ("dialog_auth_hint", note().size(12.8).leading(1.5).lines(3)),
+        (
+            "dialog_auth_key",
+            bordered()
+                .hit(44.0)
+                .height(44.6)
+                .pad([12.0, 16.0, 12.0, 16.0])
+                .gap([0.0, 8.0])
+                .radius(12.0)
+                .fill(LAYER_2),
+        ),
+        ("dialog_auth_key:focus", focus()),
+        (
+            "dialog_auth_key_text",
+            note().family("Liberation Mono").size(13.0).color(WHITE),
+        ),
+        (
+            "dialog_auth_saved",
+            gap_x(12.0).hit(44.0).pad([0.0, 2.0, 0.0, 0.0]),
+        ),
+        ("dialog_auth_saved:focus", focus_ring()),
+        ("dialog_auth_saved_tick", part().pad([2.0, 0.0, 2.0, 0.0])),
+        (
+            "dialog_auth_saved_box",
+            square(16.0)
+                .radius(3.0)
+                .fill(WHITE)
+                .line(LAYER_4)
+                .line_width(1.0),
+        ),
+        ("dialog_auth_saved_label", small().color(LAYER_5).lines(3)),
+        (
+            "dialog_auth_bonus",
+            part()
+                .pad([12.0, 16.0, 12.0, 16.0])
+                .gap([0.0, 12.0])
+                .radius(12.0)
+                .fill(c.primary.alpha(0.1))
+                .line(c.primary.alpha(0.4))
+                .line_width(1.0),
+        ),
+        ("dialog_auth_bonus_icon", square(20.0).color(c.primary)),
+        ("dialog_auth_bonus_text", small().color(TEXT).lines(3)),
         ("dialog_auth_profile", gap_x(16.0)),
         (
             "dialog_auth_picture",

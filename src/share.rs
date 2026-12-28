@@ -12,6 +12,10 @@ use crate::model::Stream;
 use crate::{dialog, stream_page};
 
 const WEB_ORIGIN: &str = "https://zap.stream";
+
+pub fn web_host() -> &'static str {
+    WEB_ORIGIN.trim_start_matches("https://")
+}
 const SHARE_ON_X: &str = "https://twitter.com/intent/tweet";
 const STREAM_KIND: u16 = 30311;
 const TEXT_ROWS: u32 = 7;

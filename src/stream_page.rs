@@ -403,11 +403,7 @@ fn controls(t: &mut Tree, w: &Watch, alpha: f32, timeline: Timeline) {
             .shrinks();
         t.end();
         let total = st.total.unwrap_or_default().as_secs();
-        let shown = format!(
-            "{} / {}",
-            short_clock(st.at.as_secs()),
-            short_clock(total)
-        );
+        let shown = format!("{} / {}", short_clock(st.at.as_secs()), short_clock(total));
         readout(t, time, 3, &shown, None);
         4
     };

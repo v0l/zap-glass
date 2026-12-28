@@ -433,7 +433,10 @@ impl Hub {
                 reply,
             } => {
                 if let Reply::Event(e) = reply {
-                    let held = self.events.entry(event_key(&e)).or_insert_with(|| e.clone());
+                    let held = self
+                        .events
+                        .entry(event_key(&e))
+                        .or_insert_with(|| e.clone());
                     if held.created_at < e.created_at {
                         *held = e;
                     }
