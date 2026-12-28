@@ -21,6 +21,8 @@ const TITLE_MAX_PX: f32 = 34.0;
 const SUMMARY_CUT_CHARS: usize = 100;
 const SUMMARY_CUT_LINES: usize = 3;
 const CONTROLS_IDLE_SECS: f32 = 2.0;
+const CLIP_TIME_DP: f32 = 66.2;
+const CLIP_TIME_LETTERS: usize = "0:00 / 0:00".len();
 
 const OVER_LINE: Inset = Inset {
     left: Some(0.0),
@@ -298,10 +300,10 @@ pub fn player(t: &mut Tree, stage: &Stage, w: &Watch) {
             t.custom(video_area(), 0.0, 0.0).size(-1.0, -1.0);
         }
     }
-    if !w.state.shows_picture() && !w.canned && stage.poster.is_some() {
+    let failed = matches!(w.state.phase, Phase::Failed { .. });
+    if !w.state.shows_picture() && !w.canned && !failed && stage.poster.is_some() {
         t.picture("clip_poster", stage.poster).inset(OVER_ALL);
     }
-    let failed = matches!(w.state.phase, Phase::Failed { .. });
     if clip && !failed {
         t.stack().id(surface()).focusable().inset(OVER_BAR);
         t.end();
@@ -477,12 +479,16 @@ fn short_clock(secs: u64) -> String {
 }
 
 fn readout(t: &mut Tree, part: &str, i: usize, text: &str, id: Option<Id>) {
-    let row = t
+    let mut row = t
         .row()
         .part(part)
         .align(Align::Center)
         .justify(Justify::Center)
         .named(&format!("player.control.{i}"));
+    if part == "clip_time" {
+        let letters = text.chars().count().max(CLIP_TIME_LETTERS);
+        row = row.w(CLIP_TIME_DP * letters as f32 / CLIP_TIME_LETTERS as f32);
+    }
     if let Some(id) = id {
         row.id(id).focusable();
     }

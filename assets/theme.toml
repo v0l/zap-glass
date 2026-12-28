@@ -4632,12 +4632,11 @@ outline = "signal"
 outline_width = 2
 
 [parts.clip_time]
-width = 66.2
 height = 44
 color = "#eeeeee"
 
 [parts.clip_time_text]
-size = 14
+size = 12.5
 weight = 400
 leading = 1
 color = "#eeeeee"
@@ -4915,8 +4914,8 @@ radius = 12
 fill = "#000000"
 
 [parts.reel_shade]
-height = 220
-stops = ["#00000000", "#00000033", "#00000099"]
+height = 300
+stops = ["#00000000", "#00000073", "#000000a6"]
 
 [parts.reel_top]
 height = 80

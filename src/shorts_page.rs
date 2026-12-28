@@ -378,7 +378,11 @@ impl Shown<'_> {
             .flatten()
             .find(|x| Some(&x.id) == self.reel.keys.get(i));
         let picture = loaded.is_some_and(|w| w.canned || w.state.shows_picture());
-        if let Some(image) = v.and_then(|v| v.image.as_deref()).filter(|_| !picture) {
+        let failed = now && self.failed();
+        if let Some(image) = v
+            .and_then(|v| v.image.as_deref())
+            .filter(|_| !picture && !failed)
+        {
             let bars = ((h - w / ASPECT) / 2.0).max(0.0);
             t.picture("reel_poster", Some(image)).inset(inset(
                 Some(0.0),

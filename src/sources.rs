@@ -113,7 +113,10 @@ impl Source {
         if let Some(kind) = kind.filter(|k| {
             !k.is_empty() && !k.starts_with("video/") && !HLS_TYPES.contains(&k.as_str())
         }) {
-            return Some(format!("{kind} is not a video"));
+            return Some(format!(
+                "{} holds {kind}, not a video",
+                crate::play::host_of(&self.url)
+            ));
         }
         for codec in self.codecs() {
             let head = codec.split('.').next().unwrap_or(codec).to_lowercase();

@@ -183,6 +183,63 @@ fn a_paused_picture_survives_a_new_graphics_device() {
     assert!(p.has_picture());
 }
 
+fn pump_until(
+    w: &mut zap_glass::stream_page::Watch,
+    p: &mut LuminaPlayer,
+    secs: u64,
+    done: impl Fn(&PlayerState) -> bool,
+) {
+    let end = Instant::now() + Duration::from_secs(secs);
+    while Instant::now() < end && !done(&w.state) {
+        zap_glass::deck::pump(w, p);
+        std::thread::sleep(Duration::from_millis(5));
+    }
+}
+
+#[test]
+fn a_dead_file_falls_back_to_the_next_then_seeks_and_loops() {
+    need_player_tools();
+    let dir = tempfile::tempdir().unwrap();
+    let made = std::process::Command::new("ffmpeg")
+        .args(["-loglevel", "error", "-y", "-f", "lavfi", "-i"])
+        .arg("testsrc2=size=180x320:rate=30")
+        .args(["-t", "3", "-c:v", "libx264", "-pix_fmt", "yuv420p"])
+        .args(["-g", "15", "-movflags", "+faststart"])
+        .arg(dir.path().join("clip.mp4"))
+        .status()
+        .unwrap();
+    assert!(made.success());
+    let srv = serve(dir.path().to_path_buf(), usize::MAX);
+    let at = |name: &str| format!("http://127.0.0.1:{}/{name}", srv.port);
+    let mut p = player();
+    p.set_looped(true);
+    let mut w = zap_glass::stream_page::Watch::new("clip");
+    w.urls = vec![at("gone.mp4"), at("clip.mp4")];
+    zap_glass::deck::start(&mut w, &mut p);
+    pump_until(&mut w, &mut p, 30, |s| s.frames > 5 && s.total.is_some());
+    assert_eq!((w.source, &w.state.phase), (1, &Phase::Playing));
+    let near_end = Duration::from_millis(2500);
+    let fx = w
+        .state
+        .apply(zap_glass::player_state::Event::Seek(near_end));
+    p.apply(fx);
+    pump_until(&mut w, &mut p, 1, |_| false);
+    let before = w.state.frames;
+    pump_until(&mut w, &mut p, 20, |s| {
+        s.frames > before + 20 && s.at < Duration::from_secs(2)
+    });
+    assert!(w.state.frames > before + 20, "{:?}", w.state);
+    assert!(w.state.at < Duration::from_secs(2), "{:?}", w.state.at);
+    assert_ne!(w.state.phase, Phase::Ended);
+
+    let mut gone = zap_glass::stream_page::Watch::new("gone");
+    gone.urls = vec![at("gone.mp4"), at("gone2.mp4")];
+    zap_glass::deck::start(&mut gone, &mut p);
+    let failed = |s: &PlayerState| matches!(s.phase, Phase::Failed { .. });
+    pump_until(&mut gone, &mut p, 30, failed);
+    assert!(failed(&gone.state), "{:?}", gone.state.phase);
+}
+
 #[test]
 fn a_finished_recording_stays_ended() {
     need_player_tools();
