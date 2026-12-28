@@ -14,11 +14,12 @@ use crate::model::{
     CATEGORIES, FEED_WINDOW_SECS, Sorted, Status, Stream, category, category_live_count,
     pick_featured, sort_streams,
 };
+use crate::upload_page::UploadState;
 use crate::widgets_page::WidgetsState;
 use glass_bench::ui::BadgeMark as Mark;
 use glass_bench::widgets::components::{CoverCard, Tag};
 
-pub const PAGE_NAMES: [&str; 17] = [
+pub const PAGE_NAMES: [&str; 18] = [
     "profile",
     "providers",
     "app",
@@ -36,6 +37,7 @@ pub const PAGE_NAMES: [&str; 17] = [
     "shorts",
     "not-found",
     "widgets",
+    "upload",
 ];
 const SAMPLE_PUBKEY: &str = "df42e03e89c3b2a05a895b7c0ce46e0c1ce10518926dcd9dca8e203e494d249c";
 pub const SAMPLE_STREAM_ID: &str =
@@ -87,6 +89,7 @@ pub enum Page {
     Popout(String),
     Doc(String),
     Widgets,
+    Upload,
     Profile(String),
     NotFound,
 }
@@ -110,6 +113,7 @@ impl Page {
             Page::Download => "app",
             Page::Doc(_) => "doc",
             Page::Widgets => "widgets",
+            Page::Upload => "upload",
             Page::Profile(_) => "profile",
             Page::NotFound => "not-found",
         }
@@ -129,6 +133,7 @@ impl Page {
             "account" if arg.as_deref() == Some("profile") => Page::AccountProfile,
             "account" => Page::Account,
             "widgets" => Page::Widgets,
+            "upload" => Page::Upload,
             "profile" => Page::Profile(arg?),
             "live" => match arg {
                 Some(a) => Page::LiveIntro(crate::live_screen::intro_step(&a)?),
@@ -183,6 +188,7 @@ impl Page {
                 | Page::Summary(_)
                 | Page::Doc(_)
                 | Page::Widgets
+                | Page::Upload
                 | Page::Profile(_)
         ) {
             return usize::MAX;
@@ -514,6 +520,7 @@ pub struct Shell {
     pub flyout: bool,
     pub account_menu: bool,
     pub widgets: WidgetsState,
+    pub upload: UploadState,
     pub past: (String, usize),
     pub profile_tab: (String, usize),
     pub all_videos: Option<Page>,
@@ -531,6 +538,7 @@ impl Shell {
             flyout: false,
             account_menu: false,
             widgets: WidgetsState::default(),
+            upload: UploadState::default(),
             past: (String::new(), PAST_PAGE),
             profile_tab: (String::new(), 0),
             all_videos: None,
@@ -672,6 +680,11 @@ impl Shell {
         if self.page == Page::Widgets {
             self.widgets.apply(r, q, pane.account);
         }
+        if self.page == Page::Upload {
+            self.upload.apply(r);
+        } else {
+            self.upload.servers = false;
+        }
         self.open_from(r, pane.thumbs);
         pane.thumbs.clear();
         view.page = self.page.clone();
@@ -721,6 +734,9 @@ impl Shell {
         }
         if let (Page::Stream(_), Some(share)) = (&view.page, pane.share) {
             share.build(t);
+        }
+        if view.page == Page::Upload {
+            crate::upload_page::dialog(t, &self.upload);
         }
         if matches!(view.page, Page::Live | Page::LiveIntro(_)) {
             pane.live.sheet(t);
@@ -791,6 +807,14 @@ impl Shell {
         }
         match &view.page {
             Page::Widgets => crate::widgets_page::build(t, q, view, account, &self.widgets),
+            Page::Upload => {
+                let viewer = account
+                    .session
+                    .as_ref()
+                    .and_then(|s| nostr::key::PublicKey::parse(&s.npub).ok())
+                    .map(|k| k.to_hex());
+                crate::upload_page::build(t, q, view, viewer.as_deref(), &self.upload)
+            }
             Page::Profile(id) => {
                 let tab = if self.profile_tab.0 == *id {
                     self.profile_tab.1
@@ -960,6 +984,7 @@ pub fn route(path: &str) -> Option<Page> {
         ["category", id] => Some(Page::Category(id.to_string())),
         ["settings"] => Some(Page::Account),
         ["widgets"] => Some(Page::Widgets),
+        ["upload"] => Some(Page::Upload),
         ["settings", "profile"] => Some(Page::AccountProfile),
         ["tos"] => Some(Page::Doc("tos".to_string())),
         ["privacy"] => Some(Page::Doc("privacy".to_string())),

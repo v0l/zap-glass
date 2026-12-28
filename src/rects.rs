@@ -23,7 +23,7 @@ const WEB_NAMES: [(&str, &str); 7] = [
     ("by", "host"),
 ];
 
-#[derive(Default, Serialize)]
+#[derive(Clone, Default, Serialize)]
 #[serde(default)]
 pub struct Reported {
     pub rect: [f32; 4],
@@ -86,6 +86,9 @@ fn collect(ui: &Ui, into: &mut BTreeMap<String, Reported>, page: &Page) {
             }
             Kind::Svg => out.color = Some(hex(shown.ink)),
             _ => {}
+        }
+        if matches!(page, Page::Upload) && shown.name == "dialog.close" {
+            into.insert("dialog.action.0".to_string(), out.clone());
         }
         into.insert(web_name(shown.name, page), out);
     }

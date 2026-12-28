@@ -127,7 +127,7 @@ pub enum Command {
         #[arg(
             long,
             default_value = "home",
-            help = "home, login, login-key, login-remote, signup, account, watch, menu or all (the All tab of videos and shorts)"
+            help = "home, login, login-key, login-remote, signup, account, watch, menu, servers or all (the All tab of videos and shorts)"
         )]
         view: String,
         #[arg(
