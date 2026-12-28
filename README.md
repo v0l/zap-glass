@@ -56,7 +56,7 @@ The app draws (class compact, 411 dp) and connects to the relays. It has no vide
 
 ## Config
 
-Settings live in a redb store (`<data dir>/settings.redb`) behind the `ConfigStore` trait (get, set, list, migrate), versioned schema. `<config dir>/zap-glass.toml` is only a one time seed, read when the store is empty and never written. redb is a pure Rust embedded store that works on every target here, so no second engine is needed. Keys: `ui.theme`, `ui.scale`, `ui.language`, `log.level`, `auth.signer_timeout_secs`, `account.relays`, `account.search_relays`, `account.relay_timeout_secs`. Signer timeout is how long a remote signer may take to answer, 120 by default.
+Settings live in a redb store (`<data dir>/settings.redb`) behind the `ConfigStore` trait (get, set, list, migrate), versioned schema. `<config dir>/zap-glass.toml` is only a one time seed, read when the store is empty and never written. redb is a pure Rust embedded store that works on every target here, so no second engine is needed. Keys: `ui.theme`, `ui.accent`, `ui.scale`, `ui.language`, `log.level`, `auth.signer_timeout_secs`, `account.relays`, `account.search_relays`, `account.relay_timeout_secs`. Signer timeout is how long a remote signer may take to answer, 120 by default.
 
 ## Sign in
 

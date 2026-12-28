@@ -11,6 +11,8 @@ use crate::gpu::{log_adapters, report};
 
 pub struct Options {
     pub theme: String,
+    pub accent: String,
+    pub settings: Option<std::rc::Rc<dyn crate::config::ConfigStore>>,
     pub scale_override: Option<f32>,
     pub software: bool,
     pub size: Option<(u32, u32)>,
@@ -28,6 +30,10 @@ pub fn app(opts: &mut Options) -> Result<App> {
         opts.scale_override.unwrap_or(1.0),
     );
     let mut app = App::new(look_named(&opts.theme), scale);
+    if opts.theme == "zap_stream" {
+        app.set_accent(&opts.accent);
+    }
+    app.settings = opts.settings.take();
     if let Some(c) = opts.controller.take() {
         app.attach(c);
     }

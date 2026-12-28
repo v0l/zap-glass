@@ -8,7 +8,7 @@ const WEB_ONLY: [(&str, &str); 2] = [
     ("/embed/:id", "web only: the embed player runs in an iframe"),
 ];
 
-const MISSING: [(&str, &str); 16] = [
+const MISSING: [(&str, &str); 11] = [
     ("/app", "#3819"),
     ("/upload", "#3822"),
     ("/widgets", "#3821"),
@@ -20,11 +20,6 @@ const MISSING: [(&str, &str); 16] = [
     ("/dashboard/step-3", "#3815"),
     ("/dashboard/step-4", "#3815"),
     ("/dashboard/final", "#3815"),
-    ("/faq", "#3818"),
-    ("/tos", "#3818"),
-    ("/privacy", "#3818"),
-    ("/privacy-youtube-widget", "#3818"),
-    ("/delete-account", "#3818"),
 ];
 
 fn routes() -> Vec<String> {

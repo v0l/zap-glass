@@ -34,6 +34,7 @@ pub mod paths;
 pub mod play;
 pub mod player_state;
 pub mod preview;
+pub mod prose_page;
 pub mod rects;
 pub mod screen;
 pub mod session;
@@ -572,6 +573,8 @@ pub fn run_gui(
     window::run(
         window::Options {
             theme: values["ui.theme"].clone(),
+            accent: values["ui.accent"].clone(),
+            settings: Some(std::rc::Rc::new(store)),
             scale_override,
             software: args.software,
             size: args.size,

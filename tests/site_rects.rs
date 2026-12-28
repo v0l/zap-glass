@@ -162,7 +162,7 @@ fn page_matches(name: &str, page: &str, view: Option<&str>, prefixes: &[&str]) {
             wrong.extend(text_matches(&size, key, got, want));
             for (name, text_node) in &ours {
                 let owner = name.strip_suffix(".text").unwrap_or(name);
-                if owner == key && name != key {
+                if owner == key && name != key && site["sizes"][&size].get(name).is_none() {
                     wrong.extend(text_matches(&size, name, text_node, want));
                 }
             }
@@ -191,6 +191,22 @@ fn started(events: &str) -> u64 {
 }
 
 #[test]
+fn stream_page_phone_bar_matches_the_site() {
+    page_matches(
+        "stream",
+        "stream:Blockfill: the weekly highscore chase in the browser",
+        None,
+        &["player", "bar", "chat"],
+    );
+    page_matches(
+        "ended",
+        "stream:Lain's first stream",
+        None,
+        &["player", "title", "host", "bar", "chat"],
+    );
+}
+
+#[test]
 fn stream_page_header_matches_the_site() {
     page_matches(
         "stream",
@@ -209,6 +225,17 @@ fn stream_page_header_signed_in_matches_the_site() {
         &[
             "player", "meta", "title", "host", "follow", "action", "about",
         ],
+    );
+}
+
+#[test]
+fn settings_pages_match_the_site() {
+    page_matches("settings", "account", None, &["title", "tab", "panel"]);
+    page_matches(
+        "settings-profile",
+        "account:profile",
+        None,
+        &["title", "tab", "picture", "panel"],
     );
 }
 
@@ -310,6 +337,13 @@ fn categories_page_matches_the_site() {
         None,
         &["title", "grid", "category"],
     );
+}
+
+#[test]
+fn text_pages_match_the_site() {
+    for name in ["tos", "privacy", "privacy-youtube", "delete-account", "faq"] {
+        page_matches(name, name, None, &["h1", "h2", "h3", "p", "item"]);
+    }
 }
 
 #[test]

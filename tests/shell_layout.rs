@@ -299,6 +299,63 @@ fn pages_outside_the_nav_select_no_nav_entry() {
     }
 }
 
+const DOC_PAGES: [&str; 5] = ["tos", "privacy", "privacy-youtube", "delete-account", "faq"];
+
+#[test]
+fn doc_pages_select_no_nav_entry() {
+    for name in DOC_PAGES {
+        let app = app_at(name, 1280.0, 800.0);
+        for i in 0..NAV_ENTRIES.len() {
+            let node = app.ui.tree.nodes.iter().find(|n| n.id == nav_entry(i));
+            assert_eq!(node.expect("a nav row").value, 0.0, "{name}: row {i}");
+        }
+    }
+}
+
+#[test]
+fn doc_page_bullets_are_five_wide_and_centred_on_the_first_line() {
+    for name in DOC_PAGES {
+        let mut app = app_at(name, 1280.0, 800.0);
+        app.ui.inspect = true;
+        app.frame(&[], 1.0 / 60.0, &mut FixedMeasure::default());
+        let parts: Vec<(String, Rect)> = app
+            .ui
+            .named_parts()
+            .map(|s| (s.name.to_string(), s.node.rect))
+            .collect();
+        let items: Vec<Rect> = parts
+            .iter()
+            .filter(|(n, _)| {
+                n.strip_prefix("item.")
+                    .is_some_and(|i| i.chars().all(|c| c.is_ascii_digit()))
+            })
+            .map(|(_, r)| *r)
+            .collect();
+        let marks: Vec<Rect> = parts
+            .iter()
+            .filter(|(n, _)| n == "marker")
+            .map(|(_, r)| *r)
+            .collect();
+        if items.is_empty() {
+            assert!(marks.is_empty(), "{name}: marker with no item");
+            continue;
+        }
+        assert_eq!(marks.len(), items.len(), "{name}: one marker per item");
+        for (item, mark) in items.iter().zip(&marks) {
+            assert!(
+                (mark.w - 5.0).abs() < 0.5 && (mark.h - 5.0).abs() < 0.5,
+                "{name}: bullet {mark:?} is not 5x5"
+            );
+            let (cx, cy) = mark.center();
+            assert!((cx - (item.x - 15.4)).abs() < 0.75, "{name}: bullet {mark:?} against {item:?}");
+            assert!(
+                (cy - (item.y + 12.0)).abs() < 0.75,
+                "{name}: bullet {mark:?} not centred on the first line of {item:?}"
+            );
+        }
+    }
+}
+
 #[test]
 fn the_two_colours_of_a_page_title_share_a_baseline() {
     for (name, first, second) in [
@@ -427,7 +484,7 @@ fn every_page_title_starts_at_the_content_left_edge() {
 
 #[test]
 fn signed_in_titles_start_at_the_content_left_edge() {
-    let views = std::iter::once((StillView::Account, "Account")).chain(STEPS.iter().map(|s| {
+    let views = std::iter::once((StillView::Account, "Settings")).chain(STEPS.iter().map(|s| {
         let title = match zap_glass::live_screen::is_intro(*s) {
             true => zap_glass::live_screen::intro_title(*s),
             false => "Go live",
@@ -512,7 +569,10 @@ fn regions_do_not_overlap_and_stay_inside_the_window() {
                 regions.push(Labelled::new("nav", side));
             }
             let phone_stream = name == "stream" && !has_side(w);
-            if name != "account" && name != "live" && name != "popout" && !phone_stream {
+            if name == "popout" {
+                let chat = rect(&app, zap_glass::chat_screen::list());
+                regions.push(Labelled::new("chat list", chat));
+            } else if name != "account" && name != "live" && !phone_stream {
                 regions.push(Labelled::new("list", rect(&app, list())));
             }
             assert!(

@@ -71,11 +71,13 @@ impl Need {
             | Page::Streams
             | Page::CategoryIndex
             | Page::Account
+            | Page::AccountProfile
             | Page::Live
             | Page::LiveIntro(_)
             | Page::Stream(_)
             | Page::Summary(_)
-            | Page::Popout(_) => Need::Live,
+            | Page::Popout(_)
+            | Page::Doc(_) => Need::Live,
             Page::Category(id) => match category(id) {
                 Some(c) => Need::Category(c.query_tags()),
                 None => Need::Live,

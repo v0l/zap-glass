@@ -197,6 +197,8 @@ impl Window {
         let cache = tempfile::tempdir().unwrap();
         let mut opts = window::Options {
             theme: "zap_stream".to_string(),
+            accent: "#ffb000".to_string(),
+            settings: None,
             scale_override: Some(1.0),
             software: true,
             size: Some(size),
@@ -370,12 +372,12 @@ fn check_page(win: &mut Window, world: &World, name: &str) {
             assert!(shown(&win.app, zap_glass::stream_page::chat()));
             assert!(!shown(&win.app, zap_glass::screen::logo()));
         }
-        Page::Account => {
-            win.until("account", |a| !a.account.follows.is_empty());
-            assert_eq!(win.app.account.follows.len(), 1);
+        Page::Account | Page::AccountProfile => {
+            win.until("account", |a| !a.account.profile.picture.is_empty());
             assert_eq!(win.app.account.profile.picture, world.picture);
         }
         Page::Live | Page::LiveIntro(_) => assert!(app.live.signed_in),
+        Page::Doc(_) => assert!(shown(app, screen::list())),
         Page::NotFound => assert!(shown(app, zap_glass::screen::back_streams())),
     }
 }
