@@ -55,19 +55,21 @@ pub fn dialog(t: &mut Tree, frame: Frame<'_>, body: impl FnOnce(&mut Tree)) {
         tallest_dp: frame.tallest_dp,
     };
     modal(t, shell, |t| {
-        t.row()
-            .part("dialog_title")
-            .align(Align::Center)
-            .named("dialog.title");
-        t.text(frame.title_part, frame.title)
-            .shrinks()
-            .named("dialog.title.text");
-        if let Some(icon) = frame.icon {
-            t.svg("dialog_title_icon", icon);
-        }
-        t.end();
+        title(t, frame.title_part, frame.title, frame.icon);
         body(t);
     });
+}
+
+pub fn title(t: &mut Tree, part: &str, text: &str, icon: Option<&str>) {
+    t.row()
+        .part("dialog_title")
+        .align(Align::Center)
+        .named("dialog.title");
+    t.text(part, text).shrinks().named("dialog.title.text");
+    if let Some(icon) = icon {
+        t.svg("dialog_title_icon", icon);
+    }
+    t.end();
 }
 
 pub fn modal(t: &mut Tree, frame: Modal<'_>, body: impl FnOnce(&mut Tree)) {

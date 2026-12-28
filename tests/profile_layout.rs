@@ -9,7 +9,9 @@ use zap_glass::browse::Social;
 use zap_glass::chat_screen::zap_dialog;
 use zap_glass::model::{RawEvent, streams_from};
 use zap_glass::profile_page;
-use zap_glass::screen::{Page, list, popular_avatar, route, video_avatar, video_filter};
+use zap_glass::screen::{
+    Page, card_host, list, popular_avatar, route, video_avatar, video_filter, video_host,
+};
 use zap_glass::stream_page::owner_links;
 
 const PUBKEY: &str = "df42e03e89c3b2a05a895b7c0ce46e0c1ce10518926dcd9dca8e203e494d249c";
@@ -151,6 +153,35 @@ fn video_and_most_zapped_pictures_open_profiles() {
             "{page:?} opened {:?}",
             app.page()
         );
+    }
+}
+
+#[test]
+fn host_names_on_cards_open_profiles() {
+    for (w, h) in SIZES {
+        for (page, id) in [
+            (Page::Home, card_host(0)),
+            (Page::Videos, video_host(0)),
+            (Page::Search("a".to_string()), card_host(0)),
+            (Page::Search("Scrooge".to_string()), card_host(0)),
+        ] {
+            let mut app = support::app_with("home", w, 3000.0, None);
+            app.open(page.clone());
+            frames(&mut app, &[]);
+            if page == Page::Videos {
+                tap(&mut app, video_filter(0));
+            }
+            assert!(
+                app.ui.tree.find(id).is_some(),
+                "{w}x{h} {page:?}: no {id:?}"
+            );
+            tap(&mut app, id);
+            assert!(
+                matches!(app.page(), Page::Profile(_)),
+                "{w}x{h} {page:?} {id:?} opened {:?}",
+                app.page()
+            );
+        }
     }
 }
 

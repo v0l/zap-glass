@@ -126,7 +126,7 @@ impl Controller {
                     return;
                 }
             };
-            let out = run_intent(&api, &*signer, &relays, wait, intent).await;
+            let out = run_intent(&api, &*signer, &relays, wait, &tx, intent).await;
             for o in out.unwrap_or_else(|e| {
                 tracing::error!("{e:#}");
                 vec![LiveOutcome::Notice(format!("{e:#}"))]
@@ -223,11 +223,20 @@ async fn refreshed(
     signer: &dyn crate::signer::Signer,
     relays: &[String],
     wait: Duration,
+    tx: &crate::wake::Outbox<LiveOutcome>,
+    notice: Option<&str>,
 ) -> Result<Vec<LiveOutcome>> {
+    let started = std::time::Instant::now();
     let info = api.account(signer).await?;
     let mut view = AccountView::from(&info);
     view.extra_keys = api.keys(signer).await.map(|k| k.len()).unwrap_or(0);
-    let mut out = vec![LiveOutcome::Account(view)];
+    let _ = tx.send(LiveOutcome::Account(view));
+    if let Some(n) = notice {
+        let _ = tx.send(LiveOutcome::Notice(n.to_string()));
+    }
+    let ms = started.elapsed().as_millis() as u64;
+    tracing::info!(ms, "live account delivered");
+    let mut out = Vec::new();
     match stream_events(signer, relays, wait).await {
         Ok(events) => {
             let who = signer.public_key().await?.to_hex();
@@ -235,6 +244,8 @@ async fn refreshed(
         }
         Err(e) => tracing::warn!("{e:#}"),
     }
+    let ms = started.elapsed().as_millis() as u64;
+    tracing::info!(ms, "live stream state loaded");
     Ok(out)
 }
 
@@ -276,15 +287,14 @@ async fn run_intent(
     signer: &dyn crate::signer::Signer,
     relays: &[String],
     wait: Duration,
+    tx: &crate::wake::Outbox<LiveOutcome>,
     intent: LiveIntent,
 ) -> Result<Vec<LiveOutcome>> {
     match intent {
-        LiveIntent::Refresh => refreshed(api, signer, relays, wait).await,
+        LiveIntent::Refresh => refreshed(api, signer, relays, wait, tx, None).await,
         LiveIntent::Save(form) => {
             api.set_event(signer, &form.to_patch()).await?;
-            let mut out = refreshed(api, signer, relays, wait).await?;
-            out.push(LiveOutcome::Notice("Saved".to_string()));
-            Ok(out)
+            refreshed(api, signer, relays, wait, tx, Some("Saved")).await
         }
         LiveIntent::AcceptTos => {
             api.patch_account(
@@ -296,7 +306,7 @@ async fn run_intent(
                 },
             )
             .await?;
-            refreshed(api, signer, relays, wait).await
+            refreshed(api, signer, relays, wait, tx, None).await
         }
         LiveIntent::Topup(sats) => {
             let r = api.topup(signer, sats * MSATS_PER_SAT).await?;
@@ -305,11 +315,11 @@ async fn run_intent(
         LiveIntent::AddForward { name, target } => {
             api.create_forward(signer, &ForwardRequest { name, target })
                 .await?;
-            refreshed(api, signer, relays, wait).await
+            refreshed(api, signer, relays, wait, tx, None).await
         }
         LiveIntent::RemoveForward(id) => {
             api.delete_forward(signer, id).await?;
-            refreshed(api, signer, relays, wait).await
+            refreshed(api, signer, relays, wait, tx, None).await
         }
         LiveIntent::CreateKey(form) => {
             let r = api.create_key(signer, form.to_details()).await?;

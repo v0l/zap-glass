@@ -231,12 +231,6 @@ pub fn page(t: &mut Tree, q: &Query, view: &View, opens: &mut Vec<Thumb>) {
     t.col()
         .part(if small { "home_small" } else { "home" })
         .flex(1.0);
-    if sections.is_empty() {
-        for (relay, cause) in &view.failures {
-            let text = format!("Could not load from {relay}: {cause}");
-            t.text("notice", &text).id(screen::notice(relay));
-        }
-    }
     if let Some(s) = view.featured() {
         showcase(t, view, &s, opens);
     }
@@ -424,7 +418,7 @@ pub fn cards(t: &mut Tree, q: &Query, view: &View, list: Cards, opens: &mut Vec<
             note.push_str(", ");
             note.push_str(&time_ago(s.ends, view.now));
         }
-        t.media_card(&MediaCard {
+        let card = MediaCard {
             id: screen::card(i),
             name: &format!("card.{i}"),
             picture: s.image.as_deref(),
@@ -442,8 +436,13 @@ pub fn cards(t: &mut Tree, q: &Query, view: &View, list: Cards, opens: &mut Vec<
             title: s.display_title(),
             by: &view.social.name(&s.host),
             note: (!note.is_empty()).then_some(note.as_str()),
-        });
+        };
+        t.media_card_linked(&card, screen::card_host(i));
         opens.push(opening(screen::card(i), s, s.image.as_ref()));
+        opens.push(Thumb::link(
+            screen::card_host(i),
+            screen::Page::Profile(s.host.clone()),
+        ));
     }
     t.end();
 }
@@ -480,7 +479,7 @@ pub fn video_cards(
     view: &View,
     videos: &[&Video],
     start: usize,
-    thumbs: &mut Vec<Thumb>,
+    opens: &mut Vec<Thumb>,
 ) {
     let grid = screen::stream_grid("result videos");
     let window = q.tile_window(grid, videos.len());
@@ -492,8 +491,8 @@ pub fn video_cards(
         .skip(window.first)
     {
         let i = start + k;
-        thumbs.push(Thumb::link(screen::card(i), screen::Page::watching(v)));
-        t.media_card(&MediaCard {
+        opens.push(Thumb::link(screen::card(i), screen::Page::watching(v)));
+        let card = MediaCard {
             id: screen::card(i),
             name: &format!("card.{i}"),
             picture: v.image.as_deref(),
@@ -503,7 +502,12 @@ pub fn video_cards(
             title: &v.title,
             by: &view.social.name(&v.host),
             note: None,
-        });
+        };
+        t.media_card_linked(&card, screen::card_host(i));
+        opens.push(Thumb::link(
+            screen::card_host(i),
+            screen::Page::Profile(v.host.clone()),
+        ));
     }
     t.end();
 }
@@ -584,12 +588,16 @@ fn video_tile(t: &mut Tree, view: &View, v: &Video, i: usize, thumbs: &mut Vec<T
     t.col().align(Align::Stretch).shrinks();
     t.text("video_title", &video_title(&v.title))
         .named(&format!("{name}.title"));
-    let by = format!(
-        "{} \u{b7} {}",
-        view.social.name(&v.host),
-        time_ago(v.created_at, view.now)
-    );
-    t.text("video_by", &by).named(&format!("{name}.by"));
+    let host = screen::video_host(i);
+    let when = format!("\u{b7} {}", time_ago(v.created_at, view.now));
+    t.row().gaps(4.0, 0.0).named(&format!("{name}.by"));
+    t.text("video_host", &view.social.name(&v.host))
+        .shrinks()
+        .id(host)
+        .focusable();
+    t.text("video_by", &when);
+    t.end();
+    thumbs.push(Thumb::link(host, screen::Page::Profile(v.host.clone())));
     t.end();
     t.end();
     t.end();

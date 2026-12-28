@@ -11,17 +11,13 @@ use crate::browse::{
     FOLLOW_LIST_KIND, SHORT_KINDS, Social, TOP_STREAMERS, VIDEO_KINDS, WEB_APP_VIDEO_LIMIT,
     ZAP_WINDOW_SECS, event_key,
 };
-use crate::chat::{REACTION_KIND, ZAP_RECEIPT_KIND};
-use crate::chat_net::{profile_filter, received_zaps_filter, zap_receipt_filter};
+use crate::chat_net::{profile_filter, received_zaps_filter, talk_filter, zap_receipt_filter};
 use crate::fetch::{Nip11Limits, fetch_limits, live_filter, raw, search_filter};
 use crate::model::{
     FEED_WINDOW_SECS, LIVE_EVENT_KIND, PROVIDER_API_TAG, PROVIDER_KIND, RECOMMENDATION_KIND,
     RawEvent, Stream, category, coordinate as stream_coordinate, streams_from,
 };
 use crate::screen::Page;
-use crate::talk::{NOTE_KIND, REPOST_KIND};
-
-const TALK_KINDS: [u16; 4] = [NOTE_KIND, REACTION_KIND, REPOST_KIND, ZAP_RECEIPT_KIND];
 
 #[derive(Clone, Debug)]
 pub struct Setup {
@@ -99,7 +95,8 @@ impl Need {
             | Page::Summary(_)
             | Page::Popout(_)
             | Page::Doc(_)
-            | Page::Widgets => Need::Live,
+            | Page::Widgets
+            | Page::Upload => Need::Live,
             Page::Providers => Need::Providers,
             Page::Profile(id) => Need::Profile(id.clone()),
             Page::Video(key) => Need::Video(key.clone()),
@@ -582,14 +579,9 @@ impl Hub {
             .iter()
             .cloned()
             .partition(|name| EventId::parse(name).is_ok());
-        let tagged = |letter: char, names: Vec<String>| {
-            Filter::new()
-                .kinds(TALK_KINDS.map(Kind::Custom))
-                .custom_tags(SingleLetterTag::from_char(letter).unwrap(), names)
-        };
-        let mut filters = vec![tagged('e', ids)];
+        let mut filters = vec![talk_filter('e', ids)];
         if !addresses.is_empty() {
-            filters.push(tagged('a', addresses));
+            filters.push(talk_filter('a', addresses));
         }
         if !video.short
             && let Ok(author) = PublicKey::parse(&video.host)

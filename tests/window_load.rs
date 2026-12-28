@@ -236,6 +236,7 @@ impl Window {
                 wait: WAIT,
             }),
             image_cache: cache.path().to_path_buf(),
+            page: None,
         };
         let app = window::app(&mut opts).unwrap();
         let (gpu, _) = zap_glass::gpu::open(true).unwrap();
@@ -304,6 +305,13 @@ fn thumb_urls(app: &App) -> Vec<String> {
         .collect()
 }
 
+impl World {
+    fn clip(&self, kind: u16) -> String {
+        let video = self.events.iter().find(|e| e.kind.as_u16() == kind);
+        video.expect("a video").id.to_hex()
+    }
+}
+
 fn cards(app: &App) -> usize {
     (0..10).filter(|i| shown(app, screen::card(*i))).count()
 }
@@ -333,6 +341,8 @@ fn check_page(win: &mut Window, world: &World, name: &str) {
         "search" => Some("radio".to_string()),
         "stream" | "summary" | "popout" => Some(stream_id(&win.app)),
         "profile" => Some(host.clone()),
+        "video" => Some(world.clip(21)),
+        "short" => Some(world.clip(22)),
         _ => None,
     };
     let page = Page::parse(name, arg.as_deref()).unwrap();
@@ -376,6 +386,12 @@ fn check_page(win: &mut Window, world: &World, name: &str) {
             assert!(thumb_urls(app).iter().any(|u| u.ends_with("/video.png")));
             assert!(thumb_urls(app).contains(&world.picture));
         }
+        Page::Video(_) | Page::Short(_) => {
+            let video = app.clip().expect("the video from the relay");
+            assert!(video.title.len() > 1, "{name}");
+            let state = |a: &App| a.watch.as_ref().map(|w| w.state.phase.name());
+            win.until("a reason not to play", |a| state(a) == Some("failed"));
+        }
         Page::Stream(_) => {
             win.until("chat message", |a| !a.chat.log.is_empty());
             let host_row = zap_glass::home::has_side(win.app.view.size_dp.0);
@@ -417,6 +433,7 @@ fn check_page(win: &mut Window, world: &World, name: &str) {
         Page::Download => assert!(shown(app, zap_glass::download_page::store_plate(0))),
         Page::Doc(_) => assert!(shown(app, screen::list())),
         Page::Widgets => assert!(shown(app, screen::list())),
+        Page::Upload => assert!(shown(app, zap_glass::upload_page::manage())),
         Page::NotFound => assert!(shown(app, zap_glass::screen::back_streams())),
         Page::Profile(_) => {
             win.until("profile", |a| {
@@ -593,16 +610,67 @@ fn an_empty_relay_ends_in_the_empty_state() {
     assert!(win.app.view.failures.is_empty() && win.app.view.streams.is_empty());
 }
 
+fn lines(app: &App) -> Vec<String> {
+    let tree = &app.ui.tree;
+    tree.nodes
+        .iter()
+        .map(|n| tree.node_text(n).to_string())
+        .collect()
+}
+
 #[test]
-fn an_unreachable_relay_is_named_in_the_error_state() {
+fn a_partly_failed_load_shows_no_relay_error() {
+    need("nak");
+    let relay = LocalRelay::start_with(25, None);
+    let dead = "ws://127.0.0.1:1".to_string();
+    let mut win = Window::open(vec![relay.url.clone(), dead.clone()], None, NARROW);
+    let id = Keys::generate().public_key().to_hex();
+    for name in PAGE_NAMES {
+        let arg = match name {
+            "category" => Some("music"),
+            "tag" => Some("art"),
+            "search" => Some("radio"),
+            "stream" | "summary" | "popout" | "profile" | "video" | "short" => Some(id.as_str()),
+            "doc" => Some("tos"),
+            _ => None,
+        };
+        let page = Page::parse(name, arg).unwrap();
+        win.app.open(page);
+        win.until(name, loaded);
+        assert!(!win.app.view.unreachable, "{name}");
+        let raw: Vec<String> = lines(&win.app)
+            .into_iter()
+            .filter(|t| t.contains("Could not load") || t.contains(&dead))
+            .filter(|_| !matches!(name, "account" | "widgets"))
+            .collect();
+        assert!(raw.is_empty(), "{name}: {raw:?}");
+    }
+}
+
+#[test]
+fn a_load_every_relay_failed_says_so_once() {
     let dead = "ws://127.0.0.1:1".to_string();
     let mut win = Window::open(vec![dead.clone()], None, NARROW);
-    for page in [Page::Home, Page::Videos, Page::Search("x".to_string())] {
-        win.app.open(page);
+    for page in [
+        Page::Home,
+        Page::Streams,
+        Page::Videos,
+        Page::Shorts,
+        Page::CategoryIndex,
+        Page::Category("music".to_string()),
+        Page::Tag("art".to_string()),
+        Page::Search("x".to_string()),
+    ] {
+        win.app.open(page.clone());
         win.until("error state", loaded);
         assert!(win.app.view.unreachable && !win.app.view.loading);
         assert_eq!(win.app.view.failures.len(), 1);
         assert_eq!(win.app.view.failures[0].0, dead);
         assert!(!win.app.view.failures[0].1.is_empty());
+        let said: Vec<String> = lines(&win.app)
+            .into_iter()
+            .filter(|t| t.contains("Could not load") || t.contains(&dead))
+            .collect();
+        assert_eq!(said, ["Could not load from any relay"], "{page:?}");
     }
 }

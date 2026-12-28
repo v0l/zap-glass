@@ -60,6 +60,19 @@ pub fn zap_receipt_filter(coordinates: impl IntoIterator<Item = String>) -> Filt
         .custom_tags(tag('a'), coordinates)
 }
 
+const TALK_KINDS: [u16; 4] = [
+    crate::talk::NOTE_KIND,
+    REACTION_KIND,
+    crate::talk::REPOST_KIND,
+    ZAP_RECEIPT_KIND,
+];
+
+pub fn talk_filter(letter: char, about: Vec<String>) -> Filter {
+    Filter::new()
+        .kinds(TALK_KINDS.map(Kind::Custom))
+        .custom_tags(tag(letter), about)
+}
+
 pub fn received_zaps_filter(key: PublicKey) -> Filter {
     Filter::new()
         .kind(Kind::Custom(ZAP_RECEIPT_KIND))

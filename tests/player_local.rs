@@ -116,12 +116,28 @@ fn serve(dir: PathBuf, stall_after_segments: usize) -> Server {
                         } else {
                             "video/mp2t"
                         };
+                        let from = head
+                            .to_lowercase()
+                            .split("range: bytes=")
+                            .nth(1)
+                            .and_then(|r| r.split('-').next()?.parse::<usize>().ok())
+                            .filter(|_| path.ends_with(".mp4"))
+                            .map(|f| f.min(body.len()));
+                        let status = match from {
+                            Some(f) => format!(
+                                "206 Partial Content\r\nContent-Range: bytes {f}-{}/{}",
+                                body.len() - 1,
+                                body.len()
+                            ),
+                            None => "200 OK\r\nAccept-Ranges: bytes".to_string(),
+                        };
+                        let body = &body[from.unwrap_or(0)..];
                         let _ = write!(
                             c,
-                            "HTTP/1.1 200 OK\r\nContent-Type: {ct}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                            "HTTP/1.1 {status}\r\nContent-Type: {ct}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
                             body.len()
                         );
-                        let _ = c.write_all(&body);
+                        let _ = c.write_all(body);
                     }
                     Err(_) => {
                         let _ = write!(

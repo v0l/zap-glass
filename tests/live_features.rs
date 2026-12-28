@@ -1,7 +1,13 @@
+use std::io::{Read, Write};
+use std::net::TcpListener;
+use std::sync::mpsc::{Receiver, channel};
 use std::sync::{Arc, Mutex};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use nostr::event::FinalizeEvent;
+use nostr::key::Keys;
+use nostr::nips::nip19::ToBech32;
+use zap_glass::account_screen::Intent;
 use zap_glass::auth::Auth;
 use zap_glass::clipboard::{ClipboardSink, MemorySink, NoClipboard};
 use zap_glass::live_screen::{LiveIntent, LiveScreen};
@@ -62,6 +68,108 @@ fn pressing_copy_sets_the_clipboard_sink_with_the_exact_text_and_never_logs_it()
     assert_eq!(screen.notice, "Copied");
     let log = String::from_utf8(cap.0.lock().unwrap().clone()).unwrap();
     assert!(!log.contains(key), "{log}");
+}
+
+fn stub_api() -> String {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let url = format!("http://{}", listener.local_addr().unwrap());
+    std::thread::spawn(move || {
+        for stream in listener.incoming() {
+            let mut stream = stream.unwrap();
+            let mut buf = vec![0u8; 16384];
+            let n = stream.read(&mut buf).unwrap();
+            let request = String::from_utf8_lossy(&buf[..n]);
+            let line = request.lines().next().unwrap_or_default();
+            let body = if line.contains("/keys") {
+                "[]".to_string()
+            } else if line.contains("/forward") {
+                "{\"id\":1}".to_string()
+            } else {
+                serde_json::json!({
+                    "endpoints": [],
+                    "balance": 5,
+                    "tos": {"accepted": true, "link": "l"},
+                    "forwards": [],
+                    "details": null,
+                    "has_nwc": false
+                })
+                .to_string()
+            };
+            let reply = format!(
+                "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                body.len()
+            );
+            stream.write_all(reply.as_bytes()).unwrap();
+        }
+    });
+    url
+}
+
+fn pump_on_wake(
+    c: &Controller,
+    screen: &mut LiveScreen,
+    woken: &Receiver<()>,
+    done: impl Fn(&LiveScreen) -> bool,
+) -> bool {
+    let deadline = Instant::now() + Duration::from_secs(10);
+    loop {
+        c.pump_live(screen);
+        if done(screen) {
+            return true;
+        }
+        let left = deadline.saturating_duration_since(Instant::now());
+        if woken.recv_timeout(left).is_err() {
+            return false;
+        }
+    }
+}
+
+#[test]
+fn the_account_wakes_the_window_while_the_relays_are_still_silent() {
+    let silent = TcpListener::bind("127.0.0.1:0").unwrap();
+    let relay = format!("ws://{}", silent.local_addr().unwrap());
+    let c = Controller::new(
+        Auth::new(Box::new(MemoryStore::default())),
+        Duration::from_secs(1),
+        Duration::from_secs(60),
+        vec![relay],
+    )
+    .unwrap();
+    c.configure_live_with(&stub_api(), Duration::from_secs(5), Arc::new(NoClipboard));
+    let (wake, woken) = channel();
+    let wake = Mutex::new(wake);
+    c.set_wake(Arc::new(move || {
+        let _ = wake.lock().unwrap().send(());
+    }));
+    let nsec = Keys::generate().secret_key().to_bech32().unwrap();
+    c.handle(Intent::Nsec(nsec));
+    let mut screen = LiveScreen::default();
+    assert!(
+        pump_on_wake(&c, &mut screen, &woken, |s| s.account.is_some()),
+        "first load"
+    );
+    let refreshing = [
+        LiveIntent::Refresh,
+        LiveIntent::Save(screen.form.clone()),
+        LiveIntent::AcceptTos,
+        LiveIntent::AddForward {
+            name: "n".to_string(),
+            target: "rtmp://h/live".to_string(),
+        },
+        LiveIntent::RemoveForward(7),
+    ];
+    for intent in refreshing {
+        let name = format!("{intent:?}");
+        let saves = matches!(intent, LiveIntent::Save(_));
+        screen.account = None;
+        screen.intents.push(intent);
+        assert!(
+            pump_on_wake(&c, &mut screen, &woken, |s| s.account.is_some()
+                && (!saves || s.notice == "Saved")),
+            "{name}: {:?}",
+            screen.notice
+        );
+    }
 }
 
 #[test]

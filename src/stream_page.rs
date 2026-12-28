@@ -353,7 +353,7 @@ fn icon_control(t: &mut Tree, part: &str, id: Id, i: usize, icon: &str) {
         .align(Align::Center)
         .named(&format!("player.control.{i}"))
         .shrinks();
-    t.svg(&format!("{part}_icon"), icon);
+    t.svg(&format!("{part}_icon"), icon).shrinks();
     t.end();
 }
 
@@ -387,11 +387,17 @@ fn controls(t: &mut Tree, w: &Watch, alpha: f32, timeline: Timeline) {
             _ => ("stream_rate", "stream_time"),
         };
         readout(t, rate, 1, &format!("{}x", st.speed), Some(speed()));
-        t.slider(seek(), w.progress(), 0.0, 1.0, 0.0)
+        t.row()
             .part("stream_seek")
             .flex(1.0)
+            .align(Align::Center)
             .named("player.control.2")
             .shrinks();
+        t.slider(seek(), w.progress(), 0.0, 1.0, 0.0)
+            .part("stream_seek_track")
+            .flex(1.0)
+            .shrinks();
+        t.end();
         let total = st.total.unwrap_or_default().as_secs();
         let shown = format!(
             "{} / {}",

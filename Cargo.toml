@@ -26,8 +26,8 @@ default = []
 hwmedia = ["lumina-video-core/hwmedia"]
 
 [dependencies]
-glass_bench = { git = "https://github.com/v0l/glass_bench", rev = "9d33334e796b3cd05d428357b45d3fa7f6e93558", features = ["bundled-fonts", "color-emoji", "kit", "winit", "check", "toml"] }
-glass_bench_svg = { git = "https://github.com/v0l/glass_bench", rev = "9d33334e796b3cd05d428357b45d3fa7f6e93558" }
+glass_bench = { git = "https://github.com/v0l/glass_bench", rev = "fd33843723b0ae52c88b70045bbc357dfdb3b19b", features = ["bundled-fonts", "color-emoji", "kit", "winit", "check", "toml"] }
+glass_bench_svg = { git = "https://github.com/v0l/glass_bench", rev = "fd33843723b0ae52c88b70045bbc357dfdb3b19b" }
 wgpu = { version = "30", default-features = false, features = ["std", "parking_lot", "wgsl", "vulkan", "metal", "dx12"] }
 winit = { version = "0.30", default-features = false, features = ["rwh_06", "x11", "wayland", "wayland-dlopen"] }
 pollster = "0.4"
@@ -41,7 +41,7 @@ directories = "6"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 tracing-appender = "0.2"
-nostr = { version = "0.45", features = ["std", "os-rng", "nip44", "nip46", "nip98"] }
+nostr = { version = "0.45", features = ["std", "os-rng", "nip44", "nip46"] }
 nostr-connect = "0.45"
 nostr-sdk = "0.45"
 tokio = { version = "1", features = ["rt-multi-thread", "time", "macros"] }

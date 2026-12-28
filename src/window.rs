@@ -101,6 +101,22 @@ impl WindowApp for Shell {
         self.app.text_input()
     }
 
+    fn copied(&mut self) -> Option<String> {
+        self.app.ui.clipboard_out.take()
+    }
+
+    fn paste_requested(&mut self) -> bool {
+        std::mem::take(&mut self.app.ui.want_paste)
+    }
+
+    fn primary_paste_requested(&mut self) -> bool {
+        std::mem::take(&mut self.app.ui.want_primary_paste)
+    }
+
+    fn paste(&mut self, text: &str) {
+        self.app.ui.paste(text);
+    }
+
     fn frame(&mut self, r: &mut Renderer, dt: f32, width: f32, height: f32) -> Painter {
         let events = std::mem::take(&mut self.queue);
         self.app.drive(&events, dt, r);
@@ -158,6 +174,74 @@ pub fn run(mut opts: Options, event_loop: Option<EventLoop<()>>) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::login_screen::{Step, nsec_field};
+    use glass_bench::clipboard::{Clipboard, Selection, pump};
+    use glass_bench::core::input::{Button, KeyName, Mods, Point};
+    use glass_bench::widgets::FixedMeasure;
+
+    struct Fake(String);
+
+    impl Clipboard for Fake {
+        fn read(&mut self, _: Selection) -> Result<String> {
+            Ok(self.0.clone())
+        }
+
+        fn write(&mut self, text: String) -> Result<()> {
+            self.0 = text;
+            Ok(())
+        }
+    }
+
+    fn step(shell: &mut Shell, events: Vec<Event>) {
+        let mut m = FixedMeasure::default();
+        for e in events {
+            shell.input(e);
+        }
+        for _ in 0..3 {
+            let events = std::mem::take(&mut shell.queue);
+            shell.app.frame(&events, 1.0 / 60.0, &mut m);
+        }
+    }
+
+    #[test]
+    fn a_paste_on_the_sign_in_key_field_puts_the_clipboard_text_in_it_and_copy_gives_nothing() {
+        let mut shell = Shell {
+            app: App::new(look_named("zap_stream"), scale_for(1280.0, 800.0, 1.0)),
+            scale_override: None,
+            queue: Vec::new(),
+            first: true,
+        };
+        shell.app.account.login.show(Step::Key);
+        step(&mut shell, Vec::new());
+        let tree = &shell.app.ui.tree;
+        let field = tree.find(nsec_field()).expect("the key field");
+        let (x, y) = tree.nodes[field as usize].rect.center();
+        let button = |down| Event::PointerButton {
+            button: Button::Left,
+            down,
+        };
+        step(&mut shell, vec![Event::PointerMoved(Point { x, y })]);
+        step(&mut shell, vec![button(true)]);
+        step(&mut shell, vec![button(false)]);
+        let ctrl = |c| Event::Key {
+            key: KeyName::Char(c),
+            down: true,
+            mods: Mods {
+                ctrl: true,
+                ..Mods::default()
+            },
+            repeat: false,
+        };
+        let mut board = Fake("nsec1throwaway".into());
+        step(&mut shell, vec![ctrl('v')]);
+        assert!(pump(&mut shell, Some(&mut board)));
+        assert_eq!(shell.app.ui.field_text(nsec_field()), "nsec1throwaway");
+        board.0 = "untouched".into();
+        step(&mut shell, vec![ctrl('a'), ctrl('c'), ctrl('x')]);
+        pump(&mut shell, Some(&mut board));
+        assert_eq!(board.0, "untouched");
+        assert_eq!(shell.app.ui.field_text(nsec_field()), "nsec1throwaway");
+    }
 
     #[test]
     fn the_window_insets_reach_the_layout() {

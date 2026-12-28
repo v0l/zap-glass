@@ -1,17 +1,15 @@
 use std::fmt;
-use std::str::FromStr;
 use std::sync::Mutex;
 
 use anyhow::{Context, Result, anyhow};
 use async_trait::async_trait;
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
-use nostr::event::FinalizeUnsignedEvent;
 use nostr::event::{AsyncSignEvent, Event, UnsignedEvent};
+use nostr::event::{EventBuilder, FinalizeUnsignedEvent, Kind, Tag};
 use nostr::key::AsyncGetPublicKey;
 use nostr::key::{Keys, PublicKey};
 use nostr::nips::nip44::AsyncNip44;
-use nostr::nips::nip98::{HttpData, HttpMethod};
 use nostr_connect::client::NostrConnect;
 use url::Url;
 
@@ -44,9 +42,14 @@ pub trait Signer: Send + Sync {
 
     async fn nip98_header(&self, url: &str, method: &str) -> Result<String> {
         let url = Url::parse(url).context("not a url")?;
-        let method = HttpMethod::from_str(method).map_err(|_| anyhow!("unknown http method"))?;
         let public_key = self.public_key().await?;
-        let unsigned = HttpData::new(url, method).finalize_unsigned(public_key);
+        let tags = [
+            Tag::parse(["u", url.as_str()])?,
+            Tag::parse(["method", method])?,
+        ];
+        let unsigned = EventBuilder::new(Kind::HttpAuth, "")
+            .tags(tags)
+            .finalize_unsigned(public_key);
         let event = self.sign_event(unsigned).await?;
         Ok(format!("Nostr {}", STANDARD.encode(event.as_json())))
     }

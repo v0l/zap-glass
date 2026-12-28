@@ -31,13 +31,20 @@ const WIDTHS: [(f32, f32, SizeClass); 6] = [
 ];
 
 fn fixture_events() -> Vec<RawEvent> {
-    serde_json::from_str(include_str!("fixtures/live_events.json")).unwrap()
+    let mut all: Vec<RawEvent> =
+        serde_json::from_str(include_str!("fixtures/live_events.json")).unwrap();
+    let videos: Vec<RawEvent> =
+        serde_json::from_str(include_str!("fixtures/videos.json")).unwrap();
+    all.extend(videos);
+    all
 }
 
 fn app_at(name: &str, w: f32, h: f32) -> App {
     let events = fixture_events();
-    let now = events.iter().map(|e| e.created_at).max().unwrap();
+    let live = events.iter().filter(|e| e.kind == 30311);
+    let now = live.map(|e| e.created_at).max().unwrap();
     let page = Page::parse(name, sample_arg(name)).unwrap();
+    let page_plays = page.clip().is_some();
     let mut app = App::with_view(
         zap_glass::theme::app_look(),
         scale_for(w, h, 1.0),
@@ -45,6 +52,9 @@ fn app_at(name: &str, w: f32, h: f32) -> App {
         streams_from(&events),
         now,
     );
+    if page_plays {
+        app.set_social(zap_glass::browse::Social::from_events(&events, now, None));
+    }
     let mut m = FixedMeasure::default();
     for _ in 0..4 {
         app.frame(&[], 1.0 / 60.0, &mut m);
@@ -202,6 +212,21 @@ fn title_of(name: &str) -> String {
         "not-found" => "404".to_string(),
         "widgets" => "Stream widgets".to_string(),
         other => panic!("no title known for page {other}"),
+    }
+}
+
+fn assert_upload_starts_at_the_content_edge(app: &mut App, w: f32) {
+    app.ui.inspect = true;
+    app.frame(&[], 1.0 / 60.0, &mut FixedMeasure::default());
+    let edge = if has_side(w) {
+        SIDE_DP + ((w - SIDE_DP - 1200.0) / 2.0).max(0.0)
+    } else {
+        16.0
+    };
+    for name in ["servers", "drop", "name", "about", "problem.0"] {
+        let found = app.ui.named_parts().find(|s| s.name == name);
+        let r = found.unwrap_or_else(|| panic!("no {name}")).node.rect;
+        assert!((r.x - edge).abs() < 0.5, "upload {w}: {name} {r:?}");
     }
 }
 
@@ -470,6 +495,10 @@ fn every_page_title_starts_at_the_content_left_edge() {
                 }
                 continue;
             }
+            if name == "upload" {
+                assert_upload_starts_at_the_content_edge(&mut app, w);
+                continue;
+            }
             if name == "popout" {
                 let chat = rect(&app, zap_glass::stream_page::chat());
                 assert_eq!((chat.x, chat.w), (0.0, w), "{name} {w}");
@@ -478,6 +507,22 @@ fn every_page_title_starts_at_the_content_left_edge() {
             if name == "stream" && !has_side(w) {
                 let v = rect(&app, zap_glass::stream_page::video_area());
                 assert_eq!((v.x, v.y), (0.0, 0.0), "{name} {w}");
+                continue;
+            }
+            if name == "video" {
+                let v = rect(&app, zap_glass::stream_page::video_area());
+                let edge = if has_side(w) {
+                    SIDE_DP + ((w - SIDE_DP - 1600.0) / 2.0).max(0.0) + 16.0
+                } else {
+                    0.0
+                };
+                assert_eq!((v.x, v.y >= HEADER_DP), (edge, true), "{name} {w}");
+                continue;
+            }
+            if name == "short" {
+                let v = rect(&app, zap_glass::shorts_page::video(0));
+                let left = if has_side(w) { SIDE_DP } else { 0.0 };
+                assert!(v.x >= left && v.right() <= w, "{name} {w} {v:?}");
                 continue;
             }
             if name == "live" {
@@ -592,7 +637,7 @@ fn the_rail_is_there_from_1280_and_the_drawer_button_below_it() {
             let menu = rect(&app, hamburger());
             let bare = name == "popout";
             assert_eq!(entry.w > 0.0, has_side(w) && !bare, "{name} {w}");
-            let headerless = bare || (name == "stream" && !has_side(w));
+            let headerless = support::headerless(name, w);
             assert_eq!(menu.w > 0.0, !has_side(w) && !headerless, "{name} {w}");
         }
     }
@@ -612,7 +657,7 @@ fn regions_do_not_overlap_and_stay_inside_the_window() {
             let bar = part("app_bar");
             assert_eq!(
                 bar.is_none(),
-                name == "popout" || (name == "stream" && !has_side(w)),
+                support::headerless(name, w),
                 "{name} top bar at {w}"
             );
             let mut regions: Vec<_> = bar
@@ -626,6 +671,12 @@ fn regions_do_not_overlap_and_stay_inside_the_window() {
             if name == "popout" {
                 let chat = rect(&app, zap_glass::chat_screen::list());
                 regions.push(Labelled::new("chat list", chat));
+            } else if name == "video" {
+                let page = rect(&app, zap_glass::video_page::scroll());
+                regions.push(Labelled::new("video page", page));
+            } else if name == "short" {
+                let reel = rect(&app, zap_glass::shorts_page::reel());
+                regions.push(Labelled::new("reel", reel));
             } else if name != "account" && name != "live" && !phone_stream {
                 regions.push(Labelled::new("list", rect(&app, list())));
             }
@@ -726,6 +777,10 @@ fn compact_has_no_bottom_nav_and_wide_has_a_side_rail() {
                 assert!(rail.is_none(), "{name} {w}");
                 let v = rect(&app, zap_glass::stream_page::video_area());
                 assert_eq!((v.x, v.y, v.w), (0.0, 0.0, w), "{name} {w}");
+            } else if support::headerless(name, w) {
+                assert!(rail.is_none(), "{name} {w}");
+                let v = rect(&app, zap_glass::shorts_page::video(0));
+                assert_eq!((v.x, v.y, v.w, v.h), (0.0, 0.0, w, h), "{name} {w}");
             } else {
                 assert!(rail.is_none(), "{name} {w}");
                 assert!(

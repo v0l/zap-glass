@@ -215,7 +215,7 @@ fn chrome_controls_stay_inside_the_window_and_do_not_overlap() {
                 let found = tree.nodes.iter().find(|n| tree.part_of(n) == Some(name));
                 found.map(|n| n.rect)
             };
-            if name == "stream" && !has_side(w) {
+            if name != "popout" && support::headerless(name, w) {
                 assert!(part("app_bar").is_none(), "{name} top bar at {w}");
                 continue;
             }

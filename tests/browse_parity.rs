@@ -302,9 +302,10 @@ fn every_page_stays_inside_the_window_with_no_overlap_and_touchable_controls_sig
                 if n.focusable() {
                     assert!(
                         tap_target_ok(app.ui.hit_rect(i), factor, MIN_TOUCH_DP),
-                        "{name} {:?} {:?} at {w}",
+                        "{name} {:?} {:?} hit {:?} at {w}",
                         n.kind,
-                        n.rect
+                        n.rect,
+                        app.ui.hit_rect(i)
                     );
                     let in_view = n.rect.y >= 0.0 && n.rect.bottom() <= h;
                     let is_card = (0..400).any(|k| n.id == card(k) || n.id == video_card(k))

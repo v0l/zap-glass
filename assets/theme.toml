@@ -34,6 +34,11 @@ toast_max_w = 360.0
 track_h = 4.0
 thumb_d = 10.0
 
+[tokens.panel]
+scrim_color = "#000000"
+scrim_alpha = 0.7
+scrim_blur = 1.0
+
 [tokens.header_bar]
 height = 56.0
 pad = 16.0
@@ -533,11 +538,6 @@ gap = 20
 [parts.showcase_aside]
 width = 340
 
-[parts.notice]
-size = 14
-color = "layer_4"
-margin = [0, 0, 8, 0]
-
 [parts.empty]
 size = 16
 color = "layer_4"
@@ -943,6 +943,7 @@ lines = 2
 color = "text"
 
 [parts.card_by]
+hit = 45
 size = 14.5
 color = "text"
 
@@ -1092,6 +1093,12 @@ weight = 500
 leading = 1.5
 lines = 3
 color = "text"
+
+[parts.video_host]
+hit = 45
+size = 16
+leading = 1.5
+color = "layer_4"
 
 [parts.video_by]
 size = 16
@@ -1713,6 +1720,7 @@ width = 28
 height = 44
 
 [parts.stream_rate]
+hit = 44
 width = 48.7
 height = 44
 gap = [0, 4]
@@ -2203,7 +2211,11 @@ pad = [0, 10]
 
 [parts.stream_seek]
 width = 100
-pad = [0, 10]
+pad = [0, 5.5]
+
+[parts.stream_seek_track]
+hit = 44
+height = 44
 
 [parts.stream_track_ahead]
 height = 4
@@ -4268,6 +4280,311 @@ size = 14
 weight = 600
 leading = 1
 
+
+[parts.upload_columns]
+gap = [0, 24]
+
+[parts.upload_column]
+gap = [24, 0]
+
+[parts.upload_narrow]
+pad = [0, 16, 24, 16]
+gap = [24, 0]
+
+[parts.upload_bar]
+pad = [8, 12]
+gap = [0, 8]
+radius = 12
+fill = "layer_2"
+
+[parts.upload_text]
+size = 16
+leading = 1.5
+color = "text"
+
+[parts.upload_manage]
+height = 32
+pad = [0, 12]
+hit = 44
+radius = 999
+fill = "layer_3"
+
+[parts.upload_manage_text]
+size = 16
+weight = 600
+leading = 1
+color = "text"
+
+[parts.upload_manage_small]
+height = 26
+pad = [0, 12]
+hit = 44
+radius = 999
+fill = "layer_3"
+
+[parts.upload_manage_small_text]
+size = 14
+weight = 600
+leading = 1
+color = "text"
+
+[parts."upload_manage:focus"]
+outline = "signal"
+outline_width = 2
+
+[parts."upload_manage_small:focus"]
+outline = "signal"
+outline_width = 2
+
+[parts.upload_drop]
+gap = [0, 16]
+radius = 12
+fill = "layer_2"
+
+[parts.upload_choice]
+height = 56
+pad = [0, 16]
+gap = [0, 16]
+radius = 8
+fill = "layer_3"
+color = "text"
+
+[parts.upload_icon]
+width = 20
+height = 20
+
+[parts.upload_fields]
+gap = [16, 0]
+
+[parts.upload_name]
+height = 44
+pad = [8, 12]
+radius = 12
+fill = "layer_2"
+
+[parts.upload_name_field]
+hit = 44
+size = 20
+leading = 1.4
+color = "text"
+
+[parts.upload_author]
+height = 40
+gap = [0, 8]
+
+[parts.upload_face]
+width = 40
+height = 40
+radius = 999
+fill = "layer_1"
+
+[parts.upload_author_name]
+size = 16
+weight = 500
+leading = 1.5
+color = "text"
+
+[parts.upload_about]
+height = 64
+pad = [8, 12]
+radius = 12
+fill = "layer_2"
+
+[parts.upload_about_field]
+hit = 44
+size = 16
+leading = 1.5
+color = "text"
+
+[parts.upload_problem]
+lines = 3
+size = 16
+weight = 700
+leading = 1.5
+color = "warning"
+
+[parts.upload_card]
+pad = [16, 20]
+gap = [16, 0]
+radius = 12
+fill = "layer_1"
+
+[parts.upload_card_title]
+size = 20
+weight = 600
+leading = 1.4
+color = "text"
+
+[parts.upload_thumb]
+radius = 12
+line = "layer_3"
+line_width = 2
+line_dash = [4, 4]
+
+[parts.upload_actions]
+gap = [0, 16]
+
+[parts.upload_neutral]
+height = 36
+pad = [0, 12]
+gap = [0, 8]
+radius = 999
+fill = "button_neutral"
+color = "button_text"
+
+[parts.upload_neutral_text]
+size = 16
+weight = 600
+leading = 1
+color = "button_text"
+
+[parts.upload_neutral_small]
+height = 32
+pad = [0, 12]
+gap = [0, 8]
+radius = 999
+fill = "button_neutral"
+color = "button_text"
+
+[parts.upload_neutral_small_text]
+size = 14
+weight = 600
+leading = 1
+color = "button_text"
+
+[parts.upload_submit]
+gap = [8, 0]
+
+[parts.upload_publish]
+height = 32
+radius = 999
+fill = "primary"
+alpha = 0.2
+
+[parts.upload_publish_text]
+size = 16
+weight = 600
+leading = 1
+color = "on_primary"
+
+[parts.upload_publish_small]
+height = 26
+radius = 999
+fill = "primary"
+alpha = 0.2
+
+[parts.upload_publish_small_text]
+size = 14
+weight = 600
+leading = 1
+color = "on_primary"
+
+[parts.upload_clear]
+height = 32
+hit = 44
+radius = 999
+fill = "warning"
+
+[parts.upload_clear_text]
+size = 16
+weight = 600
+leading = 1
+color = "text"
+
+[parts.upload_clear_small]
+height = 26
+hit = 44
+radius = 999
+fill = "warning"
+
+[parts.upload_clear_small_text]
+size = 14
+weight = 600
+leading = 1
+color = "text"
+
+[parts."upload_clear:focus"]
+outline = "signal"
+outline_width = 2
+
+[parts."upload_clear_small:focus"]
+outline = "signal"
+outline_width = 2
+
+[parts.dialog_panel_tight]
+fill = "layer_1"
+line = "layer_2"
+line_width = 1
+radius = 16
+pad = [24, 24]
+gap = [8, 0]
+
+[parts.dialog_sheet_tight]
+fill = "layer_1"
+line = "layer_2"
+line_width = 1
+radius = 16
+pad = [24, 24]
+gap = [8, 0]
+
+[parts.upload_server]
+height = 40
+pad = [0, 12]
+gap = [0, 8]
+radius = 12
+fill = "layer_2"
+
+[parts.upload_remove]
+width = 16
+height = 16
+color = "warning"
+
+[parts.upload_remove_icon]
+width = 16
+height = 16
+color = "warning"
+
+[parts.upload_heading]
+family = "Bricolage Grotesque"
+size = 17
+weight = 600
+leading = 1.5
+tracking = -0.015
+color = "text"
+
+[parts.upload_add_row]
+gap = [0, 8]
+
+[parts.upload_server_box]
+height = 40
+pad = [8, 16]
+radius = 12
+fill = "layer_2"
+
+[parts.upload_add]
+pad = [0, 12]
+radius = 999
+fill = "primary"
+alpha = 0.2
+
+[parts.upload_add_text]
+size = 16
+weight = 600
+leading = 1
+color = "on_primary"
+
+[parts.upload_add_small]
+pad = [0, 12]
+radius = 999
+fill = "primary"
+alpha = 0.2
+
+[parts.upload_add_small_text]
+size = 14
+weight = 600
+leading = 1
+color = "on_primary"
+
 [parts.profile_banner]
 fill = "layer_1"
 clip = true
@@ -4617,6 +4934,7 @@ height = 12
 color = "primary"
 
 [parts.clip_rate]
+hit = 44
 width = 38.9
 height = 44
 color = "#eeeeee"
@@ -4823,6 +5141,14 @@ fill = "layer_1"
 [parts.clip_card_words]
 gap = [4, 0]
 
+[parts.comment_field]
+hit = 44
+height = 27
+size = 18
+leading = 1.5
+margin = [0, 8, 0, 0]
+color = "text"
+
 [parts.comment_list]
 gap = [16, 0]
 
@@ -5024,12 +5350,13 @@ leading = 1.4286
 lines = 14
 color = "#ffffff"
 
-[parts.reel_more_row]
-height = 20
+[parts.reel_caption_box]
+hit = 44
 
-[parts."reel_more_row:focus"]
+[parts."reel_caption_box:focus"]
 outline = "signal"
 outline_width = 2
+outline_offset = 2
 
 [parts.reel_more]
 size = 14
@@ -5039,7 +5366,7 @@ color = "#ffffffb3"
 
 [parts.reel_seek]
 height = 3
-hit = 20
+hit = 44
 fill = "#ffffff4d"
 
 [parts.reel_seek_done]
@@ -5110,6 +5437,7 @@ gap = [8, 0]
 gap = [0, 0]
 
 [parts.reel_action_phone]
+hit = 44
 width = 44
 height = 36
 radius = 18
@@ -5120,6 +5448,7 @@ outline = "signal"
 outline_width = 2
 
 [parts.reel_action_phone_lit]
+hit = 44
 width = 44
 height = 36
 radius = 18
@@ -5269,3 +5598,4 @@ weight = 600
 leading = 1.5
 tabular = true
 color = "primary"
+

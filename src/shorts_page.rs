@@ -609,10 +609,14 @@ impl Shown<'_> {
             let open = now && self.reel.caption;
             let fits = width / CAPTION_LETTER_DP * CAPTION_LINES;
             let more = full != short || short.chars().count() as f32 > fits;
-            let words = t
+            let mut words = t
                 .col()
+                .part("reel_caption_box")
                 .w(width)
                 .align(Align::Stretch);
+            if more {
+                words = words.id(id(caption())).focusable();
+            }
             if now {
                 words.named("reel.caption");
             }
@@ -623,9 +627,7 @@ impl Shown<'_> {
             };
             t.text(part, text);
             if more {
-                t.row().id(id(caption())).focusable().part("reel_more_row");
                 t.text("reel_more", if open { "less" } else { "more" });
-                t.end();
             }
             t.end();
         }

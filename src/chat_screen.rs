@@ -760,7 +760,11 @@ impl ChatScreen {
             }
             let field = t
                 .field(composer(), placeholder)
-                .part("chat_field")
+                .part(if outer.is_some() {
+                    "comment_field"
+                } else {
+                    "chat_field"
+                })
                 .surface_none()
                 .flex(1.0);
             if let Some(name) = inner {

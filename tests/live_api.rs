@@ -5,7 +5,7 @@ use std::sync::{Arc, Mutex};
 use base64::Engine;
 use nostr::event::Event;
 use nostr::key::Keys;
-use zap_glass::live_api::LiveApi;
+use zap_glass::live_api::{ENDPOINTS, LiveApi, Verb};
 use zap_glass::signer::{LocalSigner, Signer};
 
 #[derive(Clone, Default)]
@@ -62,6 +62,64 @@ fn account_body() -> String {
 }
 
 #[test]
+fn every_signed_endpoint_sends_its_verb_with_a_matching_nip98_event() {
+    let cap = Capture::default();
+    let sub = tracing_subscriber::fmt()
+        .with_writer(cap.clone())
+        .with_ansi(false)
+        .finish();
+    let _log = tracing::subscriber::set_default(sub);
+    let signer = LocalSigner::new(Keys::generate());
+    let rt = tokio::runtime::Runtime::new().unwrap();
+    let mut sent = Vec::new();
+    for spec in ENDPOINTS.iter().filter(|e| e.auth) {
+        let (url, server) = serve_once("{}".to_string());
+        let api = LiveApi::new(&url, std::time::Duration::from_secs(5));
+        let id = spec.path.contains("{id}").then_some("7");
+        rt.block_on(api.call::<serde_json::Value>(&signer, spec, id, &[], None))
+            .unwrap_or_else(|e| panic!("{}: {e:#}", spec.name));
+        let req = server.join().unwrap();
+        let path = format!("/api/v1{}", spec.path.replace("{id}", "7"));
+        let verb = spec.verb.name();
+        assert!(req.starts_with(&format!("{verb} {path} ")), "{req}");
+        let event = auth_event(&req);
+        assert_eq!(tag(&event, "u"), format!("{url}{path}"));
+        assert_eq!(tag(&event, "method"), verb);
+        sent.push(spec.verb);
+    }
+    for verb in [Verb::Get, Verb::Post, Verb::Patch, Verb::Delete] {
+        assert!(sent.contains(&verb), "no endpoint covers {}", verb.name());
+    }
+}
+
+fn auth_event(req: &str) -> Event {
+    let auth = req
+        .lines()
+        .find_map(|l| {
+            l.strip_prefix("authorization: ")
+                .or(l.strip_prefix("Authorization: "))
+        })
+        .expect("authorization header");
+    let token = auth.strip_prefix("Nostr ").expect("Nostr scheme");
+    let json = base64::engine::general_purpose::STANDARD
+        .decode(token.trim())
+        .unwrap();
+    let event = Event::from_json(&json).unwrap();
+    event.verify().unwrap();
+    assert_eq!(event.kind.as_u16(), 27235);
+    event
+}
+
+fn tag(event: &Event, name: &str) -> String {
+    event
+        .tags
+        .iter()
+        .find(|t| t.as_slice().first().map(String::as_str) == Some(name))
+        .and_then(|t| t.as_slice().get(1).cloned())
+        .unwrap()
+}
+
+#[test]
 fn the_account_call_signs_nip98_for_the_exact_url_and_logs_no_key_or_auth_header() {
     let cap = Capture::default();
     let sub = tracing_subscriber::fmt()
@@ -83,31 +141,15 @@ fn the_account_call_signs_nip98_for_the_exact_url_and_logs_no_key_or_auth_header
     assert_eq!(info.endpoints[0].key, CANARY);
     let req = server.join().unwrap();
     assert!(req.starts_with("GET /api/v1/account "), "{req}");
-    let auth = req
-        .lines()
-        .find_map(|l| {
-            l.strip_prefix("authorization: ")
-                .or(l.strip_prefix("Authorization: "))
-        })
-        .expect("authorization header");
-    let token = auth.strip_prefix("Nostr ").expect("Nostr scheme");
-    let json = base64::engine::general_purpose::STANDARD
-        .decode(token.trim())
-        .unwrap();
-    let event = Event::from_json(&json).unwrap();
-    event.verify().unwrap();
-    assert_eq!(event.kind.as_u16(), 27235);
+    let event = auth_event(&req);
     assert_eq!(event.pubkey, keys.public_key());
-    let tag = |name: &str| {
-        event
-            .tags
-            .iter()
-            .find(|t| t.as_slice().first().map(String::as_str) == Some(name))
-            .and_then(|t| t.as_slice().get(1).cloned())
-            .unwrap()
-    };
-    assert_eq!(tag("u"), format!("{url}/api/v1/account"));
-    assert_eq!(tag("method"), "GET");
+    assert_eq!(tag(&event, "u"), format!("{url}/api/v1/account"));
+    assert_eq!(tag(&event, "method"), "GET");
+    let token = req
+        .lines()
+        .find_map(|l| l.split_once("Nostr "))
+        .expect("Nostr scheme")
+        .1;
 
     let log = String::from_utf8(cap.0.lock().unwrap().clone()).unwrap();
     assert!(

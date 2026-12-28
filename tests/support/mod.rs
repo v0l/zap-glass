@@ -16,6 +16,16 @@ pub const SIZES: [(f32, f32, SizeClass); 4] = [
 
 pub const VIEWER: &str = "1111111111111111111111111111111111111111111111111111111111111111";
 
+#[allow(dead_code)]
+pub fn headerless(name: &str, w: f32) -> bool {
+    match name {
+        "popout" => true,
+        "stream" => !zap_glass::home::has_side(w),
+        "short" => zap_glass::shorts_page::is_phone(w),
+        _ => false,
+    }
+}
+
 pub fn all_events() -> Vec<RawEvent> {
     let mut all: Vec<RawEvent> =
         serde_json::from_str(include_str!("../fixtures/live_events.json")).unwrap();

@@ -1,6 +1,6 @@
 use std::collections::{BTreeMap, BTreeSet};
 
-use crate::chat::{REACTION_KIND, ZAP_RECEIPT_KIND, parse_zap};
+use crate::chat::{REACTION_KIND, is_receipt, parse_zap};
 use crate::model::RawEvent;
 
 pub const NOTE_KIND: u16 = 1;
@@ -107,7 +107,7 @@ impl Talk {
                         echo.reposts.insert(e.pubkey.clone());
                     }
                 }
-                ZAP_RECEIPT_KIND => {
+                _ if is_receipt(e) => {
                     if let Some(zap) = parse_zap(e)
                         && let Some(echo) = talk.echo_mut(e)
                     {
