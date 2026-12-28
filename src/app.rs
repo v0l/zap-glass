@@ -660,13 +660,23 @@ impl App {
 
     pub fn frame(&mut self, events: &[Event], dt: f32, meas: &mut dyn Measurer) -> FrameInfo {
         if let Some(w) = self.watch.as_mut() {
-            let pointed = events
-                .iter()
-                .any(|e| matches!(e, Event::PointerMoved(_) | Event::PointerButton { .. }));
+            let pointed = events.iter().any(|e| {
+                matches!(
+                    e,
+                    Event::PointerMoved(_) | Event::PointerButton { .. } | Event::Touch { .. }
+                )
+            });
+            for e in events {
+                match e {
+                    Event::Touch { .. } => w.touched = true,
+                    Event::PointerButton { .. } | Event::Key { .. } => w.touched = false,
+                    _ => {}
+                }
+            }
             w.idle_secs = if pointed { 0.0 } else { w.idle_secs + dt };
         }
         let events = self.take_suggestion_keys(events);
-        let events = self.take_clip_keys(events);
+        let events = self.take_player_keys(events);
         let left = self.scrolled();
         let events = &self.take_in_page_back(events);
         let class = self.class();
@@ -1195,6 +1205,8 @@ impl App {
             }
         }
         let r = &self.ui.responses;
+        let picture =
+            r.acted(stream_page::surface()) && !self.watch.as_ref().is_some_and(|w| w.touched);
         let theatre = r.clicked(stream_page::theatre());
         let menu = r.clicked(stream_page::quality());
         let summary = r.clicked(stream_page::about());
@@ -1229,6 +1241,9 @@ impl App {
             w.theatre ^= theatre;
             w.summary_open ^= summary;
             w.qualities_open = (w.qualities_open ^ menu) && chosen.is_none();
+        }
+        if picture {
+            self.toggle_playing();
         }
         self.start_watch(&id);
         if let (Some(w), Some(p)) = (self.watch.as_mut(), self.player.as_mut()) {
