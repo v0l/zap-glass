@@ -515,7 +515,7 @@ impl Shell {
         }
         if !videos.is_empty() {
             heading(t, "Videos");
-            home::video_cards(t, q, view, &videos, at);
+            home::video_cards(t, q, view, &videos, at, thumbs);
             at += videos.len();
         }
         if !followed.is_empty() && !others.is_empty() {

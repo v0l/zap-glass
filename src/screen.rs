@@ -503,6 +503,14 @@ pub fn featured() -> Id {
     Id::new("featured")
 }
 
+pub fn card_host(i: usize) -> Id {
+    Id::new("card-host").index(i as u32)
+}
+
+pub fn video_host(i: usize) -> Id {
+    Id::new("video-host").index(i as u32)
+}
+
 pub struct Pane<'a> {
     pub thumbs: &'a mut Vec<Thumb>,
     pub account: &'a mut AccountScreen,
