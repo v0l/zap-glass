@@ -10,10 +10,10 @@ use tokio::task::JoinHandle;
 
 use crate::account::{self, Profile, Relays};
 use crate::account_screen::{AccountScreen, Field, Intent, SessionView, copy_secret};
+use crate::auth::{Auth, parse_secret_key};
 use crate::picker::{PicturePicker, PlatformPicker};
 use crate::profile_check::{self, FieldError};
 use glass_bench::widgets::Id;
-use crate::auth::{Auth, parse_secret_key};
 
 const CHECK_DEBOUNCE: Duration = Duration::from_millis(500);
 use crate::signer::Signer;
@@ -22,6 +22,7 @@ pub enum Outcome {
     SignedIn,
     SignedOut,
     Notice(String),
+    Published(String),
     Chat(String),
     Zap(ZapUpdate),
     Profile(Profile),
@@ -480,7 +481,7 @@ impl Controller {
             match o {
                 Outcome::SignedIn => {
                     self.cancel_qr();
-                    screen.qr = None;
+                    screen.login.qr = None;
                     screen.session = self.session_view();
                     screen.notice.clear();
                     self.handle(Intent::Reload);
@@ -511,12 +512,18 @@ impl Controller {
                 Outcome::Checked(field, value, error) => screen.checked(field, &value, error),
                 Outcome::Chat(_) | Outcome::Zap(_) => {}
                 Outcome::QrEnded(n) => {
-                    screen.qr = None;
-                    screen.qr_dismissed = true;
+                    screen.login.qr = None;
+                    screen.login.qr_dismissed = true;
                     screen.notice = n;
                 }
+                Outcome::Published(n) => {
+                    screen.notice = n;
+                    screen.login.published();
+                }
                 Outcome::Profile(p) => {
-                    screen.set_profile(p);
+                    if !screen.login.signing_up() {
+                        screen.set_profile(p);
+                    }
                 }
             }
         }
@@ -631,8 +638,11 @@ async fn save(
     let event = account::sign_profile(signer, &base, profile).await?;
     let accepted = pool.publish(&event).await?;
     pool.shutdown().await;
+    if accepted == 0 {
+        anyhow::bail!("no relay accepted the profile");
+    }
     tracing::info!(event = %event.id, relays = accepted, "profile published");
-    Ok(Outcome::Notice(format!(
+    Ok(Outcome::Published(format!(
         "Published {} to {accepted} relays",
         event.id.to_hex()
     )))

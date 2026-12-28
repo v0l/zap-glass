@@ -6,12 +6,13 @@ use crate::account_screen::{AccountScreen, account_tab};
 use crate::artwork::{COVER, has_cover};
 use crate::browse::{Social, compact_sats};
 use crate::content_pages::{PAST_MORE, PAST_PAGE};
-use crate::widgets_page::WidgetsState;
 use crate::home;
+use crate::login_screen;
 use crate::model::{
     CATEGORIES, FEED_WINDOW_SECS, Sorted, Status, Stream, category, category_live_count,
     pick_featured, sort_streams,
 };
+use crate::widgets_page::WidgetsState;
 use glass_bench::ui::BadgeMark as Mark;
 use glass_bench::widgets::components::{CoverCard, Tag};
 
@@ -570,9 +571,6 @@ impl Shell {
         if r.clicked(chip(0)) {
             self.page = Page::Streams;
         }
-        if r.clicked(login_button()) {
-            self.page = Page::Account;
-        }
         if r.clicked(header_profile()) {
             self.account_menu = !self.account_menu;
         }
@@ -611,6 +609,10 @@ impl Shell {
     }
 
     pub fn apply_menu(&mut self, r: &Responses, account: &mut AccountScreen) {
+        if r.clicked(login_button()) {
+            account.notice.clear();
+            account.login.show(login_screen::Step::Welcome);
+        }
         for (i, (label, _)) in home::MENU_ITEMS.iter().enumerate() {
             if !r.clicked(account_menu_item(i)) {
                 continue;
@@ -635,6 +637,9 @@ impl Shell {
         let (r, q) = input;
         self.apply(r, q);
         self.apply_menu(r, pane.account);
+        if let Some(link) = login_screen::apply(r, q, pane.account) {
+            self.open_link = Some(link);
+        }
         if self.page == Page::Widgets {
             self.widgets.apply(r, q, pane.account);
         }
@@ -691,6 +696,7 @@ impl Shell {
         if matches!(view.page, Page::Live | Page::LiveIntro(_)) {
             pane.live.sheet(t);
         }
+        login_screen::build(t, q, pane.account);
     }
 
     fn main(
@@ -733,7 +739,7 @@ impl Shell {
             return;
         }
         if matches!(view.page, Page::Account | Page::AccountProfile) {
-            account.build(t, (r, q), class, &view.page, view.size_dp.0);
+            account.build(t, (r, q), &view.page, view.size_dp.0);
             t.end();
             return;
         }

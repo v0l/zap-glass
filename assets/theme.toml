@@ -2293,6 +2293,266 @@ radius = 16
 pad = [24, 24]
 gap = [16, 16]
 
+[parts.dialog_auth_panel]
+fill = "layer_1"
+line = "layer_2"
+line_width = 1
+radius = 16
+pad = [24, 24]
+gap = [20, 20]
+
+[parts.dialog_auth_welcome]
+pad = [8, 0, 4, 0]
+gap = [12, 12]
+
+[parts.dialog_auth_logo]
+width = 56
+height = 56
+radius = 16
+fill = "primary/0.15"
+color = "primary"
+
+[parts.dialog_auth_logo_icon]
+width = 30
+height = 21
+color = "primary"
+
+[parts.dialog_auth_intro]
+width = 320
+max_width = 320
+size = 15
+leading = 1.5
+color = "layer_5"
+lines = 4
+
+[parts.dialog_auth_line]
+margin = [4, 0, 4, 0]
+gap = [0, 12]
+
+[parts.dialog_auth_rule]
+height = 1
+fill = "layer_3"
+
+[parts.dialog_auth_methods]
+gap = [8, 8]
+margin = [0, 0, 4, 0]
+
+[parts.dialog_auth_method]
+hit = 44
+pad = [12, 16]
+gap = [0, 12]
+radius = 12
+line = "layer_3"
+line_width = 1
+
+[parts."dialog_auth_method:hover"]
+fill = "layer_2"
+
+[parts."dialog_auth_method:focus"]
+outline = "signal"
+outline_width = 2
+
+[parts.dialog_auth_method_badge]
+width = 40
+height = 40
+radius = 999
+fill = "layer_2"
+color = "text"
+
+[parts.dialog_auth_method_icon]
+width = 20
+height = 20
+color = "text"
+
+[parts.dialog_auth_method_words]
+
+[parts.dialog_auth_method_name]
+size = 16
+weight = 600
+leading = 1.5
+color = "text"
+
+[parts.dialog_auth_method_note]
+size = 14
+leading = 1.4286
+color = "layer_4"
+lines = 4
+
+[parts.dialog_auth_chevron]
+width = 16
+height = 16
+color = "layer_4"
+
+[parts.dialog_auth_footer]
+height = 19.2
+
+[parts.dialog_auth_footer_text]
+size = 12.8
+leading = 1.5
+color = "layer_4"
+lines = 3
+
+[parts.dialog_auth_link]
+color = "primary"
+
+[parts.dialog_auth_top]
+gap = [16, 16]
+
+[parts.dialog_auth_header]
+height = 36
+pad = [0, 40, 0, 0]
+gap = [0, 12]
+
+[parts.dialog_auth_back]
+hit = 44
+width = 36
+height = 36
+radius = 999
+fill = "layer_2"
+color = "text"
+
+[parts."dialog_auth_back:hover"]
+fill = "layer_3"
+
+[parts."dialog_auth_back:focus"]
+outline = "signal"
+outline_width = 2
+
+[parts.dialog_auth_back_icon]
+width = 16
+height = 16
+color = "text"
+
+[parts.dialog_auth_steps]
+gap = [0, 6]
+
+[parts.dialog_auth_step]
+height = 4
+radius = 999
+fill = "layer_3"
+
+[parts.dialog_auth_step_done]
+height = 4
+radius = 999
+fill = "primary"
+
+[parts.dialog_auth_heading]
+gap = [6, 6]
+
+[parts.dialog_auth_note]
+size = 15
+leading = 1.5
+color = "layer_5"
+lines = 4
+
+[parts.dialog_auth_entry]
+gap = [6, 6]
+
+[parts.dialog_auth_label]
+size = 14
+leading = 1.4286
+color = "layer_4"
+
+[parts.dialog_auth_form]
+gap = [12, 12]
+
+[parts.dialog_auth_input]
+height = 40
+pad = [8, 16]
+radius = 12
+fill = "layer_2"
+
+[parts.dialog_auth_field]
+hit = 44
+height = 24
+size = 16
+weight = 500
+leading = 1.5
+color = "text"
+
+[parts.dialog_auth_button]
+hit = 44
+height = 40
+radius = 999
+fill = "primary"
+
+[parts."dialog_auth_button:hover"]
+alpha = 0.8
+
+[parts.dialog_auth_button_off]
+hit = 44
+height = 40
+radius = 999
+fill = "primary/0.2"
+
+[parts.dialog_auth_button_off_text]
+size = 16
+weight = 600
+leading = 1
+color = "#171316"
+
+[parts."dialog_auth_button:focus"]
+outline = "signal"
+outline_width = 2
+
+[parts.dialog_auth_scan]
+gap = [12, 12]
+
+[parts.dialog_auth_qr]
+width = 200
+height = 200
+radius = 12
+fill = "white"
+
+[parts.dialog_auth_copy]
+hit = 44
+height = 19.5
+gap = [0, 8]
+
+[parts."dialog_auth_copy:focus"]
+outline = "signal"
+outline_width = 2
+
+[parts.dialog_auth_copy_text]
+size = 13
+leading = 1.5
+color = "white"
+
+[parts.dialog_auth_copy_icon]
+width = 14
+height = 14
+color = "text"
+
+[parts.dialog_auth_profile]
+gap = [0, 16]
+
+[parts.dialog_auth_picture]
+hit = 44
+width = 96
+height = 96
+radius = 999
+fill = "layer_2"
+line = "layer_3"
+line_width = 1
+color = "layer_4"
+
+[parts."dialog_auth_picture:hover"]
+line = "layer_4"
+
+[parts."dialog_auth_picture:focus"]
+outline = "signal"
+outline_width = 2
+
+[parts.dialog_auth_picture_icon]
+width = 24
+height = 24
+color = "layer_4"
+
+[parts.dialog_auth_picture_image]
+width = 96
+height = 96
+radius = 999
+
 [parts.dialog_sheet_foot]
 fill = "layer_1"
 

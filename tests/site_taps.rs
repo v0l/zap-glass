@@ -226,7 +226,8 @@ fn a_tap_just_outside_a_small_phone_control_still_works() {
             tap(&mut app, drawer_close());
             assert!(!app.shell.flyout);
         } else {
-            assert_eq!(app.page(), &Page::Account);
+            assert!(app.account.login.open);
+            assert_eq!(app.page(), &Page::Home);
         }
     }
 }

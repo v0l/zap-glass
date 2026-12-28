@@ -219,6 +219,18 @@ fn started(events: &str) -> u64 {
 }
 
 #[test]
+fn sign_in_dialogs_match_the_site() {
+    for (name, view) in [
+        ("login", "login"),
+        ("login-key", "login-key"),
+        ("login-remote", "login-remote"),
+        ("signup", "signup"),
+    ] {
+        page_matches(name, "home", Some(view), &["dialog"]);
+    }
+}
+
+#[test]
 fn stream_page_phone_bar_matches_the_site() {
     page_matches(
         "stream",

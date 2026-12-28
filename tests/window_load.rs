@@ -410,10 +410,7 @@ fn check_page(win: &mut Window, world: &World, name: &str) {
                     .iter()
                     .any(|p| !p.recommendations.is_empty())
             });
-            assert!(shown(
-                &win.app,
-                zap_glass::providers_page::owner_picture(0)
-            ));
+            assert!(shown(&win.app, zap_glass::providers_page::owner_picture(0)));
             assert!(thumb_urls(&win.app).contains(&world.picture));
         }
         Page::Download => assert!(shown(app, zap_glass::download_page::store_plate(0))),

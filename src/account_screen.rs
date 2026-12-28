@@ -1,17 +1,14 @@
-use glass_bench::core::SizeClass;
 use glass_bench::core::flow::{Inset, Justify};
 use glass_bench::core::text_focus::KeyboardHint;
-use glass_bench::ui::qr::QrModules;
-use glass_bench::widgets::{Align, Id, Query, Responses, Role, Space, Tree};
+use glass_bench::widgets::{Align, Id, Query, Responses, Role, Tree};
 
 use crate::account::Profile;
 use crate::home::SM_DP;
+use crate::login_screen::LoginScreen;
 use crate::profile_check::FieldError;
 use crate::screen::Page;
 use crate::theme::ACCENTS;
 
-pub const QR_SIDE_DP: f32 = 200.0;
-pub const FORM_MAX_DP: f32 = 520.0;
 pub const TAB_NAMES: [&str; 2] = ["Account", "Profile"];
 const XL_MIN_DP: f32 = 1280.0;
 const DOT_PARTS: [&str; 9] = [
@@ -34,27 +31,6 @@ const PIN: Inset = Inset {
 const NSEC_HINT: &str = "Anyone with this key can post as you. Keep it in a password manager.";
 const NIP05_HINT: &str = "Usernames are not unique on Nostr. The nostr address is your unique human-readable address that is unique to you upon registration.";
 
-pub fn qr_node() -> Id {
-    Id::new("login-qr")
-}
-pub fn bunker_field() -> Id {
-    Id::new("login-bunker")
-}
-pub fn nsec_field() -> Id {
-    Id::new("login-nsec")
-}
-pub fn connect() -> Id {
-    Id::new("login-connect")
-}
-pub fn sign_in_key() -> Id {
-    Id::new("login-key")
-}
-pub fn generate() -> Id {
-    Id::new("login-generate")
-}
-pub fn android() -> Id {
-    Id::new("login-android")
-}
 pub fn account_tab(i: usize) -> Id {
     Id::new("account-tab").index(i as u32)
 }
@@ -142,13 +118,10 @@ pub struct AccountScreen {
     pub upload_error: Option<String>,
     pub field_errors: [Option<FieldError>; 2],
     watched: [Option<String>; 2],
-    pub qr: Option<QrModules>,
+    pub login: LoginScreen,
     pub profile: Profile,
     pub intents: Vec<Intent>,
-    pub android_available: bool,
-    pub store_name: String,
     pub fill: Option<Profile>,
-    pub qr_dismissed: bool,
     pub accent: String,
     pub accent_picked: bool,
     pub wallet: bool,
@@ -164,13 +137,10 @@ impl Default for AccountScreen {
             upload_error: None,
             field_errors: [None; 2],
             watched: [None, None],
-            qr: None,
+            login: LoginScreen::default(),
             profile: Profile::default(),
             intents: Vec::new(),
-            android_available: cfg!(target_os = "android"),
-            store_name: String::new(),
             fill: None,
-            qr_dismissed: false,
             accent: ACCENTS[0].to_string(),
             accent_picked: false,
             wallet: false,
@@ -210,31 +180,6 @@ impl AccountScreen {
     }
 
     pub fn apply(&mut self, r: &Responses, q: &Query) {
-        if self.session.is_none() {
-            if r.clicked(connect()) {
-                let text = q.field_text(bunker_field()).trim().to_string();
-                if text.is_empty() {
-                    self.notice = "Paste a bunker:// URL first".to_string();
-                } else {
-                    self.intents.push(Intent::Bunker(text));
-                }
-            }
-            if r.clicked(sign_in_key()) {
-                let text = q.field_text(nsec_field()).trim().to_string();
-                if text.is_empty() {
-                    self.notice = "Paste an nsec first".to_string();
-                } else {
-                    self.intents.push(Intent::Nsec(text));
-                }
-            }
-            if r.clicked(generate()) {
-                self.intents.push(Intent::Generate);
-            }
-            if r.clicked(android()) {
-                self.intents.push(Intent::Android);
-            }
-            return;
-        }
         if (0..TAB_NAMES.len()).any(|i| r.clicked(account_tab(i))) {
             self.copied = None;
             self.notice.clear();
@@ -279,25 +224,12 @@ impl AccountScreen {
         }
     }
 
-    pub fn build(
-        &mut self,
-        t: &mut Tree,
-        (r, q): (&Responses, &Query),
-        class: SizeClass,
-        page: &Page,
-        width: f32,
-    ) {
+    pub fn build(&mut self, t: &mut Tree, (r, q): (&Responses, &Query), page: &Page, width: f32) {
         self.apply(r, q);
         t.col().expand().align(Align::Stretch);
-        match self.session.clone() {
-            None => {
-                t.row().pad(Space::Md).align(Align::Center);
-                t.label("Account").text_size(20.0);
-                t.end();
-                self.login(t, class);
-            }
-            Some(s) => self.settings(t, q, &s, page == &Page::AccountProfile, width),
-        }
+        let session = self.session.clone();
+        let profile = page == &Page::AccountProfile;
+        self.settings(t, q, session.as_ref(), profile, width);
         t.end();
     }
 
@@ -307,57 +239,14 @@ impl AccountScreen {
         }
     }
 
-    fn login(&self, t: &mut Tree, class: SizeClass) {
-        t.scroll(page_scroll()).expand();
-        t.col().pad(Space::Md).gap(Space::Md).align(Align::Stretch);
-        let two_up = !matches!(class, SizeClass::Compact);
-        if two_up {
-            t.row().gap(Space::Lg).align(Align::Start);
-        } else {
-            t.col().gap(Space::Md).align(Align::Stretch);
-        }
-        t.col()
-            .gap(Space::Sm)
-            .align(Align::Stretch)
-            .max_w(FORM_MAX_DP);
-        t.label("Sign in with a remote signer").role(Role::Title);
-        t.label("Paste a bunker:// URL from your signer app")
-            .role(Role::Hint)
-            .wrap_lines(3);
-        t.field(bunker_field(), "bunker://...")
-            .keyboard(KeyboardHint::Url);
-        t.button(connect(), "Connect");
-        t.end();
-        t.col().gap(Space::Sm).align(Align::Center);
-        t.label("Or scan with your signer").role(Role::Hint);
-        t.custom(qr_node(), QR_SIDE_DP, QR_SIDE_DP);
-        t.end();
-        t.end();
-        t.col()
-            .gap(Space::Sm)
-            .align(Align::Stretch)
-            .max_w(FORM_MAX_DP);
-        t.label("Use a key on this device").role(Role::Title);
-        t.label(&format!(
-            "Stored only in the credential store: {}",
-            self.store_name
-        ))
-        .role(Role::Hint)
-        .wrap_lines(3);
-        t.field(nsec_field(), "nsec1...")
-            .keyboard(KeyboardHint::Password);
-        t.button(sign_in_key(), "Sign in with key");
-        t.button(generate(), "Create a new key");
-        t.end();
-        if self.android_available {
-            t.button(android(), "Sign in with an Android signer");
-        }
-        self.notice_line(t);
-        t.end();
-        t.end();
-    }
-
-    fn settings(&self, t: &mut Tree, q: &Query, s: &SessionView, profile: bool, width: f32) {
+    fn settings(
+        &self,
+        t: &mut Tree,
+        q: &Query,
+        s: Option<&SessionView>,
+        profile: bool,
+        width: f32,
+    ) {
         let small = width < SM_DP;
         let page = if small {
             "settings_page_small"
@@ -372,9 +261,13 @@ impl AccountScreen {
             .named("title");
         tabs(t, usize::from(profile));
         if profile {
-            self.profile_panel(t, width);
+            if s.is_some() {
+                self.profile_panel(t, width);
+            }
         } else {
-            self.account_panel(t, s, width);
+            if let Some(s) = s {
+                self.account_panel(t, s, width);
+            }
             self.theme_panel(t);
             self.wallet_panel(t, q, width);
         }

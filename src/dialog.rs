@@ -18,14 +18,50 @@ pub struct Frame<'a> {
     pub tallest_dp: f32,
 }
 
+pub struct Modal<'a> {
+    pub id: Id,
+    pub close: Id,
+    pub scroll: Id,
+    pub panel: &'a str,
+    pub sheet: &'a str,
+    pub width_dp: f32,
+    pub tallest_dp: f32,
+}
+
 pub fn dialog(t: &mut Tree, frame: Frame<'_>, body: impl FnOnce(&mut Tree)) {
+    let shell = Modal {
+        id: frame.id,
+        close: frame.close,
+        scroll: frame.scroll,
+        panel: "dialog_panel",
+        sheet: "dialog_sheet",
+        width_dp: WIDTH_DP,
+        tallest_dp: frame.tallest_dp,
+    };
+    modal(t, shell, |t| {
+        t.row()
+            .part("dialog_title")
+            .align(Align::Center)
+            .named("dialog.title");
+        t.text(frame.title_part, frame.title)
+            .shrinks()
+            .named("dialog.title.text");
+        if let Some(icon) = frame.icon {
+            t.svg("dialog_title_icon", icon);
+        }
+        t.end();
+        body(t);
+    });
+}
+
+pub fn modal(t: &mut Tree, frame: Modal<'_>, body: impl FnOnce(&mut Tree)) {
     let sheet = t.width < SM_DP;
     let (width, panel) = if sheet {
-        (t.width, "dialog_sheet")
+        (t.width, frame.sheet)
     } else {
         (
-            (t.width - OUTER_PAD_DP * 2.0).clamp(0.0, WIDTH_DP),
-            "dialog_panel",
+            (t.width - OUTER_PAD_DP * 2.0).clamp(0.0, frame.width_dp),
+            frame.panel,
         )
     };
     let room = (t.height - OUTER_PAD_DP).max(0.0);
@@ -42,17 +78,6 @@ pub fn dialog(t: &mut Tree, frame: Frame<'_>, body: impl FnOnce(&mut Tree)) {
         t.scroll(frame.scroll);
     }
     t.col().part(panel).align(Align::Stretch).named("dialog");
-    t.row()
-        .part("dialog_title")
-        .align(Align::Center)
-        .named("dialog.title");
-    t.text(frame.title_part, frame.title)
-        .shrinks()
-        .named("dialog.title.text");
-    if let Some(icon) = frame.icon {
-        t.svg("dialog_title_icon", icon);
-    }
-    t.end();
     body(t);
     t.end();
     if scrolls {

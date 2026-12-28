@@ -188,7 +188,7 @@ fn title_of(name: &str) -> String {
         "category" => "Music".to_string(),
         "tag" => "#".to_string(),
         "search" => "Results for \u{200b}".to_string(),
-        "account" => "Account".to_string(),
+        "account" => "Settings".to_string(),
         "live" => "Go live".to_string(),
         "videos" => "Latest Videos".to_string(),
         "shorts" => "Latest Shorts".to_string(),
@@ -361,7 +361,10 @@ fn doc_page_bullets_are_five_wide_and_centred_on_the_first_line() {
                 "{name}: bullet {mark:?} is not 5x5"
             );
             let (cx, cy) = mark.center();
-            assert!((cx - (item.x - 15.4)).abs() < 0.75, "{name}: bullet {mark:?} against {item:?}");
+            assert!(
+                (cx - (item.x - 15.4)).abs() < 0.75,
+                "{name}: bullet {mark:?} against {item:?}"
+            );
             assert!(
                 (cy - (item.y + 12.0)).abs() < 0.75,
                 "{name}: bullet {mark:?} not centred on the first line of {item:?}"
