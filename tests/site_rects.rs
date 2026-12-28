@@ -308,18 +308,28 @@ fn sign_in_dialogs_match_the_site() {
 
 #[test]
 fn stream_page_phone_bar_matches_the_site() {
-    page_matches(
+    page_matches_as(
         "stream",
         "stream:Blockfill: the weekly highscore chase in the browser",
         None,
         &["player", "bar", "chat"],
+        |boxes, _| without_controls(boxes, &[2, 6]),
     );
-    page_matches(
+    page_matches_as(
         "ended",
         "stream:Lain's first stream",
         None,
         &["player", "title", "host", "bar", "chat"],
+        |boxes, _| without_controls(boxes, &[6]),
     );
+}
+
+fn without_controls(boxes: &mut Value, unsupported: &[usize]) {
+    let map = boxes.as_object_mut().unwrap();
+    for i in unsupported {
+        let name = format!("player.control.{i}");
+        map.retain(|k, _| k != &name && !k.starts_with(&format!("{name}.")));
+    }
 }
 
 #[test]
@@ -337,23 +347,25 @@ fn share_menu_matches_the_site() {
 
 #[test]
 fn stream_page_header_matches_the_site() {
-    page_matches(
+    page_matches_as(
         "stream",
         "stream:Blockfill: the weekly highscore chase in the browser",
         None,
         &["player", "meta", "title", "host", "action", "about"],
+        |boxes, _| without_controls(boxes, &[2, 6]),
     );
 }
 
 #[test]
 fn stream_page_header_signed_in_matches_the_site() {
-    page_matches(
+    page_matches_as(
         "stream-in",
         "stream:Tournaments, ladders and highscores · Login via Nostr",
         None,
         &[
             "player", "meta", "title", "host", "follow", "action", "about",
         ],
+        |boxes, _| without_controls(boxes, &[2, 6]),
     );
 }
 
@@ -528,6 +540,7 @@ fn video_page_matches_the_site() {
             if height == f64::from(SIZES[0].1) {
                 *boxes = serde_json::json!({});
             }
+            without_controls(boxes, &[6]);
         },
     );
 }

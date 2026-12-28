@@ -371,8 +371,11 @@ fn dispatch(cli: Cli) -> Result<()> {
             let theme = get_effective(&store, "ui.theme")?;
             let level = get_effective(&store, "log.level")?;
             let _guard = logging::init(&paths.logs(), &level, false).ok();
-            let mut page = screen::Page::parse(&page, arg.as_deref())
-                .with_context(|| format!("unknown page {page:?} or a missing argument"))?;
+            let mut page = match &arg {
+                Some(arg) => screen::Page::parse(&page, Some(arg))
+                    .with_context(|| format!("unknown page {page:?} or a missing argument"))?,
+                None => open_page(&page)?,
+            };
             let mut events = cli::read_fixtures(&fixture)?;
             let now = now.unwrap_or_else(|| events.iter().map(|e| e.created_at).max().unwrap_or(0));
             if let screen::Page::Stream(wanted)

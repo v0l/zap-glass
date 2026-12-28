@@ -24,6 +24,7 @@ pub enum Outcome {
     Notice(String),
     Published(String),
     Chat(String),
+    Followed(crate::model::RawEvent),
     Zap(ZapUpdate),
     Profile(Profile),
     Picture(Result<String, String>),
@@ -258,21 +259,32 @@ impl Controller {
                 });
             }
             ChatIntent::Follow { key, on, known } => {
+                let own = self.relays.clone();
                 self.rt.spawn(async move {
+                    let change = crate::lists::ListChange {
+                        kind: crate::lists::FOLLOWS,
+                        target: key,
+                        present: on,
+                        create_if_missing: known == 0,
+                        fallback: Vec::new(),
+                    };
                     let out = async {
                         let s = signer?;
-                        let me = s.public_key().await?;
-                        let relays = Relays::connect(&ctx.relays, wait).await?;
-                        let held = relays.follows_event(&me).await;
-                        let whole = relays.all_connected().await;
-                        relays.shutdown().await;
-                        let held = held?;
-                        if held.is_none() && (known > 0 || !whole) {
-                            anyhow::bail!("your follow list could not be read, nothing was changed");
+                        match crate::lists::publish(&*s, &own, wait, &change).await? {
+                            crate::lists::ListResult::Published { event, .. } => {
+                                tracing::info!(on, event = %event.id, "follow list published");
+                                let _ = tx.send(Outcome::Followed(crate::fetch::raw(&event)));
+                                Ok(Vec::new())
+                            }
+                            crate::lists::ListResult::NoList => {
+                                anyhow::bail!(
+                                    "your follow list could not be read, nothing was changed"
+                                )
+                            }
+                            crate::lists::ListResult::Unreadable => {
+                                anyhow::bail!("no relay answered, nothing was changed")
+                            }
                         }
-                        let b = crate::chat::follow_builder(held.as_ref(), &key, on)?;
-                        let ev = crate::chat::sign_builder(&*s, b).await?;
-                        crate::chat_net::publish(&ctx.relays, &ev, wait).await
                     }
                     .await;
                     let _ = tx.send(Outcome::Chat(publish_notice(out)));
@@ -346,9 +358,8 @@ impl Controller {
         let signer = self.signer();
         let (relays, wait, tx) = (self.relays.clone(), self.relay_wait, self.list_tx.clone());
         self.rt.spawn(async move {
-            let publish = async {
-                crate::lists::publish(signer?.as_ref(), &relays, wait, &change).await
-            };
+            let publish =
+                async { crate::lists::publish(signer?.as_ref(), &relays, wait, &change).await };
             let result = publish.await.map_err(|e| format!("{e:#}"));
             let _ = tx.send(crate::relations::Reply::Changed {
                 viewer,
@@ -369,6 +380,7 @@ impl Controller {
         while let Ok(o) = self.chat_rx.try_recv() {
             match o {
                 Outcome::Chat(n) => screen.notice = n,
+                Outcome::Followed(list) => screen.followed = Some(list),
                 Outcome::Zap(u) => {
                     screen.zap.state = match u {
                         ZapUpdate::Working(s) => ZapState::Working(s),
@@ -585,7 +597,7 @@ impl Controller {
                 }
                 Outcome::Picture(Err(e)) => screen.upload_error = Some(e),
                 Outcome::Checked(field, value, error) => screen.checked(field, &value, error),
-                Outcome::Chat(_) | Outcome::Zap(_) => {}
+                Outcome::Chat(_) | Outcome::Followed(_) | Outcome::Zap(_) => {}
                 Outcome::QrEnded(n) => {
                     screen.login.qr = None;
                     screen.login.qr_dismissed = true;

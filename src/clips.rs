@@ -22,7 +22,6 @@ use crate::talk::Subject;
 use crate::video_page;
 
 const SCRUB_QUIET_SECS: f32 = 0.12;
-const SPEEDS: [f32; 5] = [1.0, 1.2, 1.5, 1.7, 2.0];
 const LIKE: &str = "+";
 
 pub fn scroll_of(page: &Page) -> Id {
@@ -287,7 +286,6 @@ impl App {
         let surface = hit(stream_page::surface())
             || hit(shorts_page::surface(0))
             || hit(shorts_page::surface(1));
-        let speed = hit(stream_page::speed());
         let wide = hit(stream_page::wide());
         let turns = [false, true].map(|down| hit(shorts_page::turn(down)));
         let leave = hit(shorts_page::back());
@@ -311,11 +309,6 @@ impl App {
         }
         if surface {
             self.toggle_clip();
-        }
-        if speed && let Some(w) = &self.watch {
-            let at = SPEEDS.iter().position(|s| *s == w.state.speed);
-            let next = SPEEDS[at.map_or(0, |i| (i + 1) % SPEEDS.len())];
-            self.send(PlayEvent::SetSpeed(next));
         }
         if let Some(w) = self.watch.as_mut() {
             w.wide ^= wide;

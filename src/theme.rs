@@ -1,52 +1,96 @@
+mod cards;
+mod chat;
+mod chrome;
+mod clips;
+mod dialog;
+mod emoji;
+mod global;
+mod home;
+mod kit;
+mod live;
+mod pages;
+mod profile;
+mod settings;
+mod stream;
+mod upload;
+mod widgets;
+
 use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex, PoisonError};
 
-use glass_bench::Theme;
 use glass_bench::widgets::Look;
+use glass_bench::{Color, Theme};
 
-pub const THEME_TOML: &str = include_str!("../assets/theme.toml");
-
-pub fn load_theme(text: &str) -> Result<Theme, String> {
-    Theme::from_toml(Theme::cinema(), text)
-}
-
-pub fn app_theme() -> Theme {
-    static THEME: LazyLock<Theme> =
-        LazyLock::new(|| load_theme(THEME_TOML).expect("assets/theme.toml is valid"));
-    *THEME
-}
+use kit::{AMBER, AMBER_BRIGHT, Accent, rgb};
 
 pub const ACCENTS: [&str; 9] = [
     "#ffb000", "#7f006a", "#e206bf", "#7406e2", "#3f06e2", "#393939", "#ff563f", "#ff8d2b",
     "#34d2fe",
 ];
 
+fn build(accent: Color, colours: Accent) -> Theme {
+    let mut theme = global::theme(accent, colours);
+    for parts in [
+        chrome::parts(colours),
+        home::parts(colours),
+        cards::parts(colours),
+        pages::parts(colours),
+        stream::parts(colours),
+        chat::parts(colours),
+        dialog::parts(colours),
+        emoji::parts(),
+        settings::parts(colours),
+        widgets::parts(colours),
+        live::parts(colours),
+        upload::parts(colours),
+        profile::parts(colours),
+        clips::parts(colours),
+    ] {
+        kit::set_all(&mut theme.parts, &parts);
+    }
+    for (name, dot) in settings::dots() {
+        theme.parts.set(&name, dot);
+    }
+    theme
+}
+
+pub fn app_theme() -> Theme {
+    static THEME: LazyLock<Theme> = LazyLock::new(|| {
+        build(
+            Color::new(1.0, 0.690, 0.0, 1.0),
+            Accent {
+                primary: AMBER,
+                bright: AMBER_BRIGHT,
+            },
+        )
+    });
+    *THEME
+}
+
 pub fn accented_look(accent: &str) -> Result<Look, String> {
-    static READ: LazyLock<Mutex<HashMap<String, Theme>>> = LazyLock::new(Default::default);
-    let mut read = READ.lock().unwrap_or_else(PoisonError::into_inner);
-    if let Some(theme) = read.get(accent) {
+    static BUILT: LazyLock<Mutex<HashMap<String, Theme>>> = LazyLock::new(Default::default);
+    let mut built = BUILT.lock().unwrap_or_else(PoisonError::into_inner);
+    if let Some(theme) = built.get(accent) {
         return Ok(Look::from_theme(*theme));
     }
-    let theme = accented_theme(accent)?;
-    read.insert(accent.to_string(), theme);
+    let colour = hex(accent)?;
+    let theme = build(
+        colour,
+        Accent {
+            primary: colour,
+            bright: colour,
+        },
+    );
+    built.insert(accent.to_string(), theme);
     Ok(Look::from_theme(theme))
 }
 
-fn accented_theme(accent: &str) -> Result<Theme, String> {
-    let mut doc: toml::Table = THEME_TOML.parse().map_err(|e| format!("theme: {e}"))?;
-    for (table, keys) in [
-        ("colors", &["accent"][..]),
-        ("palette", &["primary", "primary_bright"][..]),
-    ] {
-        let values = doc
-            .get_mut(table)
-            .and_then(toml::Value::as_table_mut)
-            .ok_or_else(|| format!("theme has no [{table}]"))?;
-        for key in keys {
-            values.insert(key.to_string(), accent.into());
-        }
-    }
-    load_theme(&doc.to_string())
+fn hex(text: &str) -> Result<Color, String> {
+    text.strip_prefix('#')
+        .filter(|digits| digits.len() == 6 && digits.bytes().all(|b| b.is_ascii_hexdigit()))
+        .and_then(|digits| u32::from_str_radix(digits, 16).ok())
+        .map(rgb)
+        .ok_or_else(|| format!("{text} is not a #rrggbb colour"))
 }
 
 pub fn app_look() -> Look {

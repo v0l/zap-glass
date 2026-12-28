@@ -55,6 +55,13 @@ fn set_tag(tags: &mut Tags, target: &str, present: bool) {
     }
 }
 
+fn parse(tags: &Tags) -> Result<Vec<Tag>> {
+    tags.iter()
+        .map(|t| Tag::parse(t.clone()))
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(|e| anyhow!("list tag: {e}"))
+}
+
 async fn private_tags(signer: &dyn Signer, me: &PublicKey, content: &str) -> Option<Tags> {
     if content.is_empty() {
         return Some(Vec::new());
@@ -80,6 +87,26 @@ pub async fn entries(
     Some(out)
 }
 
+pub fn contact_builder(
+    held: Option<&Event>,
+    fallback: &[String],
+    key: &str,
+    present: bool,
+) -> Result<EventBuilder> {
+    let (mut tags, content) = match held {
+        Some(e) => (tags_of(e), e.content.clone()),
+        None => (
+            fallback
+                .iter()
+                .map(|p| vec!["p".to_string(), p.clone()])
+                .collect(),
+            String::new(),
+        ),
+    };
+    set_tag(&mut tags, key, present);
+    Ok(EventBuilder::new(Kind::Custom(FOLLOWS), content).tags(parse(&tags)?))
+}
+
 pub async fn build(
     signer: &dyn Signer,
     latest: Option<&Event>,
@@ -87,18 +114,21 @@ pub async fn build(
     now: u64,
 ) -> Result<ListResult> {
     let me = signer.public_key().await?;
+    let missing = latest.is_none() && change.fallback.is_empty() && !change.create_if_missing;
+    if missing {
+        return Ok(ListResult::NoList);
+    }
     let mut tags = match latest {
         Some(e) => tags_of(e),
-        None if !change.fallback.is_empty() => change
+        None => change
             .fallback
             .iter()
             .map(|p| vec!["p".to_string(), p.clone()])
             .collect(),
-        None if change.create_if_missing => Vec::new(),
-        None => return Ok(ListResult::NoList),
     };
     let mut content = latest.map(|e| e.content.clone()).unwrap_or_default();
-    let listed = if change.kind == MUTES {
+    let created = latest.map_or(now, |e| now.max(e.created_at.as_secs() + 1));
+    let (builder, listed) = if change.kind == MUTES {
         let Some(mut secret) = private_tags(signer, &me, &content).await else {
             return Ok(ListResult::Unreadable);
         };
@@ -113,19 +143,18 @@ pub async fn build(
         if !change.present {
             set_tag(&mut tags, &change.target, false);
         }
-        people(&tags).union(&people(&secret)).cloned().collect()
+        let listed = people(&tags)
+            .union(&people(&secret))
+            .cloned()
+            .collect::<BTreeSet<String>>();
+        let builder = EventBuilder::new(Kind::Custom(MUTES), content).tags(parse(&tags)?);
+        (builder, listed)
     } else {
         set_tag(&mut tags, &change.target, change.present);
-        people(&tags)
+        let builder = contact_builder(latest, &change.fallback, &change.target, change.present)?;
+        (builder, people(&tags))
     };
-    let created = latest.map_or(now, |e| now.max(e.created_at.as_secs() + 1));
-    let tags = tags
-        .into_iter()
-        .map(Tag::parse)
-        .collect::<Result<Vec<_>, _>>()
-        .map_err(|e| anyhow!("list tag: {e}"))?;
-    let unsigned = EventBuilder::new(Kind::Custom(change.kind), content)
-        .tags(tags)
+    let unsigned = builder
         .custom_created_at(Timestamp::from(created))
         .finalize_unsigned(me);
     Ok(ListResult::Published {

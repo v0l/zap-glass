@@ -209,7 +209,6 @@ enum Reply {
 enum Input {
     Need(Need),
     Viewer(Option<String>),
-    Own(RawEvent),
     Reply {
         relay: String,
         family: Family,
@@ -298,13 +297,13 @@ impl Loader {
         }
     }
 
-    pub fn hold(&self, event: &Event) {
-        match serde_json::from_str::<RawEvent>(&event.as_json()) {
-            Ok(e) => {
-                let _ = self.tx.send(Input::Own(e));
-            }
-            Err(e) => tracing::warn!("own event not held: {e}"),
-        }
+    pub fn hold(&self, event: RawEvent) {
+        let _ = self.tx.send(Input::Reply {
+            relay: String::new(),
+            family: Family::Follows,
+            generation: 0,
+            reply: Reply::Event(event),
+        });
     }
 
     pub fn latest(&self) -> &Snapshot {
@@ -417,9 +416,6 @@ impl Hub {
                     }
                 };
                 self.ask(family, key, query);
-            }
-            Input::Own(e) => {
-                self.events.insert(event_key(&e), e);
             }
             Input::Viewer(viewer) => {
                 self.viewer = viewer.clone();

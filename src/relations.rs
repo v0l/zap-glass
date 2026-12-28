@@ -252,7 +252,7 @@ pub fn dialog(t: &mut Tree, lists: &MyLists) {
         let close = if creates { "Cancel" } else { "Close" };
         button(
             t,
-            "profile_action",
+            "list_action",
             list_close(),
             "dialog.close",
             None,
