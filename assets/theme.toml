@@ -805,8 +805,12 @@ line = "layer_3"
 line_width = 1
 
 [parts.popular_picture]
+hit = 44
 radius = 18
 fill = "layer_1"
+
+[parts.video_link_avatar]
+hit = 44
 
 [parts.popular_name]
 size = 16
@@ -1736,6 +1740,7 @@ margin = [32, 16, 12, 16]
 gap = [0, 12]
 
 [parts.stream_bar_picture]
+hit = 44
 width = 36
 height = 36
 radius = 999
@@ -4262,3 +4267,358 @@ alpha = 0.4
 size = 14
 weight = 600
 leading = 1
+
+[parts.profile_banner]
+fill = "layer_1"
+clip = true
+
+[parts.profile_banner_picture]
+fill = "layer_1"
+
+[parts.profile_banner_glow]
+stops = ["primary/0.25", "primary/0.04", "primary/0"]
+angle = 45
+
+[parts.profile_banner_shade]
+stops = ["layer_0/0", "layer_0/0.2", "layer_0"]
+angle = 180
+
+[parts.profile_identity]
+max_width = 1560
+pad = [0, 32]
+gap = [0, 24]
+
+[parts.profile_identity_small]
+pad = [0, 16]
+gap = [16, 0]
+
+[parts.profile_picture]
+radius = 66
+fill = "layer_1"
+
+[parts.profile_picture_live]
+radius = 66
+fill = "layer_1"
+
+[parts.profile_picture_edge]
+radius = 66
+line = "layer_0"
+line_width = 4
+
+[parts.profile_picture_live_edge]
+radius = 66
+line = "primary"
+line_width = 4
+
+[parts.profile_picture_image]
+radius = 62
+fill = "layer_1"
+
+[parts.profile_live_badge]
+hit = 44
+pad = [2, 8]
+radius = 6
+fill = "primary"
+
+[parts.profile_live_badge_text]
+size = 14
+weight = 700
+leading = 1.4286
+color = "on_primary"
+
+[parts.profile_who]
+gap = [8, 0]
+pad = [0, 0, 4, 0]
+
+[parts.profile_name]
+family = "Bricolage Grotesque"
+size = 48
+weight = 800
+leading = 1
+tracking = -0.015
+lines = 2
+color = "text"
+
+[parts.profile_handles]
+gap = [4, 16]
+
+[parts.profile_handle]
+size = 14
+leading = 1.4286
+color = "layer_4"
+
+[parts.profile_zap_slot]
+pad = [0, 0, 4, 0]
+
+[parts.profile_zap]
+hit = 44
+pad = [8, 12]
+gap = [0, 8]
+radius = 12
+fill = "primary"
+color = "on_primary"
+
+[parts."profile_zap:hover"]
+alpha = 0.8
+
+[parts."profile_zap:focus"]
+outline = "signal"
+outline_width = 2
+outline_offset = 2
+
+[parts.profile_zap_icon]
+width = 16
+height = 16
+
+[parts.profile_zap_text]
+size = 16
+weight = 600
+leading = 1
+
+[parts.profile_zap_small]
+hit = 44
+pad = [6, 12]
+gap = [0, 8]
+radius = 12
+fill = "primary"
+color = "on_primary"
+
+[parts.profile_zap_small_text]
+size = 14
+weight = 600
+leading = 1
+
+[parts.profile_about]
+margin = [16, 0, 0, 0]
+pad = [0, 32]
+
+[parts.profile_about_small]
+margin = [16, 0, 0, 0]
+pad = [0, 16]
+
+[parts.profile_about_text]
+size = 16
+leading = 1.5
+lines = 4
+color = "layer_5"
+
+[parts.profile_lower]
+max_width = 1560
+pad = [0, 32, 64, 32]
+gap = [32, 0]
+
+[parts.profile_lower_small]
+pad = [0, 16, 64, 16]
+gap = [32, 0]
+
+[parts.profile_stats]
+pad = [24, 0, 24, 0]
+line = "layer_3"
+line_edges = [0, 0, 1, 0]
+
+[parts.profile_stat_line]
+gap = [12, 40]
+
+[parts.profile_stat_label]
+size = 14
+leading = 1.4286
+color = "layer_4"
+
+[parts.profile_stat_value]
+family = "Bricolage Grotesque"
+size = 30
+weight = 800
+leading = 1.2
+tracking = -0.015
+tabular = true
+color = "text"
+
+[parts.profile_stat_value_sats]
+family = "Bricolage Grotesque"
+size = 30
+weight = 800
+leading = 1.2
+tracking = -0.015
+tabular = true
+color = "primary"
+
+[parts.profile_live]
+hit = 44
+pad = 12
+gap = 16
+radius = 16
+fill = "primary/0.05"
+line = "primary/0.4"
+line_width = 1
+
+[parts."profile_live:hover"]
+fill = "primary/0.1"
+
+[parts."profile_live:focus"]
+outline = "signal"
+outline_width = 2
+outline_offset = 2
+
+[parts.profile_live_thumb]
+radius = 12
+fill = "layer_1"
+clip = true
+
+[parts.profile_live_info]
+gap = [4, 0]
+
+[parts.profile_live_flag]
+gap = [0, 8]
+
+[parts.profile_live_dot]
+width = 10
+height = 10
+radius = 5
+fill = "primary"
+halo = "primary/0.22"
+halo_width = 4
+
+[parts.profile_live_flag_text]
+size = 14
+weight = 600
+leading = 1.4286
+color = "text"
+
+[parts.profile_live_title]
+family = "Bricolage Grotesque"
+size = 24
+weight = 700
+leading = 1.3333
+tracking = -0.015
+lines = 2
+color = "text"
+
+[parts.profile_live_sub]
+size = 14
+leading = 1.4286
+color = "layer_4"
+
+[parts.profile_watch]
+hit = 44
+pad = [10, 16]
+margin = [0, 8, 0, 0]
+radius = 12
+fill = "primary"
+color = "on_primary"
+
+[parts.profile_watch_small]
+hit = 44
+pad = [10, 16]
+radius = 12
+fill = "primary"
+color = "on_primary"
+
+[parts.profile_watch_text]
+size = 16
+weight = 600
+leading = 1.5
+
+[parts.profile_columns]
+gap = [0, 32]
+
+[parts.profile_columns_stacked]
+gap = [32, 0]
+
+[parts.profile_main]
+gap = [24, 0]
+
+[parts.profile_past]
+gap = [4, 0]
+
+[parts.profile_past_date]
+size = 14
+leading = 1.4286
+color = "layer_4"
+
+[parts.profile_empty]
+pad = [40, 24]
+radius = 16
+line = "layer_3"
+line_width = 1
+line_dash = [3, 3]
+
+[parts.profile_empty_text]
+size = 16
+leading = 1.5
+lines = 2
+color = "layer_4"
+
+[parts.profile_aside]
+width = 340
+
+[parts.profile_panel]
+radius = 16
+fill = "layer_1"
+line = "layer_3"
+line_width = 1
+clip = true
+
+[parts.profile_panel_title]
+height = 46
+pad = [3, 16, 0, 16]
+line = "layer_3"
+line_edges = [0, 0, 1, 0]
+
+[parts.profile_panel_heading]
+size = 15
+weight = 600
+leading = 1.15
+color = "text"
+
+[parts.profile_panel_empty]
+pad = 16
+
+[parts.profile_supporter]
+hit = 44
+height = 49
+pad = [0, 16, 1, 16]
+gap = [0, 12]
+line = "layer_3"
+line_edges = [0, 0, 1, 0]
+
+[parts.profile_supporter_last]
+hit = 44
+height = 48
+pad = [0, 16]
+gap = [0, 12]
+
+[parts.profile_rank]
+size = 14
+leading = 1.4286
+tabular = true
+color = "layer_4"
+
+[parts.profile_supporter_who]
+gap = [0, 8]
+clip = true
+
+[parts.profile_supporter_picture]
+radius = 14
+fill = "layer_1"
+
+[parts.profile_supporter_name]
+size = 16
+weight = 500
+leading = 1.5
+lines = 1
+color = "text"
+
+[parts.profile_supporter_sats]
+gap = [0, 4]
+
+[parts.profile_supporter_icon]
+width = 12
+height = 12
+color = "primary"
+
+[parts.profile_supporter_sats_text]
+size = 16
+weight = 600
+leading = 1.5
+tabular = true
+color = "primary"

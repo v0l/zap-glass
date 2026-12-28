@@ -163,7 +163,9 @@ fn tapping_the_header_changes_page() {
         assert!(s.app.shell.account_menu, "{size:?}");
         let (x, y) = s.rect(account_menu_item(0)).center();
         tap(&mut s.app, &mut r, x, y);
-        assert_eq!(s.app.page(), &Page::Account, "{size:?}");
+        let viewer = s.app.account.session.as_ref().unwrap().npub.clone();
+        let viewer = nostr_sdk::prelude::PublicKey::parse(&viewer).unwrap();
+        assert_eq!(s.app.page(), &Page::Profile(viewer.to_hex()), "{size:?}");
         assert!(!s.app.shell.account_menu, "{size:?}");
         s.app.open(Page::Home);
         s.app.frame(&[], 1.0 / 60.0, &mut r);

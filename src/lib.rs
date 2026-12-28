@@ -43,6 +43,7 @@ pub mod player_state;
 pub mod preview;
 pub mod profile_check;
 pub mod profile_cli;
+pub mod profile_page;
 pub mod prose_page;
 pub mod providers_page;
 pub mod rects;

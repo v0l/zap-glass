@@ -80,6 +80,9 @@ pub fn share() -> Id {
 pub fn zap() -> Id {
     Id::new("stream-zap")
 }
+pub fn owner_links() -> [Id; 2] {
+    [Id::new("stream-owner"), Id::new("stream-bar-owner")]
+}
 pub fn about() -> Id {
     Id::new("stream-about")
 }
@@ -504,7 +507,12 @@ fn host_row(t: &mut Tree, view: &View, s: &Stream) {
         .part("stream_host")
         .align(Align::Center)
         .named("host");
-    t.row().part("stream_identity").align(Align::Center);
+    let [owner, _] = owner_links();
+    t.row()
+        .part("stream_identity")
+        .align(Align::Center)
+        .id(owner)
+        .focusable();
     t.picture("stream_host_picture", view.social.picture(&s.host))
         .named("host.picture")
         .named("bar.picture");
@@ -616,7 +624,10 @@ fn phone_bar(t: &mut Tree, view: &View, s: &Stream) {
         .part("stream_bar_row")
         .align(Align::Center)
         .named("bar");
+    let [_, bar_owner] = owner_links();
     t.picture("stream_bar_picture", view.social.picture(&s.host))
+        .id(bar_owner)
+        .focusable()
         .named("bar.picture");
     t.col().flex(1.0).align(Align::Stretch);
     t.text("stream_bar_title", s.display_title())
