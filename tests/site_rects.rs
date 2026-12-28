@@ -235,6 +235,13 @@ fn category_tag_and_search_pages_match_the_site() {
 }
 
 #[test]
+fn videos_and_shorts_pages_match_the_site() {
+    for page in ["videos", "shorts"] {
+        page_matches(page, page, Some("all"), &["title", "filter", "card"]);
+    }
+}
+
+#[test]
 fn categories_page_matches_the_site() {
     page_matches(
         "categories",
