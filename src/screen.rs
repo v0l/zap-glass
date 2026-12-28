@@ -37,21 +37,6 @@ pub const NAV_ENTRIES: [(&str, Dest, &str); 4] = [
 ];
 pub const FOLLOWING_ROWS: usize = 10;
 
-fn column_width(view: &View, class: SizeClass, cols: usize) -> f32 {
-    view.tile_w * class.columns() as f32 / cols as f32
-}
-
-fn card_pitch(theme: &Theme, tile_h: f32) -> f32 {
-    let m = Metrics::of(theme);
-    let line = m.text_body * m.line;
-    let author = theme.avatar_metrics().size.max(line);
-    tile_h + 2.0 * line + author + 2.0 * m.md + 2.0 * m.sm + m.md
-}
-
-pub fn video_grid(shorts: bool) -> Id {
-    Id::new("video-grid").index(shorts as u32)
-}
-
 pub fn stream_grid(heading: &str) -> Id {
     Id::new("stream-grid").child(heading)
 }
@@ -331,8 +316,8 @@ pub fn header_profile() -> Id {
 pub fn video_card(i: usize) -> Id {
     Id::new("video-card").index(i as u32)
 }
-pub fn video_thumb(i: usize) -> Id {
-    Id::new("video-thumb").index(i as u32)
+pub fn video_filter(i: usize) -> Id {
+    Id::new("video-filter").index(i as u32)
 }
 pub fn video_avatar(i: usize) -> Id {
     Id::new("video-avatar").index(i as u32)
@@ -442,6 +427,7 @@ pub struct Shell {
     pub search_text: String,
     pub flyout: bool,
     pub past: (String, usize),
+    pub all_videos: Option<Page>,
 }
 
 impl Shell {
@@ -454,6 +440,7 @@ impl Shell {
             page,
             flyout: false,
             past: (String::new(), PAST_PAGE),
+            all_videos: None,
         }
     }
 
@@ -469,6 +456,12 @@ impl Shell {
     }
 
     pub fn apply(&mut self, r: &Responses, q: &Query) {
+        if r.clicked(video_filter(0)) {
+            self.all_videos = Some(self.page.clone());
+        }
+        if r.clicked(video_filter(1)) || self.all_videos.as_ref() != Some(&self.page) {
+            self.all_videos = None;
+        }
         if r.clicked(hamburger()) {
             self.flyout = !self.flyout;
         }
@@ -616,108 +609,16 @@ impl Shell {
             t.end();
             return;
         }
-        if matches!(view.page, Page::Home | Page::Streams) {
-            home::page(t, q, view, thumbs);
-            t.end();
-            return;
-        }
-        if view.page == Page::CategoryIndex {
-            self.category_index(t, view);
-            t.end();
-            return;
-        }
-        if matches!(
-            view.page,
-            Page::Category(_) | Page::Tag(_) | Page::Search(_)
-        ) {
-            self.content_page(t, q, view, thumbs);
-            t.end();
-            return;
-        }
-        t.scroll(list()).expand();
-        t.col()
-            .pad(Space::Md)
-            .gap(Space::Md)
-            .max_w(CONTENT_MAX_DP)
-            .align(Align::Stretch);
-        self.relay_notice(t, view);
         match &view.page {
-            Page::Home | Page::Streams | Page::CategoryIndex => {}
-            Page::Category(_) | Page::Tag(_) | Page::Search(_) => {}
-            Page::Videos => self.videos_page(t, q, class, view, false, thumbs),
-            Page::Shorts => self.videos_page(t, q, class, view, true, thumbs),
+            Page::Home | Page::Streams => home::page(t, q, view, thumbs),
+            Page::CategoryIndex => self.category_index(t, view),
+            Page::Category(_) | Page::Tag(_) | Page::Search(_) => {
+                self.content_page(t, q, view, thumbs)
+            }
+            Page::Videos => self.videos_page(t, q, view, false, thumbs),
+            Page::Shorts => self.videos_page(t, q, view, true, thumbs),
             Page::Account | Page::Live | Page::Stream(_) => {}
         }
-        t.end();
-        t.end();
-        t.end();
-    }
-
-    fn videos_page(
-        &self,
-        t: &mut Tree,
-        q: &Query,
-        class: SizeClass,
-        view: &View,
-        shorts: bool,
-        thumbs: &mut Vec<Thumb>,
-    ) {
-        t.label(if shorts { "Shorts" } else { "Videos" })
-            .text_size(34.0);
-        let items = view.videos(shorts);
-        if items.is_empty() {
-            t.label(if view.loading {
-                "Loading"
-            } else if view.unreachable {
-                "Could not load from any relay"
-            } else {
-                "Nothing here yet"
-            })
-            .dim();
-            return;
-        }
-        let aspect = if shorts { SHORT_ASPECT } else { TILE_ASPECT };
-        let cols = if shorts {
-            class.columns() * 2
-        } else {
-            class.columns()
-        };
-        let tile_h = (column_width(view, class, cols) / aspect).max(60.0);
-        let grid = video_grid(shorts);
-        let pitch = card_pitch(&view.theme, tile_h);
-        let window = q.grid_window(grid, items.len(), cols, pitch);
-        t.vgrid(grid, items.len(), cols, pitch, window)
-            .gap(Space::Md);
-        for (i, v) in items.iter().enumerate().take(window.1).skip(window.0) {
-            t.card(video_card(i)).gap(Space::Sm).align(Align::Stretch);
-            t.custom(video_thumb(i), 0.0, tile_h).w(-1.0);
-            thumbs.push(Thumb::new(
-                video_thumb(i),
-                ThumbSource::Stream(v.image.clone()),
-                None,
-            ));
-            t.label(if v.title.is_empty() {
-                "Untitled video"
-            } else {
-                &v.title
-            })
-            .wrap_lines(2);
-            self.author(t, view, &v.host, video_avatar(i), thumbs);
-            t.end();
-        }
-        t.end();
-    }
-
-    fn author(&self, t: &mut Tree, view: &View, host: &str, avatar: Id, thumbs: &mut Vec<Thumb>) {
-        t.row().gap(Space::Sm).align(Align::Center);
-        let side = view.theme.avatar_metrics().size;
-        t.custom(avatar, side, side);
-        thumbs.push(Thumb::new(
-            avatar,
-            ThumbSource::avatar(view.social.picture(host)),
-            None,
-        ));
-        t.label(&view.social.name(host)).dim().wrap_lines(1);
         t.end();
     }
 

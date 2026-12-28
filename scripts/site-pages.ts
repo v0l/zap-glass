@@ -19,7 +19,7 @@ const videoCard: [string, Record<string, string>] = [
     duration: ":scope > a span > div",
     avatar: ":scope > div img",
     title: "span.font-medium",
-    by: "span.text-layer-4",
+    host: "span.text-layer-4",
   },
 ];
 

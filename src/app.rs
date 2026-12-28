@@ -1308,6 +1308,7 @@ pub enum StillView {
     Mention,
     Emoji,
     Zap,
+    AllVideos,
     Menu,
     Live(crate::live_screen::Step),
 }
@@ -1337,6 +1338,10 @@ impl App {
         }
         if view == StillView::Menu {
             self.shell.flyout = true;
+            return;
+        }
+        if view == StillView::AllVideos {
+            self.shell.all_videos = Some(self.shell.page.clone());
             return;
         }
         if matches!(view, StillView::Chat | StillView::Zap) {

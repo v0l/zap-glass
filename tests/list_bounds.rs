@@ -43,6 +43,7 @@ fn stream(i: usize, status: Status) -> Stream {
 
 fn video(i: usize, short: bool) -> Video {
     Video {
+        duration: Some(60),
         id: format!("v{i}"),
         host: format!("{i:064x}"),
         title: format!("clip {i}"),

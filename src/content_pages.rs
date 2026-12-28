@@ -4,14 +4,14 @@ use glass_bench::widgets::{Align, Query, Tree};
 
 use crate::artwork::{COVER, has_cover};
 use crate::browse::{TOP_STREAMERS, compact_sats};
-use crate::home::{self, Cards};
+use crate::home::{self, Cards, VideoCards};
 use crate::model::{
     CATEGORIES, Category, FEED_WINDOW_SECS, Stream, category, category_live_count, coordinate,
     sort_streams,
 };
 use crate::screen::{
-    Page, Shell, Thumb, ThumbSource, View, chip, grouped, list, page_search, page_search_go,
-    popular_avatar, popular_scroll, show_more, tabs_scroll,
+    Page, Shell, Thumb, ThumbSource, View, card, chip, grouped, list, page_search, page_search_go,
+    popular_avatar, popular_scroll, show_more, tabs_scroll, video_card, video_filter,
 };
 
 pub const PAST_PAGE: usize = 12;
@@ -239,6 +239,53 @@ impl Shell {
         t.end();
     }
 
+    pub(crate) fn videos_page(
+        &self,
+        t: &mut Tree,
+        q: &Query,
+        view: &View,
+        shorts: bool,
+        thumbs: &mut Vec<Thumb>,
+    ) {
+        let all = self.all_videos.as_ref() == Some(&self.page);
+        let mut items = view.videos(shorts);
+        if !all {
+            items.retain(|v| view.social.follows.contains(&v.host));
+        }
+        let (title, grid) = if shorts {
+            ("Latest Shorts", "shorts")
+        } else {
+            ("Latest Videos", "videos")
+        };
+        let wide = home::has_side(view.size_dp.0);
+        t.scroll(list()).part("page_scroll").expand();
+        t.col().part("video_page");
+        self.relay_notice(t, view);
+        t.text("video_heading", title).named("title");
+        t.row().part("video_filters");
+        for (i, label) in ["All", "Subscriptions"].into_iter().enumerate() {
+            let off = !shorts && all != (i == 0);
+            let part = match (wide, off) {
+                (true, false) => "video_filter",
+                (true, true) => "video_filter_off",
+                (false, false) => "video_filter_small",
+                (false, true) => "video_filter_small_off",
+            };
+            t.action_button(part, video_filter(i), &format!("filter.{i}"), None, label);
+        }
+        t.end();
+        note(t, view, "Loading", "");
+        let cards = VideoCards {
+            name: grid,
+            items: &items,
+            start: 0,
+            id: video_card,
+        };
+        home::video_cards(t, q, view, cards, thumbs);
+        t.end();
+        t.end();
+    }
+
     fn chips(&self, t: &mut Tree, active: &Category) {
         let names = std::iter::once("All live").chain(CATEGORIES.iter().map(|c| c.name));
         let tabs: Vec<NavItem> = names
@@ -457,7 +504,13 @@ impl Shell {
         }
         if !videos.is_empty() {
             heading(t, "Videos");
-            home::video_cards(t, q, view, &videos, at);
+            let list = VideoCards {
+                name: "result videos",
+                items: &videos,
+                start: at,
+                id: card,
+            };
+            home::video_cards(t, q, view, list, thumbs);
             at += videos.len();
         }
         if !followed.is_empty() && !others.is_empty() {
