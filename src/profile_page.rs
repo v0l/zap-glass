@@ -2,7 +2,7 @@ use glass_bench::core::flow::{Edges, Inset, Justify};
 use glass_bench::widgets::components::NavItem;
 use glass_bench::widgets::{Align, Id, Query, Tree};
 
-use crate::browse::{ZapRow, compact_sats};
+use crate::browse::{Clip, ZapRow, compact_sats};
 use crate::home::{self, VideoTiles};
 use crate::model::{Status, Stream};
 use crate::screen::{self, Page, Thumb, View, grouped, list};
@@ -51,6 +51,14 @@ pub fn past_card(i: usize) -> Id {
 
 pub fn supporter(i: usize) -> Id {
     Id::new("profile-supporter").index(i as u32)
+}
+
+pub fn clip_card(i: usize) -> Id {
+    Id::new("profile-clip").index(i as u32)
+}
+
+pub fn clip_by(i: usize) -> Id {
+    Id::new("profile-clip-by").index(i as u32)
 }
 
 pub fn live_stream<'a>(streams: &'a [Stream], pubkey: &str) -> Option<&'a Stream> {
@@ -457,8 +465,60 @@ impl Profile<'_> {
                     home::video_tiles(t, q, self.view, tiles, opens);
                 }
             }
-            _ => empty(t, "No clips yet."),
+            _ => self.clips(t, q, opens),
         }
+    }
+
+    fn clips(&self, t: &mut Tree, q: &Query, opens: &mut Vec<Thumb>) {
+        let clips: Vec<&Clip> = self.view.social.clips_of(self.pubkey).collect();
+        if clips.is_empty() {
+            empty(t, "No clips yet.");
+            return;
+        }
+        let grid = screen::stream_grid("profile-clips");
+        let window = q.tile_window(grid, clips.len());
+        t.tiles(grid, "cards", clips.len(), home::CARD_MIN_DP, window);
+        for (i, c) in clips
+            .iter()
+            .enumerate()
+            .take(window.end)
+            .skip(window.first)
+        {
+            self.clip(t, c, i, opens);
+        }
+        t.end();
+    }
+
+    fn clip(&self, t: &mut Tree, c: &Clip, i: usize, opens: &mut Vec<Thumb>) {
+        let name = format!("clip.{i}");
+        t.col()
+            .part("profile_clip")
+            .align(Align::Stretch)
+            .align_self(Align::Stretch, Align::Start)
+            .named(&name);
+        t.row().part("profile_clip_head").align(Align::Center);
+        t.text("profile_clip_text", "Clip by");
+        t.text("profile_clip_name", &self.view.social.name(&c.by))
+            .id(clip_by(i))
+            .focusable()
+            .shrinks()
+            .named(&format!("{name}.by"));
+        opens.push(Thumb::link(clip_by(i), Page::Profile(c.by.clone())));
+        t.end();
+        t.stack()
+            .part("profile_clip_media")
+            .aspect(16.0 / 9.0)
+            .id(clip_card(i))
+            .focusable()
+            .named(&format!("{name}.media"));
+        t.svg("profile_clip_play", "play")
+            .align_self(Align::Center, Align::Center);
+        t.end();
+        if !c.title.is_empty() {
+            t.text("profile_clip_text", &c.title)
+                .named(&format!("{name}.title"));
+        }
+        t.end();
     }
 
     fn past(&self, t: &mut Tree, count: usize, opens: &mut Vec<Thumb>) {

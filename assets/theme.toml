@@ -4852,6 +4852,44 @@ size = 14
 leading = 1.4286
 color = "layer_4"
 
+[parts.profile_clip]
+pad = [8, 12]
+gap = [16, 0]
+radius = 12
+fill = "layer_1"
+
+[parts.profile_clip_head]
+gap = [0, 4]
+
+[parts.profile_clip_text]
+size = 16
+leading = 1.5
+
+[parts.profile_clip_name]
+size = 16
+weight = 500
+leading = 1.5
+lines = 1
+color = "primary"
+
+[parts."profile_clip_name:focus"]
+outline = "signal"
+outline_width = 2
+
+[parts.profile_clip_media]
+hit = 44
+fill = "#000000"
+
+[parts."profile_clip_media:focus"]
+outline = "signal"
+outline_width = 2
+outline_offset = 2
+
+[parts.profile_clip_play]
+width = 48
+height = 48
+color = "#ffffff"
+
 [parts.profile_empty]
 pad = [40, 24]
 radius = 16

@@ -671,6 +671,11 @@ pub fn screen_of(page: &crate::screen::Page, snapshot: &crate::loader::Snapshot)
         images.extend(past.iter().filter_map(|s| s.image.clone()));
         let titles = past.iter().map(|s| s.display_title().to_string());
         sections.push(section_out("Past streams", titles.collect()));
+        hosts.extend(view.social.clips_of(key).map(|c| c.by.clone()));
+        let clips = view.social.clips_of(key).map(|c| {
+            format!("{} (clip by {}) {}", c.title, view.social.name(&c.by), c.url)
+        });
+        sections.push(section_out("Clips", clips.collect()));
         let top = crate::profile_page::supporters(view.social.zaps.received_by(key));
         hosts.extend(top.iter().map(|t| t.0.clone()));
         let titles = top
