@@ -25,7 +25,8 @@ const CHART_BAR_GAP: f32 = 0.2;
 const CHART_TICKS: usize = 5;
 const TIP_TEXT: f32 = 14.0;
 const TIP_RADIUS: f32 = 12.0;
-const TIP_PAD: (f32, f32) = (16.0, 8.0);
+const TIP_LINE: f32 = 20.0;
+const TIP_PAD: (f32, f32) = (17.0, 9.0);
 const TIP_GAP: f32 = 4.0;
 const TIP_OFFSET: f32 = 10.0;
 const TIP_CURSOR_ALPHA: f32 = 0.06;
@@ -141,6 +142,7 @@ fn chart_part(t: &mut Tree, theme: &Theme, log: &ChatLog, span: (u64, u64)) {
             text: color("text"),
             cursor: color("white").alpha(TIP_CURSOR_ALPHA),
             text_size: TIP_TEXT,
+            line_h: TIP_LINE,
             radius: TIP_RADIUS,
             pad: TIP_PAD,
             gap: TIP_GAP,
