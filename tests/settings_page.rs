@@ -1,20 +1,30 @@
+mod common;
+
+use std::io::{Read, Write};
 use std::rc::Rc;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+use futures::StreamExt;
 use glass_bench::core::input::{Button, Event, Point};
 use glass_bench::widgets::{FixedMeasure, Id};
+use nostr::event::{EventBuilder, FinalizeEvent, Kind, Tag};
+use nostr::filter::Filter;
 use nostr::key::Keys;
 use nostr::nips::nip19::ToBech32;
-use zap_glass::account::Profile;
+use nostr::nips::nip47::Nip47Ciphers;
+use nostr_sdk::client::{Client, ClientNotification};
+use zap_glass::account::{Profile, Relays};
 use zap_glass::account_screen::{
-    Intent, SessionView, accent_dot, account_tab, copy_public, copy_secret, profile_field,
-    save_profile, wallet_connect, wallet_field, wallet_remove,
+    Intent, SessionView, accent_dot, account_tab, copy_public, copy_secret, edit_picture,
+    profile_field, save_profile, wallet_connect, wallet_field, wallet_remove,
 };
 use zap_glass::app::{App, scale_for};
 use zap_glass::auth::Auth;
 use zap_glass::clipboard::MemorySink;
 use zap_glass::config::{ConfigStore, RedbStore};
+use zap_glass::picker::{Picking, PicturePicker};
+use zap_glass::profile_check::FieldError;
 use zap_glass::screen::Page;
 use zap_glass::session::Controller;
 use zap_glass::vault::MemoryStore;
@@ -33,6 +43,10 @@ impl std::io::Write for Capture {
 }
 
 fn controller(keys: Option<&Keys>) -> (Controller, Arc<MemorySink>) {
+    controller_on(keys, "ws://127.0.0.1:1")
+}
+
+fn controller_on(keys: Option<&Keys>, relay: &str) -> (Controller, Arc<MemorySink>) {
     let auth = Auth::new(Box::new(MemoryStore::default()));
     if let Some(k) = keys {
         auth.login_local(k).unwrap();
@@ -41,7 +55,7 @@ fn controller(keys: Option<&Keys>) -> (Controller, Arc<MemorySink>) {
         auth,
         Duration::from_secs(1),
         Duration::from_secs(1),
-        vec!["ws://127.0.0.1:1".to_string()],
+        vec![relay.to_string()],
     )
     .unwrap();
     let sink = Arc::new(MemorySink::default());
@@ -191,8 +205,176 @@ fn copying_a_private_key_that_is_not_here_sets_nothing() {
     assert!(app.account.notice.contains("no private key"));
 }
 
+fn pump_until(c: &Controller, app: &mut App, done: impl Fn(&App) -> bool) {
+    let until = std::time::Instant::now() + Duration::from_secs(10);
+    loop {
+        frames(app, &[]);
+        c.pump(&mut app.account);
+        if done(app) {
+            return;
+        }
+        assert!(
+            std::time::Instant::now() < until,
+            "nothing arrived: {}",
+            app.account.notice
+        );
+        std::thread::sleep(Duration::from_millis(20));
+    }
+}
+
 #[test]
-fn a_wallet_is_connected_and_removed_from_the_wallet_panel() {
+fn typed_addresses_are_lowercased_checked_and_shown_as_errors() {
+    let (c, _) = controller(Some(&Keys::generate()));
+    let mut app = settings(Page::AccountProfile);
+    app.ui.field_mut(profile_field(3)).set_text("Bob");
+    app.ui
+        .field_mut(profile_field(4))
+        .set_text("Not An Address");
+    pump_until(&c, &mut app, |a| {
+        a.account.field_errors
+            == [
+                Some(FieldError::InvalidNostrAddress),
+                Some(FieldError::InvalidLightningAddress),
+            ]
+    });
+    assert_eq!(app.ui.field_text(profile_field(3)), "bob");
+    app.ui.field_mut(profile_field(3)).set_text("");
+    app.ui.field_mut(profile_field(4)).set_text("");
+    pump_until(&c, &mut app, |a| a.account.field_errors == [None, None]);
+}
+
+struct Chosen(Option<Vec<u8>>);
+
+impl PicturePicker for Chosen {
+    fn pick(&self) -> Picking {
+        let data = self.0.clone();
+        Box::pin(async move { Ok(data) })
+    }
+}
+
+#[test]
+fn clicking_the_picture_asks_for_a_file_and_says_why_it_cannot_be_uploaded() {
+    let (mut c, _) = controller(Some(&Keys::generate()));
+    c.set_picker(Arc::new(Chosen(Some(b"not a picture".to_vec()))));
+    let mut app = settings(Page::AccountProfile);
+    tap(&mut app, edit_picture());
+    pump_until(&c, &mut app, |a| a.account.upload_error.is_some());
+    let error = app.account.upload_error.clone().unwrap();
+    assert!(error.contains("not a picture"), "{error}");
+}
+
+fn blossom_server(url_of_blob: &'static str) -> String {
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let url = format!("http://{}", listener.local_addr().unwrap());
+    std::thread::spawn(move || {
+        let (mut stream, _) = listener.accept().unwrap();
+        let mut request = Vec::new();
+        let mut chunk = [0; 4096];
+        while !request.ends_with(b"IEND\xaeB`\x82") {
+            let n = stream.read(&mut chunk).unwrap();
+            assert!(n > 0, "the upload ended early");
+            request.extend_from_slice(&chunk[..n]);
+        }
+        let body = format!(
+            r#"{{"url":"{url_of_blob}","sha256":"{}","size":1,"uploaded":1}}"#,
+            "a".repeat(64)
+        );
+        write!(
+            stream,
+            "HTTP/1.1 200 OK\r\ncontent-type: application/json\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{body}",
+            body.len()
+        )
+        .unwrap();
+    });
+    url
+}
+
+#[test]
+fn a_chosen_picture_goes_to_the_listed_server_and_becomes_the_picture() {
+    zap_glass::tls::init_crypto();
+    let keys = Keys::generate();
+    let server = blossom_server("https://cdn.example/me.png");
+    let list = EventBuilder::new(Kind::BlossomServerList, "")
+        .tag(Tag::parse(["server", server.as_str()]).unwrap())
+        .finalize(&keys)
+        .unwrap();
+    let relay = common::LocalRelay::start_with(91, None);
+    tokio::runtime::Runtime::new().unwrap().block_on(async {
+        let pool = Relays::connect(std::slice::from_ref(&relay.url), Duration::from_secs(5))
+            .await
+            .unwrap();
+        assert_eq!(pool.publish(&list).await.unwrap(), 1);
+        pool.shutdown().await;
+    });
+    let mut png = std::io::Cursor::new(Vec::new());
+    image::DynamicImage::new_rgb8(8, 8)
+        .write_to(&mut png, image::ImageFormat::Png)
+        .unwrap();
+    let (mut c, _) = controller_on(Some(&keys), &relay.url);
+    c.set_picker(Arc::new(Chosen(Some(png.into_inner()))));
+    let mut app = settings(Page::AccountProfile);
+    tap(&mut app, edit_picture());
+    pump_until(&c, &mut app, |a| !a.account.profile.picture.is_empty());
+    assert_eq!(app.account.profile.picture, "https://cdn.example/me.png");
+    assert_eq!(app.account.upload_error, None);
+}
+
+fn fake_wallet(relay: String) -> (tokio::runtime::Runtime, String) {
+    zap_glass::tls::init_crypto();
+    let wallet = Keys::generate();
+    let secret = Keys::generate().secret_key().to_secret_hex();
+    let uri = format!(
+        "nostr+walletconnect://{}?relay={}&secret={secret}",
+        wallet.public_key().to_hex(),
+        relay.replace(':', "%3A").replace('/', "%2F"),
+    );
+    let rt = tokio::runtime::Runtime::new().unwrap();
+    let client = rt.block_on(async {
+        let client = Client::default();
+        client.add_relay(relay.as_str()).await.unwrap();
+        client.connect().and_wait(Duration::from_secs(5)).await;
+        client
+    });
+    let mut incoming = client.notifications();
+    rt.block_on(async {
+        client
+            .subscribe(
+                Filter::new()
+                    .kind(Kind::WalletConnectRequest)
+                    .pubkey(wallet.public_key()),
+            )
+            .await
+            .unwrap();
+    });
+    rt.spawn(async move {
+        while let Some(n) = incoming.next().await {
+            let ClientNotification::Event { event, .. } = n else {
+                continue;
+            };
+            let asked = Nip47Ciphers::NIP04
+                .decrypt(wallet.secret_key(), &event.pubkey, &event.content)
+                .unwrap();
+            let answer = if asked.contains("get_info") {
+                r#"{"result_type":"get_info","result":{"methods":["get_info"]}}"#
+            } else {
+                r#"{"result_type":"get_balance","result":{"balance":21000}}"#
+            };
+            let content = Nip47Ciphers::NIP04
+                .encrypt(wallet.secret_key(), &event.pubkey, &answer.to_string())
+                .unwrap();
+            let response = EventBuilder::new(Kind::WalletConnectResponse, content)
+                .tag(Tag::public_key(event.pubkey))
+                .tag(Tag::event(event.id))
+                .finalize(&wallet)
+                .unwrap();
+            client.send_event(&response).await.unwrap();
+        }
+    });
+    (rt, uri)
+}
+
+#[test]
+fn a_wallet_that_does_not_answer_is_not_stored() {
     let (c, _) = controller(None);
     let mut app = settings(Page::Account);
     let uri = format!(
@@ -203,13 +385,30 @@ fn a_wallet_is_connected_and_removed_from_the_wallet_panel() {
     app.ui.field_mut(wallet_field()).set_text(&uri);
     frames(&mut app, &[]);
     tap(&mut app, wallet_connect());
-    c.pump(&mut app.account);
+    pump_until(&c, &mut app, |a| !a.account.notice.is_empty());
+    assert!(
+        app.account.notice.contains("wallet did not answer"),
+        "{}",
+        app.account.notice
+    );
+    assert!(!c.has_wallet());
+}
+
+#[test]
+fn a_wallet_is_connected_and_removed_from_the_wallet_panel() {
+    let relay = common::LocalRelay::start_with(90, None);
+    let (_wallet, uri) = fake_wallet(relay.url.clone());
+    let (c, _) = controller(None);
+    let mut app = settings(Page::Account);
+    app.ui.field_mut(wallet_field()).set_text(&uri);
+    frames(&mut app, &[]);
+    tap(&mut app, wallet_connect());
+    pump_until(&c, &mut app, |a| {
+        a.account.wallet && a.account.balance_sats == Some(21)
+    });
     assert!(c.has_wallet(), "{}", app.account.notice);
-    c.pump(&mut app.account);
-    assert!(app.account.wallet);
     frames(&mut app, &[]);
     tap(&mut app, wallet_remove());
-    c.pump(&mut app.account);
-    c.pump(&mut app.account);
-    assert!(!c.has_wallet() && !app.account.wallet);
+    pump_until(&c, &mut app, |a| !a.account.wallet);
+    assert!(!c.has_wallet());
 }

@@ -9,9 +9,13 @@ use nostr::nips::nip01::Metadata;
 use tokio::task::JoinHandle;
 
 use crate::account::{self, Profile, Relays};
-use crate::account_screen::{AccountScreen, Intent, SessionView, copy_public, copy_secret};
+use crate::account_screen::{AccountScreen, Field, Intent, SessionView, copy_public, copy_secret};
+use crate::picker::{PicturePicker, PlatformPicker};
+use crate::profile_check::{self, FieldError};
 use glass_bench::widgets::Id;
 use crate::auth::{Auth, parse_secret_key};
+
+const CHECK_DEBOUNCE: Duration = Duration::from_millis(500);
 use crate::signer::Signer;
 
 pub enum Outcome {
@@ -21,6 +25,8 @@ pub enum Outcome {
     Chat(String),
     Zap(ZapUpdate),
     Profile(Profile),
+    Picture(Result<String, String>),
+    Checked(Field, String, Option<FieldError>),
     Wallet,
     Copied(Id),
     Balance(u64),
@@ -51,6 +57,8 @@ pub struct Controller {
     pub(crate) relays: Vec<String>,
     pub(crate) live: Mutex<Option<crate::live_session::LiveLink>>,
     qr: Mutex<Option<JoinHandle<()>>>,
+    checks: [Mutex<Option<JoinHandle<()>>>; 2],
+    picker: Arc<dyn PicturePicker>,
     pub(crate) wake: crate::wake::WakeSlot,
     tx: crate::wake::Outbox<Outcome>,
     rx: Receiver<Outcome>,
@@ -80,6 +88,8 @@ impl Controller {
             relays,
             live: Mutex::new(None),
             qr: Mutex::new(None),
+            checks: [Mutex::new(None), Mutex::new(None)],
+            picker: Arc::new(PlatformPicker),
             wake: wake.clone(),
             tx: crate::wake::Outbox::new(tx, wake.clone()),
             rx,
@@ -183,11 +193,18 @@ impl Controller {
         let nwc = self.auth.nwc().ok().flatten();
         match intent {
             ChatIntent::SetWallet(text) => {
-                let r = self.auth.set_nwc(&text);
-                let _ = tx.send(Outcome::Chat(match r {
-                    Ok(()) => "Wallet connected".to_string(),
-                    Err(e) => format!("{e:#}"),
-                }));
+                if let Err(e) = crate::zap::parse_nwc(&text) {
+                    let _ = tx.send(Outcome::Chat(format!("{e:#}")));
+                    return;
+                }
+                let auth = self.auth.clone();
+                self.rt.spawn(async move {
+                    let r = auth.connect_wallet(&text, timeout).await;
+                    let _ = tx.send(Outcome::Chat(match r {
+                        Ok(()) => "Wallet connected".to_string(),
+                        Err(e) => format!("{e:#}"),
+                    }));
+                });
             }
             ChatIntent::Copy(_) => {}
             ChatIntent::Send(text) => {
@@ -299,8 +316,39 @@ impl Controller {
                 let _ = tx.send(outcome);
             }
             Intent::Wallet(text) => {
-                let out = auth.set_nwc(&text);
-                let _ = tx.send(notice_or(out.map(|_| Outcome::Wallet)));
+                self.rt.spawn(async move {
+                    let out = auth.connect_wallet(&text, timeout).await;
+                    let _ = tx.send(notice_or(out.map(|_| Outcome::Wallet)));
+                });
+            }
+            Intent::Check(field, value) => self.check(field, value),
+            Intent::PickPicture => {
+                let signer = self.signer();
+                let relays = self.relays.clone();
+                let wait = self.relay_wait;
+                let picking = self.picker.pick();
+                self.rt.spawn(async move {
+                    let out: Result<Option<String>> = async {
+                        let Some(data) = picking.await? else {
+                            return Ok(None);
+                        };
+                        let signer = Arc::from(signer?);
+                        crate::media::upload_picture(signer, &relays, None, data, wait, timeout)
+                            .await
+                            .map(Some)
+                    }
+                    .await;
+                    match out {
+                        Ok(Some(url)) => {
+                            let _ = tx.send(Outcome::Picture(Ok(url)));
+                        }
+                        Ok(None) => {}
+                        Err(e) => {
+                            tracing::error!("picture upload: {e:#}");
+                            let _ = tx.send(Outcome::Picture(Err(format!("{e:#}"))));
+                        }
+                    }
+                });
             }
             Intent::RemoveWallet => {
                 let out = auth.clear_nwc();
@@ -335,6 +383,41 @@ impl Controller {
                 });
             }
         }
+    }
+
+    pub fn set_picker(&mut self, picker: Arc<dyn PicturePicker>) {
+        self.picker = picker;
+    }
+
+    fn check(&self, field: Field, value: String) {
+        let Ok(mut slot) = self.checks[field as usize].lock() else {
+            return;
+        };
+        if let Some(old) = slot.take() {
+            old.abort();
+        }
+        let tx = self.tx.clone();
+        let wait = self.relay_wait;
+        let signer = self.signer();
+        *slot = Some(self.rt.spawn(async move {
+            tokio::time::sleep(CHECK_DEBOUNCE).await;
+            let who = match (field, signer) {
+                (Field::Nip05, Ok(s)) => s.public_key().await.ok(),
+                _ => None,
+            };
+            let text = value.clone();
+            let verdict = tokio::task::spawn_blocking(move || match field {
+                Field::Nip05 => who.and_then(|w| profile_check::check_nip05(&text, &w, wait)),
+                Field::Lud16 => profile_check::check_lud16(&text, wait),
+            })
+            .await;
+            match verdict {
+                Ok(error) => {
+                    let _ = tx.send(Outcome::Checked(field, value, error));
+                }
+                Err(e) => tracing::error!("profile check: {e}"),
+            }
+        }));
     }
 
     fn copied(&self, id: Id, text: &str) -> Outcome {
@@ -372,6 +455,8 @@ impl Controller {
                 }
                 Outcome::SignedOut => {
                     screen.session = None;
+                    screen.upload_error = None;
+                    screen.field_errors = [None; 2];
                     screen.notice.clear();
                 }
                 Outcome::Notice(n) => screen.notice = n,
@@ -386,6 +471,12 @@ impl Controller {
                     self.load_balance();
                 }
                 Outcome::Balance(sats) => screen.balance_sats = Some(sats),
+                Outcome::Picture(Ok(url)) => {
+                    screen.upload_error = None;
+                    screen.profile.picture = url;
+                }
+                Outcome::Picture(Err(e)) => screen.upload_error = Some(e),
+                Outcome::Checked(field, value, error) => screen.checked(field, &value, error),
                 Outcome::Chat(_) | Outcome::Zap(_) => {}
                 Outcome::QrEnded(n) => {
                     screen.qr = None;

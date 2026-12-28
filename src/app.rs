@@ -15,9 +15,11 @@ use glass_bench::widgets::{
 use glass_bench::{Color, Gpu, Painter, Rect, Renderer, Scale};
 
 use crate::account_screen::{
-    ABOUT_FIELD, AccountScreen, PROFILE_LIMITS, profile_field, profile_texts, qr_node,
+    ABOUT_FIELD, AccountScreen, CHECKED_FIELDS, PROFILE_LIMITS, profile_field, profile_texts,
+    qr_node,
 };
 use crate::artwork::{Artwork, Paints, load_fonts};
+use crate::profile_check::FieldError;
 use crate::chat::{ChatLog, Scope};
 use crate::chat_net::ChatFeed;
 use crate::chat_screen::{self, ChatIntent, ChatScreen};
@@ -221,6 +223,29 @@ impl App {
             }
         }
         self.profile_shown = shown;
+        if shown {
+            for (field, at) in CHECKED_FIELDS {
+                let text = self.lowercase_field(profile_field(at));
+                self.account.watch(field, &text);
+            }
+        } else {
+            self.account.unwatch();
+        }
+    }
+
+    fn lowercase_field(&mut self, id: Id) -> String {
+        let text = self.ui.field_text(id).to_string();
+        let lower = text.to_lowercase();
+        if lower != text {
+            let field = self.ui.field_mut(id);
+            let index = field.caret();
+            field.set_text(&lower);
+            field.apply(Edit::Caret {
+                index,
+                extend: false,
+            });
+        }
+        lower
     }
 
     pub fn set_accent(&mut self, accent: &str) {
@@ -1350,6 +1375,7 @@ pub enum StillView {
     Home,
     Login,
     Account,
+    AccountErrors,
     Watch,
     Chat,
     Mention,
@@ -1433,7 +1459,10 @@ impl App {
             self.live.topup_qr = QrModules::new("lnbc210n1sampleinvoiceforstills");
             return;
         }
-        if !(view == StillView::Account && self.shell.page == Page::AccountProfile) {
+        if view == StillView::AccountErrors {
+            self.shell.page = Page::AccountProfile;
+            self.view.page = Page::AccountProfile;
+        } else if !(view == StillView::Account && self.shell.page == Page::AccountProfile) {
             self.shell.page = Page::Account;
             self.view.page = Page::Account;
         }
@@ -1443,18 +1472,28 @@ impl App {
                 self.show_qr(&uri.to_string());
             }
         }
-        if view == StillView::Account {
+        if matches!(view, StillView::Account | StillView::AccountErrors) {
             self.account.session = Some(crate::account_screen::SessionView {
                 method: "local".to_string(),
                 npub: STILL_NPUB.to_string(),
             });
         }
-        self.account.set_profile(crate::account::Profile::default());
+        let mut profile = crate::account::Profile::default();
+        if view == StillView::AccountErrors {
+            profile.nip05 = STILL_BAD_ADDRESS.to_string();
+            profile.lud16 = STILL_BAD_ADDRESS.to_string();
+            self.account.field_errors = [
+                Some(FieldError::InvalidNostrAddress),
+                Some(FieldError::InvalidLightningAddress),
+            ];
+        }
+        self.account.set_profile(profile);
     }
 }
 
 pub const STILL_SETTLE_FRAMES: usize = 20;
 const STILL_MENTION_TYPED: &str = "hi @a";
+const STILL_BAD_ADDRESS: &str = "nobody@example.com";
 const STILL_EMOJI_TYPED: &str = "nice :so";
 pub const STILL_NPUB: &str = "npub10xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vqpkge6d";
 

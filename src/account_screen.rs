@@ -5,6 +5,7 @@ use glass_bench::ui::qr::QrModules;
 use glass_bench::widgets::{Align, Id, Query, Responses, Role, Space, Tree};
 
 use crate::account::Profile;
+use crate::profile_check::FieldError;
 use crate::home::SM_DP;
 use crate::screen::Page;
 use crate::theme::ACCENTS;
@@ -110,8 +111,18 @@ pub struct SessionView {
     pub npub: String,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Field {
+    Nip05,
+    Lud16,
+}
+
+pub const CHECKED_FIELDS: [(Field, usize); 2] = [(Field::Nip05, 3), (Field::Lud16, 4)];
+
 #[derive(Clone, Debug, PartialEq)]
 pub enum Intent {
+    Check(Field, String),
+    PickPicture,
     Bunker(String),
     Nsec(String),
     Generate,
@@ -128,6 +139,9 @@ pub enum Intent {
 pub struct AccountScreen {
     pub session: Option<SessionView>,
     pub notice: String,
+    pub upload_error: Option<String>,
+    pub field_errors: [Option<FieldError>; 2],
+    watched: [Option<String>; 2],
     pub qr: Option<QrModules>,
     pub profile: Profile,
     pub intents: Vec<Intent>,
@@ -147,6 +161,9 @@ impl Default for AccountScreen {
         AccountScreen {
             session: None,
             notice: String::new(),
+            upload_error: None,
+            field_errors: [None; 2],
+            watched: [None, None],
             qr: None,
             profile: Profile::default(),
             intents: Vec::new(),
@@ -164,6 +181,29 @@ impl Default for AccountScreen {
 }
 
 impl AccountScreen {
+    pub fn watch(&mut self, field: Field, text: &str) {
+        let i = field as usize;
+        if self.watched[i].as_deref() == Some(text) {
+            return;
+        }
+        if text.is_empty() {
+            self.field_errors[i] = None;
+        }
+        self.watched[i] = Some(text.to_string());
+        self.intents.push(Intent::Check(field, text.to_string()));
+    }
+
+    pub fn unwatch(&mut self) {
+        self.watched = [None, None];
+    }
+
+    pub fn checked(&mut self, field: Field, value: &str, error: Option<FieldError>) {
+        let i = field as usize;
+        if self.watched[i].as_deref() == Some(value) {
+            self.field_errors[i] = error;
+        }
+    }
+
     pub fn set_profile(&mut self, profile: Profile) {
         self.fill = Some(profile.clone());
         self.profile = profile;
@@ -205,14 +245,15 @@ impl AccountScreen {
                 name: text(0),
                 about: text(1),
                 website: text(2),
-                nip05: text(3),
-                lud16: text(4),
+                nip05: text(3).to_lowercase(),
+                lud16: text(4).to_lowercase(),
                 ..self.profile.clone()
             };
             self.intents.push(Intent::SaveProfile(p));
         }
         if r.clicked(edit_picture()) {
-            self.notice = "Uploading a picture is not supported yet".to_string();
+            self.upload_error = None;
+            self.intents.push(Intent::PickPicture);
         }
         if r.clicked(copy_public())
             && let Some(s) = &self.session
@@ -560,10 +601,22 @@ impl AccountScreen {
                 field.multiline(4);
             }
             t.end();
+            if let Some((field, _)) = CHECKED_FIELDS.iter().find(|(_, at)| *at == i)
+                && let Some(error) = self.field_errors[*field as usize]
+            {
+                t.text("settings_error", error.message())
+                    .wrap_lines(3)
+                    .named(&format!("panel.0.error.{i}"));
+            }
             if i == 3 {
                 t.text("settings_panel_hint", NIP05_HINT);
             }
             t.end();
+        }
+        if let Some(error) = &self.upload_error {
+            t.text("settings_upload_error", error)
+                .wrap_lines(3)
+                .named("panel.0.error");
         }
         let part = if small {
             "settings_save_small"
