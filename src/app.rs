@@ -24,6 +24,7 @@ use crate::chat::{ChatLog, Scope};
 use crate::chat_net::ChatFeed;
 use crate::chat_screen::{self, ChatIntent, ChatScreen};
 use crate::config::ConfigStore;
+use crate::emoji_picker;
 use crate::history;
 use crate::images::ImageStore;
 use crate::loader::{Loader, Need, Setup};
@@ -773,7 +774,11 @@ impl App {
         }
         let ui = &self.ui;
         let field = |id: Id| ui.field_text(id).to_string();
+        let picker_was_open = self.chat.emoji.open;
         self.chat.handle(&self.ui.responses, &field);
+        if self.chat.emoji.open && !picker_was_open {
+            self.focus_picker_search();
+        }
         self.drive_share();
         for (id, text) in std::mem::take(&mut self.chat.fill) {
             self.ui.field_mut(id).set_text(&text);
@@ -803,6 +808,13 @@ impl App {
                 c.chat_action(intent, ctx);
             }
         }
+    }
+
+    fn focus_picker_search(&mut self) {
+        let id = emoji_picker::search();
+        self.ui.set_focus(id);
+        let hint = self.ui.field_mut(id).keyboard();
+        self.ui.text.focus(id.0 as u64, hint);
     }
 
     fn drive_share(&mut self) {
@@ -1495,6 +1507,7 @@ impl App {
                 self.show_chat(false);
             }
             self.chat.emoji.open = true;
+            self.focus_picker_search();
             return;
         }
         if view == StillView::Zap && self.chat.signed_in {

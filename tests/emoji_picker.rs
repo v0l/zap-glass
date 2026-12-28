@@ -163,7 +163,22 @@ fn text_typed_into_any_stream_page_field_is_drawn_light() {
 }
 
 #[test]
-fn escape_closes_the_menu_and_the_picker() {
+fn opening_the_picker_focuses_its_search_above_a_raised_keyboard() {
+    for (w, h) in SIZES {
+        let mut app = view(w, h, StillView::Chat);
+        tap(&mut app, emoji_button());
+        assert!(app.ui.text.is_focused(search().0 as u64), "{w}");
+        let keyboard = if w < 640.0 { h * 0.4 } else { 0.0 };
+        app.set_safe_area([0.0, 0.0, 0.0, keyboard]);
+        settle(&mut app);
+        let r = rect(&app, search());
+        assert!(r.h > 0.0 && r.y >= 0.0, "{w}: {r:?}");
+        assert!(r.bottom() <= h - keyboard, "{w}: {r:?}");
+    }
+}
+
+#[test]
+fn escape_closes_the_menu_and_the_keyboard_then_the_picker() {
     let mut m = FixedMeasure::default();
     let escape = |down| Event::Key {
         key: KeyName::Escape,
@@ -172,6 +187,10 @@ fn escape_closes_the_menu_and_the_picker() {
         mods: Mods::default(),
     };
     let mut picker = open(1280.0, 800.0);
+    picker.frame(&[escape(true)], 1.0 / 60.0, &mut m);
+    picker.frame(&[escape(false)], 1.0 / 60.0, &mut m);
+    settle(&mut picker);
+    assert!(picker.chat.emoji.open);
     let mut shared = view(1280.0, 800.0, StillView::Watch);
     tap(&mut shared, share());
     for app in [&mut picker, &mut shared] {
