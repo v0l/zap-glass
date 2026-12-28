@@ -1,5 +1,9 @@
 use glass_bench::{Color, Painter, Rect, Renderer};
+use zap_glass::app::App;
+use zap_glass::browse::Social;
+use zap_glass::model::{RawEvent, streams_from};
 use zap_glass::preview::{round_corners, wanted};
+use zap_glass::screen::Page;
 
 mod support;
 
@@ -40,6 +44,53 @@ fn the_hero_previews_an_hls_stream_on_home_unless_motion_is_reduced() {
     assert_eq!(wanted(hls, true, true), None);
     assert_eq!(wanted(Some("moq://h/x"), true, false), None);
     assert_eq!(wanted(None, true, false), None);
+}
+
+const KEY: &str = "1111111111111111111111111111111111111111111111111111111111111111";
+
+fn clip_events() -> Vec<RawEvent> {
+    serde_json::from_value(serde_json::json!([{
+        "id": format!("{:064x}", 7),
+        "pubkey": KEY,
+        "kind": 1313,
+        "created_at": 100,
+        "content": "",
+        "sig": "",
+        "tags": [["p", KEY], ["r", "https://127.0.0.1:1/clip.mp4"]],
+    }]))
+    .unwrap()
+}
+
+#[test]
+fn tapping_a_clip_plays_it_in_the_clip_tile_and_not_the_hero() {
+    let events = clip_events();
+    let mut app = App::with_view(
+        zap_glass::theme::app_look(),
+        zap_glass::app::scale_for(1280.0, 800.0, 1.0),
+        Page::Profile(KEY.to_string()),
+        streams_from(&[]),
+        200,
+    );
+    app.set_social(Social::from_events(&events, 200, None));
+    app.shell.profile_tab = (KEY.to_string(), 2);
+    let (gpu, _) = zap_glass::gpu::open(true).unwrap();
+    let mut r = Renderer::new(gpu).unwrap();
+    app.frame(&[], 1.0 / 60.0, &mut r);
+    app.drive(&[], 1.0 / 60.0, &mut r);
+    assert_eq!(app.preview_opens(), 0);
+    app.view.clip_playing = Some(0);
+    app.drive(&[], 1.0 / 60.0, &mut r);
+    assert_eq!(app.preview_opens(), 1);
+    let mut m = glass_bench::widgets::FixedMeasure::default();
+    app.frame(&[], 1.0 / 60.0, &mut m);
+    let tree = &app.ui.tree;
+    let shown = tree
+        .nodes
+        .iter()
+        .filter(|n| n.kind == glass_bench::widgets::Kind::Picture)
+        .map(|n| tree.node_text(n).to_string())
+        .any(|t| t.starts_with(zap_glass::artwork::PREVIEW));
+    assert!(shown, "the clip tile held no preview picture");
 }
 
 #[test]

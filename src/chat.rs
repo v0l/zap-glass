@@ -127,6 +127,7 @@ pub struct ChatLog {
     reactions: HashMap<String, BTreeMap<String, BTreeSet<String>>>,
     reaction_ids: HashSet<String>,
     mutes: HashMap<String, (u64, BTreeSet<String>)>,
+    pub own_mutes: BTreeSet<String>,
     goal: Option<Goal>,
     goal_raised_msat: u64,
     goal_zap_ids: HashSet<String>,
@@ -318,11 +319,12 @@ impl ChatLog {
         self.mutes
             .values()
             .flat_map(|(_, s)| s.iter().cloned())
+            .chain(self.own_mutes.iter().cloned())
             .collect()
     }
 
     pub fn is_muted(&self, pubkey: &str) -> bool {
-        self.mutes.values().any(|(_, s)| s.contains(pubkey))
+        self.own_mutes.contains(pubkey) || self.mutes.values().any(|(_, s)| s.contains(pubkey))
     }
 
     pub fn visible(&self) -> Vec<&Item> {
@@ -895,18 +897,7 @@ pub fn follow_builder(
     key: &str,
     on: bool,
 ) -> anyhow::Result<nostr::event::EventBuilder> {
-    let mut tags: Vec<nostr::event::Tag> = held
-        .map(|e| e.tags.iter().cloned().collect())
-        .unwrap_or_default();
-    tags.retain(|t| {
-        let t = t.as_slice();
-        !(t.len() > 1 && t[0] == "p" && t[1] == key)
-    });
-    if on {
-        tags.push(nostr::event::Tag::parse(["p", key])?);
-    }
-    let content = held.map_or("", |e| e.content.as_str());
-    Ok(nostr::event::EventBuilder::new(nostr::event::Kind::ContactList, content).tags(tags))
+    crate::lists::contact_builder(held, &[], key, on)
 }
 
 pub fn reaction_builder(
