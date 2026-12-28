@@ -9,6 +9,7 @@ use zap_glass::browse::Social;
 use zap_glass::chat_screen::zap_dialog;
 use zap_glass::model::{RawEvent, streams_from};
 use zap_glass::profile_page;
+use zap_glass::relations;
 use zap_glass::screen::{
     Page, card_host, list, popular_avatar, route, video_avatar, video_filter, video_host,
 };
@@ -67,6 +68,71 @@ fn tap(app: &mut App, id: Id) {
     frames(app, &[Event::PointerMoved(Point { x, y })]);
     frames(app, &[button(true)]);
     frames(app, &[button(false)]);
+}
+
+fn clip_event(n: usize) -> RawEvent {
+    serde_json::from_value(serde_json::json!({
+        "id": format!("{n:064x}"),
+        "pubkey": PUBKEY,
+        "kind": 1313,
+        "created_at": NOW - n as u64,
+        "content": "",
+        "sig": "",
+        "tags": [["p", PUBKEY], ["r", format!("https://clips.invalid/{n}.mp4")], ["title", "A clip"]],
+    }))
+    .unwrap()
+}
+
+#[test]
+fn the_clips_tab_lists_twelve_clips_and_a_click_plays_one_in_place() {
+    for (w, h) in SIZES {
+        let mut app = profile(w, h);
+        let mut all = events();
+        all.extend((0..15).map(clip_event));
+        app.set_social(Social::from_events(&all, NOW, None));
+        assert_eq!(app.view.social.clips_of(PUBKEY).count(), 12);
+        let opened = std::rc::Rc::new(std::cell::RefCell::new(Vec::new()));
+        let seen = opened.clone();
+        app.open_url = Box::new(move |u| seen.borrow_mut().push(u.to_string()));
+        app.shell.profile_tab = (PUBKEY.to_string(), 2);
+        frames(&mut app, &[]);
+        let card = rect(&app, profile_page::clip_card(0));
+        assert!(card.x >= 0.0 && card.right() <= w, "{w}: {card:?}");
+        assert!((card.w / card.h - 16.0 / 9.0).abs() < 0.05, "{card:?}");
+        if card.bottom() > h {
+            continue;
+        }
+        tap(&mut app, profile_page::clip_card(0));
+        assert_eq!(app.view.clip_playing, Some(0));
+        assert!(!app.clip_paused());
+        assert!(opened.borrow().is_empty());
+        tap(&mut app, profile_page::clip_card(0));
+        assert_eq!(app.view.clip_playing, Some(0));
+        assert!(app.clip_paused());
+        tap(&mut app, profile_page::clip_card(1));
+        assert_eq!(app.view.clip_playing, Some(1));
+        assert!(!app.clip_paused());
+    }
+}
+
+#[test]
+fn follow_and_mute_show_only_when_signed_in_and_stay_inside_the_page() {
+    for (w, h) in SIZES {
+        let mut app = profile(w, h);
+        assert!(app.ui.tree.find(relations::follow()).is_none());
+        app.set_social(Social::from_events(&events(), NOW, Some(PUBKEY)));
+        frames(&mut app, &[]);
+        for id in [profile_page::zap(), relations::follow(), relations::mute()] {
+            let r = rect(&app, id);
+            assert!(r.x >= 0.0 && r.right() <= w, "{w}: {r:?}");
+        }
+        app.view.lists.problem = Some(relations::Problem::Failed);
+        frames(&mut app, &[]);
+        let close = rect(&app, relations::list_close());
+        assert!(close.right() <= w && close.bottom() <= h, "{w}: {close:?}");
+        tap(&mut app, relations::list_close());
+        assert!(app.view.lists.problem.is_none());
+    }
 }
 
 #[test]

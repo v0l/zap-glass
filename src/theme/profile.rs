@@ -1,9 +1,9 @@
 use glass_bench::ui::parts::PartStyle;
 
 use super::kit::{
-    Accent, Build, LAYER_0, LAYER_1, LAYER_5, ON_PRIMARY, TEXT, body_medium, body_muted, bordered,
-    dimmed, display, focus_ring, gap_x, gap_y, label, label_small, live_dot, note, part, prose,
-    ruled, small, small_strong, square,
+    Accent, BLACK, BUTTON_NEUTRAL, Build, LAYER_0, LAYER_1, LAYER_5, ON_PRIMARY, TEXT, WHITE,
+    body_medium, body_muted, bordered, dimmed, display, focus, focus_ring, gap_x, gap_y, label,
+    label_small, live_dot, note, part, prose, ruled, small, small_strong, square,
 };
 
 pub fn parts(c: Accent) -> Vec<(&'static str, PartStyle)> {
@@ -18,6 +18,18 @@ pub fn parts(c: Accent) -> Vec<(&'static str, PartStyle)> {
         .radius(12.0)
         .fill(c.primary)
         .color(ON_PRIMARY);
+    let profile_action = gap_x(8.0)
+        .hit(44.0)
+        .pad([8.0, 12.0, 8.0, 12.0])
+        .radius(18.0)
+        .fill(BUTTON_NEUTRAL)
+        .color(WHITE);
+    let profile_clip = part()
+        .pad([8.0, 12.0, 8.0, 12.0])
+        .gap([16.0, 0.0])
+        .radius(12.0)
+        .fill(LAYER_1);
+    let profile_clip_name = prose().weight(500).lines(1).color(c.primary);
     let profile_stat_value = display(30.0, 800)
         .leading(1.2)
         .tracking(-0.015)
@@ -85,6 +97,21 @@ pub fn parts(c: Accent) -> Vec<(&'static str, PartStyle)> {
         ("profile_zap_text", label()),
         ("profile_zap_small", profile_zap.pad([6.0, 12.0, 6.0, 12.0])),
         ("profile_zap_small_text", label_small()),
+        ("profile_actions", gap_x(8.0)),
+        ("profile_action", profile_action),
+        ("profile_action:hover", dimmed()),
+        ("profile_action:focus", focus_ring()),
+        ("profile_action:disabled", part().alpha(0.2)),
+        ("profile_action_text", label()),
+        (
+            "profile_action_small",
+            profile_action.pad([6.0, 12.0, 6.0, 12.0]).radius(16.0),
+        ),
+        ("profile_action_small:hover", dimmed()),
+        ("profile_action_small:focus", focus_ring()),
+        ("profile_action_small:disabled", part().alpha(0.2)),
+        ("profile_action_small_text", label_small()),
+        ("profile_action_icon", square(20.0)),
         (
             "profile_about",
             part()
@@ -173,6 +200,15 @@ pub fn parts(c: Accent) -> Vec<(&'static str, PartStyle)> {
                 .line_dash([3.0, 3.0]),
         ),
         ("profile_empty_text", body_muted().lines(2)),
+        ("profile_clip", profile_clip),
+        ("profile_clip_head", gap_x(4.0)),
+        ("profile_clip_text", prose()),
+        ("profile_clip_name", profile_clip_name),
+        ("profile_clip_name:focus", focus()),
+        ("profile_clip_media", part().hit(44.0).fill(BLACK)),
+        ("profile_clip_media:focus", focus_ring()),
+        ("profile_clip_picture", part().radius(0.0)),
+        ("profile_clip_play", square(48.0).color(WHITE)),
         ("profile_aside", part().width(340.0)),
         (
             "profile_panel",

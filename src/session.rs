@@ -68,6 +68,8 @@ pub struct Controller {
     rx: Receiver<Outcome>,
     chat_tx: crate::wake::Outbox<Outcome>,
     chat_rx: Receiver<Outcome>,
+    list_tx: crate::wake::Outbox<crate::relations::Reply>,
+    list_rx: Receiver<crate::relations::Reply>,
 }
 
 impl Controller {
@@ -83,6 +85,7 @@ impl Controller {
             .build()?;
         let (tx, rx) = channel();
         let (chat_tx, chat_rx) = channel();
+        let (list_tx, list_rx) = channel();
         let wake = crate::wake::WakeSlot::new();
         Ok(Controller {
             auth: Arc::new(auth),
@@ -97,8 +100,10 @@ impl Controller {
             wake: wake.clone(),
             tx: crate::wake::Outbox::new(tx, wake.clone()),
             rx,
-            chat_tx: crate::wake::Outbox::new(chat_tx, wake),
+            chat_tx: crate::wake::Outbox::new(chat_tx, wake.clone()),
             chat_rx,
+            list_tx: crate::wake::Outbox::new(list_tx, wake),
+            list_rx,
         })
     }
 
@@ -257,27 +262,30 @@ impl Controller {
             ChatIntent::Follow { key, on, known } => {
                 let own = self.relays.clone();
                 self.rt.spawn(async move {
+                    let change = crate::lists::ListChange {
+                        kind: crate::lists::FOLLOWS,
+                        target: key,
+                        present: on,
+                        create_if_missing: known == 0,
+                        fallback: Vec::new(),
+                    };
                     let out = async {
                         let s = signer?;
-                        let me = s.public_key().await?;
-                        let relays = Relays::connect(&own, wait).await?;
-                        let held = relays.follows_event(&me).await;
-                        let whole = relays.all_connected().await;
-                        relays.shutdown().await;
-                        let held = held?;
-                        if held.is_none() && (known > 0 || !whole) {
-                            anyhow::bail!(
-                                "your follow list could not be read, nothing was changed"
-                            );
+                        match crate::lists::publish(&*s, &own, wait, &change).await? {
+                            crate::lists::ListResult::Published { event, .. } => {
+                                tracing::info!(on, event = %event.id, "follow list published");
+                                let _ = tx.send(Outcome::Followed(crate::fetch::raw(&event)));
+                                Ok(Vec::new())
+                            }
+                            crate::lists::ListResult::NoList => {
+                                anyhow::bail!(
+                                    "your follow list could not be read, nothing was changed"
+                                )
+                            }
+                            crate::lists::ListResult::Unreadable => {
+                                anyhow::bail!("no relay answered, nothing was changed")
+                            }
                         }
-                        let b = crate::chat::follow_builder(held.as_ref(), &key, on)?;
-                        let ev = crate::chat::sign_builder(&*s, b).await?;
-                        let sent = crate::chat_net::publish(&own, &ev, wait).await?;
-                        if sent.iter().any(|p| p.ok) {
-                            tracing::info!(on, event = %ev.id, "follow list published");
-                            let _ = tx.send(Outcome::Followed(crate::fetch::raw(&ev)));
-                        }
-                        Ok(sent)
                     }
                     .await;
                     let _ = tx.send(Outcome::Chat(publish_notice(out)));
@@ -331,6 +339,39 @@ impl Controller {
                 });
             }
         }
+    }
+
+    pub fn read_lists(&self, viewer: String) {
+        let signer = self.signer();
+        let (relays, wait, tx) = (self.relays.clone(), self.relay_wait, self.list_tx.clone());
+        self.rt.spawn(async move {
+            let read = async { crate::lists::read(signer?.as_ref(), &relays, wait).await };
+            match read.await {
+                Ok(held) => {
+                    let _ = tx.send(crate::relations::Reply::Read { viewer, held });
+                }
+                Err(e) => tracing::warn!("own lists not read: {e:#}"),
+            }
+        });
+    }
+
+    pub fn change_list(&self, viewer: String, change: crate::lists::ListChange) {
+        let signer = self.signer();
+        let (relays, wait, tx) = (self.relays.clone(), self.relay_wait, self.list_tx.clone());
+        self.rt.spawn(async move {
+            let publish =
+                async { crate::lists::publish(signer?.as_ref(), &relays, wait, &change).await };
+            let result = publish.await.map_err(|e| format!("{e:#}"));
+            let _ = tx.send(crate::relations::Reply::Changed {
+                viewer,
+                change,
+                result,
+            });
+        });
+    }
+
+    pub fn list_replies(&self) -> impl Iterator<Item = crate::relations::Reply> {
+        self.list_rx.try_iter()
     }
 
     pub fn pump_chat(&self, screen: &mut crate::chat_screen::ChatScreen) {

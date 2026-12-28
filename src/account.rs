@@ -115,6 +115,11 @@ impl Relays {
         Ok(Relays { client, wait })
     }
 
+    pub async fn any_connected(&self) -> bool {
+        let relays = self.client.relays().await;
+        relays.values().any(|r| r.status().is_connected())
+    }
+
     pub async fn all_connected(&self) -> bool {
         let relays = self.client.relays().await;
         !relays.is_empty() && relays.values().all(|r| r.status().is_connected())
