@@ -1,4 +1,16 @@
-use zap_glass::theme::{THEME_TOML, load_theme};
+use zap_glass::theme::{ACCENTS, THEME_TOML, accented_look, app_theme, load_theme};
+
+#[test]
+fn asking_for_the_theme_again_does_not_read_it_again() {
+    let first = |t: &glass_bench::Theme| t.parts.names().next().unwrap().as_ptr();
+    let table = |t: &glass_bench::Theme| format!("{:p}", first(t));
+    assert_eq!(table(&app_theme()), table(&app_theme()));
+    for accent in ACCENTS {
+        let one = accented_look(accent).unwrap().theme;
+        let two = accented_look(accent).unwrap().theme;
+        assert_eq!(table(&one), table(&two), "{accent}");
+    }
+}
 
 #[test]
 fn shipped_theme_file_loads_with_the_zap_stream_numbers() {
