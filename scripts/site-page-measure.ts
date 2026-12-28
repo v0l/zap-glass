@@ -3,7 +3,7 @@ import { finalizeEvent, generateSecretKey, getPublicKey } from "nostr-tools/pure
 import { decode } from "nostr-tools/nip19";
 import { PAGES, type Spec } from "./site-pages";
 import { BOX, type Box } from "./site-box";
-import { TITLES, onlyThese, videoEvents } from "./site-videos";
+import { TITLES, commentsOn, onlyThese, videoEvents, watchPath } from "./site-videos";
 
 const SIZES = [
   [1280, 800],
@@ -126,7 +126,12 @@ async function measurePage(browser: Browser, out: string, name: string, spec: Sp
   if (who) await page.addInitScript(s => localStorage.setItem("session", s), who.session);
   await page.addInitScript(BOX);
   const replayed = spec.replay ? await Bun.file(`${out}/${name}.events.json`).json() : undefined;
-  const mocked = spec.videoKind ? videoEvents(spec.videoKind, TITLES.length) : replayed;
+  const videos = spec.videoKind ? videoEvents(spec.videoKind, TITLES.length) : undefined;
+  if (videos && spec.watch) {
+    url = `https://zap.stream${watchPath(videos[1])}`;
+    videos.push(...commentsOn(videos[1]));
+  }
+  const mocked = videos ?? replayed;
   if (mocked) await onlyThese(page, mocked);
   const events = new Map<string, any>();
   page.on("websocket", ws =>

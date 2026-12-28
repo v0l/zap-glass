@@ -1,5 +1,6 @@
 import type { Page } from "playwright-core";
 import { matchFilters } from "nostr-tools/filter";
+import { neventEncode } from "nostr-tools/nip19";
 import { finalizeEvent, generateSecretKey } from "nostr-tools/pure";
 
 export const TITLES = [
@@ -16,7 +17,7 @@ export const TITLES = [
 export function videoEvents(kind: number, count: number) {
   const author = generateSecretKey();
   const start = Math.floor(Date.now() / 1000);
-  const profile = finalizeEvent({ kind: 0, created_at: start - 3600, content: JSON.stringify({ name: "author" }), tags: [] }, author);
+  const profile = finalizeEvent({ kind: 0, created_at: start - 3600, content: JSON.stringify({ name: "author", lud16: "author@example.com" }), tags: [] }, author);
   const videos = Array.from({ length: count }, (_, i) => {
     const title = TITLES[i % TITLES.length];
     const duration = 60 * (i + 3);
@@ -25,12 +26,25 @@ export function videoEvents(kind: number, count: number) {
         kind,
         created_at: start - 3600 * (i + 1),
         content: title,
-        tags: [["d", `${kind}-${i}`], ["title", title], ["duration", String(duration)], ["t", "bitcoin"], ["imeta", "url https://zap.stream/missing.mp4", "m video/mp4", `duration ${duration}`]],
+        tags: [["d", `${kind}-${i}`], ["title", title], ["duration", String(duration)], ["t", "bitcoin"], ["imeta", "url https://zap.stream/missing.mp4", "m video/mp4", kind === 21 ? "dim 1920x1080" : "dim 1080x1920", `duration ${duration}`]],
       },
       author,
     );
   });
   return [profile, ...videos];
+}
+
+export const watchPath = ({ id, pubkey, kind }: ReturnType<typeof videoEvents>[number]) => `/${neventEncode({ id, author: pubkey, kind })}`;
+
+export function commentsOn(video: ReturnType<typeof videoEvents>[number]) {
+  const start = Math.floor(Date.now() / 1000);
+  return ["Great build, thanks for sharing", "Which relay is this on?"].flatMap((content, i) => {
+    const key = generateSecretKey();
+    return [
+      finalizeEvent({ kind: 0, created_at: start - 3600, content: JSON.stringify({ name: `viewer ${i + 1}` }), tags: [] }, key),
+      finalizeEvent({ kind: 1, created_at: start - 7300 * (i + 1), content, tags: [["e", video.id, "", "root"], ["p", video.pubkey]] }, key),
+    ];
+  });
 }
 
 export async function onlyThese(page: Page, events: ReturnType<typeof videoEvents>) {

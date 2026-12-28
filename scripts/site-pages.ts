@@ -6,6 +6,7 @@ export type Spec = {
   groups?: Record<string, [string, Record<string, string>]>;
   neutral?: string[];
   videoKind?: number;
+  watch?: boolean;
   replay?: boolean;
   keepLive?: boolean;
   keepAll?: boolean;
@@ -33,6 +34,8 @@ const streamCard: [string, Record<string, string>] = [
     host: "h3 + span",
   },
 ];
+
+const watchInfo = "main div.row-start-2.col-start-1";
 
 const videoList: Omit<Spec, "path"> = {
   clicks: ["main button:has-text('All')"],
@@ -132,6 +135,42 @@ const streamParts: Record<string, string> = {
 export const PAGES: Record<string, Spec> = {
   videos: { path: "/videos", videoKind: 21, ...videoList },
   shorts: { path: "/shorts", videoKind: 22, ...videoList },
+  video: {
+    path: "/",
+    videoKind: 21,
+    watch: true,
+    parts: {
+      player: "main media-controller",
+      "player.bar": "main media-control-bar",
+      "player.control": "main media-control-bar > *",
+      title: `${watchInfo} > div.text-xl`,
+      host: `${watchInfo} > div.justify-between > div:first-child > a`,
+      "host.picture": `${watchInfo} > div.justify-between > div:first-child img`,
+      "host.name": `${watchInfo} > div.justify-between > div:first-child span`,
+      action: `${watchInfo} > div.justify-between > div:last-child button`,
+      summary: `${watchInfo} > div.whitespace-pre`,
+      "comments.title": `${watchInfo} > h3`,
+      "comments.input": `${watchInfo} > h3 + div > div`,
+      "comments.button": `${watchInfo} > h3 + div > div > button`,
+      "more.title": "main div.p-2 > div.flex-col > h3",
+    },
+    groups: {
+      comment: [
+        `${watchInfo} > h3 ~ div.flex-col > div.grid`,
+        {
+          picture: "img",
+          name: "div.font-medium.flex a",
+          age: "div.text-neutral-500.text-sm",
+          text: ":scope > div:last-child > div:nth-child(2)",
+          action: ":scope > div:last-child > div:last-child > button",
+        },
+      ],
+      more: [
+        "main div.p-2 > div.flex-col > div.flex-row",
+        { thumb: "div.aspect-video", title: "h3", host: "h3 + span" },
+      ],
+    },
+  },
   categories: {
     path: "/category",
     keepLive: true,
