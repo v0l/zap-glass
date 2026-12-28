@@ -159,13 +159,24 @@ fn every_nav_entry_has_a_row_in_the_rail() {
 
 fn painted_texts(app: &mut App, w: f32, h: f32) -> Vec<(String, f32, f32, f32)> {
     app.paint(w, h, None);
+    let mut clips: Vec<f32> = Vec::new();
     app.ui
         .ops
         .iter()
         .filter_map(|op| match op {
+            DrawOp::PushClip(r) => {
+                let outer = clips.last().copied().unwrap_or(0.0);
+                clips.push(r.x.max(outer));
+                None
+            }
+            DrawOp::PopClip => {
+                clips.pop();
+                None
+            }
             DrawOp::Text { x, y, s, style } => {
                 let text = &app.ui.ops_text[s.0 as usize..(s.0 + s.1) as usize];
-                Some((text.to_string(), *x, *y, style.size))
+                let seen = x.max(clips.last().copied().unwrap_or(*x));
+                Some((text.to_string(), seen, *y, style.size))
             }
             _ => None,
         })
@@ -190,6 +201,7 @@ fn title_of(name: &str) -> String {
         "providers" => "Stream Providers".to_string(),
         "app" => "Get the zap.stream app".to_string(),
         "not-found" => "404".to_string(),
+        "widgets" => "Stream widgets".to_string(),
         other => panic!("no title known for page {other}"),
     }
 }
@@ -442,6 +454,11 @@ fn every_page_title_starts_at_the_content_left_edge() {
     for (name, arg) in pages {
         for (w, h) in CHECKED_SIZES {
             let mut app = app_at(name, w, h);
+            if name == "widgets" {
+                app.sign_in_still(Some(zap_glass::app::STILL_NPUB));
+                app.frame(&[], 1.0 / 60.0, &mut FixedMeasure::default());
+                app.frame(&[], 1.0 / 60.0, &mut FixedMeasure::default());
+            }
             if matches!(name, "home" | "streams") {
                 let checked = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                     assert_first_content_lines_up(&mut app, name, w, h)

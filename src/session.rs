@@ -9,7 +9,7 @@ use nostr::nips::nip01::Metadata;
 use tokio::task::JoinHandle;
 
 use crate::account::{self, Profile, Relays};
-use crate::account_screen::{AccountScreen, Field, Intent, SessionView, copy_public, copy_secret};
+use crate::account_screen::{AccountScreen, Field, Intent, SessionView, copy_secret};
 use crate::picker::{PicturePicker, PlatformPicker};
 use crate::profile_check::{self, FieldError};
 use glass_bench::widgets::Id;
@@ -184,6 +184,38 @@ impl Controller {
         self.auth.nwc().ok().flatten().is_some()
     }
 
+    pub fn open_link(&self, url: &str) -> String {
+        match webbrowser::open(url) {
+            Ok(()) => String::new(),
+            Err(e) => {
+                tracing::error!("open a link: {e:#}");
+                format!("Could not open the browser: {e}")
+            }
+        }
+    }
+
+    pub fn broadcast(&self, text: String, coordinate: String, mut relays: Vec<String>) {
+        let tx = self.chat_tx.clone();
+        let wait = self.relay_wait;
+        let signer = self.signer();
+        for relay in &self.relays {
+            if !relays.contains(relay) {
+                relays.push(relay.clone());
+            }
+        }
+        self.rt.spawn(async move {
+            let out = async {
+                let s = signer?;
+                let b = crate::chat::note_builder(&text, &coordinate)?;
+                let ev = crate::chat::sign_builder(&*s, b).await?;
+                tracing::info!(event = %ev.id, "stream shared");
+                crate::chat_net::publish(&relays, &ev, wait).await
+            }
+            .await;
+            let _ = tx.send(Outcome::Chat(publish_notice(out)));
+        });
+    }
+
     pub fn chat_action(&self, intent: crate::chat_screen::ChatIntent, ctx: ChatContext) {
         use crate::chat_screen::ChatIntent;
         let tx = self.chat_tx.clone();
@@ -302,8 +334,8 @@ impl Controller {
                     let _ = tx.send(notice_or(out.map(|_| Outcome::SignedIn)));
                 });
             }
-            Intent::Copy(text) => {
-                let _ = tx.send(self.copied(copy_public(), &text));
+            Intent::Copy(id, text) => {
+                let _ = tx.send(self.copied(id, &text));
             }
             Intent::CopySecret => {
                 let out = auth.local_nsec().and_then(|n| {

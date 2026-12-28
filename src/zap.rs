@@ -23,8 +23,6 @@ pub const WEB_APP_SATS_PRESETS: [u64; 15] = [
     500_000, 1_000_000,
 ];
 
-pub const PRESET_COUNT_COMPACT: usize = 8;
-
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct ZapRequestPlan {
     pub recipient: String,
