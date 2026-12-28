@@ -445,7 +445,7 @@ fn controls(t: &mut Tree, w: &Watch, alpha: f32, timeline: Timeline) {
         },
     );
     if timeline == (Timeline::Clip { sizes: true }) && !w.theatre {
-        icon_control(t, "stream_button", wide(), 8, "rendition");
+        icon_control(t, "stream_button", wide(), 8, "video-size");
     }
     t.end();
 }

@@ -304,6 +304,21 @@ fn a_zap_request_is_a_signed_9734_with_amount_relays_lnurl_and_coordinate() {
 }
 
 #[test]
+fn a_zap_on_a_plain_event_names_its_id_and_no_address() {
+    let id = "5befded4745d6e494868b5146117a3a29a7424c1376f5f36951c5124ab2dbfd0";
+    let t = zap::ZapTarget {
+        coordinate: None,
+        event: nostr::event::EventId::parse(id).ok(),
+        ..target(vec!["wss://relay.example.com".to_string()])
+    };
+    let plan = zap::plan(&t, 21_000, "", None);
+    let ev = pollster::block_on(zap::sign_request(&FakeSigner::new(), &plan, &t)).unwrap();
+    let tags: Vec<Vec<String>> = ev.tags.iter().map(|x| x.clone().to_vec()).collect();
+    assert!(tags.iter().any(|x| x[0] == "e" && x[1] == id));
+    assert!(!tags.iter().any(|x| x[0] == "a"));
+}
+
+#[test]
 fn a_zap_request_without_relays_is_refused() {
     let t = target(vec![]);
     let plan = zap::plan(&t, 1000, "", None);

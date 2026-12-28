@@ -5138,6 +5138,10 @@ height = 100
 radius = 12
 fill = "layer_1"
 
+[parts.clip_card_logo]
+width = 60
+color = "layer_3"
+
 [parts.clip_card_words]
 gap = [4, 0]
 

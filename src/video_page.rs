@@ -130,7 +130,7 @@ fn info(
     people(t, view, video, thumbs);
     summary(t, view, video, w.summary_open);
     t.text("clip_heading", "Comments").named("comments.title");
-    comments::input(t, chat, "");
+    comments::input(t, chat, "Message");
     if let Some(note) = chat.map(|c| &c.notice).filter(|n| !n.is_empty()) {
         t.text("notice", note);
     }
@@ -237,7 +237,7 @@ fn aside(
         match v.image.as_deref() {
             Some(image) => t.picture("video_picture", Some(image)),
             None => t
-                .svg("video_placeholder", "logo")
+                .svg("clip_card_logo", "logo")
                 .align_self(Align::Center, Align::Stretch),
         };
         t.end();
