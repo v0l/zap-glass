@@ -267,7 +267,7 @@ pub fn build(t: &mut Tree, q: &Query, account: &AccountScreen) {
     };
     let frame = dialog::Modal {
         id: login_dialog(),
-        close: login_close(),
+        kind: dialog::Kind::Closable(login_close()),
         scroll: login_scroll(),
         panel: "dialog_auth_panel",
         sheet: "dialog_auth_panel",

@@ -293,6 +293,16 @@ fn settings_pages_match_the_site() {
 }
 
 #[test]
+fn dashboard_matches_the_site() {
+    page_matches(
+        "dashboard",
+        "live",
+        None,
+        &["status", "title", "header", "panel", "dialog"],
+    );
+}
+
+#[test]
 fn widgets_page_matches_the_site() {
     page_matches("widgets", "widgets", None, &["title", "subtitle", "panel"]);
 }

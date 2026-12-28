@@ -189,7 +189,7 @@ impl Share {
         }
         let frame = dialog::Frame {
             id: compose(),
-            close: close(),
+            kind: dialog::Kind::Closable(close()),
             scroll: scroll(),
             title: "Share",
             title_part: "dialog_heading_text",

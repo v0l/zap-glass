@@ -3973,3 +3973,292 @@ height = 5
 radius = 2.5
 fill = "text"
 margin = [9.5, 0, 0, 6]
+
+[parts.live_page]
+pad = 24
+gap = [20, 0]
+
+[parts.live_page_small]
+pad = 16
+gap = [20, 0]
+
+[parts.live_header]
+gap = [0, 16]
+
+[parts.live_header_small]
+gap = [16, 0]
+
+[parts.live_heading]
+gap = [4, 0]
+
+[parts.live_status_row]
+gap = [0, 8]
+
+[parts.live_dot]
+width = 10
+height = 10
+radius = 5
+fill = "layer_4"
+
+[parts.live_dot_on]
+width = 10
+height = 10
+radius = 5
+fill = "primary"
+
+[parts.live_dot_planned]
+width = 10
+height = 10
+radius = 5
+fill = "signal"
+
+[parts.live_status]
+size = 14
+weight = 600
+leading = 1.4286
+color = "layer_4"
+
+[parts.live_status_on]
+size = 14
+weight = 600
+leading = 1.4286
+color = "text"
+
+[parts.live_actions]
+gap = [0, 8]
+
+[parts.live_action_icon]
+width = 16
+height = 16
+
+[parts.live_columns]
+gap = [0, 20]
+
+[parts.live_column]
+gap = [20, 0]
+
+[parts.live_text]
+size = 15
+leading = 1.5
+lines = 6
+color = "layer_5"
+
+[parts.live_legend]
+pad = [0, 0, 6, 0]
+
+[parts.live_quality]
+radius = 12
+line = "layer_3"
+line_width = 1
+pad = [10, 12]
+gap = [2, 0]
+
+[parts."live_quality:focus"]
+outline = "signal"
+outline_width = 2
+
+[parts.live_quality_on]
+radius = 12
+fill = "primary/0.1"
+line = "primary"
+line_width = 1
+pad = [10, 12]
+gap = [2, 0]
+
+[parts."live_quality_on:focus"]
+outline = "signal"
+outline_width = 2
+
+[parts.live_quality_head]
+gap = [0, 6]
+
+[parts.live_quality_name]
+size = 16
+weight = 600
+leading = 1.5
+color = "text"
+
+[parts.live_quality_rate]
+size = 14
+leading = 1.4286
+color = "layer_5"
+
+[parts.live_fields]
+gap = [12, 0]
+
+[parts.live_foot]
+pad = [4, 0, 0, 0]
+line = "layer_3"
+line_edges = [1, 0, 0, 0]
+
+[parts.live_link]
+hit = 44
+
+[parts.live_link_text]
+size = 14
+leading = 1.4286
+color = "primary"
+
+[parts.live_link_large]
+hit = 44
+
+[parts.live_link_large_text]
+size = 16
+leading = 1.5
+color = "primary"
+
+[parts.live_balance_row]
+gap = [0, 16]
+
+[parts.live_balance_line]
+gap = [0, 4]
+
+[parts.live_balance]
+family = "Bricolage Grotesque"
+size = 30
+weight = 800
+leading = 1.2
+tabular = true
+color = "text"
+
+[parts.live_sats]
+margin = [0, 0, 2, 0]
+size = 16
+weight = 500
+leading = 1.5
+color = "primary"
+
+[parts.live_hours_low]
+size = 14
+leading = 1.4286
+lines = 2
+color = "warning"
+
+[parts.live_activity_head]
+pad = [12, 0, 0, 0]
+
+[parts.live_activity]
+size = 14
+weight = 600
+leading = 1.4286
+color = "layer_4"
+
+[parts.live_empty]
+size = 16
+leading = 1.5
+lines = 3
+color = "layer_4"
+
+[parts.dialog_confirm_panel]
+fill = "layer_1"
+line = "layer_2"
+line_width = 1
+radius = 16
+pad = [20, 24, 24, 24]
+gap = [16, 16]
+
+[parts.dialog_confirm_sheet]
+fill = "layer_1"
+line = "layer_2"
+line_width = 1
+radius = 16
+pad = [20, 24, 24, 24]
+gap = [16, 16]
+
+[parts.live_tos_body]
+gap = [20, 0]
+
+[parts.live_tos_label]
+gap = [0, 8]
+
+[parts.live_tos_check]
+hit = 44
+width = 13
+
+[parts."live_tos_check:focus"]
+outline = "signal"
+outline_width = 2
+
+[parts.live_check]
+width = 13
+height = 13
+radius = 2.5
+fill = "white"
+
+[parts.live_check_on]
+width = 13
+height = 13
+radius = 2.5
+fill = "primary"
+
+[parts.live_check_icon]
+width = 10
+height = 10
+color = "on_primary"
+
+[parts.live_tos_text]
+size = 16
+leading = 1.5
+lines = 4
+color = "text"
+
+[parts.live_tos_buttons]
+gap = [0, 8]
+
+[parts.live_primary]
+hit = 44
+pad = [8, 12]
+radius = 16
+fill = "primary"
+color = "on_primary"
+
+[parts."live_primary:focus"]
+outline = "signal"
+outline_width = 2
+
+[parts.live_primary_text]
+size = 16
+weight = 600
+leading = 1
+
+[parts.live_primary_small]
+hit = 44
+pad = [6, 12]
+radius = 13
+fill = "primary"
+color = "on_primary"
+
+[parts."live_primary_small:focus"]
+outline = "signal"
+outline_width = 2
+
+[parts.live_primary_small_text]
+size = 14
+weight = 600
+leading = 1
+
+[parts.live_primary_off]
+hit = 44
+pad = [8, 12]
+radius = 16
+fill = "primary"
+color = "on_primary"
+alpha = 0.4
+
+[parts.live_primary_off_text]
+size = 16
+weight = 600
+leading = 1
+
+[parts.live_primary_small_off]
+hit = 44
+pad = [6, 12]
+radius = 13
+fill = "primary"
+color = "on_primary"
+alpha = 0.4
+
+[parts.live_primary_small_off_text]
+size = 14
+weight = 600
+leading = 1
