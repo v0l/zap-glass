@@ -3,7 +3,7 @@ use glass_bench::ui::parts::PartStyle;
 
 use super::kit::{
     Accent, BUTTON_NEUTRAL, Build, LAYER_1, LAYER_2, LAYER_3, LAYER_4, LAYER_5, ON_PRIMARY, TEXT,
-    WHITE, body, body_medium, bordered, dimmed, display, focus, focus_ring, gap_x, label,
+    WHITE, body, body_medium, bordered, dimmed, display, focus, focus_ring, gap_x, gap_y, label,
     label_small, note, part, small, small_strong, square,
 };
 
@@ -27,6 +27,13 @@ pub fn parts(c: Accent) -> Vec<(&'static str, PartStyle)> {
         .fill(LAYER_2);
     let dialog_auth_button_off_text = label().color(ON_PRIMARY);
     let dialog_title_text = display(20.0, 700).leading(1.2).tracking(-0.015).color(TEXT);
+    let list_action = part()
+        .hit(44.0)
+        .pad([8.0, 12.0, 8.0, 12.0])
+        .radius(18.0)
+        .fill(BUTTON_NEUTRAL)
+        .color(WHITE);
+    let list_create = list_action.radius(18.0).fill(c.primary).color(ON_PRIMARY);
     let dialog_unit = part()
         .hit(44.0)
         .height(28.0)
@@ -206,6 +213,10 @@ pub fn parts(c: Accent) -> Vec<(&'static str, PartStyle)> {
         ("dialog_auth_picture_icon", square(24.0).color(LAYER_4)),
         ("dialog_auth_picture_image", square(96.0).radius(999.0)),
         ("dialog_sheet_foot", part().fill(LAYER_1)),
+        ("list_action", list_action),
+        ("list_action:hover", dimmed()),
+        ("list_action:focus", focus()),
+        ("list_action_text", label()),
         ("dialog_close", dialog_auth_back.width(30.0).height(30.0)),
         ("dialog_close:hover", part().fill(LAYER_3)),
         ("dialog_close:focus", focus()),
@@ -302,5 +313,11 @@ pub fn parts(c: Accent) -> Vec<(&'static str, PartStyle)> {
         ),
         ("dialog_panel_tight", dialog_panel.gap([8.0, 0.0])),
         ("dialog_sheet_tight", dialog_panel.gap([8.0, 0.0])),
+        ("list_body", gap_y(20.0)),
+        ("list_text", body().lines(4)),
+        ("list_buttons", gap_x(8.0)),
+        ("list_create", list_create),
+        ("list_create:focus", focus()),
+        ("list_create_text", label()),
     ]
 }
