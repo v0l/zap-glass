@@ -44,7 +44,7 @@ pub fn prose(
     let segs = segments(text, emoji);
     let named = |key: &str| view.social.name(key);
     let names = crate::chat_screen::mentions(&segs, &named);
-    let mut pieces = body(&segs, &names, |_, url| Piece::Picture {
+    let mut pieces = body(&segs, &names, &view.links, |_, url| Piece::Picture {
         part: "chat_emoji",
         source: Some(url),
         id: None,

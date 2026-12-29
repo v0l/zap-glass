@@ -212,7 +212,17 @@ fn summary(t: &mut Tree, view: &View, video: &Video, open: bool) {
         } else {
             &[]
         };
-        comments::prose(t, view, "clip_summary", line, &[], after);
+        if cut && !open {
+            let mut pieces = vec![Piece::Text(Run {
+                text: line,
+                part: None,
+                id: None,
+            })];
+            pieces.extend_from_slice(after);
+            t.inline("clip_summary", &pieces);
+        } else {
+            comments::prose(t, view, "clip_summary", line, &[], after);
+        }
     }
     t.end();
 }

@@ -468,6 +468,7 @@ fn check_page(win: &mut Window, world: &World, name: &str) {
 fn check_data(app: &App, world: &World) {
     let host = world.host.public_key().to_hex();
     let View {
+        links: _,
         page: _,
         streams,
         now,

@@ -125,6 +125,7 @@ pub fn parts(c: Accent) -> Vec<(&'static str, PartStyle)> {
                 .pad([0.0, 16.0, 0.0, 16.0]),
         ),
         ("profile_about_text", prose().lines(4).color(LAYER_5)),
+        ("profile_about_clip", part().clip(true)),
         (
             "profile_lower",
             gap_y(32.0).max_width(1560.0).pad([0.0, 32.0, 64.0, 32.0]),

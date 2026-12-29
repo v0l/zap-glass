@@ -806,7 +806,7 @@ impl App {
         self.follow_turn();
         self.drive_providers();
         if let Some(link) = self.shell.open_link.take() {
-            (self.open_url)(link);
+            (self.open_url)(&link);
         }
         if self.shell.page == Page::Live {
             if was != Page::Live {
