@@ -38,6 +38,24 @@ pub fn keep_activity(app: &winit::platform::android::activity::AndroidApp) -> Re
     Ok(())
 }
 
+#[allow(unsafe_code)]
+pub fn use_context_without_activity() -> Result<()> {
+    static DONE: OnceLock<()> = OnceLock::new();
+    let g = glue()?;
+    let vm = JavaVM::singleton().map_err(|e| anyhow!("no Java VM: {e}"))?;
+    DONE.get_or_init(|| {
+        // SAFETY: the VM and the application context live as long as the process, and
+        // no activity starts in an instrumentation run to set them a second time.
+        unsafe {
+            ndk_context::initialize_android_context(
+                vm.get_raw().cast(),
+                g.context.as_obj().as_raw().cast(),
+            )
+        }
+    });
+    Ok(())
+}
+
 pub fn move_to_back() -> Result<()> {
     let activity = ACTIVITY.get().context("no activity was kept")?;
     let moved = with_env(|env| {

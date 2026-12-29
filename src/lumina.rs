@@ -1,23 +1,19 @@
-#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
 use crate::player_state::Quality;
 use crate::player_state::{Effect, Event};
 
-#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
-mod desktop {
+mod playback {
     use std::sync::mpsc::{Receiver, channel};
     use std::sync::{Arc, Mutex};
     use std::time::{Duration, Instant};
 
     use glass_bench::Rect;
     use glass_bench::render::{Gpu, SCENE_FORMAT, VideoLayer};
-    use lumina_video_core::audio_output::set_null_output;
-    use lumina_video_core::capabilities::{note_opened, software_decoder_caps};
-    use lumina_video_core::frame_queue::{AudioThread, VideoTimeline};
+    use lumina_video_core::audio_only::{set_null_audio, AudioOnly};
+    use lumina_video_core::capabilities::note_opened;
     use lumina_video_core::gpu_video::{ColorParams, VideoRenderer, VideoTexture};
-    use lumina_video_core::hls_open::live_target_duration_secs;
+    use lumina_video_core::hls_open::{live_target_duration_secs, stall_bound};
     use lumina_video_core::media_backend::REQUEST_DEADLINE;
     use lumina_video_core::media_info::{AspectMode, Variant, fetch_variants, place_video};
-    use lumina_video_core::packet_player::stall_bound;
     use lumina_video_core::player::CorePlayer;
     use lumina_video_core::video::VideoState;
 
@@ -91,11 +87,20 @@ mod desktop {
         }
     }
 
+    #[cfg(not(any(target_os = "android", target_os = "ios")))]
     pub fn decodes() -> Vec<&'static str> {
         crate::sources::CODECS
             .into_iter()
-            .filter(|c| software_decoder_caps(c).is_some())
+            .filter(|c| lumina_video_core::capabilities::software_decoder_caps(c).is_some())
             .collect()
+    }
+
+    #[cfg(any(target_os = "android", target_os = "ios"))]
+    pub fn decodes() -> Vec<&'static str> {
+        lumina_video_core::video_caps::decodable(&crate::sources::CODECS).unwrap_or_else(|e| {
+            tracing::error!("the device's video decoders were not read: {e}");
+            Vec::new()
+        })
     }
 
     struct Probe {
@@ -107,7 +112,7 @@ mod desktop {
         gpu: Arc<Gpu>,
         shared: Arc<Mutex<Shared>>,
         core: Option<CorePlayer>,
-        audio: Option<AudioThread>,
+        audio: Option<AudioOnly>,
         url: String,
         host: String,
         opening: bool,
@@ -260,9 +265,7 @@ mod desktop {
                     if let Some(mut c) = core {
                         c.stop_and_join_threads();
                     }
-                    if let Some(mut a) = audio {
-                        a.stop_and_join();
-                    }
+                    drop(audio);
                 });
             }
             if let Ok(mut s) = self.shared.lock() {
@@ -276,9 +279,10 @@ mod desktop {
             self.url = url.to_string();
             self.host = host_of(url);
             tracing::info!(host = %self.host, variant_height = ?variant_height, "stream open");
-            set_null_output(self.null_audio);
+            set_null_audio(self.null_audio);
             let mut core = CorePlayer::new(url.to_string());
             core.set_variant_height(variant_height);
+            core.deliver_frames();
             core.init_decoder();
             self.core = Some(core);
             self.opening = true;
@@ -369,12 +373,10 @@ mod desktop {
                     c.play();
                 }
             }
-            if let Some(a) = &self.audio {
-                if paused {
-                    a.pause();
-                } else {
-                    a.play();
-                }
+            if let Some(a) = self.audio.as_mut()
+                && a.is_paused() != paused
+            {
+                a.toggle_pause();
             }
             if !paused {
                 self.last_progress = Instant::now();
@@ -390,24 +392,16 @@ mod desktop {
         }
 
         fn start_audio_only(&mut self) -> bool {
-            let Some(thread) = AudioThread::on_timeline(
-                &self.url,
-                VideoTimeline {
-                    start_time: None,
-                    origin: None,
-                },
-                None,
-                Default::default(),
-                None,
-                lumina_video_core::audio_buffer::AudioBufferPolicy::from_environment(),
-            ) else {
-                return false;
-            };
-            thread.handle().set_volume(self.volume);
-            thread.handle().set_muted(self.muted);
-            thread.play();
-            self.audio = Some(thread);
-            true
+            match AudioOnly::open(&self.url, self.volume, self.muted) {
+                Ok(audio) => {
+                    self.audio = Some(audio);
+                    true
+                }
+                Err(reason) => {
+                    tracing::error!(host = %self.host, %reason, "audio only open failed");
+                    false
+                }
+            }
         }
 
         pub fn tick(&mut self) -> Vec<Event> {
@@ -508,7 +502,7 @@ mod desktop {
                 self.last_progress = Instant::now();
                 out.push(Event::Frame);
             }
-            if status.ended || a.exited() {
+            if status.ended || a.is_finished() {
                 out.push(Event::EndOfStream);
             }
         }
@@ -642,63 +636,4 @@ mod desktop {
     }
 }
 
-#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
-pub use desktop::{Layers, LuminaPlayer, decodes};
-
-#[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
-pub struct Layers(pub Vec<std::sync::Arc<dyn glass_bench::render::VideoLayer + Send + Sync>>);
-
-#[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
-impl glass_bench::render::VideoLayer for Layers {
-    fn draw(&self, _pass: &mut wgpu::RenderPass<'_>, _width: f32, _height: f32) {}
-    fn active(&self) -> bool {
-        false
-    }
-}
-
-#[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
-pub fn decodes() -> Vec<&'static str> {
-    crate::sources::CODECS.to_vec()
-}
-
-#[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
-pub struct LuminaPlayer;
-
-#[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
-impl LuminaPlayer {
-    pub fn new(_gpu: std::sync::Arc<glass_bench::render::Gpu>) -> Result<Self, String> {
-        Err("this build has no lumina-video player yet".to_string())
-    }
-    pub fn layer(&self) -> std::sync::Arc<dyn glass_bench::render::VideoLayer + Send + Sync> {
-        unreachable!()
-    }
-    pub fn set_area(&self, _area: glass_bench::Rect) {}
-    pub fn set_fill(&self, _fill: bool) {}
-    pub fn seeking(&self) -> bool {
-        false
-    }
-    pub fn set_looped(&mut self, _on: bool) {}
-    pub fn longest_side(&self) -> u32 {
-        0
-    }
-    pub fn set_null_audio(&mut self, _on: bool) {}
-    pub fn has_picture(&self) -> bool {
-        false
-    }
-    pub fn rebind(&mut self, _gpu: std::sync::Arc<glass_bench::render::Gpu>) -> Result<(), String> {
-        Ok(())
-    }
-    pub fn close(&mut self) {}
-    pub fn open(&mut self, _url: &str, _variant_height: Option<u32>) {}
-    pub fn apply(&mut self, _fx: Vec<Effect>) {}
-    pub fn set_paused(&mut self, _paused: bool) {}
-    pub fn wake_slot(&self) -> crate::wake::WakeSlot {
-        crate::wake::WakeSlot::new()
-    }
-    pub fn needs_tick(&self) -> bool {
-        false
-    }
-    pub fn tick(&mut self) -> Vec<Event> {
-        Vec::new()
-    }
-}
+pub use playback::{Layers, LuminaPlayer, decodes};

@@ -29,9 +29,9 @@ pub struct CheckRequest<'a> {
     pub json: bool,
 }
 
-#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
 pub fn run_check(req: &CheckRequest) -> Result<String> {
-    use lumina_video_core::probe::{CheckOptions, ProbeOptions, check};
+    use lumina_video_core::play_report::check;
+    use lumina_video_core::report::{CheckOptions, ProbeOptions};
     if !(req.url.starts_with("http://") || req.url.starts_with("https://")) {
         bail!("play check takes an http or https URL");
     }
@@ -52,7 +52,7 @@ pub fn run_check(req: &CheckRequest) -> Result<String> {
         rewind_after: None,
         rewind_to: None,
     };
-    let report = check(req.url, &options).map_err(|e| {
+    let report = check(req.url, &options, None, None).map_err(|e| {
         tracing::error!(host = %host_of(req.url), reason = %strip_query(&e), "play check failed");
         anyhow::anyhow!("{}", strip_query(&e))
     })?;
@@ -67,11 +67,6 @@ pub fn run_check(req: &CheckRequest) -> Result<String> {
         report.text()
     };
     Ok(strip_query(&text))
-}
-
-#[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
-pub fn run_check(_req: &CheckRequest) -> Result<String> {
-    bail!("play check needs a desktop build, lumina-video-core runs FFmpeg there")
 }
 
 pub fn strip_query(text: &str) -> String {

@@ -8,17 +8,16 @@ export ANDROID_NDK_ROOT=${ANDROID_NDK_ROOT:-${ANDROID_NDK_HOME:-$(ls -d "$SDK"/n
 export ANDROID_NDK_HOME=$ANDROID_NDK_ROOT
 BT=$(ls -d "$SDK"/build-tools/* | sort -V | tail -1)
 TARGET_SDK=34
-JAR=$SDK/platforms/android-$TARGET_SDK/android.jar
-[ -f "$JAR" ] || { echo "no $JAR; install it with sdkmanager \"platforms;android-$TARGET_SDK\"" >&2; exit 1; }
-LINK_JAR=$(ls -d "$SDK"/platforms/android-* | sort -V | tail -1)/android.jar
+export CMAKE_POLICY_VERSION_MINIMUM=${CMAKE_POLICY_VERSION_MINIMUM:-3.5}
+export ANDROID_NDK=$ANDROID_NDK_ROOT
 OUT=${OUT:-$ROOT/out/android}
 LIBNAME=libzap_glass.so
 ABI=${ABI:-arm64-v8a}
 case "$ABI" in arm64-v8a|x86_64) ;; *) echo "ABI must be arm64-v8a or x86_64" >&2; exit 1 ;; esac
-if [ -n "${RELEASE:-}" ]; then FLAG=--release; DEBUGGABLE=false; PROFILE=release; else FLAG=; DEBUGGABLE=true; PROFILE=debug; fi
+if [ -n "${RELEASE:-}" ]; then FLAG=--release; VARIANT=Release; PROFILE=release; else FLAG=; VARIANT=Debug; PROFILE=debug; fi
 
 JNI=$OUT/jni
-rm -rf "$OUT"; mkdir -p "$OUT/stage/lib/$ABI"
+rm -rf "$OUT"; mkdir -p "$OUT"
 cargo ndk --platform 26 -t "$ABI" -o "$JNI" build --lib $FLAG
 LIB=$JNI/$ABI/$LIBNAME
 [ -f "$LIB" ] || { echo "cargo ndk did not produce $LIB" >&2; exit 1; }
@@ -26,24 +25,19 @@ LIB=$JNI/$ABI/$LIBNAME
 VERSION=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
 IFS=. read -r MAJOR MINOR PATCH <<<"${VERSION%%[-+]*}"
 CODE=${VERSION_CODE:-$((MAJOR * 10000 + MINOR * 100 + PATCH))}
-sed "s/@DEBUGGABLE@/$DEBUGGABLE/" packaging/android/AndroidManifest.xml > "$OUT/AndroidManifest.xml"
-"$BT/aapt2" compile --dir packaging/android/res -o "$OUT/res.zip"
-"$BT/aapt2" link -o "$OUT/base.apk" -I "$LINK_JAR" --manifest "$OUT/AndroidManifest.xml" "$OUT/res.zip" \
-    --min-sdk-version 26 --target-sdk-version "$TARGET_SDK" --version-code "$CODE" --version-name "$VERSION"
-cp "$LIB" "$OUT/stage/lib/$ABI/"
-KOTLINC=${KOTLINC:-$(command -v kotlinc || true)}
-[ -x "$KOTLINC" ] || { echo "kotlinc is needed for the Android glue; set KOTLINC" >&2; exit 1; }
-KOTLIN_HOME=$(dirname "$(dirname "$(readlink -f "$KOTLINC")")")
-mkdir -p "$OUT/classes"
-GLASS_BENCH=$(dirname "$(cargo metadata --format-version 1 --filter-platform aarch64-linux-android |
-    grep -o '"manifest_path":"[^"]*/glass_bench/Cargo.toml"' | head -1 | cut -d'"' -f4)")
+crate_dir() {
+    cargo metadata --format-version 1 --filter-platform aarch64-linux-android |
+        grep -o "\"manifest_path\":\"[^\"]*/$1/Cargo.toml\"" | head -1 | cut -d'"' -f4 | xargs dirname
+}
+GLASS_BENCH=$(crate_dir glass_bench)
 [ -d "$GLASS_BENCH/android" ] || { echo "no android sources in glass_bench at $GLASS_BENCH" >&2; exit 1; }
-"$KOTLINC" -nowarn -jvm-target 17 -no-stdlib -cp "$JAR:$KOTLIN_HOME/lib/kotlin-stdlib.jar" -d "$OUT/classes" $(find packaging/android/kotlin "$GLASS_BENCH/android" -name '*.kt')
-mkdir -p "$OUT/dex"
-"$BT/d8" --min-api 26 --lib "$JAR" --output "$OUT/dex" $(find "$OUT/classes" -name '*.class') "$KOTLIN_HOME/lib/kotlin-stdlib.jar"
-(cd "$OUT/dex" && zip -q -0 "$OUT/base.apk" classes.dex)
-(cd "$OUT/stage" && zip -q -0 "$OUT/base.apk" "lib/$ABI/$LIBNAME")
-"$BT/zipalign" -f -p 4 "$OUT/base.apk" "$OUT/aligned.apk"
+LUMINA=$(crate_dir lumina-video-core)/../../android
+[ -d "$LUMINA/lumina-video-bridge" ] || { echo "no android bridge in lumina-video at $LUMINA" >&2; exit 1; }
+bash "$LUMINA/gradlew" -p packaging/android --no-daemon --project-cache-dir "$OUT/gradle-cache" "assemble$VARIANT" \
+    -Pout="$OUT" -PjniLibs="$JNI" -PluminaBridge="$LUMINA/lumina-video-bridge" \
+    -PglassBenchAndroid="$GLASS_BENCH/android" -PversionCode="$CODE" -PversionName="$VERSION"
+BUILT=$(ls "$OUT/gradle/zap-glass/outputs/apk/$PROFILE"/*.apk | head -1)
+"$BT/zipalign" -f -p 4 "$BUILT" "$OUT/aligned.apk"
 
 APK=$OUT/zap-glass.apk
 if [ -n "${KEYSTORE:-}" ]; then

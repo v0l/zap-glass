@@ -123,7 +123,6 @@ dependencies = [
  "ndk-context",
  "ndk-sys",
  "num_enum",
- "simd_cesu8",
  "thiserror 2.0.21",
 ]
 
@@ -2215,7 +2214,7 @@ dependencies = [
 [[package]]
 name = "glass_bench"
 version = "0.1.0"
-source = "git+https://github.com/v0l/glass_bench?rev=0f1229233595bb699ee411da01b5e509fb1e16ea#0f1229233595bb699ee411da01b5e509fb1e16ea"
+source = "git+https://github.com/v0l/glass_bench?rev=01eb3f9aeb609627d52f0fd4b98db825851564bf#01eb3f9aeb609627d52f0fd4b98db825851564bf"
 dependencies = [
  "anyhow",
  "arboard",
@@ -2234,7 +2233,7 @@ dependencies = [
 [[package]]
 name = "glass_bench_check"
 version = "0.1.0"
-source = "git+https://github.com/v0l/glass_bench?rev=0f1229233595bb699ee411da01b5e509fb1e16ea#0f1229233595bb699ee411da01b5e509fb1e16ea"
+source = "git+https://github.com/v0l/glass_bench?rev=01eb3f9aeb609627d52f0fd4b98db825851564bf#01eb3f9aeb609627d52f0fd4b98db825851564bf"
 dependencies = [
  "glass_bench_core",
  "glass_bench_paint",
@@ -2244,7 +2243,7 @@ dependencies = [
 [[package]]
 name = "glass_bench_core"
 version = "0.1.0"
-source = "git+https://github.com/v0l/glass_bench?rev=0f1229233595bb699ee411da01b5e509fb1e16ea#0f1229233595bb699ee411da01b5e509fb1e16ea"
+source = "git+https://github.com/v0l/glass_bench?rev=01eb3f9aeb609627d52f0fd4b98db825851564bf#01eb3f9aeb609627d52f0fd4b98db825851564bf"
 dependencies = [
  "libm",
  "serde",
@@ -2255,12 +2254,12 @@ dependencies = [
 [[package]]
 name = "glass_bench_fonts"
 version = "0.1.0"
-source = "git+https://github.com/v0l/glass_bench?rev=0f1229233595bb699ee411da01b5e509fb1e16ea#0f1229233595bb699ee411da01b5e509fb1e16ea"
+source = "git+https://github.com/v0l/glass_bench?rev=01eb3f9aeb609627d52f0fd4b98db825851564bf#01eb3f9aeb609627d52f0fd4b98db825851564bf"
 
 [[package]]
 name = "glass_bench_paint"
 version = "0.1.0"
-source = "git+https://github.com/v0l/glass_bench?rev=0f1229233595bb699ee411da01b5e509fb1e16ea#0f1229233595bb699ee411da01b5e509fb1e16ea"
+source = "git+https://github.com/v0l/glass_bench?rev=01eb3f9aeb609627d52f0fd4b98db825851564bf#01eb3f9aeb609627d52f0fd4b98db825851564bf"
 dependencies = [
  "bytemuck",
  "glass_bench_core",
@@ -2269,7 +2268,7 @@ dependencies = [
 [[package]]
 name = "glass_bench_render"
 version = "0.1.0"
-source = "git+https://github.com/v0l/glass_bench?rev=0f1229233595bb699ee411da01b5e509fb1e16ea#0f1229233595bb699ee411da01b5e509fb1e16ea"
+source = "git+https://github.com/v0l/glass_bench?rev=01eb3f9aeb609627d52f0fd4b98db825851564bf#01eb3f9aeb609627d52f0fd4b98db825851564bf"
 dependencies = [
  "anyhow",
  "bytemuck",
@@ -2288,7 +2287,7 @@ dependencies = [
 [[package]]
 name = "glass_bench_svg"
 version = "0.1.0"
-source = "git+https://github.com/v0l/glass_bench?rev=0f1229233595bb699ee411da01b5e509fb1e16ea#0f1229233595bb699ee411da01b5e509fb1e16ea"
+source = "git+https://github.com/v0l/glass_bench?rev=01eb3f9aeb609627d52f0fd4b98db825851564bf#01eb3f9aeb609627d52f0fd4b98db825851564bf"
 dependencies = [
  "glass_bench_paint",
  "log",
@@ -2298,7 +2297,7 @@ dependencies = [
 [[package]]
 name = "glass_bench_ui"
 version = "0.1.0"
-source = "git+https://github.com/v0l/glass_bench?rev=0f1229233595bb699ee411da01b5e509fb1e16ea#0f1229233595bb699ee411da01b5e509fb1e16ea"
+source = "git+https://github.com/v0l/glass_bench?rev=01eb3f9aeb609627d52f0fd4b98db825851564bf#01eb3f9aeb609627d52f0fd4b98db825851564bf"
 dependencies = [
  "glass_bench_core",
  "glass_bench_paint",
@@ -2309,7 +2308,7 @@ dependencies = [
 [[package]]
 name = "glass_bench_widgets"
 version = "0.1.0"
-source = "git+https://github.com/v0l/glass_bench?rev=0f1229233595bb699ee411da01b5e509fb1e16ea#0f1229233595bb699ee411da01b5e509fb1e16ea"
+source = "git+https://github.com/v0l/glass_bench?rev=01eb3f9aeb609627d52f0fd4b98db825851564bf#01eb3f9aeb609627d52f0fd4b98db825851564bf"
 dependencies = [
  "glass_bench_core",
  "glass_bench_paint",
@@ -3256,10 +3255,9 @@ checksum = "4050469837a6ff301cd14c1f8f24f88549e6d548f24f64e2148eb0f72cebc51f"
 [[package]]
 name = "lumina-video-core"
 version = "0.2.2"
-source = "git+https://github.com/v0l/lumina-video.git?rev=86fca60b5a763cdec0242af03959c92758721d9c#86fca60b5a763cdec0242af03959c92758721d9c"
+source = "git+https://github.com/v0l/lumina-video.git?rev=20409f93d2d64e3f54a3a6cac4fb2b79e04b8d6d#20409f93d2d64e3f54a3a6cac4fb2b79e04b8d6d"
 dependencies = [
  "aes 0.8.4",
- "android-activity",
  "ash",
  "base64 0.22.1",
  "block2 0.6.2",
@@ -8106,6 +8104,7 @@ dependencies = [
  "linkify",
  "lnurl-rs",
  "lumina-video-core",
+ "ndk-context",
  "nostr 0.45.11",
  "nostr-blossom",
  "nostr-connect",

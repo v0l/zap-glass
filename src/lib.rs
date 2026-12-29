@@ -139,7 +139,33 @@ pub fn run_captured(args: Vec<String>, stdin: &str) -> String {
                 let mut input = stdin.as_bytes();
                 run_auth_command(&paths, &action, &mut input, &mut out)
             }
-            _ => anyhow::bail!("only the auth command runs through the instrumentation"),
+            Some(Command::Play {
+                action:
+                    cli::PlayCommand::Check {
+                        url,
+                        seconds,
+                        software,
+                        hardware,
+                        null_audio,
+                        variant_height,
+                        json,
+                    },
+            }) => {
+                android::use_context_without_activity()?;
+                let text = play::run_check(&play::CheckRequest {
+                    url: &url,
+                    seconds,
+                    software,
+                    hardware,
+                    null_audio,
+                    variant_height,
+                    json,
+                })?;
+                out.extend_from_slice(text.as_bytes());
+                out.push(b'\n');
+                Ok(())
+            }
+            _ => anyhow::bail!("only auth and play check run through the instrumentation"),
         }
     })();
     let mut text = String::from_utf8_lossy(&out).into_owned();
@@ -794,6 +820,7 @@ fn android_main(app: winit::platform::android::activity::AndroidApp) {
         console: false,
         page: None,
     };
+    glass_bench::render::set_device_opener(lumina_video_core::android_gpu::open_device);
     if let Err(e) = android::keep_activity(&activity) {
         eprintln!("keeping the activity: {e:#}");
     }
