@@ -4,6 +4,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Chat shows messages as soon as the first relay answers, and a sent message appears at once, marked sending, then sent or failed.
+
 ## [0.1.0] - 2026-12-29
 
 First release. Packages for Linux (x86_64 and arm64), Windows, macOS (Apple silicon) and Android (arm64).

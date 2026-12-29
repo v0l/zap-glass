@@ -1,8 +1,8 @@
 use glasswork::ui::parts::PartStyle;
 
 use super::kit::{
-    Accent, Build, LAYER_1, LAYER_2, LAYER_3, LAYER_4, LAYER_5, SIGNAL, TEXT, bordered, gap_x,
-    gap_y, note, part, rgb, small, small_strong, square,
+    Accent, Build, LAYER_1, LAYER_2, LAYER_3, LAYER_4, LAYER_5, SIGNAL, TEXT, WARNING, bordered,
+    gap_x, gap_y, note, part, rgb, small, small_strong, square,
 };
 
 pub fn parts(c: Accent) -> Vec<(&'static str, PartStyle)> {
@@ -95,6 +95,8 @@ pub fn parts(c: Accent) -> Vec<(&'static str, PartStyle)> {
         ),
         ("chat_name", part().weight(600).color(rgb(0x8fa8ff))),
         ("chat_name_host", part().weight(600).color(c.primary)),
+        ("chat_delivery", note()),
+        ("chat_delivery_failed", note().color(WARNING)),
         ("chat_link", part().color(c.primary)),
         ("chat_emoji", square(24.0)),
         ("chat_reactions", part().gap([4.0, 4.0])),

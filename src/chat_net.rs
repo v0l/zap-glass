@@ -3,6 +3,7 @@ use std::sync::mpsc::{Receiver, channel};
 use std::time::{Duration, Instant};
 
 use anyhow::{Result, anyhow};
+use futures::stream::FuturesUnordered;
 use futures::{FutureExt, StreamExt};
 use nostr_sdk::prelude::*;
 use serde::Serialize;
@@ -94,11 +95,15 @@ pub struct RelayReport {
     pub relay: String,
     pub connected: bool,
     pub events: usize,
+    pub first_event_ms: Option<u64>,
+    pub eose_ms: Option<u64>,
 }
 
 #[derive(Clone, Debug, Serialize)]
 pub struct ReadReport {
     pub seconds: f64,
+    pub subscribed_ms: u64,
+    pub first_message_ms: Option<u64>,
     pub relays: Vec<RelayReport>,
     pub filters: Vec<String>,
 }
@@ -111,12 +116,7 @@ pub struct ChatFeed {
 }
 
 impl ChatFeed {
-    pub fn start(
-        relays: Vec<String>,
-        scope: Scope,
-        viewer: Option<String>,
-        connect_wait: Duration,
-    ) -> Result<ChatFeed> {
+    pub fn start(relays: Vec<String>, scope: Scope, viewer: Option<String>) -> Result<ChatFeed> {
         let rt = tokio::runtime::Builder::new_multi_thread()
             .worker_threads(2)
             .enable_all()
@@ -126,7 +126,7 @@ impl ChatFeed {
         let hook = wake.clone();
         let task = rt.spawn(async move {
             let out = crate::wake::Outbox::new(tx, hook);
-            if let Err(e) = follow(relays, scope, viewer, out, None, connect_wait).await {
+            if let Err(e) = follow(relays, scope, viewer, out, None).await {
                 tracing::error!("chat feed: {e:#}");
             }
         });
@@ -169,7 +169,6 @@ pub async fn follow(
     viewer: Option<String>,
     tx: crate::wake::Outbox<RawEvent>,
     stop_after: Option<Duration>,
-    connect_wait: Duration,
 ) -> Result<ReadReport> {
     let started = Instant::now();
     let client = Client::default();
@@ -180,7 +179,7 @@ pub async fn follow(
             .map_err(|e| anyhow!("relay {r}: {e}"))?;
     }
     let mut notifications = client.notifications();
-    client.connect().and_wait(connect_wait).await;
+    client.connect().await;
     let first = filters(&scope, viewer.as_deref())?;
     let described: Vec<String> = first.iter().map(|f| f.as_json()).collect();
     for f in &first {
@@ -190,15 +189,24 @@ pub async fn follow(
             .map_err(|e| anyhow!("subscribe: {e}"))?;
     }
     tracing::info!(relays = relays.len(), filters = first.len(), coordinate = %scope.coordinate, "chat subscribed");
-    let mut per_relay: std::collections::BTreeMap<String, usize> =
-        relays.iter().map(|r| (r.clone(), 0)).collect();
+    let mut timing = Timing {
+        subscribed_ms: millis(started),
+        first_message_ms: None,
+        relays: relays
+            .iter()
+            .map(|r| (r.clone(), RelayTiming::default()))
+            .collect(),
+    };
     let mut seen: BTreeSet<String> = BTreeSet::new();
     let mut requested_authors: BTreeSet<String> = BTreeSet::new();
     let mut new_messages: Vec<String> = Vec::new();
     let mut new_authors: Vec<PublicKey> = Vec::new();
-    if let Ok(host) = PublicKey::parse(&scope.host) {
-        requested_authors.insert(host.to_hex());
-        new_authors.push(host);
+    for key in std::iter::once(&scope.host).chain(viewer.as_ref()) {
+        if let Ok(pk) = PublicKey::parse(key)
+            && requested_authors.insert(pk.to_hex())
+        {
+            new_authors.push(pk);
+        }
     }
     let deadline = stop_after.map(|d| started + d);
     loop {
@@ -230,18 +238,34 @@ pub async fn follow(
             burst.push(more);
         }
         for n in burst {
-            let ClientNotification::Event {
-                relay_url, event, ..
-            } = n
-            else {
-                continue;
+            let (relay_url, event) = match n {
+                ClientNotification::Event {
+                    relay_url, event, ..
+                } => (relay_url, event),
+                ClientNotification::Message { relay_url, message } => {
+                    if matches!(*message, RelayMessage::EndOfStoredEvents(_)) {
+                        let relay = timing.relay(&relay_url);
+                        if relay.eose_ms.is_none() {
+                            relay.eose_ms = Some(millis(started));
+                            tracing::info!(relay = %relay_url, millis = millis(started), "chat eose");
+                        }
+                    }
+                    continue;
+                }
+                _ => continue,
             };
-            *per_relay.entry(relay_url.to_string()).or_default() += 1;
+            let relay = timing.relay(&relay_url);
+            relay.events += 1;
+            relay.first_event_ms.get_or_insert(millis(started));
             let e: Event = *event;
             if !seen.insert(e.id.to_hex()) {
                 continue;
             }
             if e.kind.as_u16() == CHAT_KIND {
+                if timing.first_message_ms.is_none() {
+                    timing.first_message_ms = Some(millis(started));
+                    tracing::info!(relay = %relay_url, millis = millis(started), "chat first message");
+                }
                 new_messages.push(e.id.to_hex());
                 if requested_authors.insert(e.pubkey.to_hex()) {
                     new_authors.push(e.pubkey);
@@ -256,12 +280,12 @@ pub async fn follow(
             }
             if tx.send(raw(&e)).is_err() {
                 client.shutdown().await;
-                return Ok(report(started, per_relay, described));
+                return Ok(report(started, timing, described));
             }
         }
     }
     client.shutdown().await;
-    let report = report(started, per_relay, described);
+    let report = report(started, timing, described);
     tracing::info!(
         seconds = report.seconds,
         events = seen.len(),
@@ -270,19 +294,50 @@ pub async fn follow(
     Ok(report)
 }
 
-fn report(
-    started: Instant,
-    per_relay: std::collections::BTreeMap<String, usize>,
-    filters: Vec<String>,
-) -> ReadReport {
+fn millis(since: Instant) -> u64 {
+    since.elapsed().as_millis() as u64
+}
+
+#[derive(Default)]
+struct RelayTiming {
+    events: usize,
+    first_event_ms: Option<u64>,
+    eose_ms: Option<u64>,
+}
+
+struct Timing {
+    subscribed_ms: u64,
+    first_message_ms: Option<u64>,
+    relays: std::collections::BTreeMap<String, RelayTiming>,
+}
+
+impl Timing {
+    fn relay(&mut self, url: &RelayUrl) -> &mut RelayTiming {
+        let url = url.to_string();
+        let key = self
+            .relays
+            .keys()
+            .find(|k| k.trim_end_matches('/') == url.trim_end_matches('/'))
+            .cloned()
+            .unwrap_or(url);
+        self.relays.entry(key).or_default()
+    }
+}
+
+fn report(started: Instant, timing: Timing, filters: Vec<String>) -> ReadReport {
     ReadReport {
         seconds: started.elapsed().as_secs_f64(),
-        relays: per_relay
+        subscribed_ms: timing.subscribed_ms,
+        first_message_ms: timing.first_message_ms,
+        relays: timing
+            .relays
             .into_iter()
-            .map(|(relay, events)| RelayReport {
-                connected: events > 0,
+            .map(|(relay, t)| RelayReport {
+                connected: t.events > 0 || t.eose_ms.is_some(),
                 relay,
-                events,
+                events: t.events,
+                first_event_ms: t.first_event_ms,
+                eose_ms: t.eose_ms,
             })
             .collect(),
         filters,
@@ -294,7 +349,6 @@ pub async fn read_for(
     scope: Scope,
     viewer: Option<String>,
     seconds: f64,
-    connect_wait: Duration,
 ) -> Result<(Vec<RawEvent>, ReadReport)> {
     let (tx, rx) = channel();
     let report = follow(
@@ -303,7 +357,6 @@ pub async fn read_for(
         viewer,
         crate::wake::Outbox::new(tx, crate::wake::WakeSlot::new()),
         Some(Duration::from_secs_f64(seconds)),
-        connect_wait,
     )
     .await?;
     Ok((rx.try_iter().collect(), report))
@@ -316,6 +369,7 @@ pub struct PublishResult {
     pub relay: String,
     pub ok: bool,
     pub detail: String,
+    pub millis: u64,
 }
 
 pub fn over_limit(limits: &Nip11Limits, relay: &str, event: &Event) -> Option<String> {
@@ -338,73 +392,89 @@ pub fn over_limit(limits: &Nip11Limits, relay: &str, event: &Event) -> Option<St
     None
 }
 
-pub async fn publish(
+pub async fn publish_each(
     relays: &[String],
     event: &Event,
     wait: Duration,
+    mut each: impl FnMut(&PublishResult),
 ) -> Result<Vec<PublishResult>> {
-    let mut out = Vec::new();
-    let mut allowed = Vec::new();
-    for r in relays {
-        let url = r.clone();
-        let limits = tokio::task::spawn_blocking(move || fetch_limits(&url, wait))
-            .await
-            .unwrap_or_default();
-        match over_limit(&limits, r, event) {
-            Some(why) => out.push(PublishResult {
-                kind: event.kind.as_u16(),
-                event: event.id.to_hex(),
-                relay: r.clone(),
-                ok: false,
-                detail: format!("not sent: {why}"),
-            }),
-            None => allowed.push(r.clone()),
-        }
-    }
-    if allowed.is_empty() {
-        for o in &out {
-            tracing::warn!(kind = o.kind, relay = %o.relay, event = %o.event, result = %o.detail, "publish refused");
-        }
-        return Ok(out);
-    }
     let client = Client::default();
-    for r in &allowed {
+    for r in relays {
         client
             .add_relay(r.as_str())
             .await
             .map_err(|e| anyhow!("relay {r}: {e}"))?;
     }
-    client.connect().and_wait(wait).await;
     let started = Instant::now();
-    let sent = client
-        .send_event(event)
-        .await
-        .map_err(|e| anyhow!("publish: {e}"))?;
-    for (r, status) in sent.success {
-        out.push(PublishResult {
+    let mut sending: FuturesUnordered<_> = relays
+        .iter()
+        .map(|r| publish_one(&client, r, event, wait))
+        .collect();
+    let mut out = Vec::new();
+    while let Some((ok, detail, relay)) = sending.next().await {
+        let o = PublishResult {
             kind: event.kind.as_u16(),
             event: event.id.to_hex(),
-            relay: r.to_string(),
-            ok: true,
-            detail: format!("{status:?}"),
-        });
-    }
-    for (r, why) in sent.failed {
-        out.push(PublishResult {
-            kind: event.kind.as_u16(),
-            event: event.id.to_hex(),
-            relay: r.to_string(),
-            ok: false,
-            detail: why,
-        });
-    }
-    for o in &out {
+            relay,
+            ok,
+            detail,
+            millis: millis(started),
+        };
         if o.ok {
-            tracing::info!(kind = o.kind, relay = %o.relay, event = %o.event, result = "ok", millis = started.elapsed().as_millis() as u64, "publish");
+            tracing::info!(kind = o.kind, relay = %o.relay, event = %o.event, result = "ok", millis = o.millis, "publish");
         } else {
-            tracing::warn!(kind = o.kind, relay = %o.relay, event = %o.event, result = %o.detail, "publish failed");
+            tracing::warn!(kind = o.kind, relay = %o.relay, event = %o.event, result = %o.detail, millis = o.millis, "publish failed");
         }
+        each(&o);
+        out.push(o);
     }
+    drop(sending);
     client.shutdown().await;
     Ok(out)
+}
+
+async fn publish_one(
+    client: &Client,
+    relay: &str,
+    event: &Event,
+    wait: Duration,
+) -> (bool, String, String) {
+    let sent = async {
+        let url = relay.to_string();
+        let limits = tokio::task::spawn_blocking(move || fetch_limits(&url, wait))
+            .await
+            .unwrap_or_default();
+        if let Some(why) = over_limit(&limits, relay, event) {
+            return Err(format!("not sent: {why}"));
+        }
+        client
+            .try_connect_relay(relay, wait)
+            .await
+            .map_err(|e| format!("not connected: {e}"))?;
+        let sent = client
+            .send_event(event)
+            .to([relay])
+            .ok_timeout(wait)
+            .await
+            .map_err(|e| e.to_string())?;
+        if let Some(why) = sent.failed.into_values().next() {
+            return Err(why);
+        }
+        match sent.success.into_values().next() {
+            Some(status) => Ok(format!("{status:?}")),
+            None => Err("no answer".to_string()),
+        }
+    };
+    match sent.await {
+        Ok(detail) => (true, detail, relay.to_string()),
+        Err(why) => (false, why, relay.to_string()),
+    }
+}
+
+pub async fn publish(
+    relays: &[String],
+    event: &Event,
+    wait: Duration,
+) -> Result<Vec<PublishResult>> {
+    publish_each(relays, event, wait, |_| {}).await
 }

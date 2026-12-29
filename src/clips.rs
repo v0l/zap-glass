@@ -21,7 +21,7 @@ use crate::sources::Device;
 const SEEK_STEP: Duration = Duration::from_secs(10);
 const VOLUME_STEP: i32 = 3;
 const UNMUTE_VOLUME: u32 = 25;
-use crate::stream_page::{self, Scrub, Watch};
+use crate::stream_page::{self, Scrub};
 use crate::talk::Subject;
 use crate::video_page;
 
@@ -238,7 +238,7 @@ impl App {
     fn swap_decks(&mut self, key: &str) {
         let full_screen = self.watch.as_ref().is_some_and(|w| w.full_screen);
         let left = self.watch.take().zip(self.player.take());
-        let mut watch = Watch::new(key);
+        let mut watch = self.new_watch(key);
         let ready = self.spare.take().is_some_and(|d| {
             let ready = d.watch.id == key;
             let mut player = d.player;
@@ -251,12 +251,11 @@ impl App {
             ready
         });
         if let Some((mut old, mut player)) = left {
-            watch.state.muted = old.state.muted;
-            watch.state.volume = old.state.volume;
             deck::set_playing(&mut old, Some(&mut player), false);
             self.spare = Some(Deck { watch: old, player });
         }
         if ready {
+            self.sound.give(&mut watch.state);
             if let Some(p) = self.player.as_mut() {
                 p.apply(vec![Effect::ApplyAudio {
                     muted: watch.state.muted,
@@ -315,7 +314,7 @@ impl App {
         };
         let Some(mut player) = player else { return };
         player.set_looped(true);
-        let mut watch = Watch::new(&next);
+        let mut watch = self.new_watch(&next);
         watch.urls = urls;
         watch.state.wants_play = false;
         tracing::info!("preloading the next short");

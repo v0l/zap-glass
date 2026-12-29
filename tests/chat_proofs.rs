@@ -17,7 +17,6 @@ use common::LocalRelay;
 use common::need;
 
 const SPEC_INVOICE_MSAT: u64 = 2_000_000_000;
-const LOCAL_RELAY_CONNECT_SECS: f64 = 2.0;
 const SPEC_INVOICE: &str = "lnbc20m1pvjluezsp5zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zyg3zygspp5qqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqqqsyqcyq5rqwzqfqypqhp58yjmdan79s6qqdhdzgynm4zwqd5d7xmw5fk98klysy043l2ahrqs9qrsgq7ea976txfraylvgzuxs8kgcw23ezlrszfnh8r6qtfpr6cxga50aj6txm9rxrydzd06dfeawfk6swupvz4erwnyutnjq7x39ymw6j38gp7ynn44";
 
 fn serve_lnurl(invoice: &'static str) -> (String, std::thread::JoinHandle<Vec<String>>) {
@@ -126,7 +125,6 @@ fn a_chat_message_published_to_a_local_relay_is_read_back_and_the_publish_is_rep
             scope.clone(),
             None,
             2.0,
-            Duration::from_secs_f64(LOCAL_RELAY_CONNECT_SECS),
         ))
         .unwrap();
     assert_eq!(report.relays[0].events, 1);
@@ -182,7 +180,6 @@ fn the_viewers_own_mute_list_from_a_local_relay_hides_that_pubkeys_chat() {
                 scope.clone(),
                 who,
                 1.5,
-                wait,
             ))
             .unwrap();
         let mut log = ChatLog::new(scope.clone());
