@@ -224,7 +224,8 @@ struct Chosen(PathBuf);
 
 impl PicturePicker for Chosen {
     fn pick(&self) -> Picking {
-        Box::pin(async { Ok(None) })
+        let data = std::fs::read(&self.0).ok();
+        Box::pin(async { Ok(data) })
     }
 
     fn pick_video(&self) -> PickingFile {
@@ -264,6 +265,57 @@ fn until(app: &mut App, what: &str, done: impl Fn(&App) -> bool) {
         std::thread::sleep(Duration::from_millis(20));
         frames(app, &[]);
     }
+}
+
+#[test]
+fn the_stream_editor_uploads_the_picked_cover_to_your_blossom_server() {
+    use zap_glass::dashboard_editor as editor;
+    use zap_glass::live_dashboard::own_host;
+
+    let relay = common::LocalRelay::start(None);
+    let relays = vec![relay.url.clone()];
+    let (server, blobs) = blossom();
+    let auth = signed_in();
+    cli(
+        &auth,
+        &relays,
+        UploadCommand::Servers {
+            add: Some(server.clone()),
+            remove: None,
+            json: false,
+        },
+    )
+    .unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    let picture = dir.path().join("cover.png");
+    std::fs::write(&picture, b"\x89PNG\r\n\x1a\ncover").unwrap();
+    let mut c = Controller::new(
+        auth,
+        Duration::from_secs(10),
+        Duration::from_secs(5),
+        relays,
+    )
+    .unwrap();
+    c.set_picker(Arc::new(Chosen(picture)));
+    c.configure_live(&server, Duration::from_secs(5));
+    let mut app = App::with_view(
+        zap_glass::theme::app_look(),
+        scale_for(1280.0, 2400.0, 1.0),
+        Page::Live,
+        Vec::new(),
+        0,
+    );
+    app.attach(c);
+    frames(&mut app, &[]);
+    until(&mut app, "signed in", |a| a.account.session.is_some());
+    app.live.account = Some(zap_glass::live_screen::stills_account());
+    frames(&mut app, &[]);
+    tap(&mut app, own_host());
+    tap(&mut app, editor::upload());
+    until(&mut app, "cover uploaded", |a| !a.live.editor.uploading);
+    assert_eq!(app.live.editor.upload_error, "");
+    assert!(app.live.editor.draft.image.starts_with(&server));
+    assert_eq!(blobs.lock().unwrap().len(), 1);
 }
 
 #[test]

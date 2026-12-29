@@ -19,6 +19,7 @@ pub mod complete;
 pub mod config;
 pub mod publish;
 mod content_pages;
+pub mod dashboard_editor;
 pub mod deck;
 pub mod dialog;
 pub mod download_page;
@@ -180,13 +181,14 @@ fn still_view(name: &str) -> Result<app::StillView> {
         "all" => app::StillView::AllVideos,
         "clips" => app::StillView::Clips,
         "servers" => app::StillView::Servers,
+        "stream-editor" => app::StillView::StreamEditor,
         other => match other
             .strip_prefix("live-")
             .and_then(live_screen::Step::parse)
         {
             Some(step) => app::StillView::Live(step),
             None => anyhow::bail!(
-                "unknown view {other:?}, use home, login, login-key, login-remote, signup, account, watch, comments, chat, chat-mention, chat-emoji, emoji, share, share-compose, zap, zap-custom, menu, account-menu, all, clips, servers or live-<step>"
+                "unknown view {other:?}, use home, login, login-key, login-remote, signup, account, watch, comments, chat, chat-mention, chat-emoji, emoji, share, share-compose, zap, zap-custom, menu, account-menu, all, clips, servers, stream-editor or live-<step>"
             ),
         },
     })
@@ -631,8 +633,14 @@ fn dispatch(cli: Cli) -> Result<()> {
             let signer_timeout = std::time::Duration::from_secs(
                 get_effective(&store, "auth.signer_timeout_secs")?.parse()?,
             );
+            let (mut relays, wait) = cli::relay_settings(&store)?;
+            if !common.relay.is_empty() {
+                relays.clone_from(&common.relay);
+            }
             let auth = auth::Auth::new(vault::platform_store());
             let ctx = live_cli::LiveContext {
+                relays: &relays,
+                wait,
                 api_url: &api_url,
                 timeout,
                 signer_timeout,

@@ -3,6 +3,7 @@ mod chat;
 mod chrome;
 mod clips;
 mod dialog;
+mod editor;
 mod emoji;
 mod global;
 mod home;
@@ -42,6 +43,7 @@ fn build(accent: Color, colours: Accent) -> Theme {
         settings::parts(colours),
         widgets::parts(colours),
         live::parts(colours),
+        editor::parts(colours),
         upload::parts(colours),
         profile::parts(colours),
         clips::parts(colours),

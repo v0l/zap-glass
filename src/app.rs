@@ -831,7 +831,7 @@ impl App {
         self.chat.avatar_dp = self.view.theme.avatar_metrics().size;
         self.sync_account();
         for (id, text) in std::mem::take(&mut self.live.fill) {
-            self.ui.field_mut(id).set_text(&text);
+            crate::dashboard_editor::fill_field(self.ui.field_mut(id), id, &text);
         }
         self.view.signed_in = self.view.social.signed_in || self.account.session.is_some();
         self.view.page = self.shell.page.clone();
@@ -884,6 +884,14 @@ impl App {
         }
         if let Some(link) = self.live.open_link.take() {
             (self.open_url)(&link);
+        }
+        if let Some(event) = self.live.open_stream.take()
+            && let Some(stream) = Stream::from_event(&event)
+        {
+            let id = stream.id.clone();
+            self.view.streams.retain(|s| s.id != id);
+            self.view.streams.push(stream);
+            self.open(Page::Stream(id));
         }
         if std::mem::take(&mut self.live.leave) {
             self.open(Page::Home);
@@ -1999,6 +2007,7 @@ pub enum StillView {
     AccountMenu,
     Servers,
     Live(crate::live_screen::Step),
+    StreamEditor,
 }
 
 impl App {
@@ -2110,6 +2119,11 @@ impl App {
             if let Some(reel) = self.reel.as_mut() {
                 reel.comments = true;
             }
+            return;
+        }
+        if view == StillView::StreamEditor {
+            self.show(StillView::Live(crate::live_screen::Step::Dashboard));
+            self.live.open_editor(crate::dashboard_editor::Mode::New);
             return;
         }
         if let StillView::Live(step) = view {
