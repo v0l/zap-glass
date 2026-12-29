@@ -28,6 +28,37 @@ fn write_jsonl(events: &[RawEvent]) -> tempfile::NamedTempFile {
 }
 
 #[test]
+fn a_video_opened_by_link_also_brings_videos_from_other_channels() {
+    need("nak");
+    let events: Vec<RawEvent> = serde_json::from_str(include_str!("fixtures/videos.json")).unwrap();
+    let watched = events.iter().find(|e| e.kind == 21).unwrap();
+    let jsonl = write_jsonl(&events);
+    let relay = LocalRelay::start(Some(jsonl.path()));
+    let urls = vec![relay.url.clone()];
+    loopback_only(&urls);
+    let mut loader = Loader::start(Setup {
+        relays: urls.clone(),
+        search_relays: urls,
+        provider_relays: Vec::new(),
+        wait: Duration::from_secs(10),
+    })
+    .unwrap();
+    let need_video = Need::Video(watched.id.clone());
+    loader.need(need_video.clone());
+    let others = |loader: &mut Loader| {
+        loader.poll();
+        let videos = &loader.latest().social.videos;
+        videos.iter().any(|v| v.host != watched.pubkey)
+    };
+    loader.wait_settled(&need_video);
+    let deadline = std::time::Instant::now() + Duration::from_secs(10);
+    while !others(&mut loader) {
+        assert!(std::time::Instant::now() < deadline, "only the channel");
+        std::thread::sleep(Duration::from_millis(20));
+    }
+}
+
+#[test]
 fn the_browse_fetch_reads_the_recorded_events_back_from_a_local_relay() {
     need("nak");
     let events = fixture_events();
