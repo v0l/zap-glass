@@ -9,6 +9,7 @@ use image::codecs::jpeg::JpegEncoder;
 use image::{DynamicImage, ImageDecoder, ImageFormat, ImageReader};
 use nostr::event::{AsyncSignEvent, Event, UnsignedEvent};
 use nostr::key::{AsyncGetPublicKey, PublicKey};
+use nostr_blossom::bud02::BlobDescriptor;
 use nostr_blossom::client::BlossomClient;
 use url::Url;
 
@@ -18,13 +19,26 @@ pub const DEFAULT_SERVER: &str = "https://nostr.download/";
 pub const PICTURE_MAX_SIDE: u32 = 512;
 const JPEG_QUALITY: u8 = 85;
 
-pub fn first_server(list: Option<&Event>) -> String {
-    list.into_iter()
+pub fn server_list(list: Option<&Event>) -> Vec<String> {
+    let mut servers: Vec<String> = list
+        .into_iter()
         .flat_map(|e| e.tags.iter())
         .map(|t| t.as_slice())
         .filter(|t| t.first().map(String::as_str) == Some("server"))
-        .find_map(|t| t.get(1).filter(|u| Url::parse(u).is_ok()).cloned())
-        .unwrap_or_else(|| DEFAULT_SERVER.to_string())
+        .filter_map(|t| t.get(1).filter(|u| server_url(u).is_ok()).cloned())
+        .collect();
+    if servers.is_empty() {
+        servers.push(DEFAULT_SERVER.to_string());
+    }
+    servers
+}
+
+pub fn first_server(list: Option<&Event>) -> String {
+    server_list(list).swap_remove(0)
+}
+
+pub fn mime_of(data: &[u8]) -> &'static str {
+    infer::get(data).map_or("application/octet-stream", |t| t.mime_type())
 }
 
 #[derive(Debug)]
@@ -142,31 +156,61 @@ pub async fn upload(
     signer: Arc<dyn Signer>,
     timeout: Duration,
 ) -> Result<String> {
+    let blob = upload_blob(server, picture.data, picture.mime, signer, Some(timeout)).await?;
+    Ok(blob.url.to_string())
+}
+
+pub async fn upload_blob(
+    server: &str,
+    data: Vec<u8>,
+    mime: &str,
+    signer: Arc<dyn Signer>,
+    deadline: Option<Duration>,
+) -> Result<BlobDescriptor> {
     let url = server_url(server)?;
     let host = url.host_str().unwrap_or_default().to_string();
-    let bytes = picture.data.len();
+    let bytes = data.len();
     let started = Instant::now();
-    tracing::info!(host, bytes, mime = picture.mime, "upload started");
+    tracing::info!(host, bytes, mime, "upload started");
     let signer = BlossomSigner(signer);
-    let sent = tokio::time::timeout(
-        timeout,
-        BlossomClient::new(url).upload_blob(
-            picture.data,
-            Some(picture.mime.to_string()),
-            None,
-            Some(&signer),
-        ),
-    )
-    .await;
+    let client = BlossomClient::new(url);
+    let send = client.upload_blob(data, Some(mime.to_string()), None, Some(&signer));
+    let sent = match deadline {
+        Some(d) => tokio::time::timeout(d, send).await,
+        None => Ok(send.await),
+    };
     let millis = started.elapsed().as_millis() as u64;
     let out = match sent {
-        Ok(Ok(blob)) => Ok(blob.url.to_string()),
+        Ok(Ok(blob)) => Ok(blob),
         Ok(Err(e)) => Err(anyhow!("upload to {host}: {e}")),
         Err(_) => Err(anyhow!("upload to {host} timed out")),
     };
     match &out {
         Ok(_) => tracing::info!(host, bytes, millis, "upload done"),
         Err(e) => tracing::error!(host, bytes, millis, "{e:#}"),
+    }
+    out
+}
+
+pub async fn list_blobs(
+    server: &str,
+    signer: Arc<dyn Signer>,
+    deadline: Duration,
+) -> Result<Vec<BlobDescriptor>> {
+    let url = server_url(server)?;
+    let host = url.host_str().unwrap_or_default().to_string();
+    let who = signer.public_key().await?;
+    let signer = BlossomSigner(signer);
+    let client = BlossomClient::new(url.join("list/")?);
+    let list = client.list_blobs(&who, None, None, None, Some(&signer));
+    let out = match tokio::time::timeout(deadline, list).await {
+        Ok(Ok(blobs)) => Ok(blobs),
+        Ok(Err(e)) => Err(anyhow!("list {host}: {e}")),
+        Err(_) => Err(anyhow!("list {host} timed out")),
+    };
+    match &out {
+        Ok(b) => tracing::info!(host, blobs = b.len(), "files listed"),
+        Err(e) => tracing::warn!(host, "{e:#}"),
     }
     out
 }

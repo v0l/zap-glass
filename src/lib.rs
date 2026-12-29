@@ -17,6 +17,7 @@ mod clips;
 pub mod comments;
 pub mod complete;
 pub mod config;
+pub mod publish;
 mod content_pages;
 pub mod deck;
 pub mod dialog;
@@ -64,7 +65,10 @@ pub mod summary_page;
 pub mod talk;
 pub mod theme;
 pub mod tls;
+pub mod upload_cli;
 pub mod upload_page;
+pub mod upload_session;
+pub mod video_file;
 pub mod vault;
 pub mod video_page;
 pub mod wake;
@@ -592,6 +596,21 @@ fn dispatch(cli: Cli) -> Result<()> {
                 timeout: std::time::Duration::from_secs(secs),
             };
             profile_cli::run_profile(&action, &ctx, &mut std::io::stdin(), &mut std::io::stdout())
+        }
+        Command::Upload { action } => {
+            let store = cli::open_store(&paths)?;
+            let _guard =
+                logging::init(&paths.logs(), &get_effective(&store, "log.level")?, false).ok();
+            let (relays, wait) = cli::relay_settings(&store)?;
+            let secs: u64 = get_effective(&store, "auth.signer_timeout_secs")?.parse()?;
+            let auth = auth::Auth::new(vault::platform_store());
+            let ctx = profile_cli::ProfileContext {
+                auth: &auth,
+                relays: &relays,
+                wait,
+                timeout: std::time::Duration::from_secs(secs),
+            };
+            upload_cli::run_upload(&action, &ctx, &mut std::io::stdout())
         }
         Command::Config { action } => {
             let store = cli::open_store(&paths)?;

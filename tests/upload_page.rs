@@ -4,7 +4,10 @@ use glass_bench::core::scale::MIN_TOUCH_DP;
 use glass_bench::widgets::{FixedMeasure, Id};
 use zap_glass::app::{App, scale_for};
 use zap_glass::screen::Page;
-use zap_glass::upload_page::{clear, disabled_controls, manage, servers_close, servers_dialog};
+use zap_glass::upload_page::{
+    choose_file, clear, generate, manage, publish_button, server_add, server_remove, servers_close,
+    servers_dialog, thumbnail, video,
+};
 
 fn frames(app: &mut App, events: &[Event]) {
     let mut m = FixedMeasure::default();
@@ -48,10 +51,18 @@ fn texts(app: &App) -> Vec<String> {
 }
 
 #[test]
-fn nothing_is_cut_off_at_phone_width_and_uploading_is_disabled() {
+fn nothing_is_cut_off_at_phone_width_and_publish_waits_for_the_uploads() {
     let mut app = upload(390.0, 4000.0);
-    let [rest @ .., add, remove] = disabled_controls();
-    for id in rest.into_iter().chain([manage(), clear()]) {
+    let ids = [
+        video(),
+        choose_file(),
+        thumbnail(),
+        generate(),
+        publish_button(),
+        manage(),
+        clear(),
+    ];
+    for id in ids {
         let i = app.ui.tree.find(id).expect("control shown") as usize;
         let n = &app.ui.tree.nodes[i];
         let r = n.rect;
@@ -59,7 +70,7 @@ fn nothing_is_cut_off_at_phone_width_and_uploading_is_disabled() {
             r.x >= 0.0 && r.x + r.w <= 390.0 && r.w > 0.0,
             "{id:?} {r:?}"
         );
-        assert_eq!(n.disabled(), id != manage() && id != clear(), "{id:?}");
+        assert_eq!(n.disabled(), id == publish_button(), "{id:?}");
         if n.focusable() && !n.disabled() {
             let hit = app.ui.hit_rect(i);
             assert!(
@@ -69,7 +80,7 @@ fn nothing_is_cut_off_at_phone_width_and_uploading_is_disabled() {
         }
     }
     tap(&mut app, manage());
-    for id in [add, remove, servers_close()] {
+    for id in [server_add(), server_remove(0), servers_close()] {
         let i = app.ui.tree.find(id).expect("control shown") as usize;
         let r = app.ui.tree.nodes[i].rect;
         assert!(r.x >= 0.0 && r.x + r.w <= 390.0, "{id:?} {r:?}");

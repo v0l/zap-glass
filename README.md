@@ -14,6 +14,9 @@ zap-glass still --page home|streams|category|tag|search [--arg ID_OR_TERM] --fix
 zap-glass events --relay wss://nos.lol [--relay URL] --kind 30311 --limit 100 [--json] [--out FILE]
 zap-glass history category:music back back [--json]
 zap-glass screens [--page home|category:music|tag:art|search:radio|videos] [--relay URL] [--viewer NPUB] [--json]
+zap-glass upload publish VIDEO --title TITLE [--summary TEXT] [--thumb PICTURE] [--server URL] [--json]
+zap-glass upload servers [--add URL | --remove URL] [--json]
+zap-glass upload files [--json]
 zap-glass images --fixture FILE --dir DIR
 zap-glass log -n 40
 zap-glass config get|set|list|export|import
