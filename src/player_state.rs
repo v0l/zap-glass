@@ -67,7 +67,21 @@ pub const PHASE_NAMES: [&str; 7] = [
     "failed",
 ];
 
-pub const SPEEDS: [f32; 5] = [1.0, 1.2, 1.5, 1.7, 2.0];
+pub use lumina_video_core::media_info::{MAX_SPEED, MIN_SPEED};
+
+const SPEED_STEPS_PER_UNIT: f32 = 20.0;
+pub const SPEED_STEP: f32 = 1.0 / SPEED_STEPS_PER_UNIT;
+const SPEED_PRESETS: [f32; 5] = [1.0, 1.25, 1.5, 2.0, 3.0];
+
+pub fn speed_presets() -> impl Iterator<Item = f32> {
+    SPEED_PRESETS
+        .into_iter()
+        .filter(|s| (MIN_SPEED..=MAX_SPEED).contains(s))
+}
+
+pub fn snap_speed(speed: f32) -> f32 {
+    ((speed * SPEED_STEPS_PER_UNIT).round() / SPEED_STEPS_PER_UNIT).clamp(MIN_SPEED, MAX_SPEED)
+}
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Event {

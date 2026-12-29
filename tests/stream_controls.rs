@@ -3,15 +3,16 @@ mod common;
 use std::time::{Duration, Instant};
 
 use glasswork::Rect;
-use glasswork::core::input::{Button, Event, Point};
+use glasswork::core::input::{Button, Event, KeyName, Mods, Point};
 use glasswork::widgets::{FixedMeasure, Id};
 use nostr::event::FinalizeEvent;
 
 use zap_glass::app::{App, StillView, scale_for};
 use zap_glass::auth::Auth;
 use zap_glass::browse::Social;
+use zap_glass::config::{ConfigStore, RedbStore};
 use zap_glass::model::{RawEvent, Status, streams_from};
-use zap_glass::player_state::{Phase, SPEEDS};
+use zap_glass::player_state::Phase;
 use zap_glass::screen::{Page, SAMPLE_STREAM_ID};
 use zap_glass::session::Controller;
 use zap_glass::vault::MemoryStore;
@@ -70,6 +71,15 @@ fn tap(app: &mut App, id: Id) {
     frames(app, &[button(false)]);
     frames(app, &[]);
     frames(app, &[]);
+}
+
+fn escape() -> [Event; 1] {
+    [Event::Key {
+        key: KeyName::Escape,
+        down: true,
+        mods: Mods::default(),
+        repeat: false,
+    }]
 }
 
 fn named(app: &App, name: &str) -> bool {
@@ -177,6 +187,83 @@ fn a_live_player_draws_no_seek_bar_and_no_picture_in_picture() {
     }
 }
 
+fn speed(app: &App) -> f32 {
+    app.watch.as_ref().unwrap().state.speed
+}
+
+#[test]
+fn the_speed_menu_picks_presets_steps_and_slides() {
+    for size in SIZES {
+        let mut app = app_at(size, Status::Ended);
+        app.watch.as_mut().unwrap().state.phase = Phase::Paused;
+        frames(&mut app, &[]);
+        tap(&mut app, stream_page::speed());
+        let menu = rect(&app, stream_page::speed_list());
+        let bar = rect(&app, stream_page::controls_id());
+        assert!(menu.x >= 0.0 && menu.right() <= size.0, "{size:?} {menu:?}");
+        assert!(
+            menu.y >= 0.0 && menu.bottom() <= bar.y + 1.0,
+            "{size:?} {menu:?}"
+        );
+        for (i, preset) in [1.0, 1.25, 1.5, 2.0, 3.0].into_iter().enumerate().rev() {
+            tap(&mut app, stream_page::speed_preset(i));
+            assert_eq!(speed(&app), preset, "{size:?}");
+        }
+        tap(&mut app, stream_page::speed_up());
+        assert_eq!(speed(&app), 1.05, "{size:?}");
+        tap(&mut app, stream_page::speed_down());
+        tap(&mut app, stream_page::speed_down());
+        assert_eq!(speed(&app), 0.95, "{size:?}");
+        tap(&mut app, stream_page::speed_slider());
+        assert!(
+            (2.0..2.25).contains(&speed(&app)),
+            "{size:?} {}",
+            speed(&app)
+        );
+        assert!(named(&app, "speed.menu"), "{size:?}");
+        tap(&mut app, stream_page::mute());
+        assert!(!named(&app, "speed.menu"), "{size:?}");
+
+        tap(&mut app, stream_page::speed());
+        app.ui.set_focus(stream_page::speed_preset(2));
+        let space = |down| Event::Key {
+            key: KeyName::Space,
+            down,
+            mods: Mods::default(),
+            repeat: false,
+        };
+        frames(&mut app, &[space(true)]);
+        frames(&mut app, &[space(false)]);
+        frames(&mut app, &[]);
+        assert_eq!(speed(&app), 1.5, "{size:?}");
+        assert_eq!(app.watch.as_ref().unwrap().state.phase, Phase::Paused);
+    }
+}
+
+#[test]
+fn the_speed_is_kept_for_recordings_and_reset_for_live() {
+    let dir = tempfile::tempdir().unwrap();
+    let store = std::rc::Rc::new(RedbStore::open(&dir.path().join("s.redb")).unwrap());
+    for size in SIZES {
+        let mut app = app_at(size, Status::Ended);
+        app.use_settings(store.clone()).unwrap();
+        app.watch.as_mut().unwrap().state.phase = Phase::Paused;
+        frames(&mut app, &[]);
+        tap(&mut app, stream_page::speed());
+        tap(&mut app, stream_page::speed_preset(2));
+        assert_eq!(store.get("player.speed").unwrap().as_deref(), Some("1.5"));
+
+        for (status, want) in [(Status::Ended, 1.5), (Status::Live, 1.0)] {
+            let mut next = app_at(size, status);
+            next.use_settings(store.clone()).unwrap();
+            next.watch = None;
+            frames(&mut next, &[]);
+            frames(&mut next, &[]);
+            assert_eq!(speed(&next), want, "{size:?} {status:?}");
+        }
+    }
+}
+
 #[test]
 fn a_replay_changes_speed_and_seeks() {
     for size in SIZES {
@@ -187,7 +274,12 @@ fn a_replay_changes_speed_and_seeks() {
         frames(&mut app, &[]);
         assert!(!named(&app, "player.control.6"), "{size:?}");
         tap(&mut app, stream_page::speed());
-        assert_eq!(app.watch.as_ref().unwrap().state.speed, SPEEDS[1]);
+        assert_eq!(app.watch.as_ref().unwrap().state.speed, 1.0, "{size:?}");
+        assert!(named(&app, "speed.menu"), "{size:?}");
+        app.frame(&escape(), 1.0 / 60.0, &mut FixedMeasure::default());
+        frames(&mut app, &[]);
+        frames(&mut app, &[]);
+        assert!(!named(&app, "speed.menu"), "{size:?}");
         if rect(&app, stream_page::seek()).w > 0.0 {
             tap(&mut app, stream_page::seek());
             for _ in 0..60 {

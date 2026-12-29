@@ -5,10 +5,13 @@ use crate::browse::compact_sats;
 use crate::chat_screen::{ChatScreen, has_links, paragraphs};
 use crate::home::{game, has_side};
 use crate::model::{Status, Stream};
-use crate::player_state::{Phase, PlayerState, Quality};
+use crate::player_state::{
+    MAX_SPEED, MIN_SPEED, Phase, PlayerState, Quality, SPEED_STEP, speed_presets,
+};
 use crate::screen::{View, age_no, age_yes, list};
 
 const WIDE_BUTTONS_DP: f32 = 1280.0;
+const SPEED_MENU_DP: f32 = 272.0;
 pub const CHAT_WIDTH_DP: f32 = 400.0;
 pub const CHAT_WIDTH_WIDE_DP: f32 = 440.0;
 pub const TAILWIND_2XL_MIN_DP: f32 = 1536.0;
@@ -103,8 +106,24 @@ pub fn seek() -> Id {
 pub fn speed() -> Id {
     Id::new("stream-speed")
 }
-pub fn sliders() -> [Id; 2] {
-    [volume(), seek()]
+pub fn speed_list() -> Id {
+    Id::new("stream-speed-menu")
+}
+pub fn speed_slider() -> Id {
+    Id::new("stream-speed-slider")
+}
+pub fn speed_down() -> Id {
+    Id::new("stream-speed-down")
+}
+pub fn speed_up() -> Id {
+    Id::new("stream-speed-up")
+}
+pub fn speed_preset(i: usize) -> Id {
+    Id::new("stream-speed-preset").child(&i.to_string())
+}
+
+pub fn sliders() -> [Id; 3] {
+    [volume(), seek(), speed_slider()]
 }
 
 pub fn buttons() -> [Id; 6] {
@@ -144,6 +163,7 @@ pub struct Watch {
     pub state: PlayerState,
     pub full_screen: bool,
     pub qualities_open: bool,
+    pub speed_open: bool,
     pub summary_open: bool,
     pub canned: bool,
     pub opened: bool,
@@ -182,6 +202,7 @@ impl Watch {
             state: PlayerState::default(),
             full_screen: false,
             qualities_open: false,
+            speed_open: false,
             summary_open: false,
             canned: false,
             opened: false,
@@ -205,6 +226,7 @@ impl Watch {
     pub fn controls_shown(&self) -> bool {
         self.state.phase != Phase::Playing
             || self.qualities_open
+            || self.speed_open
             || self.idle_secs < CONTROLS_IDLE_SECS
     }
 }
@@ -403,6 +425,9 @@ pub fn player(t: &mut Tree, stage: &Stage, w: &Watch) {
     if w.quality_menu_open() {
         quality_menu(t, &w.state);
     }
+    if w.speed_open && stage.timeline != Timeline::Live {
+        speed_menu(t, w.state.speed);
+    }
     t.end();
 }
 
@@ -575,6 +600,74 @@ fn quality_menu(t: &mut Tree, st: &PlayerState) {
         t.text("stream_option_text", &name);
         t.end();
     }
+    t.end();
+}
+
+fn speed_menu(t: &mut Tree, speed: f32) {
+    t.col()
+        .part("stream_menu")
+        .id(speed_list())
+        .inset(OVER_CORNER)
+        .w(SPEED_MENU_DP)
+        .align(Align::Stretch)
+        .named("speed.menu");
+    t.row().justify(Justify::Center);
+    t.text("stream_speed_value", &format!("{speed:.2}x"))
+        .named("speed.value");
+    t.end();
+    t.row().align(Align::Center);
+    speed_step(t, speed_down(), "\u{2212}", "speed.down");
+    t.slider(speed_slider(), speed, MIN_SPEED, MAX_SPEED, SPEED_STEP)
+        .part("stream_speed_track")
+        .flex(1.0)
+        .shrinks()
+        .named("speed.slider");
+    speed_step(t, speed_up(), "+", "speed.up");
+    t.end();
+    t.row();
+    for (i, preset) in speed_presets().enumerate() {
+        t.col().flex(1.0).align(Align::Center);
+        t.row()
+            .part("stream_speed_preset")
+            .id(speed_preset(i))
+            .focusable()
+            .named(&format!("speed.preset.{i}"))
+            .selected(preset == speed)
+            .align(Align::Center)
+            .justify(Justify::Center);
+        let label = if preset.fract() == 0.0 {
+            format!("{preset:.1}")
+        } else {
+            preset.to_string()
+        };
+        let text = if preset == speed {
+            "stream_speed_chosen_text"
+        } else {
+            "stream_option_text"
+        };
+        t.text(text, &label);
+        t.end();
+        if preset == 1.0 {
+            t.row().justify(Justify::Center);
+            t.text("stream_speed_normal", "Normal");
+            t.end();
+        }
+        t.end();
+    }
+    t.end();
+    t.end();
+}
+
+fn speed_step(t: &mut Tree, id: Id, sign: &str, name: &str) {
+    t.row()
+        .part("stream_speed_step")
+        .id(id)
+        .focusable()
+        .align(Align::Center)
+        .justify(Justify::Center)
+        .named(name)
+        .shrinks();
+    t.text("stream_speed_sign", sign);
     t.end();
 }
 

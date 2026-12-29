@@ -43,6 +43,7 @@ pub enum Family {
     Profile,
     Watch,
     Talk,
+    Tallies,
 }
 
 impl Family {
@@ -62,6 +63,7 @@ impl Family {
             Family::Profile => "profile",
             Family::Watch => "watch",
             Family::Talk => "talk",
+            Family::Tallies => "tallies",
         }
     }
 }
@@ -195,6 +197,7 @@ enum Query {
     Search(String),
     People(Vec<PublicKey>),
     Zaps(Vec<String>),
+    About(Vec<String>),
     History(Vec<String>),
     Ranking(Vec<String>),
 }
@@ -268,6 +271,7 @@ impl Loader {
             viewer: None,
             people: BTreeSet::new(),
             zapped: BTreeSet::new(),
+            tallied: BTreeSet::new(),
             ranked: None,
             recommended: BTreeSet::new(),
             profile: None,
@@ -353,6 +357,7 @@ struct Hub {
     viewer: Option<String>,
     people: BTreeSet<String>,
     zapped: BTreeSet<String>,
+    tallied: BTreeSet<String>,
     ranked: Option<(Vec<String>, BTreeSet<String>)>,
     recommended: BTreeSet<String>,
     profile: Option<String>,
@@ -530,6 +535,7 @@ impl Hub {
 
     fn ask_dependents(&mut self, streams: &[Stream], social: &Social) {
         self.ask_talk(social);
+        self.ask_tallies(social);
         self.ask_people(streams, social);
         if !self.answered(Family::Live) {
             return;
@@ -611,6 +617,30 @@ impl Hub {
         let key = video.key.clone();
         self.talked = wanted;
         self.ask(Family::Talk, key, Query::Filters(filters));
+    }
+
+    fn ask_tallies(&mut self, social: &Social) {
+        if !self.idle(Family::Tallies) {
+            return;
+        }
+        let new: Vec<String> = social
+            .videos
+            .iter()
+            .flat_map(|v| v.names())
+            .filter(|name| !self.tallied.contains(*name))
+            .map(str::to_string)
+            .collect::<BTreeSet<String>>()
+            .into_iter()
+            .collect();
+        if new.is_empty() {
+            return;
+        }
+        self.tallied.extend(new.iter().cloned());
+        self.ask(
+            Family::Tallies,
+            self.tallied.len().to_string(),
+            Query::About(new),
+        );
     }
 
     fn ask_people(&mut self, streams: &[Stream], social: &Social) {
@@ -793,6 +823,22 @@ fn requests(query: &Query, limits: &Nip11Limits, now: u64) -> Vec<Vec<Filter>> {
             chunked(keys, limits, &profile_filter(Vec::new()), item)
                 .into_iter()
                 .map(|c| vec![profile_filter(c)])
+                .collect()
+        }
+        Query::About(names) => {
+            let (ids, addresses): (Vec<String>, Vec<String>) = names
+                .iter()
+                .cloned()
+                .partition(|name| EventId::parse(name).is_ok());
+            [('e', ids), ('a', addresses)]
+                .into_iter()
+                .filter(|(_, about)| !about.is_empty())
+                .flat_map(|(letter, about)| {
+                    let item = about.iter().map(String::len).max().unwrap_or(1) + 3;
+                    chunked(&about, limits, &talk_filter(letter, Vec::new()), item)
+                        .into_iter()
+                        .map(move |c| vec![capped(talk_filter(letter, c))])
+                })
                 .collect()
         }
         Query::Zaps(coordinates) => {

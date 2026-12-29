@@ -22,16 +22,20 @@ use crate::chat::{ChatLog, Scope};
 use crate::chat_net::ChatFeed;
 use crate::chat_screen::{self, ChatIntent, ChatScreen};
 use crate::clips::scroll_of;
-use crate::config::{AGE_SETTING, ConfigStore, MUTED_SETTING, VOLUME_SETTING};
+use crate::config::{
+    AGE_SETTING, ConfigStore, LIST_SETTINGS, MUTED_SETTING, SPEED_SETTING, VOLUME_SETTING,
+};
 use crate::deck::{self, Deck};
 use crate::emoji_picker;
 use crate::history;
 use crate::images::ImageStore;
+use crate::list_controls::list_search;
+use crate::listing::ListFilter;
 use crate::loader::{Loader, Need, Setup};
 use crate::login_screen::{Step, bunker_field, name_field, nsec_field};
 use crate::lumina::LuminaPlayer;
 use crate::model::{RawEvent, Stream};
-use crate::player_state::{Event as PlayEvent, Sound};
+use crate::player_state::{Event as PlayEvent, SPEED_STEP, Sound, snap_speed, speed_presets};
 use crate::preview::{self, Preview};
 use crate::profile_check::FieldError;
 use crate::screen::{Page, Pane, Shell, Thumb, ThumbLayer, ThumbSource, View, list};
@@ -81,6 +85,9 @@ pub struct App {
     age_saved: bool,
     pub(crate) sound: Sound,
     saved_sound: Sound,
+    saved_lists: [ListFilter; 2],
+    speed: f32,
+    saved_speed: f32,
     pub live: crate::live_screen::LiveScreen,
     pub providers: crate::providers_page::ProvidersScreen,
     pub open_url: Box<dyn FnMut(&str)>,
@@ -166,6 +173,9 @@ impl App {
             age_saved: false,
             sound: Sound::default(),
             saved_sound: Sound::default(),
+            saved_lists: Default::default(),
+            speed: 1.0,
+            saved_speed: 1.0,
             live: crate::live_screen::LiveScreen::default(),
             providers: Default::default(),
             open_url: Box::new(open_in_browser),
@@ -249,6 +259,9 @@ impl App {
     }
 
     pub fn use_settings(&mut self, store: std::rc::Rc<dyn ConfigStore>) -> anyhow::Result<()> {
+        let speed = crate::config::get_effective(store.as_ref(), SPEED_SETTING)?;
+        self.speed = crate::config::parse_speed(&speed)?;
+        self.saved_speed = self.speed;
         let answer = crate::config::get_effective(store.as_ref(), AGE_SETTING)?;
         self.view.grown_up = answer == "true";
         self.age_saved = self.view.grown_up;
@@ -257,8 +270,35 @@ impl App {
             volume: crate::config::get_effective(store.as_ref(), VOLUME_SETTING)?.parse()?,
         };
         self.saved_sound = self.sound;
+        for (shorts, key) in [false, true].into_iter().zip(LIST_SETTINGS) {
+            let Some(text) = store.get(key)? else {
+                continue;
+            };
+            let filter = ListFilter::parse(&text).unwrap_or_else(|e| {
+                tracing::error!("reading {key}: {e}");
+                ListFilter::default()
+            });
+            self.ui
+                .field_mut(list_search(shorts))
+                .set_text(&filter.search);
+            *self.shell.lists.of_mut(shorts) = filter.clone();
+            self.saved_lists[usize::from(shorts)] = filter;
+        }
         self.settings = Some(store);
         Ok(())
+    }
+
+    fn save_speed(&mut self) {
+        if self.speed == self.saved_speed {
+            return;
+        }
+        self.saved_speed = self.speed;
+        if let Some(store) = &self.settings
+            && let Err(e) = store.set(SPEED_SETTING, &self.speed.to_string())
+        {
+            tracing::error!("saving the playback speed: {e:#}");
+        }
+        tracing::info!(speed = self.speed, "playback speed picked");
     }
 
     fn save_age_answer(&mut self) {
@@ -293,6 +333,21 @@ impl App {
         let mut watch = Watch::new(id);
         self.sound.give(&mut watch.state);
         watch
+    }
+
+    fn save_lists(&mut self) {
+        for (shorts, key) in [false, true].into_iter().zip(LIST_SETTINGS) {
+            let filter = self.shell.lists.of(shorts);
+            if *filter == self.saved_lists[usize::from(shorts)] {
+                continue;
+            }
+            self.saved_lists[usize::from(shorts)] = filter.clone();
+            if let Some(store) = &self.settings
+                && let Err(e) = store.set(key, &filter.to_text())
+            {
+                tracing::error!("saving {key}: {e:#}");
+            }
+        }
     }
 
     fn own_picture(&self) -> Option<String> {
@@ -555,17 +610,26 @@ impl App {
         }
     }
 
-    fn dismiss_quality_menu(&mut self, events: Vec<Event>) -> Vec<Event> {
+    fn dismiss_player_menus(&mut self, events: Vec<Event>) -> Vec<Event> {
         let at = events.iter().fold(self.pointer, |at, e| match e {
             Event::PointerMoved(p) => Some(*p),
             _ => at,
         });
         self.pointer = at;
-        let Some(w) = self.watch.as_mut().filter(|w| w.quality_menu_open()) else {
+        let Some(w) = self
+            .watch
+            .as_mut()
+            .filter(|w| w.quality_menu_open() || w.speed_open)
+        else {
             return events;
         };
-        let inside = at.is_some_and(|p| {
+        let parts = if w.speed_open {
+            [stream_page::speed_list(), stream_page::speed()]
+        } else {
             [stream_page::quality_list(), stream_page::quality()]
+        };
+        let inside = at.is_some_and(|p| {
+            parts
                 .iter()
                 .any(|id| self.ui.responses.get(*id).rect.contains(p.x, p.y))
         });
@@ -587,6 +651,7 @@ impl App {
                 .any(|e| matches!(e, Event::PointerButton { down: true, .. }));
         if escaped || pressed_outside {
             w.qualities_open = false;
+            w.speed_open = false;
         }
         events
             .into_iter()
@@ -865,7 +930,7 @@ impl App {
             w.idle_secs = if pointed { 0.0 } else { w.idle_secs + dt };
         }
         let events = self.take_suggestion_keys(events);
-        let events = self.dismiss_quality_menu(events);
+        let events = self.dismiss_player_menus(events);
         let events = self.take_player_keys(events);
         let left = self.scrolled();
         let events = &self.take_in_page_back(events);
@@ -934,6 +999,7 @@ impl App {
         let info = self.ui.frame(&mut self.nav, events, dt, meas, &mut build);
         self.save_age_answer();
         self.save_sound();
+        self.save_lists();
         if self.shell.page != was {
             self.show_search_term();
         }
@@ -1506,13 +1572,27 @@ impl App {
         if r.acted(stream_page::go_live()) {
             sends.push(PlayEvent::GoLive);
         }
-        if r.acted(stream_page::speed()) {
-            let speed = self.watch.as_ref().unwrap().state.speed;
-            let at = crate::player_state::SPEEDS.iter().position(|s| *s == speed);
-            let speeds = crate::player_state::SPEEDS;
-            sends.push(PlayEvent::SetSpeed(
-                speeds[at.map_or(0, |i| (i + 1) % speeds.len())],
-            ));
+        let speed_menu = r.acted(stream_page::speed());
+        let slider = r.get(stream_page::speed_slider());
+        let current = self.watch.as_ref().unwrap().state.speed;
+        let picked = speed_presets()
+            .enumerate()
+            .find(|(i, _)| r.acted(stream_page::speed_preset(*i)))
+            .map(|(_, s)| s)
+            .or_else(|| {
+                r.acted(stream_page::speed_down())
+                    .then_some(current - SPEED_STEP)
+            })
+            .or_else(|| {
+                r.acted(stream_page::speed_up())
+                    .then_some(current + SPEED_STEP)
+            })
+            .or_else(|| slider.changed.then_some(slider.value))
+            .map(snap_speed);
+        let picked = picked.filter(|s| *s != current);
+        let dragging = slider.pressed;
+        if let Some(speed) = picked {
+            sends.push(PlayEvent::SetSpeed(speed));
         }
         if r.clicked(stream_page::mute()) {
             sends.push(PlayEvent::SetMuted(!muted));
@@ -1559,6 +1639,9 @@ impl App {
             self.chat.zap.state = chat_screen::ZapState::Choose;
         }
         for e in sends {
+            if let PlayEvent::SetSpeed(speed) = e {
+                self.speed = speed;
+            }
             let pause = matches!(e, PlayEvent::Pause);
             let play = matches!(e, PlayEvent::Play);
             self.send(e);
@@ -1571,10 +1654,14 @@ impl App {
         if let Some(w) = self.watch.as_mut() {
             w.full_screen ^= full_screen;
             w.summary_open ^= summary;
-            w.qualities_open = (w.qualities_open ^ menu) && chosen.is_none();
+            w.qualities_open = (w.qualities_open ^ menu) && chosen.is_none() && !speed_menu;
+            w.speed_open = (w.speed_open ^ speed_menu) && !menu;
         }
         if picture {
             self.toggle_playing();
+        }
+        if !dragging {
+            self.save_speed();
         }
         self.start_watch(&id);
         if let (Some(w), Some(p)) = (self.watch.as_mut(), self.player.as_mut()) {
@@ -1600,9 +1687,16 @@ impl App {
             })
         };
         let looped = matches!(self.shell.page, Page::Short(_));
+        let recorded = matches!(self.shell.page, Page::Video(_))
+            || (!clip
+                && self
+                    .stream_of(id)
+                    .is_some_and(|s| s.status == crate::model::Status::Ended));
+        let speed = if recorded { self.speed } else { 1.0 };
         let (Some(w), Some(found)) = (self.watch.as_mut(), found) else {
             return;
         };
+        w.state.speed = speed;
         match (found, self.player.as_mut()) {
             (Ok(urls), Some(p)) => {
                 w.urls = urls;
@@ -2093,6 +2187,7 @@ pub enum StillView {
     Account,
     AccountErrors,
     Watch,
+    Speed,
     Comments,
     Chat,
     Mention,
@@ -2103,6 +2198,7 @@ pub enum StillView {
     Zap,
     ZapCustom,
     AllVideos,
+    ListFilters,
     Clips,
     Menu,
     AccountMenu,
@@ -2163,8 +2259,14 @@ impl App {
             }
             return;
         }
+        if view == StillView::ListFilters {
+            self.show(StillView::AllVideos);
+            self.shell.lists.open_tools();
+            return;
+        }
         if view == StillView::AllVideos {
-            self.shell.all_videos = Some(self.shell.page.clone());
+            self.shell.lists.videos.all = true;
+            self.shell.lists.shorts.all = true;
             return;
         }
         if view == StillView::Share {
@@ -2212,6 +2314,13 @@ impl App {
             self.ui.field_mut(id).set_text(typed);
             self.ui.set_focus(id);
             self.chat.offer(typed, typed.len());
+            return;
+        }
+        if view == StillView::Speed {
+            self.show(StillView::Watch);
+            if let Some(w) = self.watch.as_mut() {
+                w.speed_open = true;
+            }
             return;
         }
         if view == StillView::Watch {

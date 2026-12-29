@@ -11,6 +11,7 @@ use serde::Serialize;
 use crate::app::{App, scale_for};
 use crate::config::{ConfigStore, RedbStore, effective, get_effective, redacted};
 use crate::gpu::{self, AdapterReport};
+use crate::listing::{ListFilter, Sort};
 use crate::paths::Paths;
 
 #[derive(Parser, Debug)]
@@ -133,7 +134,7 @@ pub enum Command {
         #[arg(
             long,
             default_value = "home",
-            help = "home, login, login-key, login-remote, signup, signup-wallet, signup-key, account, watch, menu, clips (the Clips tab of a profile), servers or all (the All tab of videos and shorts)"
+            help = "home, login, login-key, login-remote, signup, signup-wallet, signup-key, account, watch, speed (the playback speed menu), menu, clips (the Clips tab of a profile), servers or all (the All tab of videos and shorts)"
         )]
         view: String,
         #[arg(
@@ -210,7 +211,7 @@ pub enum Command {
         #[arg(
             long,
             value_name = "NAME",
-            help = "login, menu, chat, zap, zap-custom, emoji, share, share-compose, account, watch or all (the All tab of videos and shorts)"
+            help = "login, menu, chat, zap, zap-custom, emoji, share, share-compose, account, watch, all (the All tab of videos and shorts) or filters (the All tab with the sort and filter row)"
         )]
         view: Option<String>,
     },
@@ -233,6 +234,12 @@ pub enum Command {
             help = "Show the pages as this signed in account"
         )]
         viewer: Option<String>,
+        #[arg(
+            long,
+            value_name = "JSON",
+            help = "Sort and filter for videos and shorts, as in the ui.videos_filter setting, such as {\"all\":true,\"sort\":\"zapped\"}"
+        )]
+        filter: Option<String>,
         #[arg(long)]
         json: bool,
     },
@@ -655,7 +662,11 @@ fn section_out(name: &str, titles: Vec<String>) -> SectionOut {
     }
 }
 
-pub fn screen_of(page: &crate::screen::Page, snapshot: &crate::loader::Snapshot) -> ScreenOut {
+pub fn screen_of(
+    page: &crate::screen::Page,
+    snapshot: &crate::loader::Snapshot,
+    filter: &ListFilter,
+) -> ScreenOut {
     use crate::screen::{Page, View};
     let mut view = View::new(page.clone(), snapshot.streams.clone(), snapshot.now);
     view.social = snapshot.social.clone();
@@ -687,6 +698,15 @@ pub fn screen_of(page: &crate::screen::Page, snapshot: &crate::loader::Snapshot)
         let subscribed = view.subscribed(*page == Page::Shorts);
         let titles = subscribed.iter().map(|v| v.title.clone()).collect();
         sections.push(section_out("Subscriptions", titles));
+        let listed = filter.apply(&view.social, *page == Page::Shorts);
+        let titles = listed
+            .iter()
+            .map(|v| match filter.sort {
+                Sort::Newest => v.title.clone(),
+                sort => format!("{} [{}]", v.title, sort.score(&view.social, v)),
+            })
+            .collect();
+        sections.push(section_out("Listed", titles));
     }
     if *page == Page::CategoryIndex {
         let live =
@@ -888,8 +908,10 @@ pub fn run_screens(
     setup: crate::loader::Setup,
     pages: &[String],
     viewer: Option<&str>,
+    filter: Option<&str>,
     json: bool,
 ) -> Result<()> {
+    let filter = ListFilter::parse(filter.unwrap_or_default()).context("the list filter")?;
     let everything = pages.is_empty();
     let pages = screen_pages(pages)?;
     let viewer = viewer
@@ -902,7 +924,7 @@ pub fn run_screens(
     for (spec, page) in pages {
         let need = crate::loader::Need::of(&page);
         loader.need(need.clone());
-        let mut screen = screen_of(&page, loader.wait_settled(&need));
+        let mut screen = screen_of(&page, loader.wait_settled(&need), &filter);
         screen.page = spec;
         if !json {
             print_screen(&screen);
@@ -919,7 +941,7 @@ pub fn run_screens(
         view.social = snapshot.social.clone();
         if let Some(f) = view.featured() {
             let page = crate::screen::Page::Stream(f.id.clone());
-            let mut screen = screen_of(&page, snapshot);
+            let mut screen = screen_of(&page, snapshot, &filter);
             screen.page = format!("stream:{}", f.id);
             if !json {
                 print_screen(&screen);

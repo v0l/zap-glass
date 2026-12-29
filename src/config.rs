@@ -13,6 +13,7 @@ const SEEDED_KEY: &str = "seeded";
 pub const AGE_SETTING: &str = "ui.content_warning_accepted";
 pub const VOLUME_SETTING: &str = "player.volume";
 pub const MUTED_SETTING: &str = "player.muted";
+pub const LIST_SETTINGS: [&str; 2] = ["ui.videos_filter", "ui.shorts_filter"];
 
 pub struct Setting {
     pub key: &'static str,
@@ -24,7 +25,14 @@ pub const WEB_APP_DEFAULT_RELAYS: &str = "wss://relay.snort.social,wss://nos.lol
 
 pub const WEB_APP_SEARCH_RELAYS: &str = "wss://search.nos.today,wss://relay.noswhere.com,wss://relay.ditto.pub,wss://nostr.polyserv.xyz";
 
-pub const SETTINGS_LIST: [Setting; 15] = [
+pub const SPEED_SETTING: &str = "player.speed";
+
+pub const SETTINGS_LIST: [Setting; 18] = [
+    Setting {
+        key: SPEED_SETTING,
+        default: "1",
+        help: "playback speed of recorded video, a number the player supports; live streams play at 1",
+    },
     Setting {
         key: VOLUME_SETTING,
         default: "100",
@@ -96,6 +104,16 @@ pub const SETTINGS_LIST: [Setting; 15] = [
         help: "auto (the window's scale factor) or a number above zero",
     },
     Setting {
+        key: LIST_SETTINGS[0],
+        default: "",
+        help: "sort and filter of the videos page as JSON: all, sort (newest, zapped, liked, commented), topic, author, search",
+    },
+    Setting {
+        key: LIST_SETTINGS[1],
+        default: "",
+        help: "sort and filter of the shorts page, the same JSON as ui.videos_filter",
+    },
+    Setting {
         key: "log.level",
         default: "info",
         help: "error, warn, info, debug or trace",
@@ -107,6 +125,16 @@ pub trait ConfigStore {
     fn set(&self, key: &str, value: &str) -> Result<()>;
     fn list(&self) -> Result<BTreeMap<String, String>>;
     fn migrate(&self) -> Result<u32>;
+}
+
+pub fn parse_speed(value: &str) -> Result<f32> {
+    use crate::player_state::{MAX_SPEED, MIN_SPEED};
+    match value.parse::<f32>() {
+        Ok(s) if (MIN_SPEED..=MAX_SPEED).contains(&s) => Ok(s),
+        _ => {
+            bail!("{SPEED_SETTING} must be a number from {MIN_SPEED} to {MAX_SPEED}, not {value:?}")
+        }
+    }
 }
 
 pub fn validate(key: &str, value: &str) -> Result<()> {
@@ -123,6 +151,7 @@ pub fn validate(key: &str, value: &str) -> Result<()> {
         },
         MUTED_SETTING if matches!(value, "true" | "false") => Ok(()),
         MUTED_SETTING => bail!("{MUTED_SETTING} must be true or false, not {value:?}"),
+        SPEED_SETTING => parse_speed(value).map(|_| ()),
         "account.relays" => parse_relays(value).map(|_| ()),
         "account.search_relays" | "account.provider_relays" => {
             parse_relay_list(key, value).map(|_| ())
@@ -144,6 +173,9 @@ pub fn validate(key: &str, value: &str) -> Result<()> {
         },
         "ui.language" if !value.is_empty() => Ok(()),
         "ui.language" => bail!("ui.language must not be empty"),
+        k if LIST_SETTINGS.contains(&k) => crate::listing::ListFilter::parse(value)
+            .map(|_| ())
+            .map_err(|e| anyhow::anyhow!("{k} is not a list filter: {e}")),
         "ui.scale" if value == "auto" => Ok(()),
         "ui.scale" => match value.parse::<f32>() {
             Ok(v) if v.is_finite() && v > 0.0 => Ok(()),
