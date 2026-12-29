@@ -40,7 +40,6 @@ use crate::share::{self, Share, ShareIntent};
 use crate::shorts_page::{self, Reel};
 use crate::stream_page::{self, Watch};
 use crate::talk::Subject;
-use glass_bench::ui::qr::{QrModules, paint_qr, qr_size};
 
 pub fn scale_for(width_px: f32, height_px: f32, factor: f32) -> Scale {
     let factor = if factor.is_finite() && factor > 0.0 {
@@ -1692,11 +1691,9 @@ impl App {
         self.replay(&mut p, r.as_deref_mut(), 0..split);
         self.paint_thumbs(&mut p, r.as_deref_mut(), false);
         self.paint_chat_images(&mut p, r.as_deref_mut(), false);
-        self.paint_qr(&mut p, false);
         self.replay(&mut p, r.as_deref_mut(), split..self.ui.ops.len());
         self.paint_thumbs(&mut p, r.as_deref_mut(), true);
         self.paint_chat_images(&mut p, r, true);
-        self.paint_qr(&mut p, true);
         p
     }
 
@@ -1774,38 +1771,6 @@ impl App {
             }
             p.pop_clip();
         }
-    }
-
-    fn paint_qr(&self, p: &mut Painter, dialog: bool) {
-        let mut shown = Vec::new();
-        if self.shell.page == Page::Live {
-            shown.push((self.live.topup_qr.as_ref(), crate::live_screen::topup_qr()));
-        }
-        if self.chat.zap.open
-            && let chat_screen::ZapState::Invoice { qr, .. } = &self.chat.zap.state
-        {
-            shown.push((qr.as_ref(), chat_screen::zap_qr()));
-        }
-        for (qr, id) in shown {
-            if self.in_dialog(id) == dialog {
-                self.paint_qr_at(p, qr, id);
-            }
-        }
-    }
-
-    fn paint_qr_at(&self, p: &mut Painter, qr: Option<&QrModules>, id: Id) {
-        let Some(qr) = qr else { return };
-        let r = self.node_rect(id);
-        if r.w <= 0.0 {
-            return;
-        }
-        let k = self.ui.scale.factor;
-        let side = (r.w * k).min(r.h * k);
-        let shown = qr_size(qr, side, 1.0);
-        let at = (r.x * k + (r.w * k - shown) / 2.0, r.y * k);
-        p.push_clip(self.clip_px(id));
-        paint_qr(p, qr, at, side, 1.0);
-        p.pop_clip();
     }
 
     fn clip_px(&self, id: Id) -> Rect {
@@ -2116,7 +2081,6 @@ impl App {
             self.shell.page = Page::Live;
             self.view.page = Page::Live;
             self.live.load_stills_data(step);
-            self.live.topup_qr = QrModules::new("lnbc210n1sampleinvoiceforstills");
             return;
         }
         let step = match view {

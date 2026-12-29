@@ -768,6 +768,9 @@ impl Shell {
         if let Some(chat) = pane.chat {
             self.follow_link(r, &chat.links);
         }
+        if self.page == Page::Live {
+            self.follow_link(r, &pane.live.wallet.links);
+        }
         if r.clicked(age_yes()) {
             tracing::info!("content warning accepted");
             view.grown_up = true;

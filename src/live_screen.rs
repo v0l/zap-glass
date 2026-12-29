@@ -1,17 +1,16 @@
 use glass_bench::core::SizeClass;
 use glass_bench::core::flow::{Edges, Justify};
 use glass_bench::core::text_focus::KeyboardHint;
-use glass_bench::ui::qr::QrModules;
 use glass_bench::widgets::{Align, Id, Query, Responses, Role, Space, Tree};
 use zap_stream_api_common::{AccountInfo, PatchEvent};
 
+use crate::dashboard_wallet::Wallet;
 use crate::live_dashboard::Modal;
 use crate::model::{CATEGORIES, Status};
 
 pub const FORM_MAX_DP: f32 = 560.0;
 pub const COLUMN_MAX_DP: f32 = 620.0;
 pub const COLUMN_GAP_DP: f32 = 24.0;
-pub const QR_SIDE_DP: f32 = 180.0;
 const REFRESH_SECS: f32 = 60.0;
 pub const DIALOG_MAX_DP: f32 = 360.0;
 pub const WARNING_TEXT: &str = "nsfw";
@@ -199,15 +198,6 @@ pub fn forward_add() -> Id {
 pub fn forward_remove(i: usize) -> Id {
     Id::new("live-forward-remove").index(i as u32)
 }
-pub fn topup_field() -> Id {
-    Id::new("live-topup-amount")
-}
-pub fn topup_go() -> Id {
-    Id::new("live-topup-go")
-}
-pub fn topup_qr() -> Id {
-    Id::new("live-topup-qr")
-}
 pub fn copy_key() -> Id {
     Id::new("live-copy-key")
 }
@@ -351,7 +341,6 @@ pub struct AccountView {
     pub details: InfoForm,
     pub has_nwc: bool,
     pub extra_keys: usize,
-    pub no_activity: bool,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -468,7 +457,6 @@ impl From<&AccountInfo> for AccountView {
             },
             has_nwc: a.has_nwc,
             extra_keys: 0,
-            no_activity: false,
         };
         view.endpoints
             .sort_by(|a, b| b.sats_per_hour().total_cmp(&a.sats_per_hour()));
@@ -519,6 +507,8 @@ pub enum LiveIntent {
     CreateKey(InfoForm),
     AcceptTos,
     Topup(u64),
+    History(u32),
+    Withdraw { destination: String, sats: u64 },
     AddForward { name: String, target: String },
     RemoveForward(u64),
     CreateGoal { name: String, sats: u64 },
@@ -542,7 +532,7 @@ pub struct LiveScreen {
     pub notice: String,
     pub status: Status,
     pub summary: Option<SummaryView>,
-    pub topup_qr: Option<QrModules>,
+    pub wallet: Wallet,
     pub intents: Vec<LiveIntent>,
     pub fill: Vec<(Id, String)>,
     pub requested: bool,
@@ -570,7 +560,7 @@ impl Default for LiveScreen {
             notice: String::new(),
             status: Status::Unknown,
             summary: None,
-            topup_qr: None,
+            wallet: Wallet::default(),
             intents: Vec::new(),
             fill: Vec::new(),
             requested: false,
@@ -626,7 +616,6 @@ pub fn stills_account() -> AccountView {
         },
         has_nwc: false,
         extra_keys: 1,
-        no_activity: false,
     }
 }
 
@@ -649,7 +638,6 @@ pub fn stills_new_account() -> AccountView {
             ),
             endpoint("Basic", &["variant:source"], 0.01),
         ],
-        no_activity: true,
         ..AccountView::default()
     }
 }
@@ -670,12 +658,15 @@ impl LiveScreen {
             self.signed_in = true;
             self.requested = true;
             self.set_account(stills_new_account());
+            self.wallet.history = Some(Vec::new());
         }
     }
 
     pub fn load_stills_data(&mut self, step: Step) {
         self.signed_in = true;
         self.account = Some(stills_account());
+        self.wallet.history = Some(Wallet::stills_rows());
+        self.wallet.all = Some(Wallet::stills_rows());
         self.summary = Some(stills_summary());
         self.status = Status::Ended;
         self.requested = true;
@@ -855,12 +846,7 @@ impl LiveScreen {
                 }
             }
         }
-        if r.clicked(topup_go()) {
-            match q.field_text(topup_field()).trim().parse::<u64>() {
-                Ok(sats) if sats > 0 => self.intents.push(LiveIntent::Topup(sats)),
-                _ => self.notice = "Enter the top up in whole sats".to_string(),
-            }
-        }
+        self.apply_wallet(r, q);
         self.apply_dashboard(r);
         if r.clicked(open_dashboard()) {
             self.go(Step::Dashboard);

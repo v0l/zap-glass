@@ -390,11 +390,7 @@ impl Controller {
                 Outcome::Zap(u) => {
                     screen.zap.state = match u {
                         ZapUpdate::Working(s) => ZapState::Working(s),
-                        ZapUpdate::Invoice { bolt11, sats } => ZapState::Invoice {
-                            qr: glass_bench::ui::qr::QrModules::new(&bolt11.to_uppercase()),
-                            bolt11,
-                            sats,
-                        },
+                        ZapUpdate::Invoice { bolt11, sats } => ZapState::Invoice { bolt11, sats },
                         ZapUpdate::Done(s) => ZapState::Done(s),
                         ZapUpdate::Failed(s) => ZapState::Failed(s),
                     }

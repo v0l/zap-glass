@@ -128,9 +128,25 @@ pub const ENDPOINTS: [EndpointSpec; 14] = [
     },
 ];
 
+pub const SITE_ENDPOINTS: [EndpointSpec; 1] = [EndpointSpec {
+    name: "withdraw",
+    verb: Verb::Post,
+    path: "/withdraw",
+    auth: true,
+}];
+
+#[derive(Debug, serde::Deserialize)]
+pub struct WithdrawReply {
+    #[serde(default)]
+    pub preimage: String,
+    #[serde(default)]
+    pub error: Option<String>,
+}
+
 pub fn spec(name: &str) -> &'static EndpointSpec {
     ENDPOINTS
         .iter()
+        .chain(&SITE_ENDPOINTS)
         .find(|e| e.name == name)
         .unwrap_or_else(|| panic!("no endpoint named {name}"))
 }
@@ -345,12 +361,46 @@ impl LiveApi {
         .await
     }
 
-    pub async fn topup(&self, signer: &dyn Signer, msats: u64) -> Result<TopupResponse> {
+    pub async fn withdraw(&self, signer: &dyn Signer, invoice: &str) -> Result<WithdrawReply> {
+        self.call(
+            signer,
+            spec("withdraw"),
+            None,
+            &[("invoice", invoice.to_string())],
+            None,
+        )
+        .await
+    }
+
+    pub async fn supports_withdraw(&self) -> bool {
+        let Ok(url) = request_url(&self.base, spec("withdraw"), None, &[]) else {
+            return false;
+        };
+        let agent = self.agent.clone();
+        let sent = tokio::task::spawn_blocking(move || agent.head(&url).call()).await;
+        match sent {
+            Ok(Ok(response)) => {
+                let status = response.status().as_u16();
+                tracing::info!(status, "withdraw probe");
+                status != 404
+            }
+            Ok(Err(e)) => {
+                tracing::warn!(error = %e, "withdraw probe failed");
+                false
+            }
+            Err(e) => {
+                tracing::warn!(error = %e, "withdraw probe task");
+                false
+            }
+        }
+    }
+
+    pub async fn topup(&self, signer: &dyn Signer, sats: u64) -> Result<TopupResponse> {
         self.call(
             signer,
             spec("topup"),
             None,
-            &[("amount", msats.to_string())],
+            &[("amount", sats.to_string())],
             None,
         )
         .await

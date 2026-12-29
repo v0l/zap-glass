@@ -29,6 +29,7 @@ pub const LAYER_5: Color = rgb(0xc9c4cc);
 pub const TEXT: Color = rgb(0xf2eee8);
 pub const SIGNAL: Color = rgb(0x4d7cff);
 pub const WARNING: Color = rgb(0xff563f);
+pub const CREDIT: Color = rgb(0x05df72);
 pub const WHITE: Color = rgb(0xffffff);
 pub const BUTTON_TEXT: Color = WHITE;
 pub const BLACK: Color = rgb(0x000000);

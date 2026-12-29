@@ -3,8 +3,8 @@ use glass_bench::ui::parts::PartStyle;
 
 use super::kit::{
     Accent, BUTTON_NEUTRAL, Build, LAYER_1, LAYER_2, LAYER_3, LAYER_4, LAYER_5, ON_PRIMARY, TEXT,
-    WHITE, body, body_medium, bordered, dimmed, display, focus, focus_ring, gap_x, gap_y, label,
-    label_small, note, part, small, small_strong, square,
+    WARNING, WHITE, body, body_medium, bordered, dimmed, display, focus, focus_ring, gap_x, gap_y,
+    label, label_small, note, part, small, small_strong, square,
 };
 
 pub fn parts(c: Accent) -> Vec<(&'static str, PartStyle)> {
@@ -147,6 +147,7 @@ pub fn parts(c: Accent) -> Vec<(&'static str, PartStyle)> {
         ("dialog_auth_button:focus", focus()),
         ("dialog_auth_scan", part().gap([12.0, 12.0])),
         ("dialog_auth_qr", square(200.0).radius(12.0).fill(WHITE)),
+        ("dialog_zap_qr", square(256.0).fill(WHITE)),
         ("dialog_auth_copy", gap_x(8.0).hit(44.0).height(19.5)),
         ("dialog_auth_copy:focus", focus()),
         (
@@ -299,6 +300,7 @@ pub fn parts(c: Accent) -> Vec<(&'static str, PartStyle)> {
         ),
         ("dialog_copy_text", label().color(TEXT)),
         ("dialog_note", body().weight(400).lines(4)),
+        ("dialog_warning", small().lines(4).color(WARNING)),
         (
             "dialog_invoice",
             part().size(12.8).leading(1.5).lines(2).color(LAYER_5),

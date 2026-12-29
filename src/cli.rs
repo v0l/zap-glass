@@ -325,6 +325,22 @@ pub enum LiveCommand {
         #[command(flatten)]
         common: LiveCommon,
     },
+    #[command(about = "Print the wallet history, newest first")]
+    History {
+        #[arg(
+            long,
+            default_value_t = crate::dashboard_wallet::ALL_ROWS,
+            value_parser = clap::value_parser!(u32).range(1..),
+            help = "Rows to ask for"
+        )]
+        limit: u32,
+        #[arg(long, default_value_t = 0, help = "Page, counted from 0")]
+        page: u32,
+        #[arg(long)]
+        json: bool,
+        #[command(flatten)]
+        common: LiveCommon,
+    },
     #[command(about = "Set the stream info, then read it back")]
     Set {
         #[arg(long)]
@@ -365,6 +381,7 @@ impl LiveCommand {
         match self {
             LiveCommand::Status { common, .. }
             | LiveCommand::Key { common, .. }
+            | LiveCommand::History { common, .. }
             | LiveCommand::Set { common, .. } => common,
         }
     }
@@ -377,6 +394,7 @@ impl LiveCommand {
         match self {
             LiveCommand::Status { .. } => "status",
             LiveCommand::Key { .. } => "key",
+            LiveCommand::History { .. } => "history",
             LiveCommand::Set { .. } => "set",
         }
     }

@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::sync::Arc;
 use std::sync::Mutex;
 use std::sync::mpsc::{Receiver, channel};
@@ -6,10 +7,14 @@ use std::time::Duration;
 use anyhow::{Result, anyhow};
 use nostr::event::{EventBuilder, FinalizeUnsignedEvent, Kind, Tag};
 use nostr::filter::{Filter, SingleLetterTag};
+use nostr::key::PublicKey;
 use zap_stream_api_common::{ForwardRequest, PatchAccount};
 
-use crate::account::Relays;
+use crate::account::{Profile, Relays};
+use crate::chat_screen::ZapState;
+use crate::dashboard_wallet::{HistoryRow, PANEL_ROWS, RowWhat};
 use crate::live_api::LiveApi;
+use crate::live_dashboard::Modal;
 use crate::live_screen::{AccountView, LiveIntent, LiveScreen};
 use crate::live_stream::{StreamState, ZAP_RECEIPT_KIND, stream_state, zap_total_sats};
 use crate::model::Provider;
@@ -25,6 +30,13 @@ pub enum LiveOutcome {
     Account(AccountView),
     Notice(String),
     Invoice(String),
+    TopupPaid,
+    TopupFailed(String),
+    History(u32, Vec<HistoryRow>),
+    Names(HashMap<String, String>),
+    CanWithdraw(bool),
+    Withdrawn,
+    WithdrawFailed(String),
     Goal(String),
     Stream(StreamState),
     Zaps(u64),
@@ -118,6 +130,8 @@ impl Controller {
         let signer = self.signer();
         let relays = self.relays.clone();
         let wait = self.relay_wait;
+        let timeout = self.timeout;
+        let nwc = self.auth.nwc().ok().flatten();
         self.rt.spawn(async move {
             let signer = match signer {
                 Ok(s) => s,
@@ -126,10 +140,21 @@ impl Controller {
                     return;
                 }
             };
-            let out = run_intent(&api, &*signer, &relays, wait, &tx, intent).await;
+            let failed: fn(String) -> LiveOutcome = match &intent {
+                LiveIntent::Topup(_) => LiveOutcome::TopupFailed,
+                LiveIntent::Withdraw { .. } => LiveOutcome::WithdrawFailed,
+                _ => LiveOutcome::Notice,
+            };
+            let out = match intent {
+                LiveIntent::Topup(sats) => topup(&api, &*signer, sats, nwc, timeout, &tx).await,
+                LiveIntent::Withdraw { destination, sats } => {
+                    withdraw(&api, &*signer, destination, sats, timeout).await
+                }
+                other => run_intent(&api, &*signer, &relays, wait, &tx, other).await,
+            };
             for o in out.unwrap_or_else(|e| {
                 tracing::error!("{e:#}");
-                vec![LiveOutcome::Notice(format!("{e:#}"))]
+                vec![failed(format!("{e:#}"))]
             }) {
                 let _ = tx.send(o);
             }
@@ -164,6 +189,7 @@ impl Controller {
         if !screen.signed_in {
             screen.requested = false;
             screen.account = None;
+            screen.wallet = Default::default();
         }
         for intent in std::mem::take(&mut screen.intents) {
             if let LiveIntent::Copy(text) = &intent {
@@ -186,8 +212,36 @@ impl Controller {
                 }
                 LiveOutcome::Notice(n) => screen.notice = n,
                 LiveOutcome::Invoice(pr) => {
-                    screen.topup_qr = glass_bench::ui::qr::QrModules::new(&pr);
+                    if matches!(screen.wallet.topup.state, ZapState::Working(_)) {
+                        let sats = screen.wallet.topup.sats;
+                        screen.wallet.topup.state = ZapState::Invoice { bolt11: pr, sats };
+                    }
                     screen.notice.clear();
+                }
+                LiveOutcome::TopupPaid => {
+                    screen.wallet.topup.state = ZapState::Choose;
+                    self.live_handle(LiveIntent::Refresh);
+                }
+                LiveOutcome::TopupFailed(e) => screen.wallet.topup.state = ZapState::Failed(e),
+                LiveOutcome::History(limit, rows) => {
+                    if limit == PANEL_ROWS {
+                        screen.wallet.history = Some(rows);
+                    } else {
+                        screen.wallet.all = Some(rows);
+                    }
+                }
+                LiveOutcome::Names(names) => screen.wallet.names.extend(names),
+                LiveOutcome::CanWithdraw(yes) => screen.wallet.can_withdraw = yes,
+                LiveOutcome::Withdrawn => {
+                    screen.wallet.withdrawing = false;
+                    if screen.modal == Some(Modal::Withdraw) {
+                        screen.modal = None;
+                    }
+                    self.live_handle(LiveIntent::Refresh);
+                }
+                LiveOutcome::WithdrawFailed(e) => {
+                    screen.wallet.withdrawing = false;
+                    screen.wallet.error = e;
                 }
                 LiveOutcome::Goal(id) => {
                     screen.form.goal = id;
@@ -236,6 +290,10 @@ async fn refreshed(
     }
     let ms = started.elapsed().as_millis() as u64;
     tracing::info!(ms, "live account delivered");
+    let _ = tx.send(LiveOutcome::CanWithdraw(api.supports_withdraw().await));
+    if let Err(e) = history(api, signer, relays, wait, tx, PANEL_ROWS).await {
+        tracing::warn!("history: {e:#}");
+    }
     let mut out = Vec::new();
     match stream_events(signer, relays, wait).await {
         Ok(events) => {
@@ -247,6 +305,99 @@ async fn refreshed(
     let ms = started.elapsed().as_millis() as u64;
     tracing::info!(ms, "live stream state loaded");
     Ok(out)
+}
+
+async fn history(
+    api: &LiveApi,
+    signer: &dyn crate::signer::Signer,
+    relays: &[String],
+    wait: Duration,
+    tx: &crate::wake::Outbox<LiveOutcome>,
+    limit: u32,
+) -> Result<()> {
+    let reply = api.history(signer, 0, limit).await?;
+    let rows: Vec<HistoryRow> = reply.items.iter().map(HistoryRow::of).collect();
+    let senders: Vec<PublicKey> = rows
+        .iter()
+        .filter_map(|r| match &r.what {
+            RowWhat::Zap { from, .. } => PublicKey::parse(from).ok(),
+            _ => None,
+        })
+        .collect();
+    let _ = tx.send(LiveOutcome::History(limit, rows));
+    if !senders.is_empty() {
+        let _ = tx.send(LiveOutcome::Names(names(senders, relays, wait).await?));
+    }
+    Ok(())
+}
+
+async fn names(
+    who: Vec<PublicKey>,
+    relays: &[String],
+    wait: Duration,
+) -> Result<HashMap<String, String>> {
+    let pool = Relays::connect(relays, wait).await?;
+    let mut events = pool
+        .events(Filter::new().kind(Kind::Metadata).authors(who))
+        .await?;
+    pool.shutdown().await;
+    events.sort_by_key(|e| e.created_at);
+    Ok(events
+        .iter()
+        .filter_map(|e| {
+            let name = Profile::from_event(e).ok()?.name;
+            (!name.is_empty()).then(|| (e.pubkey.to_hex(), name))
+        })
+        .collect())
+}
+
+async fn topup(
+    api: &LiveApi,
+    signer: &dyn crate::signer::Signer,
+    sats: u64,
+    nwc: Option<String>,
+    timeout: Duration,
+    tx: &crate::wake::Outbox<LiveOutcome>,
+) -> Result<Vec<LiveOutcome>> {
+    let invoice = api.topup(signer, sats).await?.pr;
+    if let Some(wallet) = nwc
+        && crate::zap::invoice_matches(&invoice, sats) == Some(true)
+    {
+        let _ = tx.send(LiveOutcome::Notice("Paying with your wallet".to_string()));
+        let paid = async {
+            let uri = crate::zap::parse_nwc(&wallet)?;
+            crate::zap::pay_with_nwc(uri, &invoice, timeout).await
+        };
+        match paid.await {
+            Ok(()) => return Ok(vec![LiveOutcome::TopupPaid]),
+            Err(e) => tracing::warn!("topup wallet payment: {e:#}"),
+        }
+    }
+    Ok(vec![LiveOutcome::Invoice(invoice)])
+}
+
+async fn withdraw(
+    api: &LiveApi,
+    signer: &dyn crate::signer::Signer,
+    destination: String,
+    sats: u64,
+    timeout: Duration,
+) -> Result<Vec<LiveOutcome>> {
+    let invoice = if !destination.starts_with("lnbc") && sats > 1 {
+        tokio::task::spawn_blocking(move || {
+            crate::zap::invoice_for(&destination, sats, "Withdrawal from zap.stream", timeout)
+        })
+        .await??
+    } else {
+        destination
+    };
+    let reply = api.withdraw(signer, &invoice).await?;
+    if !reply.preimage.is_empty() {
+        return Ok(vec![LiveOutcome::Withdrawn]);
+    }
+    Err(anyhow!(reply.error.unwrap_or_else(|| {
+        "the server did not pay the invoice".to_string()
+    })))
 }
 
 async fn stream_events(
@@ -308,10 +459,11 @@ async fn run_intent(
             .await?;
             refreshed(api, signer, relays, wait, tx, None).await
         }
-        LiveIntent::Topup(sats) => {
-            let r = api.topup(signer, sats * MSATS_PER_SAT).await?;
-            Ok(vec![LiveOutcome::Invoice(r.pr)])
+        LiveIntent::History(limit) => {
+            history(api, signer, relays, wait, tx, limit).await?;
+            Ok(Vec::new())
         }
+        LiveIntent::Topup(_) | LiveIntent::Withdraw { .. } => Ok(Vec::new()),
         LiveIntent::AddForward { name, target } => {
             api.create_forward(signer, &ForwardRequest { name, target })
                 .await?;

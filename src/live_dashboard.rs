@@ -3,19 +3,18 @@ use glass_bench::core::text_focus::KeyboardHint;
 use glass_bench::widgets::parted::Run;
 use glass_bench::widgets::{Align, Id, Responses, Role, Space, Tree};
 
-use crate::account_screen::{CopyField, copy_field, end_panel, panel, panel_with};
+use crate::account_screen::{CopyField, copy_field, end_panel, panel};
 use crate::dialog::{self, Frame, Kind};
 use crate::home::SM_DP;
 use crate::live_screen::*;
 use crate::model::Status;
 use crate::screen::grouped;
 
-const TWO_COLUMN_DP: f32 = 1280.0;
+pub(crate) const TWO_COLUMN_DP: f32 = 1280.0;
 const SIDE_COLUMN_DP: f32 = 400.0;
 const CONFIRM_TALLEST_DP: f32 = 240.0;
 const INFO_TALLEST_DP: f32 = 720.0;
 const SETTINGS_TALLEST_DP: f32 = 520.0;
-const TOPUP_TALLEST_DP: f32 = 520.0;
 const PROVIDER_NAME: &str = "zap.stream";
 const OBS_URL: &str = "https://obsproject.com/";
 const WEB_DASHBOARD_URL: &str = "https://zap.stream/dashboard";
@@ -26,6 +25,8 @@ pub enum Modal {
     Info,
     Settings,
     Topup,
+    Withdraw,
+    Transactions,
 }
 
 pub fn edit_info() -> Id {
@@ -64,7 +65,7 @@ pub fn modal_dialog() -> Id {
 pub fn modal_close() -> Id {
     Id::new("live-modal-close")
 }
-fn modal_scroll() -> Id {
+pub(crate) fn modal_scroll() -> Id {
     Id::new("live-modal-scroll")
 }
 
@@ -87,17 +88,13 @@ impl LiveScreen {
         if r.clicked(open_settings()) {
             self.modal = Some(Modal::Settings);
         }
-        if r.clicked(open_topup()) {
-            self.modal = Some(Modal::Topup);
-        }
         if r.clicked(modal_close()) || r.cancelled(modal_dialog()) {
             if self.modal == Some(Modal::Topup) {
-                self.topup_qr = None;
                 self.intents.push(LiveIntent::Refresh);
             }
             self.modal = None;
         }
-        if r.clicked(see_all()) || r.clicked(own_host()) {
+        if r.clicked(own_host()) {
             self.open_link = Some(WEB_DASHBOARD_URL.to_string());
         }
         if r.clicked(obs_link()) {
@@ -324,66 +321,6 @@ impl LiveScreen {
         t.end();
     }
 
-    fn wallet_panel(&self, t: &mut Tree, a: &AccountView, small: bool) {
-        panel_with(t, 1, "Wallet", |t| {
-            t.stack().flex(1.0);
-            t.end();
-            t.text("settings_panel_label", PROVIDER_NAME);
-        });
-        t.row().part("live_balance_row").align(Align::End);
-        t.col().flex(1.0).align(Align::Stretch);
-        t.row().part("live_balance_line").align(Align::End);
-        t.text("live_balance", &grouped(a.balance.max(0) as u64));
-        t.text("live_sats", "sats");
-        t.end();
-        if let Some(e) = self.current_key()
-            && let Some(minutes) = a.minutes_of_streaming(self.endpoint)
-        {
-            let hours = minutes / 60.0;
-            let shown = if hours < 10.0 {
-                one_decimal(hours)
-            } else {
-                grouped(hours.round() as u64)
-            };
-            t.text(
-                if hours < 1.0 {
-                    "live_hours_low"
-                } else {
-                    "settings_panel_label"
-                },
-                &format!("About {shown} hours of {} streaming", e.label()),
-            );
-        }
-        t.end();
-        let part = if small {
-            "settings_copy_button_small"
-        } else {
-            "settings_copy_button"
-        };
-        action(t, part, open_topup(), "panel.1.button.0", None, "Topup");
-        t.end();
-        t.col().part("live_foot").align(Align::Stretch);
-        t.row().part("live_activity_head").align(Align::Center);
-        t.text("live_activity", "Recent activity");
-        t.stack().flex(1.0);
-        t.end();
-        action(
-            t,
-            "live_link",
-            see_all(),
-            "panel.1.button.1",
-            None,
-            "See all",
-        );
-        t.end();
-        if a.no_activity {
-            t.text("settings_panel_label", "No balance changes yet.")
-                .named("panel.1.text");
-        }
-        t.end();
-        end_panel(t);
-    }
-
     fn stream_panel(&self, t: &mut Tree) {
         let planned = self.status == Status::Planned;
         panel(
@@ -429,7 +366,10 @@ impl LiveScreen {
         let (title, tallest_dp) = match modal {
             Modal::Info => ("Edit Stream", INFO_TALLEST_DP),
             Modal::Settings => ("Settings", SETTINGS_TALLEST_DP),
-            Modal::Topup => ("Topup", TOPUP_TALLEST_DP),
+            Modal::Topup | Modal::Withdraw | Modal::Transactions => {
+                self.wallet_dialog(t, modal);
+                return;
+            }
         };
         let frame = Frame {
             id: modal_dialog(),
@@ -445,7 +385,7 @@ impl LiveScreen {
             match modal {
                 Modal::Info => self.info_form(t),
                 Modal::Settings => self.settings_form(t, a),
-                Modal::Topup => self.topup_form(t),
+                Modal::Topup | Modal::Withdraw | Modal::Transactions => {}
             }
             self.notice_line(t);
             t.end();
@@ -478,16 +418,6 @@ impl LiveScreen {
                 .wrap_lines(2);
         }
         t.button(new_key(), "Create another key");
-    }
-
-    fn topup_form(&self, t: &mut Tree) {
-        t.field(topup_field(), "Top up in sats")
-            .keyboard(KeyboardHint::Number);
-        t.button(topup_go(), "Get invoice");
-        if self.topup_qr.is_some() {
-            t.label("Pay this Lightning invoice").role(Role::Hint);
-            t.custom(topup_qr(), QR_SIDE_DP, QR_SIDE_DP);
-        }
     }
 
     fn terms(&self, t: &mut Tree) {
@@ -578,7 +508,7 @@ fn run<'a>(text: &'a str, part: Option<&'a str>, id: Option<Id>) -> Run<'a> {
     Run { text, part, id }
 }
 
-fn one_decimal(v: f64) -> String {
+pub(crate) fn one_decimal(v: f64) -> String {
     let rounded = (v * 10.0).round() / 10.0;
     if rounded.fract() == 0.0 {
         grouped(rounded as u64)
@@ -587,7 +517,14 @@ fn one_decimal(v: f64) -> String {
     }
 }
 
-fn action(t: &mut Tree, part: &str, id: Id, name: &str, icon: Option<&str>, label: &str) {
+pub(crate) fn action(
+    t: &mut Tree,
+    part: &str,
+    id: Id,
+    name: &str,
+    icon: Option<&str>,
+    label: &str,
+) {
     t.row()
         .part(part)
         .id(id)

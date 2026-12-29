@@ -6,8 +6,10 @@ use serde_json::json;
 
 use crate::auth::{Auth, parse_secret_key};
 use crate::cli::LiveCommand;
+use crate::dashboard_wallet::HistoryRow;
 use crate::live_api::{LiveApi, shown_key};
 use crate::live_screen::{AccountView, InfoForm, split_tags};
+use crate::loader::unix_now;
 use crate::signer::{LocalSigner, Signer};
 
 pub struct LiveContext<'a> {
@@ -132,6 +134,24 @@ pub fn run_live(
                 } else {
                     writeln!(out, "url: {}", e.url)?;
                     writeln!(out, "key: {}", shown_key(&e.key, *show))?;
+                }
+                Ok(())
+            }
+            LiveCommand::History {
+                limit, page, json, ..
+            } => {
+                let reply = api.history(&*signer, *page, *limit).await?;
+                let rows: Vec<HistoryRow> = reply.items.iter().map(HistoryRow::of).collect();
+                if *json {
+                    let rows: Vec<_> = rows.iter().map(HistoryRow::json).collect();
+                    writeln!(out, "{}", serde_json::to_string_pretty(&rows)?)?;
+                } else if rows.is_empty() {
+                    writeln!(out, "No balance changes yet.")?;
+                } else {
+                    let now = unix_now();
+                    for row in &rows {
+                        writeln!(out, "{}", row.line(now))?;
+                    }
                 }
                 Ok(())
             }
