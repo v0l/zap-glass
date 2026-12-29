@@ -141,7 +141,7 @@ fn avatar(t: &mut Tree, thumbs: &mut Vec<Thumb>, view: &View, id: Id, pubkey: &s
     t.custom(id, PICTURE_DP, PICTURE_DP).named(name);
     thumbs.push(Thumb::new(
         id,
-        ThumbSource::avatar(view.social.picture(pubkey)),
+        ThumbSource::avatar(Some(&view.social.face(pubkey))),
         None,
     ));
 }

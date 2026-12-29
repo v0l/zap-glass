@@ -341,6 +341,10 @@ impl Social {
         self.people.get(pubkey)?.picture.as_deref()
     }
 
+    pub fn face(&self, pubkey: &str) -> String {
+        crate::chat::picture_of(self.people.get(pubkey), pubkey)
+    }
+
     pub fn clips_of<'a>(&'a self, host: &'a str) -> impl Iterator<Item = &'a Clip> {
         self.clips
             .iter()

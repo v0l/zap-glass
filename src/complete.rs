@@ -74,7 +74,7 @@ pub fn complete(log: &ChatLog, text: &str, caret: usize) -> Completion {
                         .filter(|n| !n.is_empty())
                         .unwrap_or_else(|| log.display_name(k)),
                     insert: format!("@{npub}"),
-                    image: p.picture.clone(),
+                    image: Some(crate::chat::picture_of(Some(p), k)),
                     person: true,
                 })
             })

@@ -263,6 +263,17 @@ impl App {
         }
     }
 
+    fn own_picture(&self) -> Option<String> {
+        let set = &self.account.profile.picture;
+        if crate::chat::safe_image_url(set) {
+            return Some(set.clone());
+        }
+        let key = self
+            .viewer_key()
+            .or_else(|| self.view.social.viewer.clone())?;
+        Some(self.view.social.face(&key))
+    }
+
     fn sync_account(&mut self) {
         if std::mem::take(&mut self.account.accent_picked) {
             let accent = self.account.accent.clone();
@@ -810,8 +821,7 @@ impl App {
         self.view.signed_in = self.view.social.signed_in || self.account.session.is_some();
         self.view.page = self.shell.page.clone();
         self.view.hovered = self.ui.hovered();
-        let picture = &self.account.profile.picture;
-        self.view.avatar = Some(picture.clone()).filter(|p| !p.is_empty());
+        self.view.avatar = self.own_picture();
         self.view.previewing = self.preview.has_picture();
         let was = self.view.page.clone();
         let shell = &mut self.shell;

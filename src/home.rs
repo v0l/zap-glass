@@ -152,7 +152,7 @@ fn navigation(t: &mut Tree, view: &View, name: &str, opens: &mut Vec<Thumb>) {
         t.person_row(
             screen::follow_row(i),
             &format!("following.{i}"),
-            view.social.picture(&s.host),
+            Some(&view.social.face(&s.host)),
             &view.social.name(&s.host),
         );
         opens.push(opening(screen::follow_row(i), s, None));
@@ -609,7 +609,7 @@ fn video_tile(t: &mut Tree, view: &View, v: &Video, i: usize, thumbs: &mut Vec<T
     thumbs.push(Thumb::link(avatar, screen::Page::Profile(v.host.clone())));
     thumbs.push(Thumb::new(
         avatar,
-        ThumbSource::avatar(view.social.picture(&v.host)),
+        ThumbSource::avatar(Some(&view.social.face(&v.host))),
         None,
     ));
     t.col().align(Align::Stretch).shrinks();

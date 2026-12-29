@@ -374,7 +374,7 @@ impl Shell {
             thumbs.push(Thumb::link(popular_avatar(i), Page::Profile(host.clone())));
             thumbs.push(Thumb::new(
                 popular_avatar(i),
-                ThumbSource::avatar(view.social.picture(host)),
+                ThumbSource::avatar(Some(&view.social.face(host))),
                 None,
             ));
             t.col();

@@ -689,7 +689,7 @@ fn host_row(t: &mut Tree, view: &View, s: &Stream) {
         .align(Align::Center)
         .id(owner)
         .focusable();
-    t.picture("stream_host_picture", view.social.picture(&s.host))
+    t.picture("stream_host_picture", Some(&view.social.face(&s.host)))
         .named("host.picture")
         .named("bar.picture");
     t.text("stream_host_name", &view.social.name(&s.host))
@@ -821,7 +821,7 @@ fn phone_bar(t: &mut Tree, view: &View, s: &Stream) {
         .align(Align::Center)
         .named("bar");
     let [_, bar_owner] = owner_links();
-    t.picture("stream_bar_picture", view.social.picture(&s.host))
+    t.picture("stream_bar_picture", Some(&view.social.face(&s.host)))
         .id(bar_owner)
         .focusable()
         .named("bar.picture");

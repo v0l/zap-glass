@@ -881,14 +881,13 @@ pub fn run_images(
     for s in &streams {
         urls.extend(s.image.clone());
         let host = people.get(&s.host);
-        urls.extend(host.and_then(|p| p.picture.clone()));
+        urls.push(crate::chat::picture_of(host, &s.host));
         urls.extend(host.and_then(|p| p.banner.clone()));
     }
-    urls.extend(
-        crate::browse::videos_from(&events)
-            .into_iter()
-            .filter_map(|v| v.image),
-    );
+    for v in crate::browse::videos_from(&events) {
+        urls.push(crate::chat::picture_of(people.get(&v.host), &v.host));
+        urls.extend(v.image);
+    }
     urls.extend(events.iter().filter_map(|e| {
         let sender = match e.kind {
             crate::chat::CHAT_KIND => e.pubkey.clone(),

@@ -305,7 +305,7 @@ impl Profile<'_> {
             .named("picture.0");
         t.picture(
             "profile_picture_image",
-            self.view.social.picture(self.pubkey),
+            Some(&self.view.social.face(self.pubkey)),
         )
         .inset(pin(PICTURE_LINE_DP));
         t.stack().part(&format!("{part}_edge")).inset(home::FILL);
@@ -673,7 +673,7 @@ impl Profile<'_> {
                 .flex(1.0);
             if !anon {
                 t.row().named(&format!("picture.{}", i + 1));
-                t.picture("profile_supporter_picture", self.view.social.picture(who))
+                t.picture("profile_supporter_picture", Some(&self.view.social.face(who)))
                     .size(SUPPORTER_PICTURE_DP, SUPPORTER_PICTURE_DP)
                     .named(&format!("{name}.picture"));
                 t.end();
