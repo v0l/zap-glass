@@ -44,8 +44,8 @@ default = []
 hwmedia = ["lumina-video-core/hwmedia"]
 
 [dependencies]
-glasswork = { git = "https://github.com/v0l/glasswork", rev = "d4607fbda0a72d82b3bfaf0b208d1393dc1435dd", features = ["bundled-fonts", "color-emoji", "kit", "winit", "check"] }
-glasswork_svg = { git = "https://github.com/v0l/glasswork", rev = "d4607fbda0a72d82b3bfaf0b208d1393dc1435dd" }
+glasswork = { git = "https://github.com/v0l/glasswork", rev = "e185ad1df4cb59ac89e9aa2fb97a86bdb6125297", features = ["bundled-fonts", "color-emoji", "kit", "winit", "check"] }
+glasswork_svg = { git = "https://github.com/v0l/glasswork", rev = "e185ad1df4cb59ac89e9aa2fb97a86bdb6125297" }
 wgpu = { version = "30", default-features = false, features = ["std", "parking_lot", "wgsl", "vulkan", "metal", "dx12"] }
 winit = { version = "0.30", default-features = false, features = ["rwh_06", "x11", "wayland", "wayland-dlopen"] }
 pollster = "0.4"
