@@ -1,6 +1,8 @@
 #![allow(dead_code)]
 
+use std::io::{BufRead, BufReader, Read};
 use std::process::{Child, Command, Stdio};
+use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
 pub fn loopback_only(urls: &[String]) {
@@ -37,10 +39,43 @@ pub struct LocalRelay {
     pub url: String,
 }
 
+pub fn free_port() -> u16 {
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    listener.local_addr().unwrap().port()
+}
+
+pub fn line_containing(
+    output: impl Read + Send + 'static,
+    needle: &str,
+    wait: Duration,
+) -> Option<String> {
+    let (send, lines) = mpsc::channel();
+    std::thread::spawn(move || {
+        for line in BufReader::new(output).lines().map_while(Result::ok) {
+            let _ = send.send(line);
+        }
+    });
+    let until = Instant::now() + wait;
+    loop {
+        let left = until.saturating_duration_since(Instant::now());
+        let line = lines.recv_timeout(left).ok()?;
+        if line.contains(needle) {
+            return Some(line);
+        }
+    }
+}
+
 impl LocalRelay {
-    pub fn start_with(offset: u16, events_jsonl: Option<&std::path::Path>) -> LocalRelay {
-        let port = 20700 + offset + (std::process::id() % 300) as u16;
-        let url = format!("ws://127.0.0.1:{port}");
+    pub fn start(events_jsonl: Option<&std::path::Path>) -> LocalRelay {
+        for _ in 0..3 {
+            if let Some(relay) = LocalRelay::try_start(free_port(), events_jsonl) {
+                return relay;
+            }
+        }
+        panic!("local relay did not start");
+    }
+
+    pub fn try_start(port: u16, events_jsonl: Option<&std::path::Path>) -> Option<LocalRelay> {
         let mut cmd = Command::new("nak");
         cmd.args([
             "serve",
@@ -48,22 +83,31 @@ impl LocalRelay {
             "127.0.0.1",
             "--port",
             &port.to_string(),
-            "-qq",
         ]);
         if let Some(f) = events_jsonl {
             cmd.arg("--events").arg(f);
         }
-        let child = cmd
+        let mut child = cmd
             .stdout(Stdio::null())
-            .stderr(Stdio::null())
+            .stderr(Stdio::piped())
             .spawn()
             .unwrap();
-        let until = Instant::now() + Duration::from_secs(10);
-        while std::net::TcpStream::connect(("127.0.0.1", port)).is_err() {
-            assert!(Instant::now() < until, "local relay did not start");
-            std::thread::sleep(Duration::from_millis(50));
-        }
-        LocalRelay { child, url }
+        let stderr = child.stderr.take().unwrap();
+        let url = format!("ws://127.0.0.1:{port}");
+        let relay = LocalRelay { child, url };
+        line_containing(stderr, "relay running at", Duration::from_secs(10))?;
+        Some(relay)
+    }
+
+    pub fn count(&self, kind: u16, author: &str) -> usize {
+        let out = Command::new("nak")
+            .args(["req", "-k", &kind.to_string(), "-a", author, &self.url])
+            .output()
+            .unwrap();
+        String::from_utf8_lossy(&out.stdout)
+            .lines()
+            .filter(|l| l.starts_with('{'))
+            .count()
     }
 }
 
