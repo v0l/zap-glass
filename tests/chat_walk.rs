@@ -30,7 +30,7 @@ use common::LocalRelay;
 use common::{need, need_file};
 
 const SOFTWARE_ICD: &str = "/usr/share/vulkan/icd.d/lvp_icd.json";
-const SIZES: [(u32, u32, u16); 3] = [(1280, 800, 71), (390, 844, 72), (1920, 1080, 73)];
+const SIZES: [(u32, u32); 3] = [(1280, 800), (390, 844), (1920, 1080)];
 const FRAME_DT: f32 = 1.0 / 60.0;
 const STEP_DEADLINE: Duration = Duration::from_secs(20);
 const RELAY_WAIT: Duration = Duration::from_secs(3);
@@ -49,31 +49,23 @@ impl Drop for ImageServer {
     }
 }
 
-fn free_port() -> u16 {
-    let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
-    l.local_addr().unwrap().port()
-}
-
 fn image_server(dir: &std::path::Path) -> ImageServer {
-    let port = free_port();
-    let child = Command::new("python3")
-        .args([
-            "-m",
-            "http.server",
-            &port.to_string(),
-            "--bind",
-            "127.0.0.1",
-        ])
+    let mut child = Command::new("python3")
+        .args(["-u", "-m", "http.server", "0", "--bind", "127.0.0.1"])
         .current_dir(dir)
-        .stdout(Stdio::null())
+        .stdout(Stdio::piped())
         .stderr(Stdio::null())
         .spawn()
         .unwrap();
-    let until = Instant::now() + STEP_DEADLINE;
-    while std::net::TcpStream::connect(("127.0.0.1", port)).is_err() {
-        assert!(Instant::now() < until, "image server did not start");
-        std::thread::sleep(Duration::from_millis(50));
-    }
+    let stdout = child.stdout.take().unwrap();
+    let ready = common::line_containing(stdout, "Serving HTTP on", STEP_DEADLINE)
+        .expect("image server did not start");
+    let port: u16 = ready
+        .split_whitespace()
+        .skip_while(|w| *w != "port")
+        .nth(1)
+        .and_then(|p| p.parse().ok())
+        .expect("image server did not print its port");
     ImageServer {
         child,
         base: format!("http://127.0.0.1:{port}"),
@@ -92,10 +84,11 @@ fn paint_png(path: &std::path::Path, rgb: [u8; 3]) {
     img.save(path).unwrap();
 }
 
-fn lnurl_stub(base_port: u16) -> std::thread::JoinHandle<Vec<String>> {
+fn lnurl_stub() -> (u16, std::thread::JoinHandle<Vec<String>>) {
     use std::io::{Read, Write};
-    let listener = std::net::TcpListener::bind(("127.0.0.1", base_port)).unwrap();
-    std::thread::spawn(move || {
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let base_port = listener.local_addr().unwrap().port();
+    let serving = std::thread::spawn(move || {
         let mut paths = Vec::new();
         for _ in 0..2 {
             let (mut s, _) = listener.accept().unwrap();
@@ -120,7 +113,8 @@ fn lnurl_stub(base_port: u16) -> std::thread::JoinHandle<Vec<String>> {
             .unwrap();
         }
         paths
-    })
+    });
+    (base_port, serving)
 }
 
 struct Walk {
@@ -209,8 +203,8 @@ fn signed(keys: &Keys, b: EventBuilder, at: u64) -> nostr::event::Event {
         .unwrap()
 }
 
-fn walk(w: u32, h: u32, offset: u16, out: &std::path::Path) {
-    let relay = LocalRelay::start_with(offset, None);
+fn walk(w: u32, h: u32, out: &std::path::Path) {
+    let relay = LocalRelay::start(None);
     let dir = tempfile::tempdir().unwrap();
     let img_dir = dir.path().join("served");
     std::fs::create_dir_all(&img_dir).unwrap();
@@ -224,8 +218,7 @@ fn walk(w: u32, h: u32, offset: u16, out: &std::path::Path) {
         let bytes = images::download(&url, Duration::from_secs(5), 1 << 20).unwrap();
         std::fs::write(cache.join(images::file_name(&url)), bytes).unwrap();
     }
-    let lnurl_port = free_port();
-    let stub = lnurl_stub(lnurl_port);
+    let (lnurl_port, stub) = lnurl_stub();
 
     let rt = tokio::runtime::Runtime::new().unwrap();
     let host = Keys::generate();
@@ -429,7 +422,7 @@ fn walk_send_react_and_zap_against_a_local_relay_and_lnurl_stub() {
         Err(_) => tempfile::tempdir().unwrap().keep(),
     };
     std::fs::create_dir_all(&out).unwrap();
-    for (w, h, offset) in SIZES {
-        walk(w, h, offset, &out);
+    for (w, h) in SIZES {
+        walk(w, h, &out);
     }
 }

@@ -99,7 +99,7 @@ fn an_invoice_for_the_wrong_amount_is_refused() {
 #[test]
 fn a_chat_message_published_to_a_local_relay_is_read_back_and_the_publish_is_reported() {
     need("nak");
-    let relay = LocalRelay::start_with(61, None);
+    let relay = LocalRelay::start(None);
     let scope = sample_scope();
     let signer = FakeSigner::new();
     let rt = tokio::runtime::Runtime::new().unwrap();
@@ -138,7 +138,7 @@ fn a_chat_message_published_to_a_local_relay_is_read_back_and_the_publish_is_rep
 #[test]
 fn the_viewers_own_mute_list_from_a_local_relay_hides_that_pubkeys_chat() {
     need("nak");
-    let relay = LocalRelay::start_with(62, None);
+    let relay = LocalRelay::start(None);
     let scope = sample_scope();
     let viewer = FakeSigner::new();
     let spammer = FakeSigner::new();

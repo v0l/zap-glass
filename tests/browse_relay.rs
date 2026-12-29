@@ -32,7 +32,7 @@ fn the_browse_fetch_reads_the_recorded_events_back_from_a_local_relay() {
     need("nak");
     let events = fixture_events();
     let jsonl = write_jsonl(&events);
-    let relay = LocalRelay::start_with(0, Some(jsonl.path()));
+    let relay = LocalRelay::start(Some(jsonl.path()));
     let urls = vec![relay.url.clone()];
     loopback_only(&urls);
     let refs: Vec<&str> = urls.iter().map(String::as_str).collect();
@@ -52,7 +52,7 @@ fn the_relay_cap_of_500_is_the_relay_query_limit_and_the_count_is_exact() {
     need("nak");
     let events = fixture_events();
     let jsonl = write_jsonl(&events);
-    let relay = LocalRelay::start_with(3, Some(jsonl.path()));
+    let relay = LocalRelay::start(Some(jsonl.path()));
     let urls = vec![relay.url.clone()];
     loopback_only(&urls);
     let newest = events.iter().map(|e| e.created_at).max().unwrap();
@@ -102,7 +102,7 @@ fn search_sends_the_filter_to_a_local_relay() {
     need("nak");
     let events = fixture_events();
     let jsonl = write_jsonl(&events);
-    let relay = LocalRelay::start_with(4, Some(jsonl.path()));
+    let relay = LocalRelay::start(Some(jsonl.path()));
     let urls = vec![relay.url.clone()];
     loopback_only(&urls);
     let found = zap_glass::fetch::search_all(&urls, "a", Duration::from_secs(10)).unwrap();
@@ -156,7 +156,7 @@ fn a_category_page_ranks_streamers_by_every_zap_it_ever_got() {
         ),
     ];
     let jsonl = write_jsonl(&events);
-    let relay = LocalRelay::start_with(5, Some(jsonl.path()));
+    let relay = LocalRelay::start(Some(jsonl.path()));
     let urls = vec![relay.url.clone()];
     loopback_only(&urls);
     let mut loader = Loader::start(Setup {
