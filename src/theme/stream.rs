@@ -2,9 +2,18 @@ use glass_bench::ui::parts::PartStyle;
 
 use super::kit::{
     Accent, BUTTON_NEUTRAL, Build, GREY_EE, LAYER_0, LAYER_1, LAYER_2, LAYER_3, LAYER_5,
-    ON_PRIMARY, TEXT, WHITE, WHITE_20, body, bordered, dimmed, display, focus, gap_x, gap_y, label,
-    label_small, live_dot, note, part, prose, rgb, ruled, small, small_strong, square,
+    ON_PRIMARY, TEXT, WARNING, WHITE, WHITE_20, body, bordered, dimmed, display, focus, gap_x,
+    gap_y, label, label_small, live_dot, note, part, prose, rgb, ruled, small, small_strong,
+    square,
 };
+
+fn age_button(height: f32) -> PartStyle {
+    part()
+        .hit(44.0)
+        .height(height)
+        .radius(999.0)
+        .pad([0.0, 12.0, 0.0, 12.0])
+}
 
 pub fn parts(c: Accent) -> Vec<(&'static str, PartStyle)> {
     let stream_bar_title = display(16.0, 700)
@@ -37,6 +46,38 @@ pub fn parts(c: Accent) -> Vec<(&'static str, PartStyle)> {
         ("stream_column", gap_y(20.0)),
         ("stream_info", gap_y(20.0)),
         ("stream_heading", gap_y(12.0)),
+        ("age_gate", gap_y(16.0).fill(LAYER_0)),
+        ("age_logo", part().width(50.0).height(34.84).color(TEXT)),
+        (
+            "age_title",
+            display(32.0, 800)
+                .leading(1.1)
+                .tracking(-0.015)
+                .color(TEXT)
+                .lines(3),
+        ),
+        (
+            "age_heading",
+            display(26.0, 700)
+                .leading(1.15)
+                .tracking(-0.015)
+                .color(TEXT),
+        ),
+        ("age_buttons", gap_x(12.0)),
+        ("age_yes", age_button(32.0).fill(WARNING)),
+        ("age_yes:hover", dimmed()),
+        ("age_yes:focus", focus()),
+        ("age_yes_small", age_button(26.0).fill(WARNING)),
+        ("age_yes_small:hover", dimmed()),
+        ("age_yes_small:focus", focus()),
+        ("age_no", age_button(32.0).fill(LAYER_1)),
+        ("age_no:hover", dimmed()),
+        ("age_no:focus", focus()),
+        ("age_no_small", age_button(26.0).fill(LAYER_1)),
+        ("age_no_small:hover", dimmed()),
+        ("age_no_small:focus", focus()),
+        ("age_button_text", label().color(TEXT)),
+        ("age_button_small_text", label_small().color(TEXT)),
         ("stream_player", part().radius(16.0)),
         ("stream_player_flush", part().radius(0.0)),
         (
@@ -135,7 +176,6 @@ pub fn parts(c: Accent) -> Vec<(&'static str, PartStyle)> {
             "stream_track_ahead",
             part().height(4.0).radius(2.0).fill(WHITE_20),
         ),
-
         ("stream_volume", part().width(100.0).hit(44.0)),
         (
             "stream_menu",

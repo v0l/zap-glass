@@ -173,6 +173,7 @@ pub struct Video {
     pub duration: Option<u64>,
     pub created_at: u64,
     pub tags: Vec<String>,
+    pub content_warning: bool,
 }
 
 impl Video {
@@ -239,6 +240,7 @@ pub fn video_from(e: &RawEvent) -> Option<Video> {
         key: event_key(e),
         kind: e.kind,
         summary: tag("summary").unwrap_or(&e.content).to_string(),
+        content_warning: tag("content-warning").is_some(),
         published_at: tag("published_at")
             .and_then(|t| t.parse().ok())
             .unwrap_or(e.created_at),

@@ -483,6 +483,8 @@ fn check_data(app: &App, world: &World) {
         settling: _,
         avatar: _,
         signed_in: _,
+        grown_up: _,
+        hovered: _,
         lists: _,
         clip_playing: _,
     } = app.view.clone();

@@ -249,6 +249,8 @@ pub struct View {
     pub settling: bool,
     pub avatar: Option<String>,
     pub signed_in: bool,
+    pub grown_up: bool,
+    pub hovered: Id,
     pub lists: crate::relations::MyLists,
     pub clip_playing: Option<usize>,
 }
@@ -271,6 +273,8 @@ impl View {
             settling: false,
             avatar: None,
             signed_in: false,
+            grown_up: false,
+            hovered: Id::default(),
             lists: Default::default(),
             clip_playing: None,
         }
@@ -335,6 +339,11 @@ impl View {
 
     pub fn video(&self, key: &str) -> Option<&Video> {
         self.social.videos.iter().find(|v| v.key == key)
+    }
+
+    pub fn age_gated(&self, page: &Page) -> bool {
+        matches!(page, Page::Stream(id) if !self.grown_up
+            && self.streams.iter().any(|s| &s.id == id && s.content_warning))
     }
 
     pub fn videos(&self, shorts: bool) -> Vec<&crate::browse::Video> {
@@ -441,6 +450,12 @@ pub fn account_menu_item(i: usize) -> Id {
 }
 pub fn account_menu_divider(i: usize) -> Id {
     Id::new("account-menu-divider").index(i as u32)
+}
+pub fn age_yes() -> Id {
+    Id::new("age-yes")
+}
+pub fn age_no() -> Id {
+    Id::new("age-no")
 }
 pub fn video_card(i: usize) -> Id {
     Id::new("video-card").index(i as u32)
@@ -735,8 +750,20 @@ impl Shell {
         }
         self.open_from(r, pane.thumbs);
         pane.thumbs.clear();
+        if r.clicked(age_yes()) {
+            tracing::info!("content warning accepted");
+            view.grown_up = true;
+        }
+        if r.clicked(age_no()) {
+            tracing::info!("content warning declined");
+            self.page = Page::Home;
+        }
         view.page = self.page.clone();
         let view = &*view;
+        if view.age_gated(&view.page) {
+            crate::stream_page::age_gate(t, root(), view.size_dp.0);
+            return;
+        }
         if matches!(view.page, Page::Popout(_)) {
             t.col()
                 .id(root())

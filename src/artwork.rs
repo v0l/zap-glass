@@ -5,11 +5,13 @@ use glass_bench::widgets::Media;
 use glass_bench::{Color, Painter, Rect, Renderer, TextureId};
 use glass_bench_svg::{SvgColor, SvgSet};
 
-use crate::images::ImageStore;
+use crate::images::{Blur, ImageStore};
 
 const ICON_BUDGET_BYTES: usize = 4 << 20;
 pub const PREVIEW: &str = "preview:";
 pub const COVER: &str = "cover:";
+pub const BLUR: &str = "blur:";
+const BLUR_SIGMA_DP: f32 = 8.0;
 pub const BADGE: &str = "badge:";
 pub const BODY: &str = "Instrument Sans";
 pub const DISPLAY: &str = "Bricolage Grotesque";
@@ -294,6 +296,31 @@ impl Media for Paints<'_> {
     fn picture(&mut self, p: &mut Painter, source: &str, rect: Rect, radius: f32, back: Color) {
         if source.starts_with(PREVIEW) {
             crate::preview::round_corners(p, rect, radius, self.page);
+            return;
+        }
+        if let Some(url) = source.strip_prefix(BLUR) {
+            let look = Blur {
+                size: (rect.w.round() as u32, rect.h.round() as u32),
+                radius,
+                sigma: BLUR_SIGMA_DP * self.scale,
+            };
+            let found = match (self.images.as_deref_mut(), self.renderer.as_deref_mut()) {
+                (Some(store), Some(r)) => store.blurred(r, url, look),
+                _ => None,
+            };
+            match found {
+                Some(t) => {
+                    let spread = look.spread() as f32;
+                    let out = Rect::new(
+                        rect.x - spread,
+                        rect.y - spread,
+                        rect.w + 2.0 * spread,
+                        rect.h + 2.0 * spread,
+                    );
+                    p.image_cover(t.id, t.size, out, 0.0, (0.5, 0.5), Color::WHITE);
+                }
+                None => p.fill(rect, radius, back),
+            }
             return;
         }
         let bundled = source
