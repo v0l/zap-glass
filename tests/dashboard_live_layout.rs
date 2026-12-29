@@ -67,7 +67,11 @@ fn the_live_view_stacks_below_1280_and_has_three_columns_from_there() {
         }
         if w >= 1280.0 {
             assert!(player.right() <= zaps.x && zaps.right() <= chat.x, "{w}");
-            assert!((zaps.w - 380.0).abs() < 1.0, "{w}: {}", zaps.w);
+            assert!((chat.w - 380.0).abs() < 1.0, "{w}: {}", chat.w);
+            if w == 1280.0 {
+                assert!((player.w - 335.5).abs() < 1.0, "{w}: {}", player.w);
+                assert!((zaps.w - 268.5).abs() < 1.0, "{w}: {}", zaps.w);
+            }
         } else {
             assert!(player.bottom() <= chatters.y && chatters.bottom() <= zaps.y);
             assert!(zaps.bottom() <= chat.y, "{w}");

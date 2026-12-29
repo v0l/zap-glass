@@ -562,6 +562,14 @@ pub fn stills_account() -> AccountView {
         tos_link: "https://zap.stream/tos".to_string(),
         endpoints: vec![
             EndpointView {
+                name: "Best".to_string(),
+                url: "rtmp://localhost:1935/live".to_string(),
+                key: "sample-stream-key-1111".to_string(),
+                capabilities: vec!["variant:source".to_string()],
+                cost_unit: "min".to_string(),
+                cost_rate: 1.0,
+            },
+            EndpointView {
                 name: "Good".to_string(),
                 url: "rtmp://localhost:1935/live".to_string(),
                 key: "sample-stream-key-0000".to_string(),
@@ -571,14 +579,6 @@ pub fn stills_account() -> AccountView {
                 ],
                 cost_unit: "min".to_string(),
                 cost_rate: 0.5,
-            },
-            EndpointView {
-                name: "Best".to_string(),
-                url: "rtmp://localhost:1935/live".to_string(),
-                key: "sample-stream-key-1111".to_string(),
-                capabilities: vec!["variant:source".to_string()],
-                cost_unit: "min".to_string(),
-                cost_rate: 1.0,
             },
         ],
         forwards: vec![ForwardView {
@@ -664,6 +664,7 @@ impl LiveScreen {
     pub fn load_stills_data(&mut self, step: Step) {
         self.signed_in = true;
         self.account = Some(stills_account());
+        self.wallet.can_withdraw = true;
         self.wallet.history = Some(Wallet::stills_rows());
         self.wallet.all = Some(Wallet::stills_rows());
         self.show_stream(Some(stills_stream(Status::Ended)));
@@ -1294,10 +1295,24 @@ impl LiveScreen {
             b = b.flex(1.0);
         }
         let _ = b;
-        t.label(&text)
-            .part("intro_plain")
-            .surface_none()
-            .wrap_lines(1);
+        if kind == IntroSelect::Platform {
+            t.row()
+                .h(h - 16.0)
+                .gaps(8.0, 0.0)
+                .align(Align::Center);
+            t.label(&text)
+                .part("intro_plain")
+                .surface_none()
+                .wrap_lines(1)
+                .flex(1.0);
+            t.svg("editor_chevron", "chevron-down");
+            t.end();
+        } else {
+            t.label(&text)
+                .part("intro_plain")
+                .surface_none()
+                .wrap_lines(1);
+        }
         t.end();
         if self.menu != Some(kind) {
             return;

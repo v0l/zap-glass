@@ -837,8 +837,14 @@ impl LiveScreen {
                     return;
                 }
                 e.uploading = false;
-                e.draft.image = url.clone();
-                self.fill.push((image_field(), url));
+                if self.modal == Some(Modal::Settings) {
+                    self.settings.draft.image = url.clone();
+                    self.fill
+                        .push((crate::dashboard_settings::show_image_field(), url));
+                } else {
+                    e.draft.image = url.clone();
+                    self.fill.push((image_field(), url));
+                }
             }
             EditorNews::UploadFailed(why) => {
                 e.uploading = false;

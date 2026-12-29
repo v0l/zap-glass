@@ -1,7 +1,7 @@
 use glass_bench::ui::parts::PartStyle;
 
 use super::kit::{
-    Accent, Build, CREDIT, LAYER_2, LAYER_3, LAYER_4, LAYER_5, ON_PRIMARY, SIGNAL, TEXT, WARNING,
+    Accent, Build, CREDIT, LAYER_1, LAYER_2, LAYER_3, LAYER_4, LAYER_5, ON_PRIMARY, SIGNAL, TEXT, WARNING,
     WHITE, body, body_muted, bordered, display, focus, gap_x, gap_y, label, label_small, note,
     part, prose, ruled, small, small_strong, square,
 };
@@ -115,7 +115,11 @@ pub fn parts(c: Accent) -> Vec<(&'static str, PartStyle)> {
         ("live_stats", gap_x(24.0).pad([16.0, 16.0, 16.0, 16.0])),
         (
             "live_stat_value",
-            display(24.0, 800).leading(1.25).tabular(true).color(TEXT),
+            display(24.0, 800)
+                .leading(1.25)
+                .tabular(true)
+                .color(TEXT)
+                .margin([0.0, -24.0, 0.0, 0.0]),
         ),
         (
             "live_earned",
@@ -125,14 +129,12 @@ pub fn parts(c: Accent) -> Vec<(&'static str, PartStyle)> {
         (
             "live_chatter",
             ruled()
-                .height(45.0)
                 .pad([8.0, 16.0, 8.0, 16.0])
                 .gap([0.0, 12.0]),
         ),
         (
             "live_chatter_last",
             part()
-                .height(45.0)
                 .pad([8.0, 16.0, 8.0, 16.0])
                 .gap([0.0, 12.0]),
         ),
@@ -157,7 +159,7 @@ pub fn parts(c: Accent) -> Vec<(&'static str, PartStyle)> {
         ("live_highlight_head", gap_x(12.0)),
         (
             "live_highlight_name",
-            body().size(20.0).weight(600).color(TEXT),
+            body().size(20.0).weight(600).lines(20).color(TEXT),
         ),
         (
             "live_highlight_sats",
@@ -168,13 +170,17 @@ pub fn parts(c: Accent) -> Vec<(&'static str, PartStyle)> {
             body().size(18.0).lines(20).color(LAYER_5),
         ),
         ("live_raid_heading", small_strong().color(LAYER_4)),
+        ("live_raid_body", gap_y(20.0)),
         ("live_raid_group", gap_y(4.0)),
         ("live_raid_chips", part().gap([8.0, 8.0])),
         (
             "live_raid_chip",
             bordered()
-                .hit(40.0)
-                .radius(20.0)
+                .line(LAYER_1)
+                .fill(LAYER_2)
+                .height(42.0)
+                .hit(44.0)
+                .radius(21.0)
                 .pad([8.0, 16.0, 8.0, 16.0]),
         ),
         ("live_raid_chip:focus", focus()),

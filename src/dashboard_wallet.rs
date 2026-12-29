@@ -15,19 +15,19 @@ use crate::chat_screen::{
     ZapSheet, ZapState, invoice_view, pay_button, zap_amount, zap_back, zap_copy, zap_pay,
 };
 use crate::dialog::{self, Kind};
-use crate::home::SM_DP;
+use crate::home;
 use crate::links::{Links, Target};
 use crate::live_dashboard::{
-    Modal, TWO_COLUMN_DP, action, modal_close, modal_dialog, modal_scroll, one_decimal, open_topup,
-    see_all,
+    Modal, action, modal_close, modal_dialog, modal_scroll, one_decimal, open_topup, see_all,
 };
 use crate::live_screen::{AccountView, LiveIntent, LiveScreen};
 use crate::loader::unix_now;
-use crate::model::LIVE_EVENT_KIND;
+use crate::model::{LIVE_EVENT_KIND, Status};
 use crate::screen::grouped;
 
 pub const PANEL_ROWS: u32 = 4;
 pub const ALL_ROWS: u32 = 50;
+const BALANCE_BESIDE_MIN_DP: f32 = 430.0;
 const PROVIDER_NAME: &str = "zap.stream";
 const CREDIT: i32 = 0;
 const SHORT_KEY_CHARS: usize = 12;
@@ -224,13 +224,7 @@ impl LiveScreen {
             self.copied = None;
         }
         if r.clicked(withdraw_button()) {
-            self.modal = Some(Modal::Withdraw);
-            self.wallet.destination.clear();
-            self.wallet.sats = 0;
-            self.wallet.error.clear();
-            self.wallet.withdrawing = false;
-            self.fill.push((withdraw_to(), String::new()));
-            self.fill.push((withdraw_amount(), "0".to_string()));
+            self.open_withdraw();
         }
         if r.clicked(see_all()) {
             self.modal = Some(Modal::Transactions);
@@ -242,6 +236,24 @@ impl LiveScreen {
             Some(Modal::Withdraw) => self.apply_withdraw(r, q),
             _ => {}
         }
+    }
+
+    pub fn show_stills_invoice(&mut self) {
+        self.modal = Some(Modal::Topup);
+        self.wallet.topup.state = ZapState::Invoice {
+            bolt11: "lnbc10u1p3unsignedmeasurementinvoicethatcannotbepaid".to_string(),
+            sats: 1000,
+        };
+    }
+
+    pub(crate) fn open_withdraw(&mut self) {
+        self.modal = Some(Modal::Withdraw);
+        self.wallet.destination.clear();
+        self.wallet.sats = 0;
+        self.wallet.error.clear();
+        self.wallet.withdrawing = false;
+        self.fill.push((withdraw_to(), String::new()));
+        self.fill.push((withdraw_amount(), "0".to_string()));
     }
 
     fn apply_topup(&mut self, r: &Responses, q: &Query) {
@@ -286,13 +298,15 @@ impl LiveScreen {
         }
     }
 
-    pub(crate) fn wallet_panel(&self, t: &mut Tree, a: &AccountView, small: bool) {
+    pub(crate) fn wallet_panel(&self, t: &mut Tree, a: &AccountView, width: f32) {
         panel_with(t, 1, "Wallet", |t| {
             t.stack().flex(1.0);
             t.end();
-            t.text("settings_panel_label", PROVIDER_NAME);
+            if self.status != Status::Live {
+                t.text("settings_panel_label", PROVIDER_NAME);
+            }
         });
-        let stacked = self.wallet.can_withdraw && (t.width < SM_DP || t.width >= TWO_COLUMN_DP);
+        let stacked = self.wallet.can_withdraw && width < BALANCE_BESIDE_MIN_DP;
         if stacked {
             t.col().part("live_balance_stack").align(Align::Stretch);
             t.col().align(Align::Stretch);
@@ -323,7 +337,7 @@ impl LiveScreen {
             );
         }
         t.end();
-        let part = if small {
+        let part = if home::compact_buttons(t.width) {
             "settings_copy_button_small"
         } else {
             "settings_copy_button"
@@ -473,7 +487,10 @@ impl LiveScreen {
         };
         let shell = dialog::Modal {
             id: modal_dialog(),
-            kind: Kind::Closable(modal_close()),
+            kind: match modal {
+                Modal::Topup => Kind::Closable(modal_close()),
+                _ => Kind::Titled(modal_close()),
+            },
             scroll: modal_scroll(),
             panel: "dialog_panel",
             sheet: "dialog_sheet",
@@ -532,7 +549,7 @@ impl LiveScreen {
         let w = &self.wallet;
         let input = |t: &mut Tree, label: &str, id: Id, hint: &str, keyboard, name: &str| {
             t.col().part("dialog_group").align(Align::Stretch);
-            t.text("dialog_label", label);
+            t.text("dialog_label_muted", label);
             t.col()
                 .part("dialog_number")
                 .align(Align::Stretch)

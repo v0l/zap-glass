@@ -246,6 +246,10 @@ pub fn parts(c: Accent) -> Vec<(&'static str, PartStyle)> {
             "dialog_label",
             part().size(12.8).weight(400).leading(1.5).color(TEXT),
         ),
+        (
+            "dialog_label_muted",
+            part().size(12.8).weight(400).leading(1.5).color(LAYER_4),
+        ),
         ("dialog_number", dialog_auth_input),
         ("dialog_number_field", body_medium().height(24.0)),
         (
@@ -294,6 +298,16 @@ pub fn parts(c: Accent) -> Vec<(&'static str, PartStyle)> {
         ),
         ("dialog_secondary:hover", dimmed()),
         ("dialog_secondary_text", label().color(WHITE)),
+        (
+            "dialog_secondary_small",
+            part()
+                .hit(44.0)
+                .height(26.0)
+                .radius(999.0)
+                .fill(BUTTON_NEUTRAL),
+        ),
+        ("dialog_secondary_small:hover", dimmed()),
+        ("dialog_secondary_small_text", label_small().color(WHITE)),
         (
             "dialog_copy",
             part().hit(44.0).height(32.0).radius(999.0).fill(LAYER_2),

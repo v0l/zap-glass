@@ -39,6 +39,10 @@ pub(crate) const FILL: Inset = Inset {
     bottom: Some(0.0),
 };
 
+pub fn compact_buttons(width: f32) -> bool {
+    width < XL_DP
+}
+
 pub fn has_side(width: f32) -> bool {
     width >= SIDE_MIN_DP
 }

@@ -936,10 +936,11 @@ impl ChatScreen {
 }
 
 pub fn pay_button(t: &mut Tree, label: &str, enabled: bool) {
-    let part = if home::has_side(t.width) {
-        "dialog_primary"
-    } else {
-        "dialog_primary_small"
+    let part = match (home::compact_buttons(t.width), enabled) {
+        (false, true) => "dialog_primary",
+        (false, false) => "dialog_primary_off",
+        (true, true) => "dialog_primary_small",
+        (true, false) => "dialog_primary_small_off",
     };
     t.row()
         .part(part)

@@ -193,6 +193,9 @@ fn still_view(name: &str) -> Result<app::StillView> {
         "live-transactions" => app::StillView::LiveDialog(live_dashboard::Modal::Transactions),
         "live-raid" => app::StillView::LiveDialog(live_dashboard::Modal::Raid),
         "stream-editor" => app::StillView::StreamEditor,
+        "live-edit" => app::StillView::LiveEdit,
+        "live-schedule" => app::StillView::LiveSchedule,
+        "live-invoice" => app::StillView::LiveInvoice,
         other if other.starts_with("live-settings-") => app::StillView::LiveSettings(
             dashboard_settings::Tab::parse(&other["live-settings-".len()..])
                 .ok_or_else(|| anyhow::anyhow!("unknown settings tab in {other:?}"))?,
@@ -203,7 +206,7 @@ fn still_view(name: &str) -> Result<app::StillView> {
         {
             Some(step) => app::StillView::Live(step),
             None => anyhow::bail!(
-                "unknown view {other:?}, use home, login, login-key, login-remote, signup, account, watch, comments, chat, chat-mention, chat-emoji, emoji, share, share-compose, zap, zap-custom, menu, account-menu, all, clips, servers, stream-editor, live-settings-<tab>, streaming, streaming-own, live-topup, live-withdraw, live-transactions, live-raid or live-<step>"
+                "unknown view {other:?}, use home, login, login-key, login-remote, signup, account, watch, comments, chat, chat-mention, chat-emoji, emoji, share, share-compose, zap, zap-custom, menu, account-menu, all, clips, servers, stream-editor, live-edit, live-schedule, live-invoice, live-settings-<tab>, streaming, streaming-own, live-topup, live-withdraw, live-transactions, live-raid or live-<step>"
             ),
         },
     })

@@ -8,7 +8,7 @@ use crate::account_screen::{CopyField, copy_field, end_panel, panel};
 use crate::dashboard_live::{Around, end_stream, open_raid};
 use crate::dashboard_settings::{Outside, Tab};
 use crate::dialog::{self, Frame, Kind};
-use crate::home::SM_DP;
+use crate::home::{self, SM_DP, compact_buttons};
 use crate::live_screen::*;
 use crate::model::Status;
 use crate::screen::grouped;
@@ -144,7 +144,7 @@ impl LiveScreen {
         }
         self.header(t, small);
         if self.status == Status::Live && self.current.is_some() {
-            self.live_view(t, a, around, small);
+            self.live_view(t, a, around);
             self.notice_line(t);
             t.end();
             return;
@@ -166,7 +166,12 @@ impl LiveScreen {
             self.go_live_panel(t, a);
         }
         if !manual {
-            self.wallet_panel(t, a, small);
+            let column = if two {
+                SIDE_COLUMN_DP
+            } else {
+                around.view.size_dp.0 - home::side_width(around.view)
+            };
+            self.wallet_panel(t, a, column);
         }
         if two {
             t.end();
@@ -225,7 +230,8 @@ impl LiveScreen {
             .named("title");
         t.end();
         t.wrap().part("live_actions").align(Align::Center);
-        let part = if small {
+        let compact = compact_buttons(t.width);
+        let part = if compact {
             "settings_copy_button_small"
         } else {
             "settings_copy_button"
@@ -253,7 +259,7 @@ impl LiveScreen {
             );
         }
         if manual && current.is_some() {
-            let part = if small {
+            let part = if compact {
                 "live_warning_small"
             } else {
                 "live_warning"
@@ -395,7 +401,7 @@ impl LiveScreen {
         };
         let frame = Frame {
             id: modal_dialog(),
-            kind: Kind::Closable(modal_close()),
+            kind: Kind::Titled(modal_close()),
             scroll: modal_scroll(),
             title,
             title_part: "dialog_title_text",

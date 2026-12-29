@@ -600,6 +600,8 @@ pub(crate) fn panel_head(t: &mut Tree, n: usize, title: &str, action: impl FnOnc
         .align(Align::Center)
         .named(&format!("panel.{n}.head"));
     t.text("settings_panel_title", title)
+        .wrap_lines(2)
+        .shrinks()
         .named(&format!("panel.{n}.title"));
     action(t);
     t.end();

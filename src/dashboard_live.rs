@@ -3,7 +3,7 @@ use glass_bench::core::text_focus::KeyboardHint;
 use glass_bench::widgets::{Align, Id, Query, Responses, Tree};
 
 use crate::account_screen::{end_panel, panel, panel_head, panel_with};
-use crate::chat::{ChatLog, Zap, format_zap_sats, picture_of};
+use crate::chat::{ChatLog, Zap, picture_of};
 use crate::chat_screen::{ChatScreen, paragraphs};
 use crate::home;
 use crate::live_dashboard::{Modal, TWO_COLUMN_DP, action};
@@ -14,13 +14,15 @@ use crate::screen::{View, grouped};
 use crate::share::{chat_url, naddr, parse_naddr};
 use crate::stream_page::{self, Stage, Timeline, Watch};
 
-const ZAP_COLUMN_DP: f32 = 380.0;
+const CHAT_COLUMN_DP: f32 = 380.0;
 const COLUMN_GAP_DP: f32 = 20.0;
 const PAGE_PAD_DP: f32 = 24.0;
 const PAGE_PAD_SMALL_DP: f32 = 16.0;
 const VIDEO_ASPECT: f32 = 16.0 / 9.0;
+const CHATTER_ROW_DP: f32 = 49.0;
+const CHATTER_ROW_COMPACT_DP: f32 = 45.0;
 const PLAYER_SHARE: f32 = 1.25;
-const CHAT_SHARE: f32 = 1.0;
+const ZAPS_SHARE: f32 = 1.0;
 const CHAT_MIN_DP: f32 = 520.0;
 const CHAT_STACKED_DVH: f32 = 0.7;
 const CHATTERS_MAX_DP: f32 = 360.0;
@@ -155,22 +157,22 @@ impl LiveScreen {
         }
     }
 
-    pub(crate) fn live_view(&self, t: &mut Tree, a: &AccountView, around: &Around, small: bool) {
+    pub(crate) fn live_view(&self, t: &mut Tree, a: &AccountView, around: &Around) {
         let Some(current) = &self.current else {
             return;
         };
         let view = around.view;
-        let pad = if small {
+        let pad = if t.width < home::SM_DP {
             PAGE_PAD_SMALL_DP
         } else {
             PAGE_PAD_DP
         };
         let content = view.size_dp.0 - home::side_width(view) - 2.0 * pad;
         let wide = self.fills_window(t.width);
-        let (first, chat) = if wide {
-            let shared = content - ZAP_COLUMN_DP - 2.0 * COLUMN_GAP_DP;
-            let part = shared / (PLAYER_SHARE + CHAT_SHARE);
-            (part * PLAYER_SHARE, part * CHAT_SHARE)
+        let (first, middle) = if wide {
+            let shared = content - CHAT_COLUMN_DP - 2.0 * COLUMN_GAP_DP;
+            let part = shared / (PLAYER_SHARE + ZAPS_SHARE);
+            (part * PLAYER_SHARE, part * ZAPS_SHARE)
         } else {
             (content, content)
         };
@@ -187,16 +189,13 @@ impl LiveScreen {
             self.player_card(t, around);
         } else {
             self.stream_info(t, around, current, first);
-            self.wallet_panel(t, a, small);
+            self.wallet_panel(t, a, first);
         }
         self.chatters_card(t, around);
         t.end();
         if wide {
             t.end();
-            t.col()
-                .part("live_column")
-                .w(ZAP_COLUMN_DP)
-                .align(Align::Stretch);
+            t.col().part("live_column").w(middle).align(Align::Stretch);
         }
         self.zap_column(t, around, wide);
         if wide {
@@ -209,7 +208,7 @@ impl LiveScreen {
             .align(Align::Stretch)
             .named("live.chat");
         if wide {
-            card.w(chat).min_h(CHAT_MIN_DP);
+            card.w(CHAT_COLUMN_DP).min_h(CHAT_MIN_DP);
         } else {
             card.h(view.size_dp.1 * CHAT_STACKED_DVH);
         }
@@ -254,8 +253,8 @@ impl LiveScreen {
         };
         let content = around.view.size_dp.0 - home::side_width(around.view) - 2.0 * pad;
         if self.fills_window(t.width) {
-            let shared = content - ZAP_COLUMN_DP - 2.0 * COLUMN_GAP_DP;
-            shared * PLAYER_SHARE / (PLAYER_SHARE + CHAT_SHARE)
+            let shared = content - CHAT_COLUMN_DP - 2.0 * COLUMN_GAP_DP;
+            shared * PLAYER_SHARE / (PLAYER_SHARE + ZAPS_SHARE)
         } else if t.width >= TWO_COLUMN_DP {
             crate::live_dashboard::SIDE_COLUMN_DP
         } else {
@@ -313,7 +312,7 @@ impl LiveScreen {
         .iter()
         .enumerate()
         {
-            t.col();
+            t.col().flex(1.0);
             t.text("settings_panel_label", label);
             t.text("live_stat_value", value)
                 .named(&format!("live.stat.{i}"));
@@ -335,8 +334,12 @@ impl LiveScreen {
             t.text("live_chatters_none", "Nobody has chatted yet.");
             t.end();
         } else if let Some(chat) = around.chat {
-            let row = around.view.theme.parts.get("live_chatter");
-            let row_dp = row.and_then(|p| p.height).unwrap_or(CHATTERS_MAX_DP);
+            let compact = home::compact_buttons(t.width);
+            let (row_dp, mute_part) = if compact {
+                (CHATTER_ROW_COMPACT_DP, "settings_copy_button_small")
+            } else {
+                (CHATTER_ROW_DP, "settings_copy_button")
+            };
             t.scroll(chatters_list())
                 .h((row_dp * who.len() as f32).min(CHATTERS_MAX_DP));
             t.col().align(Align::Stretch);
@@ -348,6 +351,7 @@ impl LiveScreen {
                 };
                 t.row()
                     .part(part)
+                    .h(row_dp)
                     .align(Align::Center)
                     .justify(Justify::SpaceBetween);
                 t.row()
@@ -366,7 +370,7 @@ impl LiveScreen {
                 };
                 action(
                     t,
-                    "settings_copy_button_small",
+                    mute_part,
                     mute_chatter(i),
                     &format!("live.mute.{i}"),
                     None,
@@ -479,6 +483,12 @@ impl LiveScreen {
     }
 
     pub(crate) fn raid_form(&self, t: &mut Tree, view: &View) {
+        let go = if home::compact_buttons(t.width) {
+            "dialog_secondary_small"
+        } else {
+            "dialog_secondary"
+        };
+        t.col().part("live_raid_body").align(Align::Stretch);
         t.col().part("live_raid_group").align(Align::Stretch);
         t.text("live_raid_heading", "LIVE NOW");
         t.wrap().part("live_raid_chips");
@@ -510,15 +520,8 @@ impl LiveScreen {
             .surface_none();
         t.end();
         t.end();
-        crate::dialog::button(
-            t,
-            "dialog_secondary",
-            raid_go(),
-            "dialog.raid",
-            "Raid!",
-            false,
-            true,
-        );
+        crate::dialog::button(t, go, raid_go(), "dialog.raid", "Raid!", false, true);
+        t.end();
     }
 }
 
@@ -535,10 +538,10 @@ fn highlight(t: &mut Tree, chat: &ChatScreen, z: &Zap) {
         .part("live_highlight_head")
         .align(Align::Center)
         .justify(Justify::SpaceBetween);
-    t.text("live_highlight_name", &who).shrinks();
+    t.text("live_highlight_name", &who).flex(1.0);
     t.text(
         "live_highlight_sats",
-        &format!("{} sats", format_zap_sats(z.sats())),
+        &format!("{} sats", grouped(z.sats())),
     );
     t.end();
     if !z.message.is_empty() {

@@ -2051,6 +2051,9 @@ pub enum StillView {
     LiveSettings(crate::dashboard_settings::Tab),
     StreamEditor,
     LiveDialog(crate::live_dashboard::Modal),
+    LiveEdit,
+    LiveSchedule,
+    LiveInvoice,
 }
 
 impl App {
@@ -2184,7 +2187,27 @@ impl App {
             } else {
                 self.show(StillView::Live(crate::live_screen::Step::Dashboard));
             }
-            self.live.modal = Some(modal);
+            if modal == crate::live_dashboard::Modal::Withdraw {
+                self.live.open_withdraw();
+            } else {
+                self.live.modal = Some(modal);
+            }
+            return;
+        }
+        if matches!(
+            view,
+            StillView::LiveEdit | StillView::LiveSchedule | StillView::LiveInvoice
+        ) {
+            self.show(StillView::Live(crate::live_screen::Step::Dashboard));
+            match view {
+                StillView::LiveEdit => {
+                    self.live.show_stream(None);
+                    self.live
+                        .open_editor(crate::dashboard_editor::Mode::Provider);
+                }
+                StillView::LiveSchedule => self.live.show_stills_schedule(),
+                _ => self.live.show_stills_invoice(),
+            }
             return;
         }
         if view == StillView::StreamEditor {

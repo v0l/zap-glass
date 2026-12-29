@@ -11,9 +11,9 @@ use zap_stream_api_common::{
 };
 
 use crate::account_screen::{CopyField, copy_field};
-use crate::dashboard_editor::{parse_start, start_text};
+use crate::dashboard_editor::{EditorIntent, parse_start, start_text};
 use crate::dialog::{self, OUTER_PAD_DP, WIDTH_DP};
-use crate::home::SM_DP;
+use crate::home::{self, SM_DP};
 use crate::live_api::{HIDDEN, KeyItem, LiveApi, TWITCH_INGESTS_URL};
 use crate::live_dashboard::Modal;
 use crate::live_screen::*;
@@ -33,6 +33,7 @@ pub const NWC_READY: &str = "\u{2705} NWC is configured and ready for automated 
 pub const NWC_ADDED: &str = "NWC configured successfully!";
 pub const NWC_REMOVED: &str = "NWC removed successfully!";
 pub const NWC_SCHEME: &str = "nostr+walletconnect://";
+const NWC_PLACEHOLDER: &str = "nostr+walletconnect://...";
 pub const PROVIDER_TEXT: &str = "Choose your preferred streaming provider. Each provider may have different pricing, features, and terms of service.";
 const SHOWN_PROVIDERS: usize = 3;
 const SECRET_DOT: &str = "\u{2022}";
@@ -264,7 +265,7 @@ impl Show {
         let Some(at) = self
             .starts
             .and_then(|s| DateTime::from_timestamp(s, 0))
-            .map(|t| t.with_timezone(&Local).format("%-d %b %Y, %H:%M"))
+            .map(|t| t.with_timezone(&Local).format("%b %-d, %Y, %-I:%M %p"))
         else {
             return "No start time".to_string();
         };
@@ -506,6 +507,9 @@ pub fn show_summary_field() -> Id {
 pub fn show_image_field() -> Id {
     Id::new("dash-show-image")
 }
+pub fn show_upload() -> Id {
+    Id::new("dash-show-upload")
+}
 pub fn show_tags_field() -> Id {
     Id::new("dash-show-tags")
 }
@@ -539,14 +543,25 @@ fn section(t: &mut Tree, title: &str, name: &str) {
     t.text("dash_heading", &title.to_uppercase()).named(name);
 }
 
-fn primary(t: &mut Tree, id: Id, name: &str, label: &str, on: bool) {
-    let part = if on {
-        "dash_primary"
+fn sized(t: &Tree, part: &str) -> String {
+    if home::compact_buttons(t.width) {
+        format!("{part}_small")
     } else {
-        "dash_primary_off"
-    };
+        part.to_string()
+    }
+}
+
+fn primary(t: &mut Tree, id: Id, name: &str, label: &str, on: bool) {
+    let part = sized(
+        t,
+        if on {
+            "dash_primary"
+        } else {
+            "dash_primary_off"
+        },
+    );
     t.row()
-        .part(part)
+        .part(&part)
         .id(id)
         .focusable()
         .disabled(!on)
@@ -559,7 +574,8 @@ fn primary(t: &mut Tree, id: Id, name: &str, label: &str, on: bool) {
 }
 
 fn button(t: &mut Tree, part: &str, id: Id, name: &str, label: &str) {
-    dialog::button(t, part, id, name, label, false, false);
+    let part = sized(t, part);
+    dialog::button(t, &part, id, name, label, false, false);
 }
 
 fn copyable(t: &mut Tree, label: &str, name: &str, shown: &str, id: Id, done: Option<Id>) {
@@ -592,6 +608,11 @@ impl LiveScreen {
         }
         self.open_settings_tab(tab);
         self.settings.shows = Some(sorted_shows(&stills_keys()));
+    }
+
+    pub fn show_stills_schedule(&mut self) {
+        self.show_stills_settings(Tab::Keys);
+        self.open_sub(Sub::Schedule);
     }
 
     pub fn settings_title(&self) -> String {
@@ -751,6 +772,11 @@ impl LiveScreen {
         }
         if r.clicked(done_button()) {
             self.settings.sub = None;
+        }
+        if r.clicked(show_upload()) && !self.editor.uploading {
+            self.editor.uploading = true;
+            self.editor.upload_error.clear();
+            self.intents.push(LiveIntent::Editor(EditorIntent::Upload));
         }
         if r.clicked(submit_button()) {
             self.submit_sub();
@@ -1099,7 +1125,14 @@ impl LiveScreen {
                 t.end();
                 t.end();
                 labelled(t, "Cover Image");
-                self.input_box(t, show_image_field(), "https://", "show.image", 40.0, false);
+                t.row().gaps(8.0, 8.0).align(Align::Stretch);
+                self.input_box(t, show_image_field(), "https://", "show.image", 40.0, true);
+                self.upload_button(t, t.width >= SM_DP, show_upload(), "show.upload");
+                t.end();
+                if !self.editor.upload_error.is_empty() {
+                    t.text("dash_error", &self.editor.upload_error)
+                        .named("show.upload.error");
+                }
                 t.end();
                 labelled(t, "Tags");
                 self.input_box(
@@ -1198,7 +1231,7 @@ impl LiveScreen {
             );
         } else {
             t.text("dash_text", NWC_TEXT).named("text");
-            self.input_box(t, nwc_field(), NWC_SCHEME, "input.0", 40.0, false);
+            self.input_box(t, nwc_field(), NWC_PLACEHOLDER, "input.0", 40.0, false);
             let typed = !self.settings.nwc_text.is_empty();
             let valid = self.settings.nwc_text.starts_with(NWC_SCHEME);
             if typed && !valid {
@@ -1208,13 +1241,16 @@ impl LiveScreen {
                 )
                 .named("invalid");
             }
-            let part = if valid {
-                "dash_neutral"
-            } else {
-                "dash_neutral_off"
-            };
+            let part = sized(
+                t,
+                if valid {
+                    "dash_neutral"
+                } else {
+                    "dash_neutral_off"
+                },
+            );
             t.row()
-                .part(part)
+                .part(&part)
                 .id(nwc_enable())
                 .focusable()
                 .disabled(!valid)

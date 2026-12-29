@@ -5,6 +5,7 @@
     "": {
       "name": "zap-glass-site-scripts",
       "dependencies": {
+        "@scure/base": "^2.0.0",
         "playwright-core": "^1.58.0",
         "subset-font": "^2.4.0",
       },

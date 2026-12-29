@@ -6,13 +6,18 @@ use crate::home::SM_DP;
 pub const WIDTH_DP: f32 = 600.0;
 pub const OUTER_PAD_DP: f32 = 24.0;
 const CLOSE_INSET_DP: f32 = 17.0;
+const TITLED_CLOSE_TOP_DP: f32 = 21.0;
+const TITLED_CLOSE_RIGHT_DP: f32 = 25.0;
 const SHEET_FOOT_DP: f32 = 16.0;
+const SHEET_MAX_SHARE: f32 = 0.92;
+const PANEL_MAX_DP: f32 = 860.0;
 
 pub const CONFIRM_WIDTH_DP: f32 = 440.0;
 
 #[derive(Clone, Copy)]
 pub enum Kind {
     Closable(Id),
+    Titled(Id),
     Headed,
     Confirm,
 }
@@ -39,7 +44,9 @@ pub struct Modal<'a> {
 
 pub fn dialog(t: &mut Tree, frame: Frame<'_>, body: impl FnOnce(&mut Tree)) {
     let (width_dp, panel, sheet) = match frame.kind {
-        Kind::Closable(_) | Kind::Headed => (WIDTH_DP, "dialog_panel", "dialog_sheet"),
+        Kind::Closable(_) | Kind::Titled(_) | Kind::Headed => {
+            (WIDTH_DP, "dialog_panel", "dialog_sheet")
+        }
         Kind::Confirm => (
             CONFIRM_WIDTH_DP,
             "dialog_confirm_panel",
@@ -125,11 +132,15 @@ pub fn modal(t: &mut Tree, frame: Modal<'_>, body: impl FnOnce(&mut Tree)) {
             frame.panel,
         )
     };
-    let room = (t.height - OUTER_PAD_DP).max(0.0);
+    let room = if sheet {
+        t.height * SHEET_MAX_SHARE
+    } else {
+        (t.height - 2.0 * OUTER_PAD_DP).clamp(0.0, PANEL_MAX_DP)
+    };
     let scrolls = room < frame.tallest_dp;
     let y = if sheet { Align::End } else { Align::Center };
     let opened = t.dialog(frame.id);
-    if let Kind::Closable(_) | Kind::Headed = frame.kind {
+    if let Kind::Closable(_) | Kind::Titled(_) | Kind::Headed = frame.kind {
         opened.dismissable();
     }
     let stack = t
@@ -159,7 +170,12 @@ pub fn modal(t: &mut Tree, frame: Modal<'_>, body: impl FnOnce(&mut Tree)) {
             });
         t.end();
     }
-    if let Kind::Closable(close) = frame.kind {
+    let close = match frame.kind {
+        Kind::Closable(id) => Some((id, CLOSE_INSET_DP, CLOSE_INSET_DP)),
+        Kind::Titled(id) => Some((id, TITLED_CLOSE_TOP_DP, TITLED_CLOSE_RIGHT_DP)),
+        Kind::Headed | Kind::Confirm => None,
+    };
+    if let Some((close, top, right)) = close {
         t.row()
             .part("dialog_close")
             .id(close)
@@ -167,8 +183,8 @@ pub fn modal(t: &mut Tree, frame: Modal<'_>, body: impl FnOnce(&mut Tree)) {
             .align(Align::Center)
             .justify(Justify::Center)
             .inset(Inset {
-                top: Some(CLOSE_INSET_DP),
-                right: Some(CLOSE_INSET_DP),
+                top: Some(top),
+                right: Some(right),
                 left: None,
                 bottom: None,
             })

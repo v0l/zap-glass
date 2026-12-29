@@ -2,7 +2,7 @@ use glass_bench::ui::parts::PartStyle;
 
 use super::kit::{
     Accent, BUTTON_NEUTRAL, Build, LAYER_1, LAYER_2, LAYER_4, LAYER_5, ON_PRIMARY, TEXT, WARNING,
-    WHITE, body, display, focus, gap_x, gap_y, label, note, part, small,
+    WHITE, body, display, focus, gap_x, gap_y, label, label_small, note, part, small,
 };
 
 const GOOD: glass_bench::Color = super::kit::rgba(0x22c55e33);
@@ -44,7 +44,7 @@ pub fn parts(c: Accent) -> Vec<(&'static str, PartStyle)> {
         .fill(GOOD)
         .line(GOOD_LINE)
         .line_width(1.0);
-    vec![
+    let mut out = vec![
         ("dash_tabs", part().pad([0.0, 4.0, 0.0, 4.0]).height(37.0)),
         (
             "dash_tab_rule",
@@ -92,12 +92,12 @@ pub fn parts(c: Accent) -> Vec<(&'static str, PartStyle)> {
         ("dash_primary:focus", focus()),
         ("dash_primary_text", label().color(ON_PRIMARY)),
         ("dash_primary_off", primary.alpha(0.2)),
-        ("dash_primary_off_text", label().color(ON_PRIMARY)),
+        ("dash_primary_off_text", label().color(LAYER_1)),
         ("dash_neutral", neutral),
         ("dash_neutral:focus", focus()),
         ("dash_neutral_text", label().color(WHITE)),
         ("dash_neutral_off", neutral.alpha(0.2)),
-        ("dash_neutral_off_text", label().color(WHITE)),
+        ("dash_neutral_off_text", label().color(WHITE.alpha(0.2))),
         ("dash_remove", neutral.fill(REMOVE)),
         ("dash_remove:focus", focus()),
         ("dash_remove_text", label().color(WHITE)),
@@ -106,9 +106,7 @@ pub fn parts(c: Accent) -> Vec<(&'static str, PartStyle)> {
             part()
                 .pad([10.0, 12.0, 10.0, 12.0])
                 .radius(12.0)
-                .fill(LAYER_1)
-                .line(LAYER_2)
-                .line_width(1.0),
+                .fill(LAYER_1),
         ),
         ("dash_tip_name", small().weight(700).color(TEXT)),
         ("dash_head", gap_x(12.0)),
@@ -127,5 +125,33 @@ pub fn parts(c: Accent) -> Vec<(&'static str, PartStyle)> {
         ("dash_good_text", body().lines(3)),
         ("dash_link", part().hit(44.0)),
         ("dash_link_text", small().color(c.primary)),
-    ]
+    ];
+    let compact = button.height(26.0).pad([6.0, 12.0, 6.0, 12.0]);
+    let dim = compact.alpha(0.2);
+    let text = label_small();
+    out.extend([
+        ("dash_button_small", compact),
+        ("dash_button_small:focus", focus()),
+        ("dash_button_small_text", text.color(TEXT)),
+        ("dash_danger_small", compact),
+        ("dash_danger_small:focus", focus()),
+        ("dash_danger_small_text", text.color(WARNING)),
+        ("dash_accent_small", compact.fill(c.primary)),
+        ("dash_accent_small:focus", focus()),
+        ("dash_accent_small_text", text.color(ON_PRIMARY)),
+        ("dash_primary_small", compact.fill(c.primary)),
+        ("dash_primary_small:focus", focus()),
+        ("dash_primary_small_text", text.color(ON_PRIMARY)),
+        ("dash_primary_off_small", dim.fill(c.primary)),
+        ("dash_primary_off_small_text", text.color(LAYER_1)),
+        ("dash_neutral_small", compact.fill(BUTTON_NEUTRAL)),
+        ("dash_neutral_small:focus", focus()),
+        ("dash_neutral_small_text", text.color(WHITE)),
+        ("dash_neutral_off_small", dim.fill(BUTTON_NEUTRAL)),
+        ("dash_neutral_off_small_text", text.color(WHITE.alpha(0.2))),
+        ("dash_remove_small", compact.fill(REMOVE)),
+        ("dash_remove_small:focus", focus()),
+        ("dash_remove_small_text", text.color(WHITE)),
+    ]);
+    out
 }

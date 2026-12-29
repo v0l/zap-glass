@@ -95,11 +95,11 @@ pub fn parts(c: Accent) -> Vec<(&'static str, PartStyle)> {
         ("editor_warning_text", body().lines(4)),
         ("editor_error", small_strong().color(WARNING).lines(6)),
         ("dialog_primary_off", primary_off.hit(44.0).height(32.0)),
-        ("dialog_primary_off_text", label().color(BLACK)),
+        ("dialog_primary_off_text", label().color(LAYER_1)),
         (
             "dialog_primary_small_off",
             primary_off.hit(44.0).height(26.0),
         ),
-        ("dialog_primary_small_off_text", label_small().color(BLACK)),
+        ("dialog_primary_small_off_text", label_small().color(LAYER_1)),
     ]
 }
