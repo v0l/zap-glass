@@ -1200,18 +1200,13 @@ impl App {
             return;
         }
         let viewer = self.controller.as_ref().and_then(|c| c.viewer_hex());
-        let connect_wait = self
-            .controller
-            .as_ref()
-            .map(|c| c.relay_wait())
-            .unwrap_or_default();
         let scope = Scope::of(&s);
         self.chat = ChatScreen {
             log: ChatLog::new(scope.clone()),
             stream: Some(id),
             ..ChatScreen::default()
         };
-        match ChatFeed::start(relays, scope, viewer, connect_wait) {
+        match ChatFeed::start(relays, scope, viewer) {
             Ok(f) => {
                 if let Some(w) = &self.wake {
                     f.set_wake(w.clone());
@@ -2048,6 +2043,7 @@ pub enum StillView {
     Servers,
     Live(crate::live_screen::Step),
     Streaming { manual: bool },
+    StreamingTwo,
     LiveSettings(crate::dashboard_settings::Tab),
     StreamEditor,
     LiveDialog(crate::live_dashboard::Modal),
@@ -2220,6 +2216,19 @@ impl App {
             self.view.page = Page::Live;
             self.live.load_stills_data(step);
             self.seed_own_stream();
+            return;
+        }
+        if view == StillView::StreamingTwo {
+            self.show(StillView::Streaming { manual: false });
+            let Some(first) = self.live.current.clone() else {
+                return;
+            };
+            let mut second = first.clone();
+            second.coordinate.push_str("-two");
+            second.stream.id.clone_from(&second.coordinate);
+            second.stream.title = "Second camera".to_string();
+            second.stream.starts += 3_600;
+            self.live.live_streams = vec![second, first];
             return;
         }
         if let StillView::Streaming { manual } = view {

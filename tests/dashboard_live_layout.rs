@@ -4,7 +4,7 @@ use glasswork::Rect;
 use glasswork::widgets::{FixedMeasure, Id};
 use zap_glass::app::{App, StillView, scale_for};
 use zap_glass::dashboard_live::{end_stream, open_raid, pop_out, raid_go, raid_target};
-use zap_glass::live_dashboard::{Modal, open_settings};
+use zap_glass::live_dashboard::{Modal, open_settings, stream_choice};
 use zap_glass::live_screen::LiveIntent;
 use zap_glass::stream_page;
 
@@ -37,6 +37,28 @@ fn rect(app: &App, id: Id) -> Option<Rect> {
 fn named(app: &App, name: &str) -> Rect {
     let found = app.ui.named_parts().find(|p| p.name == name);
     found.unwrap_or_else(|| panic!("{name} shown")).node.rect
+}
+
+#[test]
+fn a_click_in_the_selector_switches_between_live_streams() {
+    for (w, h) in SIZES {
+        let mut app = App::new(zap_glass::theme::app_look(), scale_for(w, h, 1.0));
+        app.ui.inspect = true;
+        app.show(StillView::StreamingTwo);
+        frames(&mut app);
+        let other = app.live.live_streams[0].coordinate.clone();
+        for i in 0..2 {
+            let row = named(&app, &format!("live.streams.{i}"));
+            assert!(
+                row.x >= 0.0 && row.x + row.w <= app.ui.tree.width,
+                "{w}: {row:?}"
+            );
+        }
+        click(&mut app, stream_choice(0));
+        frames(&mut app);
+        assert_eq!(app.live.current.as_ref().unwrap().coordinate, other, "{w}");
+    }
+    assert!(rect(&streaming(390.0, 844.0, false), stream_choice(0)).is_none());
 }
 
 fn click(app: &mut App, id: Id) {

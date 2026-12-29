@@ -236,6 +236,14 @@ pub struct Show {
     pub has_event: bool,
 }
 
+pub fn start_time(at: i64) -> Option<String> {
+    DateTime::from_timestamp(at, 0).map(|t| {
+        t.with_timezone(&Local)
+            .format("%b %-d, %Y, %-I:%M %p")
+            .to_string()
+    })
+}
+
 impl fmt::Debug for Show {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("Show")
@@ -262,11 +270,7 @@ impl Show {
     }
 
     pub fn when(&self) -> String {
-        let Some(at) = self
-            .starts
-            .and_then(|s| DateTime::from_timestamp(s, 0))
-            .map(|t| t.with_timezone(&Local).format("%b %-d, %Y, %-I:%M %p"))
-        else {
+        let Some(at) = self.starts.and_then(start_time) else {
             return "No start time".to_string();
         };
         if self.status == "ended" {
