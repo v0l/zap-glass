@@ -4,7 +4,7 @@ description = "A zap.stream client built from glasswork parts"
 edition = "2024"
 version = "0.1.0"
 license = "MIT"
-rust-version = "1.90"
+rust-version = "1.100"
 build = "build.rs"
 
 [package.metadata.deb]
@@ -54,6 +54,8 @@ clap = { version = "4", features = ["derive"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sys-locale = "0.3"
+formatjs_intl = "2"
+formatjs_icu_messageformat = "0.4"
 toml = "0.9"
 redb = "2"
 directories = "6"

@@ -160,7 +160,7 @@ fn every_nav_entry_has_a_row_in_the_rail() {
             assert!(
                 r.w > 0.0 && r.right() <= SIDE_DP,
                 "{} row {w}: {r:?}",
-                entry.0
+                entry.0.default_message
             );
         }
     }
@@ -747,11 +747,15 @@ fn every_nav_entry_has_an_icon_that_paints() {
         let mut app = app_at("home", w, h);
         for (i, entry) in zap_glass::screen::NAV_ENTRIES.iter().enumerate() {
             let entry_id = zap_glass::screen::nav_entry(i);
-            assert!(rect(&app, entry_id).w > 0.0, "{} row {w}", entry.0);
+            assert!(
+                rect(&app, entry_id).w > 0.0,
+                "{} row {w}",
+                entry.0.default_message
+            );
             assert!(
                 support::icon_painted(&mut app, w, h, entry_id),
                 "{} icon paints nothing at {w}",
-                entry.0
+                entry.0.default_message
             );
         }
     }

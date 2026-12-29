@@ -6,28 +6,29 @@ use glasswork::widgets::{Align, Id, Query, Tree};
 
 use crate::artwork::{BLUR, COVER, PREVIEW, has_cover};
 use crate::browse::{Video, compact_sats, time_ago};
-use crate::i18n::LANGUAGES;
+use crate::i18n::{LANGUAGES, msg};
 use crate::model::{CATEGORIES, FEED_WINDOW_SECS, Status, Stream, category, coordinate};
 use crate::screen::{
     self, FOLLOWING_ROWS, NAV_ENTRIES, Page, Thumb, ThumbLayer, ThumbSource, View, grouped,
 };
 use crate::stream_page::clock;
+use formatjs_intl::MessageDescriptor;
 
 pub(crate) const SIDE_MIN_DP: f32 = 1280.0;
 const MD_DP: f32 = 768.0;
 const XL_DP: f32 = 1280.0;
 
-pub const MENU_ITEMS: [(&str, &str); 5] = [
-    ("Profile", "user"),
-    ("Settings", "settings"),
-    ("FAQ", "message-circle"),
-    ("Chat", "message-circle"),
-    ("Logout", "logout"),
+pub const MENU_ITEMS: [(MessageDescriptor, &str); 5] = [
+    (msg::PROFILE, "user"),
+    (msg::SETTINGS, "settings"),
+    (msg::FAQ, "message-circle"),
+    (msg::CHAT, "message-circle"),
+    (msg::LOGOUT, "logout"),
 ];
 const MENU_DIVIDERS: [usize; 2] = [2, 4];
-pub const CREATE_ITEMS: [(&str, &str, Page); 2] = [
-    ("Upload", "upload", Page::Upload),
-    ("Widgets", "widget", Page::Widgets),
+pub const CREATE_ITEMS: [(MessageDescriptor, &str, Page); 2] = [
+    (msg::UPLOAD, "upload", Page::Upload),
+    (msg::WIDGETS, "widget", Page::Widgets),
 ];
 const LANGUAGE_MENU_CLEAR_DP: f32 = 96.0;
 pub const CHAT_ROOM_URL: &str = "https://web.nostrord.com/#/g/relay.zap.stream/acleprush";
@@ -98,7 +99,7 @@ pub fn header(t: &mut Tree, view: &View) {
     t.search_box(
         screen::search_field(),
         screen::search_go(),
-        "Search",
+        &view.tr.text(msg::SEARCH),
         "search",
     );
     t.row().part("bar_group").align(Align::Center);
@@ -107,9 +108,10 @@ pub fn header(t: &mut Tree, view: &View) {
         .align(Align::Center)
         .id(screen::language_button())
         .focusable();
-    t.svg("flag", &crate::i18n::flag_of(view.language))
+    let language = view.tr.language.code;
+    t.svg("flag", &crate::i18n::flag_of(language))
         .named("bar.flag");
-    t.text("language_text", &crate::i18n::short_of(view.language))
+    t.text("language_text", &crate::i18n::short_of(language))
         .named("bar.lang");
     t.end();
     if view.signed_in {
@@ -119,7 +121,8 @@ pub fn header(t: &mut Tree, view: &View) {
         } else {
             "button_outline_small"
         };
-        let label = if width >= MD_DP { "Go Live" } else { "" };
+        let go_live = view.tr.text(msg::GO_LIVE);
+        let label = if width >= MD_DP { &go_live } else { "" };
         t.action_button(
             part,
             screen::go_live(),
@@ -140,7 +143,8 @@ pub fn header(t: &mut Tree, view: &View) {
         t.end();
     } else {
         let part = if desk { "button" } else { "button_small" };
-        t.action_button(part, screen::login_button(), "bar.login", None, "Login");
+        let login = view.tr.text(msg::LOGIN);
+        t.action_button(part, screen::login_button(), "bar.login", None, &login);
     }
     t.end();
     t.end();
@@ -148,10 +152,12 @@ pub fn header(t: &mut Tree, view: &View) {
 
 fn navigation(t: &mut Tree, view: &View, name: &str, opens: &mut Vec<Thumb>) {
     let here = view.page.nav_index();
+    let labels = NAV_ENTRIES.map(|(label, _, _)| view.tr.text(label));
     let items: Vec<NavItem> = NAV_ENTRIES
         .iter()
+        .zip(&labels)
         .enumerate()
-        .map(|(i, (label, _, icon))| NavItem {
+        .map(|(i, ((_, _, icon), label))| NavItem {
             id: screen::nav_entry(i),
             label,
             icon,
@@ -164,7 +170,7 @@ fn navigation(t: &mut Tree, view: &View, name: &str, opens: &mut Vec<Thumb>) {
         return;
     }
     t.col().part("nav_list");
-    t.text("people_title", "Following");
+    t.text("people_title", &view.tr.text(msg::FOLLOWING));
     for (i, s) in following.iter().take(FOLLOWING_ROWS).enumerate() {
         t.person_row(
             screen::follow_row(i),
@@ -183,7 +189,7 @@ pub fn side(t: &mut Tree, view: &View, opens: &mut Vec<Thumb>) {
     t.end();
 }
 
-pub fn account_menu(t: &mut Tree) {
+pub fn account_menu(t: &mut Tree, view: &View) {
     t.menu(screen::account_menu(), screen::header_profile());
     t.col().part("menu").named("menu");
     for (i, (label, icon)) in MENU_ITEMS.iter().enumerate() {
@@ -195,7 +201,8 @@ pub fn account_menu(t: &mut Tree) {
             t.end();
         }
         let name = format!("menu.item.{i}");
-        menu_row(t, screen::account_menu_item(i), &name, Some(icon), label);
+        let label = view.tr.text(*label);
+        menu_row(t, screen::account_menu_item(i), &name, Some(icon), &label);
     }
     t.end();
     t.end();
@@ -215,12 +222,13 @@ fn menu_row(t: &mut Tree, id: Id, name: &str, icon: Option<&str>, label: &str) {
     t.end();
 }
 
-pub fn create_menu(t: &mut Tree) {
+pub fn create_menu(t: &mut Tree, view: &View) {
     t.menu(screen::create_menu(), screen::create());
     t.col().part("menu").named("create");
     for (i, (label, icon, _)) in CREATE_ITEMS.iter().enumerate() {
         let name = format!("create.item.{i}");
-        menu_row(t, screen::create_item(i), &name, Some(icon), label);
+        let label = view.tr.text(*label);
+        menu_row(t, screen::create_item(i), &name, Some(icon), &label);
     }
     t.end();
     t.end();
@@ -284,7 +292,7 @@ pub fn page(t: &mut Tree, q: &Query, view: &View, opens: &mut Vec<Thumb>) {
     if let Some(s) = view.featured() {
         showcase(t, view, &s, opens);
     }
-    tabs(t);
+    tabs(t, view);
     t.col().part("home_feed");
     feed(t, q, view, &sections, opens);
     t.end();
@@ -307,7 +315,7 @@ fn showcase(t: &mut Tree, view: &View, s: &Stream, opens: &mut Vec<Thumb>) {
             label: z
                 .sender
                 .as_deref()
-                .map_or_else(|| "Anon".to_string(), |p| view.social.name(p)),
+                .map_or_else(|| view.tr.text(msg::ANON), |p| view.social.name(p)),
             value: grouped(z.sats()),
             note: z.message.clone(),
         })
@@ -319,9 +327,10 @@ fn showcase(t: &mut Tree, view: &View, s: &Stream, opens: &mut Vec<Thumb>) {
         t.col().part("showcase");
     }
     let mut meta = vec![view.social.name(&s.host)];
-    meta.extend(game(s).map(str::to_string));
-    meta.extend(s.watching.map(watching));
+    meta.extend(game(s).map(|g| view.tr.category(g)));
+    meta.extend(s.watching.map(|n| watching(view, n)));
     let preview = format!("{PREVIEW}{}", s.id);
+    let watch = view.tr.text(msg::WATCH_STREAM);
     t.hero(&Hero {
         id: screen::featured(),
         action: screen::featured_watch(),
@@ -330,11 +339,11 @@ fn showcase(t: &mut Tree, view: &View, s: &Stream, opens: &mut Vec<Thumb>) {
         } else {
             s.image.as_deref()
         },
-        flag: "Live now",
+        flag: &view.tr.text(msg::LIVE_NOW),
         title: s.display_title(),
         title_size: (width * 0.036).clamp(26.0, 52.0),
         meta: &meta,
-        button: (!small).then_some("Watch stream"),
+        button: (!small).then_some(watch.as_str()),
         roomy: !small,
         ratio: if small { 4.0 / 3.0 } else { 16.0 / 9.0 },
         max_height: (height * 0.7).min(620.0),
@@ -346,9 +355,9 @@ fn showcase(t: &mut Tree, view: &View, s: &Stream, opens: &mut Vec<Thumb>) {
         let total = grouped(view.social.zaps.sats(&key));
         let panel = StatPanel {
             id: screen::zap_panel(),
-            label: "Zapped in the last 24 hours",
+            label: &view.tr.text(msg::ZAPPED_TODAY),
             total: &total,
-            unit: "sats",
+            unit: &view.tr.text(msg::SATS),
             rows: &rows,
             fill: beside,
         };
@@ -365,9 +374,12 @@ fn showcase(t: &mut Tree, view: &View, s: &Stream, opens: &mut Vec<Thumb>) {
     t.end();
 }
 
-fn tabs(t: &mut Tree) {
-    let names = std::iter::once("All live").chain(CATEGORIES.iter().map(|c| c.name));
+fn tabs(t: &mut Tree, view: &View) {
+    let names: Vec<String> = std::iter::once(view.tr.text(msg::ALL_LIVE))
+        .chain(CATEGORIES.iter().map(|c| view.tr.category(c.name)))
+        .collect();
     let tabs: Vec<NavItem> = names
+        .iter()
         .enumerate()
         .map(|(i, label)| NavItem {
             id: screen::chip(i),
@@ -400,7 +412,7 @@ fn feed(
     let mut start = 0;
     for (name, items) in sections {
         if titled {
-            t.section_title(&format!("section.{title}"), name);
+            t.section_title(&format!("section.{title}"), &view.tr.section(name));
             title += 1;
         }
         let list = Cards {
@@ -413,19 +425,17 @@ fn feed(
         start += items.len();
     }
     if sections.is_empty() {
-        t.text(
-            "empty",
-            if view.loading {
-                "Loading streams"
-            } else if view.unreachable {
-                "Could not load from any relay"
-            } else {
-                "Nobody is live"
-            },
-        );
+        let why = if view.loading {
+            msg::LOADING_STREAMS
+        } else if view.unreachable {
+            msg::RELAYS_UNREACHABLE
+        } else {
+            msg::NOBODY_IS_LIVE
+        };
+        t.text("empty", &view.tr.text(why));
     }
     let live = view.sorted(FEED_WINDOW_SECS).live;
-    popular(t, &live, title);
+    popular(t, view, &live, title);
 }
 
 pub struct Cards<'a> {
@@ -449,11 +459,11 @@ pub fn cards(t: &mut Tree, q: &Query, view: &View, list: Cards, opens: &mut Vec<
         let i = start + k;
         let live = s.status == Status::Live;
         let status = match (s.watching, s.status) {
-            (Some(n), _) => watching(n),
-            (None, Status::Live) => "Live".to_string(),
-            (None, Status::Planned) => "Planned".to_string(),
-            (None, Status::Ended) => "Ended".to_string(),
-            (None, Status::Unknown) => "Stream".to_string(),
+            (Some(n), _) => watching(view, n),
+            (None, Status::Live) => view.tr.text(msg::LIVE),
+            (None, Status::Planned) => view.tr.text(msg::PLANNED),
+            (None, Status::Ended) => view.tr.text(msg::ENDED),
+            (None, Status::Unknown) => view.tr.text(msg::STREAM),
         };
         let sats = if zapped_tags {
             view.social.zaps.sats(&coordinate(s))
@@ -462,7 +472,13 @@ pub fn cards(t: &mut Tree, q: &Query, view: &View, list: Cards, opens: &mut Vec<
         };
         let zapped = compact_sats(sats);
         let mut note = game(s)
-            .map(|g| format!("\u{200b} in {g}"))
+            .map(|g| {
+                let game = view.tr.category(g);
+                format!(
+                    "\u{200b} {}",
+                    view.tr.with(msg::IN_GAME, &[("game", &game)])
+                )
+            })
             .unwrap_or_default();
         if s.ends > 0 {
             note.push_str(", ");
@@ -680,7 +696,7 @@ fn video_tile(t: &mut Tree, view: &View, v: &Video, i: usize, thumbs: &mut Vec<T
     t.end();
 }
 
-fn popular(t: &mut Tree, live: &[Stream], title: usize) {
+fn popular(t: &mut Tree, view: &View, live: &[Stream], title: usize) {
     let mut games: Vec<(&str, usize, u64)> = Vec::new();
     for s in live {
         let Some(id) = game_id(s) else {
@@ -699,7 +715,8 @@ fn popular(t: &mut Tree, live: &[Stream], title: usize) {
         return;
     }
     games.sort_by(|a, b| b.2.cmp(&a.2).then(b.1.cmp(&a.1)));
-    t.section_title(&format!("section.{title}"), "Popular categories");
+    let heading = view.tr.text(msg::POPULAR_CATEGORIES);
+    t.section_title(&format!("section.{title}"), &heading);
     t.grid(1)
         .part("covers")
         .auto_fill(COVER_MIN_DP)
@@ -708,9 +725,9 @@ fn popular(t: &mut Tree, live: &[Stream], title: usize) {
         let known = id.strip_prefix("internal:").and_then(category);
         let index = known.and_then(|c| CATEGORIES.iter().position(|x| x.id == c.id));
         let note = if *viewers > 0 {
-            watching(*viewers)
+            watching(view, *viewers)
         } else {
-            "Live now".to_string()
+            view.tr.text(msg::LIVE_NOW)
         };
         let part = match known {
             Some(c) if !has_cover(c.id) => format!("cover_{}", c.id),
@@ -727,17 +744,17 @@ fn popular(t: &mut Tree, live: &[Stream], title: usize) {
             badge: Some(Tag {
                 part: "tag",
                 icon: None,
-                text: &format!("{count} live"),
+                text: &view.tr.with(msg::N_LIVE, &[("n", &count.to_string())]),
             }),
-            title: known.map_or(*id, |c| c.name),
+            title: &known.map_or_else(|| id.to_string(), |c| view.tr.category(c.name)),
             note: &note,
         });
     }
     t.end();
 }
 
-fn watching(n: u64) -> String {
-    format!("{} watching", compact_sats(n))
+fn watching(view: &View, n: u64) -> String {
+    view.tr.with(msg::N_WATCHING, &[("n", &compact_sats(n))])
 }
 
 fn game_id(s: &Stream) -> Option<&str> {

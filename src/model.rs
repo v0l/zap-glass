@@ -1,6 +1,9 @@
 use std::collections::BTreeMap;
 
+use formatjs_intl::MessageDescriptor;
 use serde::{Deserialize, Serialize};
+
+use crate::i18n::msg;
 
 pub const LIVE_EVENT_KIND: u16 = 30311;
 pub const WEB_APP_STREAM_FEED_WINDOW_SECS: u64 = 7 * 24 * 60 * 60;
@@ -11,6 +14,20 @@ pub struct Category {
     pub name: &'static str,
     pub tags: &'static [&'static str],
     pub gradient: [u32; 3],
+}
+
+pub fn category_label(name: &str) -> Option<MessageDescriptor> {
+    let named = CATEGORIES.iter().find(|c| c.name == name)?;
+    Some(match named.id {
+        "irl" => msg::IRL,
+        "gaming" => msg::GAMING,
+        "music" => msg::MUSIC,
+        "talk" => msg::TALK,
+        "art" => msg::ART,
+        "gambling" => msg::GAMBLING,
+        "science-and-technology" => msg::SCIENCE,
+        _ => return None,
+    })
 }
 
 pub const CATEGORIES: [Category; 7] = [

@@ -1,11 +1,71 @@
 use std::collections::HashMap;
+use std::sync::Arc;
 
-use glasswork::widgets::Tree;
-use serde_json::Value;
+use anyhow::{Context, Result};
+use formatjs_icu_messageformat::{Value, Values};
+use formatjs_intl::{Intl, IntlCache, MessageCatalog, MessageDescriptor};
+
+use crate::model::category_label;
 
 pub const DEFAULT: &str = "en-US";
 pub const SYSTEM: &str = "auto";
-const SHORTEST_ANCHOR_WORD: usize = 3;
+
+macro_rules! messages {
+    ($($name:ident = $id:literal, $text:literal;)*) => {
+        pub mod msg {
+            use formatjs_intl::MessageDescriptor;
+            $(pub const $name: MessageDescriptor = MessageDescriptor::new($id, $text);)*
+            pub const ALL: &[MessageDescriptor] = &[$($name),*];
+        }
+    };
+}
+
+messages! {
+    SEARCH = "xmcVZ0", "Search";
+    GO_LIVE = "gIIEfK", "Go Live";
+    LOGIN = "AyGauy", "Login";
+    UPLOAD = "p4N05H", "Upload";
+    WIDGETS = "jgOqxt", "Widgets";
+    PROFILE = "itPgxd", "Profile";
+    SETTINGS = "D3idYv", "Settings";
+    FAQ = "W8nHSd", "FAQ";
+    CHAT = "WTrOy3", "Chat";
+    LOGOUT = "C81/uG", "Logout";
+    STREAMS = "GwbTAz", "Streams";
+    VIDEOS = "4XfMux", "Videos";
+    SHORTS = "w+2Vw7", "Shorts";
+    CATEGORIES = "VKb1MS", "Categories";
+    FOLLOWING = "cPIKU2", "Following";
+    ANON = "bfvyfs", "Anon";
+    LIVE_NOW = "+sdKx8", "Live now";
+    WATCH_STREAM = "sgT7ox", "Watch stream";
+    ZAPPED_TODAY = "4zBR3P", "Zapped in the last 24 hours";
+    SATS = "VThwOz", "sats";
+    N_SATS = "CsCUYo", "{n} sats";
+    ALL_LIVE = "yxk302", "All live";
+    LOADING_STREAMS = "6s9fVA", "Loading streams";
+    RELAYS_UNREACHABLE = "mDHxcV", "Could not load from any relay";
+    NOBODY_IS_LIVE = "047+RT", "Nobody is live";
+    LIVE = "Dn82AL", "Live";
+    PLANNED = "kp0NPF", "Planned";
+    ENDED = "TP/cMX", "Ended";
+    STREAM = "uYw2LD", "Stream";
+    N_WATCHING = "EAY/hu", "{n} watching";
+    N_LIVE = "/ajjV2", "{n} live";
+    NOBODY_LIVE = "CJ2DC3", "Nobody live";
+    POPULAR_CATEGORIES = "pq2lMA", "Popular categories";
+    IRL = "/w4RM6", "IRL";
+    GAMING = "I2AKfn", "Gaming";
+    MUSIC = "79lLl+", "Music";
+    TALK = "zEYkgY", "Talk";
+    ART = "twCRVi", "Art";
+    GAMBLING = "w3btjR", "Gambling";
+    SCIENCE = "Axo/o5", "Science & Technology";
+    IN_GAME = "Qd3nS0", "in {game}";
+    LANGUAGE_NOT_CHANGED = "JxcDY2", "Could not change the language: {e}";
+    LANGUAGE_NOT_SAVED = "c1kQ7s", "Could not save the language: {e}";
+    BROWSER_NOT_OPENED = "r8Vd2m", "Could not open the browser: {e}";
+}
 
 macro_rules! catalog {
     ($file:literal) => {
@@ -56,37 +116,6 @@ pub const LANGUAGES: [Language; 22] = [
     language("zh-TW", "中文（台灣）", catalog!("zh_TW")),
 ];
 
-const CONTENT_PARTS: [&str; 28] = [
-    "chat_name",
-    "chat_name_host",
-    "chat_zap_message",
-    "reel_comment",
-    "profile_clip_text",
-    "profile_supporter_name",
-    "live_chatter_name",
-    "live_highlight_message",
-    "card_title",
-    "card_by",
-    "clip_title",
-    "clip_host_name",
-    "video_title",
-    "video_host",
-    "stream_title",
-    "stream_summary",
-    "stream_host_name",
-    "stream_bar_title",
-    "stream_tag_text",
-    "profile_name",
-    "profile_handle",
-    "profile_about_text",
-    "profile_clip_name",
-    "profile_live_title",
-    "popular_name",
-    "person_text",
-    "chat_zap_name",
-    "reel_name",
-];
-
 fn prefix(code: &str) -> &str {
     code.split(['-', '_', '.']).next().unwrap_or(code)
 }
@@ -112,8 +141,8 @@ pub fn find(code: &str) -> Option<&'static Language> {
         })
 }
 
-fn messages(json: &str) -> serde_json::Result<HashMap<String, String>> {
-    let raw: HashMap<String, Value> = serde_json::from_str(json)?;
+pub fn site_messages(json: &str) -> serde_json::Result<HashMap<String, String>> {
+    let raw: HashMap<String, serde_json::Value> = serde_json::from_str(json)?;
     Ok(raw
         .into_iter()
         .filter_map(|(id, v)| {
@@ -123,140 +152,95 @@ fn messages(json: &str) -> serde_json::Result<HashMap<String, String>> {
         .collect())
 }
 
-struct Template {
-    parts: Vec<String>,
-    names: Vec<String>,
-    to: String,
+pub fn system_code() -> String {
+    sys_locale::get_locale().unwrap_or_else(|| DEFAULT.to_string())
 }
 
-fn split(message: &str) -> Option<(Vec<String>, Vec<String>)> {
-    let mut parts = Vec::new();
-    let mut names = Vec::new();
-    let mut rest = message;
-    while let Some(open) = rest.find('{') {
-        let close = open + rest[open..].find('}')?;
-        let name = &rest[open + 1..close];
-        if name.is_empty() || !name.chars().all(|c| c.is_alphanumeric() || c == '_') {
-            return None;
-        }
-        parts.push(rest[..open].to_string());
-        names.push(name.to_string());
-        rest = &rest[close + 1..];
-    }
-    parts.push(rest.to_string());
-    Some((parts, names))
-}
-
-fn bounded(parts: &[String]) -> bool {
-    let letter = |c: Option<char>| c.is_some_and(char::is_alphabetic);
-    let worded = parts.iter().any(|p| {
-        p.split(|c: char| !c.is_alphabetic())
-            .any(|word| word.chars().count() >= SHORTEST_ANCHOR_WORD)
-    });
-    let last = parts.len() - 1;
-    worded
-        && parts.iter().enumerate().all(|(i, p)| {
-            (i == 0 || !letter(p.chars().next())) && (i == last || !letter(p.chars().last()))
-        })
-}
-
-impl Template {
-    fn fill(&self, text: &str) -> Option<String> {
-        let mut rest = text.strip_prefix(self.parts[0].as_str())?;
-        let mut out = self.to.clone();
-        for (i, name) in self.names.iter().enumerate() {
-            let next = self.parts[i + 1].as_str();
-            let end = match (next.is_empty(), i + 1 == self.names.len()) {
-                (true, true) => rest.len(),
-                (true, false) => return None,
-                (false, true) => rest.strip_suffix(next)?.len(),
-                (false, false) => rest.find(next)?,
-            };
-            out = out.replace(&format!("{{{name}}}"), &rest[..end]);
-            rest = rest.get(end + next.len()..).unwrap_or("");
-        }
-        Some(out)
-    }
-}
-
+#[derive(Clone)]
 pub struct Translator {
     pub language: &'static Language,
-    exact: HashMap<String, String>,
-    templates: Vec<Template>,
+    intl: Option<Arc<Intl>>,
+}
+
+impl std::fmt::Debug for Translator {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "Translator({})", self.language.code)
+    }
 }
 
 impl Default for Translator {
     fn default() -> Translator {
         Translator {
             language: find(DEFAULT).unwrap_or(&LANGUAGES[0]),
-            exact: HashMap::new(),
-            templates: Vec::new(),
+            intl: None,
         }
     }
 }
 
 impl Translator {
-    pub fn new(code: &str) -> anyhow::Result<Translator> {
-        let language = find(code)
-            .ok_or_else(|| anyhow::anyhow!("no translation for the language {code:?}"))?;
-        let mut out = Translator {
+    pub fn new(code: &str) -> Result<Translator> {
+        let language =
+            find(code).with_context(|| format!("no translation for the language {code:?}"))?;
+        let messages = site_messages(language.messages)
+            .with_context(|| format!("read the {} messages", language.code))?;
+        Translator::with_messages(language, messages)
+    }
+
+    pub fn with_messages(
+        language: &'static Language,
+        messages: HashMap<String, String>,
+    ) -> Result<Translator> {
+        let mut catalog = MessageCatalog::new();
+        catalog.insert(language.code, messages)?;
+        if language.code != DEFAULT {
+            catalog.insert(DEFAULT, HashMap::new())?;
+        }
+        let intl = Intl::try_new(
+            [language.code],
+            DEFAULT,
+            Arc::new(catalog),
+            Arc::new(IntlCache::new()),
+        )?
+        .with_on_error(|e| tracing::debug!("{e}"));
+        Ok(Translator {
             language,
-            ..Translator::default()
-        };
-        if language.code == DEFAULT {
-            return Ok(out);
+            intl: Some(Arc::new(intl)),
+        })
+    }
+
+    pub fn category(&self, name: &str) -> String {
+        category_label(name).map_or_else(|| name.to_string(), |m| self.text(m))
+    }
+
+    pub fn section(&self, key: &str) -> String {
+        match key {
+            "Following" => self.text(msg::FOLLOWING),
+            "Live" => self.text(msg::LIVE),
+            "Planned" => self.text(msg::PLANNED),
+            "Ended" => self.text(msg::ENDED),
+            other => other.to_string(),
         }
-        let english = messages(catalog!("en"))?;
-        let other = messages(language.messages)?;
-        for (id, from) in english {
-            let Some(to) = other.get(&id).filter(|to| **to != from) else {
-                continue;
-            };
-            if !from.contains('{') {
-                out.exact.insert(from, to.clone());
-            } else if let Some((parts, names)) = split(&from)
-                && bounded(&parts)
-            {
-                out.templates.push(Template {
-                    parts,
-                    names,
-                    to: to.clone(),
-                });
+    }
+
+    pub fn text(&self, message: MessageDescriptor) -> String {
+        self.with(message, &[])
+    }
+
+    pub fn with(&self, message: MessageDescriptor, values: &[(&str, &str)]) -> String {
+        if let Some(intl) = &self.intl {
+            let values: Values = values
+                .iter()
+                .map(|(k, v)| (k.to_string(), Value::from(*v)))
+                .collect();
+            match intl.format_message_to_string(message, &values) {
+                Ok(out) => return out,
+                Err(e) => tracing::warn!(id = message.id, "message not formatted: {e}"),
             }
         }
-        out.templates
-            .sort_by_key(|t| std::cmp::Reverse(t.parts.iter().map(String::len).sum::<usize>()));
-        Ok(out)
+        values
+            .iter()
+            .fold(message.default_message.to_string(), |out, (k, v)| {
+                out.replace(&format!("{{{k}}}"), v)
+            })
     }
-
-    pub fn translate(&self, text: &str) -> Option<String> {
-        if let Some(found) = self.exact.get(text) {
-            return Some(found.clone());
-        }
-        self.templates.iter().find_map(|t| t.fill(text))
-    }
-
-    pub fn apply(&self, t: &mut Tree) {
-        if self.exact.is_empty() {
-            return;
-        }
-        for i in 0..t.nodes.len() {
-            let n = &t.nodes[i];
-            let (from, len) = n.text;
-            let part = t.part_names.get(n.part as usize);
-            if len == 0 || n.rich.runs.1 > 0 || part.is_some_and(|p| CONTENT_PARTS.contains(p)) {
-                continue;
-            }
-            let shown = t.text.get(from as usize..(from + len) as usize);
-            let Some(to) = shown.and_then(|s| self.translate(s)) else {
-                continue;
-            };
-            t.nodes[i].text = (t.text.len() as u32, to.len() as u32);
-            t.text.push_str(&to);
-        }
-    }
-}
-
-pub fn system_code() -> String {
-    sys_locale::get_locale().unwrap_or_else(|| DEFAULT.to_string())
 }

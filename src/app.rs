@@ -28,7 +28,7 @@ use crate::config::{
 use crate::deck::{self, Deck};
 use crate::emoji_picker;
 use crate::history;
-use crate::i18n::Translator;
+use crate::i18n::{Translator, msg};
 use crate::images::ImageStore;
 use crate::list_controls::list_search;
 use crate::listing::ListFilter;
@@ -45,6 +45,7 @@ use crate::share::{self, Share, ShareIntent};
 use crate::shorts_page::{self, Reel};
 use crate::stream_page::{self, Watch};
 use crate::talk::Subject;
+use formatjs_intl::MessageDescriptor;
 use glasswork::ui::{ToastConfig, ToastStack};
 
 pub fn scale_for(width_px: f32, height_px: f32, factor: f32) -> Scale {
@@ -92,7 +93,6 @@ pub struct App {
     pub live: crate::live_screen::LiveScreen,
     pub providers: crate::providers_page::ProvidersScreen,
     pub open_url: UrlOpener,
-    translator: Translator,
     toasts: ToastStack,
     pub controller: Option<Controller>,
     pub watch: Option<Watch>,
@@ -178,7 +178,6 @@ impl App {
             live: crate::live_screen::LiveScreen::default(),
             providers: Default::default(),
             open_url: Box::new(open_in_browser),
-            translator: Translator::default(),
             toasts: ToastStack::new(&look.theme, ToastConfig::default()),
             controller: None,
             watch: None,
@@ -296,29 +295,34 @@ impl App {
     }
 
     pub fn language(&self) -> &'static str {
-        self.translator.language.code
+        self.view.tr.language.code
+    }
+
+    pub fn set_translator(&mut self, translator: Translator) {
+        tracing::info!(language = translator.language.code, "language set");
+        self.view.tr = translator;
     }
 
     pub fn set_language(&mut self, code: &str) {
         match Translator::new(code) {
-            Ok(translator) => {
-                tracing::info!(language = translator.language.code, "language set");
-                self.view.language = translator.language.code;
-                self.translator = translator;
-            }
+            Ok(translator) => self.set_translator(translator),
             Err(e) => {
                 tracing::error!("language not changed: {e:#}");
-                self.toasts
-                    .say(format!("Could not change the language: {e:#}"));
+                self.say_failed(msg::LANGUAGE_NOT_CHANGED, &e);
             }
         }
+    }
+
+    fn say_failed(&mut self, what: MessageDescriptor, why: &dyn std::fmt::Display) {
+        let why = format!("{why:#}");
+        let said = self.view.tr.with(what, &[("e", &why)]);
+        self.toasts.say(said);
     }
 
     fn open_outside(&mut self, url: &str) {
         if let Err(e) = (self.open_url)(url) {
             tracing::error!(url, "link not opened: {e:#}");
-            self.toasts
-                .say(format!("Could not open the browser: {e:#}"));
+            self.say_failed(msg::BROWSER_NOT_OPENED, &e);
         }
     }
 
@@ -331,8 +335,7 @@ impl App {
             && let Err(e) = store.set(LANGUAGE_SETTING, code)
         {
             tracing::error!("saving the language: {e:#}");
-            self.toasts
-                .say(format!("Could not save the language: {e:#}"));
+            self.say_failed(msg::LANGUAGE_NOT_SAVED, &e);
         }
     }
 
@@ -983,7 +986,6 @@ impl App {
         let chat = &self.chat;
         let share = &self.share;
         let reel = self.reel.as_ref();
-        let translator = &self.translator;
         let waiting = self.spare.as_ref().map(|d| &d.watch);
         let mut build = |t: &mut Tree, r: &Responses, q: &Query| {
             let mut pane = Pane {
@@ -997,8 +999,7 @@ impl App {
                 reel,
                 waiting,
             };
-            shell.build(t, (r, q), class, view, &mut pane);
-            translator.apply(t);
+            shell.build(t, (r, q), class, view, &mut pane)
         };
         let info = self.ui.frame(&mut self.nav, events, dt, meas, &mut build);
         self.save_age_answer();

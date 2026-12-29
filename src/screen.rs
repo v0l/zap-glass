@@ -1,6 +1,9 @@
+use formatjs_intl::MessageDescriptor;
 use glasswork::Theme;
 use glasswork::core::SizeClass;
 use glasswork::ui::ToastView;
+
+use crate::i18n::{Translator, msg};
 use glasswork::widgets::{Align, Id, Query, Responses, Tree};
 
 use crate::account_screen::{AccountScreen, account_tab};
@@ -61,11 +64,11 @@ pub enum Dest {
     Account,
 }
 
-pub const NAV_ENTRIES: [(&str, Dest, &str); 4] = [
-    ("Streams", Dest::Streams, "signal"),
-    ("Videos", Dest::Videos, "play-circle"),
-    ("Shorts", Dest::Shorts, "film"),
-    ("Categories", Dest::Categories, "grid"),
+pub const NAV_ENTRIES: [(MessageDescriptor, Dest, &str); 4] = [
+    (msg::STREAMS, Dest::Streams, "signal"),
+    (msg::VIDEOS, Dest::Videos, "play-circle"),
+    (msg::SHORTS, Dest::Shorts, "film"),
+    (msg::CATEGORIES, Dest::Categories, "grid"),
 ];
 pub const FOLLOWING_ROWS: usize = 10;
 const TOAST_LINES: usize = 3;
@@ -258,7 +261,7 @@ pub struct View {
     pub hovered: Id,
     pub lists: crate::relations::MyLists,
     pub clip_playing: Option<usize>,
-    pub language: &'static str,
+    pub tr: Translator,
     pub toasts: Vec<ToastView>,
 }
 
@@ -285,7 +288,7 @@ impl View {
             hovered: Id::default(),
             lists: Default::default(),
             clip_playing: None,
-            language: crate::i18n::DEFAULT,
+            tr: Translator::default(),
             toasts: Vec::new(),
         }
     }
@@ -779,18 +782,18 @@ impl Shell {
             }
             self.account_menu = false;
             match *label {
-                "Profile" => {
+                msg::PROFILE => {
                     self.page = account
                         .session
                         .as_ref()
                         .and_then(|s| PublicKey::parse(&s.npub).ok())
                         .map_or(Page::Account, |k| Page::Profile(k.to_hex()))
                 }
-                "Settings" => self.page = Page::Account,
-                "FAQ" => self.page = Page::Doc("faq".to_string()),
-                "Chat" => self.open_link = Some(home::CHAT_ROOM_URL.to_string()),
-                "Logout" => account.intents.push(crate::account_screen::Intent::SignOut),
-                other => tracing::error!(item = other, "account menu item has no action"),
+                msg::SETTINGS => self.page = Page::Account,
+                msg::FAQ => self.page = Page::Doc("faq".to_string()),
+                msg::CHAT => self.open_link = Some(home::CHAT_ROOM_URL.to_string()),
+                msg::LOGOUT => account.intents.push(crate::account_screen::Intent::SignOut),
+                other => tracing::error!(item = other.id, "account menu item has no action"),
             }
         }
     }
@@ -889,10 +892,10 @@ impl Shell {
             home::drawer(t, view, pane.thumbs);
         }
         if self.account_menu && view.signed_in {
-            home::account_menu(t);
+            home::account_menu(t, view);
         }
         if self.create_menu && view.signed_in {
-            home::create_menu(t);
+            home::create_menu(t, view);
         }
         if self.language_menu {
             home::language_menu(t, view);
@@ -1074,7 +1077,9 @@ impl Shell {
         t.col()
             .part(if small { "page_small" } else { "page" })
             .flex(1.0);
-        t.label("Categories").part("page_title_text").named("title");
+        t.label(&view.tr.text(msg::CATEGORIES))
+            .part("page_title_text")
+            .named("title");
         crate::content_pages::note(t, view, "", "");
         t.grid(1)
             .part("covers")
@@ -1089,13 +1094,14 @@ impl Shell {
                 format!("cover_{}", c.id)
             };
             let picture = has_cover(c.id).then(|| format!("{COVER}{}", c.id));
-            let badge = format!("{count} live");
+            let badge = view.tr.with(msg::N_LIVE, &[("n", &count.to_string())]);
             let note = if count == 0 {
-                "Nobody live".to_string()
+                view.tr.text(msg::NOBODY_LIVE)
             } else if watching > 0 {
-                format!("{} watching", compact_sats(watching))
+                view.tr
+                    .with(msg::N_WATCHING, &[("n", &compact_sats(watching))])
             } else {
-                "Live now".to_string()
+                view.tr.text(msg::LIVE_NOW)
             };
             t.cover_card(&CoverCard {
                 id: Some(tile(i)),
@@ -1107,7 +1113,7 @@ impl Shell {
                     icon: None,
                     text: if count > 0 { &badge } else { "" },
                 }),
-                title: c.name,
+                title: &view.tr.category(c.name),
                 note: &note,
             });
         }

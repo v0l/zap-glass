@@ -488,7 +488,7 @@ fn check_data(app: &App, world: &World) {
         hovered: _,
         lists: _,
         clip_playing: _,
-        language: _,
+        tr: _,
         toasts: _,
     } = app.view.clone();
     assert_eq!(streams.len(), 2);

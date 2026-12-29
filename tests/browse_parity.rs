@@ -179,17 +179,21 @@ fn zapped_cards_carry_a_badge_with_the_compact_total() {
 
 #[test]
 fn videos_and_shorts_have_nav_entries_with_icons_on_every_size_class() {
-    let names: Vec<&str> = NAV_ENTRIES.iter().map(|e| e.0).collect();
+    let names: Vec<&str> = NAV_ENTRIES.iter().map(|e| e.0.default_message).collect();
     assert!(names.contains(&"Videos") && names.contains(&"Shorts"));
     for (w, h, _) in SIZES {
         let mut app = app_with("home", w, h, None);
         if has_side(w) {
             for (i, entry) in NAV_ENTRIES.iter().enumerate() {
-                assert!(shown(&app, nav_entry(i)), "{} missing at {w}", entry.0);
+                assert!(
+                    shown(&app, nav_entry(i)),
+                    "{} missing at {w}",
+                    entry.0.default_message
+                );
                 assert!(
                     support::icon_painted(&mut app, w, h, nav_entry(i)),
                     "{} icon missing at {w}",
-                    entry.0
+                    entry.0.default_message
                 );
             }
         } else {

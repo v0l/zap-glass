@@ -6,7 +6,7 @@ use support::{VIEWER, app_with};
 use zap_glass::account_screen::SessionView;
 use zap_glass::app::App;
 use zap_glass::config::{ConfigStore, LANGUAGE_SETTING, RedbStore};
-use zap_glass::i18n::{LANGUAGES, Translator};
+use zap_glass::i18n::LANGUAGES;
 use zap_glass::screen::{
     Page, create, create_item, language_button, language_item, language_scroll, login_button,
 };
@@ -137,46 +137,6 @@ fn texts(app: &App) -> Vec<String> {
         .collect()
 }
 
-fn content() -> std::collections::BTreeSet<String> {
-    let mut out = std::collections::BTreeSet::new();
-    for e in support::all_events() {
-        for tag in e.tags.iter().filter(|t| t.len() > 1) {
-            if matches!(tag[0].as_str(), "title" | "summary" | "alt") {
-                out.insert(tag[1].clone());
-            }
-        }
-        if let Ok(meta) = serde_json::from_str::<serde_json::Value>(&e.content) {
-            for key in ["name", "display_name", "about"] {
-                out.extend(meta[key].as_str().map(str::to_string));
-            }
-        }
-    }
-    out.retain(|s| !s.is_empty());
-    out
-}
-
-#[test]
-fn what_people_wrote_is_never_translated() {
-    let written = content();
-    for language in &LANGUAGES {
-        for name in zap_glass::screen::PAGE_NAMES {
-            let mut app = app_with(name, 1280.0, 800.0, Some(VIEWER));
-            frames(&mut app, &[]);
-            let english = texts(&app);
-            app.set_language(language.code);
-            frames(&mut app, &[]);
-            for (before, after) in english.iter().zip(texts(&app)) {
-                if written.contains(before) && Translator::default().translate(before).is_none() {
-                    let fixed = ["Music", "Gaming", "Talk", "Art", "Chat", "Live"];
-                    if !fixed.contains(&before.as_str()) {
-                        assert_eq!(before, &after, "{name} {}", language.code);
-                    }
-                }
-            }
-        }
-    }
-}
-
 #[test]
 fn a_chat_message_that_reads_like_a_label_stays_as_written() {
     let mut app = app_with("stream", 1280.0, 3000.0, Some(VIEWER));
@@ -198,32 +158,6 @@ fn a_chat_message_that_reads_like_a_label_stays_as_written() {
     app.set_language("de-DE");
     frames(&mut app, &[]);
     assert!(texts(&app).iter().any(|t| t.contains("Settings")));
-}
-
-#[test]
-fn every_listed_language_is_translated() {
-    for language in &LANGUAGES {
-        let t = Translator::new(language.code).unwrap();
-        let strings = ["Login", "Stream ended", "Live now", "Upload", "Settings"];
-        let changed = strings.iter().filter(|s| t.translate(s).is_some()).count();
-        if language.code == "en-US" {
-            assert_eq!(changed, 0);
-        } else {
-            assert!(changed > 0, "{}", language.code);
-        }
-        zap_glass::config::validate(LANGUAGE_SETTING, language.code).unwrap();
-    }
-    assert!(zap_glass::config::validate(LANGUAGE_SETTING, "tlh").is_err());
-}
-
-#[test]
-fn a_message_with_a_value_is_translated() {
-    let t = Translator::new("de-DE").unwrap();
-    assert_eq!(t.translate("Punk Christmas Musics"), None);
-    assert_eq!(
-        t.translate("Clip from Game Night").as_deref(),
-        Some("Clip von Game Night")
-    );
 }
 
 #[test]
