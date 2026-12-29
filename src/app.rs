@@ -22,7 +22,7 @@ use crate::chat::{ChatLog, Scope};
 use crate::chat_net::ChatFeed;
 use crate::chat_screen::{self, ChatIntent, ChatScreen};
 use crate::clips::scroll_of;
-use crate::config::{AGE_SETTING, ConfigStore};
+use crate::config::{AGE_SETTING, ConfigStore, MUTED_SETTING, VOLUME_SETTING};
 use crate::deck::{self, Deck};
 use crate::emoji_picker;
 use crate::history;
@@ -31,7 +31,7 @@ use crate::loader::{Loader, Need, Setup};
 use crate::login_screen::{Step, bunker_field, name_field, nsec_field};
 use crate::lumina::LuminaPlayer;
 use crate::model::{RawEvent, Stream};
-use crate::player_state::Event as PlayEvent;
+use crate::player_state::{Event as PlayEvent, Sound};
 use crate::preview::{self, Preview};
 use crate::profile_check::FieldError;
 use crate::screen::{Page, Pane, Shell, Thumb, ThumbLayer, ThumbSource, View, list};
@@ -78,6 +78,8 @@ pub struct App {
     pub settings: Option<std::rc::Rc<dyn ConfigStore>>,
     profile_shown: bool,
     age_saved: bool,
+    pub(crate) sound: Sound,
+    saved_sound: Sound,
     pub live: crate::live_screen::LiveScreen,
     pub providers: crate::providers_page::ProvidersScreen,
     pub open_url: Box<dyn FnMut(&str)>,
@@ -160,6 +162,8 @@ impl App {
             settings: None,
             profile_shown: false,
             age_saved: false,
+            sound: Sound::default(),
+            saved_sound: Sound::default(),
             live: crate::live_screen::LiveScreen::default(),
             providers: Default::default(),
             open_url: Box::new(open_in_browser),
@@ -246,6 +250,11 @@ impl App {
         let answer = crate::config::get_effective(store.as_ref(), AGE_SETTING)?;
         self.view.grown_up = answer == "true";
         self.age_saved = self.view.grown_up;
+        self.sound = Sound {
+            muted: crate::config::get_effective(store.as_ref(), MUTED_SETTING)? == "true",
+            volume: crate::config::get_effective(store.as_ref(), VOLUME_SETTING)?.parse()?,
+        };
+        self.saved_sound = self.sound;
         self.settings = Some(store);
         Ok(())
     }
@@ -260,6 +269,28 @@ impl App {
         {
             tracing::error!("saving the content warning answer: {e:#}");
         }
+    }
+
+    fn save_sound(&mut self) {
+        if self.sound == self.saved_sound || self.ui.responses.get(stream_page::volume()).pressed {
+            return;
+        }
+        self.saved_sound = self.sound;
+        let Sound { muted, volume } = self.sound;
+        let Some(store) = &self.settings else { return };
+        let saved = store
+            .set(MUTED_SETTING, &muted.to_string())
+            .and_then(|()| store.set(VOLUME_SETTING, &volume.to_string()));
+        match saved {
+            Ok(()) => tracing::info!(muted, volume, "player sound saved"),
+            Err(e) => tracing::error!("saving the player sound: {e:#}"),
+        }
+    }
+
+    pub(crate) fn new_watch(&self, id: &str) -> Watch {
+        let mut watch = Watch::new(id);
+        self.sound.give(&mut watch.state);
+        watch
     }
 
     fn own_picture(&self) -> Option<String> {
@@ -669,7 +700,7 @@ impl App {
                 .or_else(|| self.playing_clip().map(|c| c.url.clone()))
         };
         self.preview
-            .follow(url.as_deref(), gpu, self.wake.as_ref(), ambient);
+            .follow(url.as_deref(), gpu, self.wake.as_ref(), ambient, self.sound);
         if !ambient {
             self.preview.set_paused(self.clip_paused);
         }
@@ -875,6 +906,7 @@ impl App {
         };
         let info = self.ui.frame(&mut self.nav, events, dt, meas, &mut build);
         self.save_age_answer();
+        self.save_sound();
         if self.shell.page != was {
             self.show_search_term();
         }
@@ -1389,15 +1421,14 @@ impl App {
         match watched.cloned() {
             Some(id) => {
                 if self.watch.as_ref().is_none_or(|w| w.id != id) {
-                    self.watch = Some(Watch::new(&id));
+                    let mut watch = self.new_watch(&id);
+                    watch.state.muted |= self.shell.page == Page::Live;
+                    self.watch = Some(watch);
                     if self.shell.page.clip().is_some() {
                         self.forget_talk();
                     }
                     if let Some(p) = self.player.as_mut() {
                         p.close();
-                    }
-                    if self.shell.page == Page::Live {
-                        self.send(PlayEvent::SetMuted(true));
                     }
                 }
             }
@@ -1414,7 +1445,11 @@ impl App {
 
     pub fn send(&mut self, e: PlayEvent) {
         let Some(w) = self.watch.as_mut() else { return };
+        let heard = matches!(e, PlayEvent::SetMuted(_) | PlayEvent::SetVolume(_));
         let fx = w.state.apply(e);
+        if heard {
+            self.sound = Sound::of(&w.state);
+        }
         if let Some(p) = self.player.as_mut() {
             p.apply(fx);
         }
