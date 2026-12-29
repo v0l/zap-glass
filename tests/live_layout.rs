@@ -7,8 +7,8 @@ use glass_bench::widgets::FixedMeasure;
 use zap_glass::app::{App, StillView, scale_for};
 use zap_glass::live_api::{API_PREFIX, ENDPOINTS, HIDDEN, request_url, shown_key, spec};
 use zap_glass::live_screen::{
-    EndpointView, InfoForm, IntroSelect, LiveIntent, STEPS, Step, accept_tos,
-    copy_key, copy_url, endpoint_chip, page_scroll, select_option, select_trigger,
+    EndpointView, InfoForm, IntroSelect, LiveIntent, STEPS, Step, accept_tos, copy_key, copy_url,
+    endpoint_chip, page_scroll, select_option, select_trigger,
 };
 use zap_glass::model::Status;
 use zap_glass::screen::Page;

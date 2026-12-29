@@ -100,6 +100,40 @@ pub fn resolve(pay: &str, timeout: Duration) -> Result<(String, PayResponse)> {
     }
 }
 
+pub fn invoice_for(pay: &str, sats: u64, comment: &str, timeout: Duration) -> Result<String> {
+    let msat = sats_to_msat(sats)?;
+    let (_, response) = resolve(pay, timeout)?;
+    if msat < response.min_sendable || msat > response.max_sendable {
+        bail!(
+            "amount {sats} sats is outside {} to {} sats allowed by the wallet",
+            response.min_sendable.div_ceil(1000),
+            response.max_sendable / 1000
+        );
+    }
+    let comment: String = comment
+        .chars()
+        .take(response.comment_allowed.unwrap_or(0) as usize)
+        .collect();
+    let invoice = client(timeout)?
+        .get_invoice(
+            &response,
+            msat,
+            None,
+            (!comment.is_empty()).then_some(comment.as_str()),
+        )
+        .map_err(|e| anyhow!("Failed to get invoice: {e}"))?;
+    let bolt11 = invoice.invoice().to_string();
+    if invoice_matches(&bolt11, sats) == Some(false) {
+        bail!("Invoice amount does not match the requested withdrawal");
+    }
+    Ok(bolt11)
+}
+
+pub fn invoice_matches(bolt11: &str, sats: u64) -> Option<bool> {
+    let info = describe_invoice(bolt11).ok()?;
+    Some(Some(info.amount_msat) == sats_to_msat(sats).ok())
+}
+
 pub fn redact_query(url: &str) -> String {
     url.split('?').next().unwrap_or(url).to_string()
 }

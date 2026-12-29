@@ -28,6 +28,7 @@ pub struct ProvidersScreen {
     pub info: BTreeMap<String, Info>,
     pub intents: Vec<String>,
     pub current: String,
+    pub chosen: Option<String>,
     tx: Sender<Loaded>,
     rx: Receiver<Loaded>,
 }
@@ -39,6 +40,7 @@ impl Default for ProvidersScreen {
             info: BTreeMap::new(),
             intents: Vec::new(),
             current: String::new(),
+            chosen: None,
             tx,
             rx,
         }
@@ -80,6 +82,10 @@ pub fn api_base(url: &str) -> &str {
 
 pub fn load_button(i: usize) -> Id {
     Id::new("provider-load").index(i as u32)
+}
+
+pub fn select_button(i: usize) -> Id {
+    Id::new("provider-select").index(i as u32)
 }
 
 pub fn owner_picture(i: usize) -> Id {
@@ -146,7 +152,7 @@ fn avatar(t: &mut Tree, thumbs: &mut Vec<Thumb>, view: &View, id: Id, pubkey: &s
     ));
 }
 
-fn card(
+pub(crate) fn card(
     t: &mut Tree,
     view: &View,
     screen: &ProvidersScreen,
@@ -212,6 +218,19 @@ fn card(
             &format!("{name}.button"),
             None,
             "Load provider info",
+        );
+    }
+    if !current && matches!(info, Some(Info::Loaded(_))) {
+        t.action_button(
+            if small {
+                "provider_button_small"
+            } else {
+                "provider_button"
+            },
+            select_button(i),
+            &format!("{name}.select"),
+            None,
+            "Select",
         );
     }
     t.end();

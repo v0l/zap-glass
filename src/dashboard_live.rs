@@ -495,14 +495,30 @@ impl LiveScreen {
         t.end();
         t.col().part("live_raid_group").align(Align::Stretch);
         t.text("live_raid_heading", "RAID TARGET");
+        t.col().part("dialog_number").align(Align::Stretch);
         t.field(raid_target(), "naddr..")
+            .part("dialog_number_field")
+            .surface_none()
             .keyboard(KeyboardHint::Url);
+        t.end();
         t.end();
         t.col().part("live_raid_group").align(Align::Stretch);
         t.text("live_raid_heading", "RAID MESSAGE");
-        t.field(raid_message(), "");
+        t.col().part("dialog_number").align(Align::Stretch);
+        t.field(raid_message(), "")
+            .part("dialog_number_field")
+            .surface_none();
         t.end();
-        action(t, "live_primary", raid_go(), "dialog.raid", None, "Raid!");
+        t.end();
+        crate::dialog::button(
+            t,
+            "dialog_secondary",
+            raid_go(),
+            "dialog.raid",
+            "Raid!",
+            false,
+            true,
+        );
     }
 }
 

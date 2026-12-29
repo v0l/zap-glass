@@ -1,33 +1,48 @@
+use std::collections::HashMap;
 use std::sync::Arc;
 use std::sync::Mutex;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::mpsc::{Receiver, channel};
 use std::time::Duration;
 
 use anyhow::{Result, anyhow};
-use nostr::event::{EventBuilder, FinalizeUnsignedEvent, Kind, Tag};
+use nostr::event::{EventBuilder, Kind, Tag};
 use nostr::filter::{Filter, SingleLetterTag};
+use nostr::key::PublicKey;
 use zap_stream_api_common::{ForwardRequest, PatchAccount};
 
-use crate::account::Relays;
+use crate::account::{Profile, Relays};
+use crate::chat_screen::ZapState;
+use crate::dashboard_editor::{self as editor, EditorIntent, EditorNews, Mode};
+use crate::dashboard_settings::{SettingsOutcome, run_settings};
+use crate::dashboard_wallet::{HistoryRow, PANEL_ROWS, RowWhat};
 use crate::live_api::LiveApi;
+use crate::live_dashboard::Modal;
 use crate::live_screen::{AccountView, LiveIntent, LiveScreen};
 use crate::live_stream::{Current, RAID_KIND, StreamState, ended_tags, raid_tags, stream_state};
 use crate::model::Provider;
 use crate::model::{LIVE_EVENT_KIND, RawEvent};
 use crate::providers_page::{Info, ProvidersScreen, api_base};
 use crate::session::Controller;
+use crate::signer::Signer;
 
-pub const GOAL_KIND: u16 = 9041;
-pub const MSATS_PER_SAT: u64 = 1000;
 pub const COPIED: &str = "Copied";
 
 pub enum LiveOutcome {
     Account(AccountView),
     Notice(String),
     Invoice(String),
+    TopupPaid,
+    TopupFailed(String),
+    History(u32, Vec<HistoryRow>),
+    Names(HashMap<String, String>),
+    CanWithdraw(bool),
+    Withdrawn,
+    WithdrawFailed(String),
     Goal(String),
     Stream(Box<StreamState>),
-    NewKey(String),
+    Settings(SettingsOutcome),
+    Editor(EditorNews),
 }
 
 pub struct LiveLink {
@@ -58,6 +73,14 @@ impl Controller {
                 tx: crate::wake::Outbox::new(tx, self.wake.clone()),
                 rx: Mutex::new(rx),
             });
+        }
+    }
+
+    pub fn use_live_api(&self, api_url: &str) {
+        if let Ok(mut slot) = self.live.lock()
+            && let Some(l) = slot.as_mut()
+        {
+            l.api = Arc::new(LiveApi::new(api_url, l.timeout));
         }
     }
 
@@ -117,6 +140,8 @@ impl Controller {
         let signer = self.signer();
         let relays = self.relays.clone();
         let wait = self.relay_wait;
+        let timeout = self.timeout;
+        let nwc = self.auth.nwc().ok().flatten();
         self.rt.spawn(async move {
             let signer = match signer {
                 Ok(s) => s,
@@ -125,12 +150,129 @@ impl Controller {
                     return;
                 }
             };
-            let out = run_intent(&api, &*signer, &relays, wait, &tx, intent).await;
+            let failed: fn(String) -> LiveOutcome = match &intent {
+                LiveIntent::Topup(_) => LiveOutcome::TopupFailed,
+                LiveIntent::Withdraw { .. } => LiveOutcome::WithdrawFailed,
+                _ => LiveOutcome::Notice,
+            };
+            let out = match intent {
+                LiveIntent::Topup(sats) => topup(&api, &*signer, sats, nwc, timeout, &tx).await,
+                LiveIntent::Withdraw { destination, sats } => {
+                    withdraw(&api, &*signer, destination, sats, timeout).await
+                }
+                other => run_intent(&api, &*signer, &relays, wait, &tx, other).await,
+            };
             for o in out.unwrap_or_else(|e| {
                 tracing::error!("{e:#}");
-                vec![LiveOutcome::Notice(format!("{e:#}"))]
+                vec![failed(format!("{e:#}"))]
             }) {
                 let _ = tx.send(o);
+            }
+        });
+    }
+
+    fn editor_handle(&self, intent: EditorIntent, searches: Arc<AtomicU64>) {
+        let Some((api, tx)) = self.live_parts() else {
+            return;
+        };
+        let signer = self.signer();
+        let relays = self.relays.clone();
+        let (wait, timeout) = (self.relay_wait, self.timeout);
+        let picking = matches!(intent, EditorIntent::Upload).then(|| self.picker.clone().pick());
+        let ticket = searches.load(Ordering::SeqCst);
+        self.rt.spawn(async move {
+            let news = |n: EditorNews| {
+                let _ = tx.send(LiveOutcome::Editor(n));
+            };
+            let signer: Arc<dyn Signer> = match signer {
+                Ok(s) => Arc::from(s),
+                Err(e) => {
+                    tracing::error!("stream editor: {e:#}");
+                    news(EditorNews::Failed(format!("{e:#}")));
+                    return;
+                }
+            };
+            match intent {
+                EditorIntent::Goals => match editor::goals(&*signer, &relays, wait).await {
+                    Ok(goals) => news(EditorNews::Goals(goals)),
+                    Err(e) => tracing::warn!("goals: {e:#}"),
+                },
+                EditorIntent::Game(id) => match editor::game(&api, &*signer, &id).await {
+                    Ok(game) => news(EditorNews::Game(game)),
+                    Err(e) => tracing::warn!("category: {e:#}"),
+                },
+                EditorIntent::Search(query) => {
+                    tokio::time::sleep(editor::SEARCH_PAUSE).await;
+                    if searches.load(Ordering::SeqCst) != ticket {
+                        return;
+                    }
+                    let mut games = editor::internal_games(&query);
+                    match editor::search_games(&api, &*signer, &query).await {
+                        Ok(found) => games.extend(found),
+                        Err(e) => tracing::warn!("category search: {e:#}"),
+                    }
+                    news(EditorNews::Games(query, games));
+                }
+                EditorIntent::Upload => {
+                    let sent = async {
+                        let picked = match picking {
+                            Some(p) => p.await?,
+                            None => None,
+                        };
+                        let Some(data) = picked else {
+                            return Ok(String::new());
+                        };
+                        editor::upload_cover(signer.clone(), &relays, wait, None, data, timeout)
+                            .await
+                    };
+                    let out: Result<String> = sent.await;
+                    match out {
+                        Ok(url) if url.is_empty() => news(EditorNews::UploadFailed(String::new())),
+                        Ok(url) => news(EditorNews::Image(url)),
+                        Err(e) => {
+                            tracing::error!("cover upload: {e:#}");
+                            news(EditorNews::UploadFailed(format!("{e:#}")));
+                        }
+                    }
+                }
+                EditorIntent::Save {
+                    mut draft,
+                    mode,
+                    provider_id,
+                } => {
+                    let out: Result<()> = async {
+                        if let Some(id) = editor::make_goal(&*signer, &relays, wait, &draft).await?
+                        {
+                            news(EditorNews::GoalMade(id.clone()));
+                            draft.goal = id;
+                        }
+                        let prior = match &mode {
+                            Mode::Provider => {
+                                let id = provider_id.as_deref();
+                                editor::patch_stream(&api, &*signer, &draft, id).await?;
+                                news(EditorNews::Saved);
+                                for o in
+                                    refreshed(&api, &*signer, &relays, wait, &tx, Some("Saved"))
+                                        .await?
+                                {
+                                    let _ = tx.send(o);
+                                }
+                                return Ok(());
+                            }
+                            Mode::New => None,
+                            Mode::Manual(e) => Some(&**e),
+                        };
+                        let event =
+                            editor::publish_stream(&*signer, &relays, wait, &draft, prior).await?;
+                        news(EditorNews::Published(crate::fetch::raw(&event)));
+                        Ok(())
+                    }
+                    .await;
+                    if let Err(e) = out {
+                        tracing::error!("stream editor: {e:#}");
+                        news(EditorNews::Failed(format!("{e:#}")));
+                    }
+                }
             }
         });
     }
@@ -163,10 +305,17 @@ impl Controller {
         if !screen.signed_in {
             screen.requested = false;
             screen.account = None;
+            screen.wallet = Default::default();
+            screen.current = None;
+            screen.editor = Default::default();
         }
         for intent in std::mem::take(&mut screen.intents) {
             if let LiveIntent::Copy(text) = &intent {
                 screen.notice = self.copy_text(text);
+                continue;
+            }
+            if let LiveIntent::Editor(editor) = intent {
+                self.editor_handle(editor, screen.editor.searches());
                 continue;
             }
             self.live_handle(intent);
@@ -185,8 +334,36 @@ impl Controller {
                 }
                 LiveOutcome::Notice(n) => screen.notice = n,
                 LiveOutcome::Invoice(pr) => {
-                    screen.topup_qr = glass_bench::ui::qr::QrModules::new(&pr);
+                    if matches!(screen.wallet.topup.state, ZapState::Working(_)) {
+                        let sats = screen.wallet.topup.sats;
+                        screen.wallet.topup.state = ZapState::Invoice { bolt11: pr, sats };
+                    }
                     screen.notice.clear();
+                }
+                LiveOutcome::TopupPaid => {
+                    screen.wallet.topup.state = ZapState::Choose;
+                    self.live_handle(LiveIntent::Refresh);
+                }
+                LiveOutcome::TopupFailed(e) => screen.wallet.topup.state = ZapState::Failed(e),
+                LiveOutcome::History(limit, rows) => {
+                    if limit == PANEL_ROWS {
+                        screen.wallet.history = Some(rows);
+                    } else {
+                        screen.wallet.all = Some(rows);
+                    }
+                }
+                LiveOutcome::Names(names) => screen.wallet.names.extend(names),
+                LiveOutcome::CanWithdraw(yes) => screen.wallet.can_withdraw = yes,
+                LiveOutcome::Withdrawn => {
+                    screen.wallet.withdrawing = false;
+                    if screen.modal == Some(Modal::Withdraw) {
+                        screen.modal = None;
+                    }
+                    self.live_handle(LiveIntent::Refresh);
+                }
+                LiveOutcome::WithdrawFailed(e) => {
+                    screen.wallet.withdrawing = false;
+                    screen.wallet.error = e;
                 }
                 LiveOutcome::Goal(id) => {
                     screen.form.goal = id;
@@ -194,10 +371,8 @@ impl Controller {
                     self.live_handle(LiveIntent::Save(screen.form.clone()));
                 }
                 LiveOutcome::Stream(state) => screen.show_stream(state.current),
-                LiveOutcome::NewKey(_) => {
-                    screen.notice = "Created a new stream key".to_string();
-                    self.live_handle(LiveIntent::Refresh);
-                }
+                LiveOutcome::Settings(o) => screen.settings_outcome(o),
+                LiveOutcome::Editor(news) => screen.editor_news(news),
             }
         }
     }
@@ -213,14 +388,17 @@ async fn refreshed(
 ) -> Result<Vec<LiveOutcome>> {
     let started = std::time::Instant::now();
     let info = api.account(signer).await?;
-    let mut view = AccountView::from(&info);
-    view.extra_keys = api.keys(signer).await.map(|k| k.len()).unwrap_or(0);
+    let view = AccountView::from(&info);
     let _ = tx.send(LiveOutcome::Account(view));
     if let Some(n) = notice {
         let _ = tx.send(LiveOutcome::Notice(n.to_string()));
     }
     let ms = started.elapsed().as_millis() as u64;
     tracing::info!(ms, "live account delivered");
+    let _ = tx.send(LiveOutcome::CanWithdraw(api.supports_withdraw().await));
+    if let Err(e) = history(api, signer, relays, wait, tx, PANEL_ROWS).await {
+        tracing::warn!("history: {e:#}");
+    }
     let mut out = Vec::new();
     match own_stream(signer, relays, wait).await {
         Ok(state) => out.push(LiveOutcome::Stream(Box::new(state))),
@@ -229,6 +407,99 @@ async fn refreshed(
     let ms = started.elapsed().as_millis() as u64;
     tracing::info!(ms, "live stream state loaded");
     Ok(out)
+}
+
+async fn history(
+    api: &LiveApi,
+    signer: &dyn crate::signer::Signer,
+    relays: &[String],
+    wait: Duration,
+    tx: &crate::wake::Outbox<LiveOutcome>,
+    limit: u32,
+) -> Result<()> {
+    let reply = api.history(signer, 0, limit).await?;
+    let rows: Vec<HistoryRow> = reply.items.iter().map(HistoryRow::of).collect();
+    let senders: Vec<PublicKey> = rows
+        .iter()
+        .filter_map(|r| match &r.what {
+            RowWhat::Zap { from, .. } => PublicKey::parse(from).ok(),
+            _ => None,
+        })
+        .collect();
+    let _ = tx.send(LiveOutcome::History(limit, rows));
+    if !senders.is_empty() {
+        let _ = tx.send(LiveOutcome::Names(names(senders, relays, wait).await?));
+    }
+    Ok(())
+}
+
+async fn names(
+    who: Vec<PublicKey>,
+    relays: &[String],
+    wait: Duration,
+) -> Result<HashMap<String, String>> {
+    let pool = Relays::connect(relays, wait).await?;
+    let mut events = pool
+        .events(Filter::new().kind(Kind::Metadata).authors(who))
+        .await?;
+    pool.shutdown().await;
+    events.sort_by_key(|e| e.created_at);
+    Ok(events
+        .iter()
+        .filter_map(|e| {
+            let name = Profile::from_event(e).ok()?.name;
+            (!name.is_empty()).then(|| (e.pubkey.to_hex(), name))
+        })
+        .collect())
+}
+
+async fn topup(
+    api: &LiveApi,
+    signer: &dyn crate::signer::Signer,
+    sats: u64,
+    nwc: Option<String>,
+    timeout: Duration,
+    tx: &crate::wake::Outbox<LiveOutcome>,
+) -> Result<Vec<LiveOutcome>> {
+    let invoice = api.topup(signer, sats).await?.pr;
+    if let Some(wallet) = nwc
+        && crate::zap::invoice_matches(&invoice, sats) == Some(true)
+    {
+        let _ = tx.send(LiveOutcome::Notice("Paying with your wallet".to_string()));
+        let paid = async {
+            let uri = crate::zap::parse_nwc(&wallet)?;
+            crate::zap::pay_with_nwc(uri, &invoice, timeout).await
+        };
+        match paid.await {
+            Ok(()) => return Ok(vec![LiveOutcome::TopupPaid]),
+            Err(e) => tracing::warn!("topup wallet payment: {e:#}"),
+        }
+    }
+    Ok(vec![LiveOutcome::Invoice(invoice)])
+}
+
+async fn withdraw(
+    api: &LiveApi,
+    signer: &dyn crate::signer::Signer,
+    destination: String,
+    sats: u64,
+    timeout: Duration,
+) -> Result<Vec<LiveOutcome>> {
+    let invoice = if !destination.starts_with("lnbc") && sats > 1 {
+        tokio::task::spawn_blocking(move || {
+            crate::zap::invoice_for(&destination, sats, "Withdrawal from zap.stream", timeout)
+        })
+        .await??
+    } else {
+        destination
+    };
+    let reply = api.withdraw(signer, &invoice).await?;
+    if !reply.preimage.is_empty() {
+        return Ok(vec![LiveOutcome::Withdrawn]);
+    }
+    Err(anyhow!(reply.error.unwrap_or_else(|| {
+        "the server did not pay the invoice".to_string()
+    })))
 }
 
 async fn stream_events(
@@ -270,22 +541,12 @@ async fn publish(
     content: &str,
     tags: &[Vec<String>],
 ) -> Result<String> {
-    let who = signer.public_key().await?;
     let tags = tags
         .iter()
         .map(|t| Tag::parse(t.iter().map(String::as_str)))
         .collect::<Result<Vec<_>, _>>()?;
-    let unsigned = EventBuilder::new(Kind::Custom(kind), content)
-        .tags(tags)
-        .finalize_unsigned(who);
-    let event = signer.sign_event(unsigned).await?;
-    let pool = Relays::connect(relays, wait).await?;
-    let accepted = pool.publish(&event).await?;
-    pool.shutdown().await;
-    if accepted == 0 {
-        return Err(anyhow!("no relay accepted the event"));
-    }
-    tracing::info!(kind, accepted, "event published");
+    let builder = EventBuilder::new(Kind::Custom(kind), content).tags(tags);
+    let event = editor::send(signer, relays, wait, builder).await?;
     Ok(event.id.to_hex())
 }
 
@@ -354,29 +615,33 @@ async fn run_intent(
             .await?;
             refreshed(api, signer, relays, wait, tx, None).await
         }
-        LiveIntent::Topup(sats) => {
-            let r = api.topup(signer, sats * MSATS_PER_SAT).await?;
-            Ok(vec![LiveOutcome::Invoice(r.pr)])
+        LiveIntent::History(limit) => {
+            history(api, signer, relays, wait, tx, limit).await?;
+            Ok(Vec::new())
         }
+        LiveIntent::Topup(_) | LiveIntent::Withdraw { .. } => Ok(Vec::new()),
         LiveIntent::AddForward { name, target } => {
             api.create_forward(signer, &ForwardRequest { name, target })
                 .await?;
+            let _ = tx.send(LiveOutcome::Settings(SettingsOutcome::ForwardAdded));
             refreshed(api, signer, relays, wait, tx, None).await
         }
         LiveIntent::RemoveForward(id) => {
             api.delete_forward(signer, id).await?;
             refreshed(api, signer, relays, wait, tx, None).await
         }
-        LiveIntent::CreateKey(form) => {
-            let r = api.create_key(signer, form.to_details()).await?;
-            Ok(vec![LiveOutcome::NewKey(r.key)])
+        LiveIntent::Settings(intent) => {
+            let send = |o| {
+                let _ = tx.send(LiveOutcome::Settings(o));
+            };
+            if run_settings(api, signer, intent, send).await? {
+                refreshed(api, signer, relays, wait, tx, None).await
+            } else {
+                Ok(Vec::new())
+            }
         }
         LiveIntent::CreateGoal { name, sats } => {
-            let amount = vec!["amount".to_string(), (sats * MSATS_PER_SAT).to_string()];
-            let mut relay_tag = vec!["relays".to_string()];
-            relay_tag.extend(relays.iter().cloned());
-            let tags = [amount, relay_tag];
-            let id = publish(signer, relays, wait, GOAL_KIND, &name, &tags).await?;
+            let id = editor::publish_goal(signer, relays, wait, &name, sats).await?;
             Ok(vec![LiveOutcome::Goal(id)])
         }
         LiveIntent::Raid {
@@ -392,6 +657,6 @@ async fn run_intent(
             end_stream(signer, relays, wait, &event).await?;
             refreshed(api, signer, relays, wait, tx, None).await
         }
-        LiveIntent::Copy(_) => Ok(Vec::new()),
+        LiveIntent::Copy(_) | LiveIntent::Editor(_) => Ok(Vec::new()),
     }
 }

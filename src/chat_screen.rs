@@ -2,7 +2,6 @@ use glass_bench::core::flow::Justify;
 use glass_bench::core::input::KeyName;
 use glass_bench::core::scale::MIN_TOUCH_DP;
 use glass_bench::core::text_focus::KeyboardHint;
-use glass_bench::ui::qr::QrModules;
 use glass_bench::widgets::{Align, Id, Piece, Responses, Role, Run, Space, Tree};
 
 use crate::chat::{
@@ -20,7 +19,7 @@ const ZAP_COLUMNS: u32 = 5;
 const ZAP_COMMENT_ROWS: u32 = 2;
 const ZAP_DIALOG_TALLEST_DP: f32 = 460.0;
 pub const EMOJI_DP: f32 = 20.0;
-pub const QR_SIDE_DP: f32 = 220.0;
+const INVOICE_END_CHARS: usize = 16;
 pub const TOP_ZAPPERS: usize = 10;
 pub const NAMED_MARKERS: usize = 20;
 const NO_CHAT_WEEK_SECS: u64 = 7 * 24 * 60 * 60;
@@ -108,6 +107,9 @@ pub fn zap_copy() -> Id {
 pub fn zap_qr() -> Id {
     Id::new("zap-qr")
 }
+pub fn zap_back() -> Id {
+    Id::new("zap-back")
+}
 pub fn zap_wallet() -> Id {
     Id::new("zap-wallet")
 }
@@ -143,11 +145,7 @@ pub enum ChatIntent {
 pub enum ZapState {
     Choose,
     Working(String),
-    Invoice {
-        bolt11: String,
-        qr: Option<QrModules>,
-        sats: u64,
-    },
+    Invoice { bolt11: String, sats: u64 },
     Done(String),
     Failed(String),
 }
@@ -170,6 +168,84 @@ impl Default for ZapSheet {
             custom: false,
             usd: false,
             to: None,
+        }
+    }
+}
+
+impl ZapSheet {
+    pub fn amounts(&self, t: &mut Tree) {
+        t.wrap().part("dialog_units").align(Align::Start);
+        for (i, unit) in ["SATS", "USD"].iter().enumerate() {
+            let on = self.usd == (i == 1);
+            let at = format!("dialog.unit.{i}");
+            dialog::button(t, "dialog_unit", zap_unit(i), &at, unit, on, false);
+        }
+        t.end();
+        t.col().part("dialog_group").align(Align::Stretch);
+        t.text("dialog_label", "Zap amount in SATS")
+            .named("dialog.text.0");
+        t.grid(ZAP_COLUMNS)
+            .part("dialog_grid")
+            .align(Align::Stretch);
+        if !self.custom {
+            for (i, sats) in WEB_APP_SATS_PRESETS.iter().enumerate() {
+                let at = format!("dialog.amount.{i}");
+                let on = *sats == self.sats;
+                dialog::button(
+                    t,
+                    "dialog_choice",
+                    zap_preset(i),
+                    &at,
+                    &format_sats(*sats),
+                    on,
+                    true,
+                );
+            }
+        }
+        let at = format!("dialog.amount.{}", WEB_APP_SATS_PRESETS.len());
+        dialog::button(
+            t,
+            "dialog_choice",
+            zap_custom(),
+            &at,
+            "Custom",
+            self.custom,
+            true,
+        );
+        t.end();
+        if self.custom {
+            t.col().part("dialog_number").align(Align::Stretch);
+            t.field(zap_amount(), "")
+                .part("dialog_number_field")
+                .surface_none()
+                .keyboard(KeyboardHint::Number);
+            t.end();
+        }
+        t.end();
+    }
+
+    pub fn apply_amounts(&mut self, r: &Responses, typed: &str, fill: &mut Vec<(Id, String)>) {
+        for (i, usd) in [(0, false), (1, true)] {
+            if r.clicked(zap_unit(i)) {
+                self.usd = usd;
+            }
+        }
+        if r.clicked(zap_custom()) {
+            self.custom = !self.custom;
+            if self.custom {
+                fill.push((zap_amount(), self.sats.to_string()));
+            }
+        }
+        for (i, sats) in WEB_APP_SATS_PRESETS.iter().enumerate() {
+            if r.clicked(zap_preset(i)) {
+                self.sats = *sats;
+            }
+        }
+        if self.custom
+            && (r.changed(zap_amount()) || r.clicked(zap_pay()))
+            && let Ok(s) = crate::zap::parse_amount(typed)
+        {
+            self.sats = s;
         }
     }
 }
@@ -403,29 +479,14 @@ impl ChatScreen {
         if r.clicked(zap_close()) || r.cancelled(zap_dialog()) {
             self.zap.open = false;
         }
-        for (i, usd) in [(0, false), (1, true)] {
-            if r.clicked(zap_unit(i)) {
-                self.zap.usd = usd;
+        if self.zap.open {
+            self.zap
+                .apply_amounts(r, &field(zap_amount()), &mut self.fill);
+            if r.clicked(zap_back()) {
+                self.zap.open = false;
             }
         }
-        if r.clicked(zap_custom()) {
-            self.zap.custom = !self.zap.custom;
-            if self.zap.custom {
-                self.fill.push((zap_amount(), self.zap.sats.to_string()));
-            }
-        }
-        for (i, sats) in WEB_APP_SATS_PRESETS.iter().enumerate() {
-            if r.clicked(zap_preset(i)) {
-                self.zap.sats = *sats;
-            }
-        }
-        if self.zap.custom
-            && (r.changed(zap_amount()) || r.clicked(zap_pay()))
-            && let Ok(s) = crate::zap::parse_amount(&field(zap_amount()))
-        {
-            self.zap.sats = s;
-        }
-        if r.clicked(zap_pay()) {
+        if self.zap.open && r.clicked(zap_pay()) {
             self.intents.push(ChatIntent::Zap {
                 sats: self.zap.sats,
                 comment: field(zap_comment()).trim().to_string(),
@@ -845,22 +906,7 @@ impl ChatScreen {
                 t.busy();
                 t.text("dialog_note", s);
             }
-            ZapState::Invoice { bolt11, sats, .. } => {
-                let ask = format!("Pay {} sats with any lightning wallet", format_sats(*sats));
-                t.text("dialog_note", &ask);
-                t.custom(zap_qr(), QR_SIDE_DP, QR_SIDE_DP)
-                    .align_self(Align::Center, Align::Start);
-                t.text("dialog_invoice", bolt11);
-                dialog::button(
-                    t,
-                    "dialog_copy",
-                    zap_copy(),
-                    "dialog.copy",
-                    "Copy invoice",
-                    false,
-                    true,
-                );
-            }
+            ZapState::Invoice { bolt11, .. } => invoice_view(t, bolt11, false),
             ZapState::Done(s) => {
                 t.text("dialog_note", s);
             }
@@ -868,47 +914,7 @@ impl ChatScreen {
     }
 
     fn choose(&self, t: &mut Tree, name: &str) {
-        t.wrap().part("dialog_units").align(Align::Start);
-        for (i, unit) in ["SATS", "USD"].iter().enumerate() {
-            let on = self.zap.usd == (i == 1);
-            let at = format!("dialog.unit.{i}");
-            dialog::button(t, "dialog_unit", zap_unit(i), &at, unit, on, false);
-        }
-        t.end();
-        t.col().part("dialog_group").align(Align::Stretch);
-        t.text("dialog_label", "Zap amount in SATS")
-            .named("dialog.text.0");
-        t.grid(ZAP_COLUMNS)
-            .part("dialog_grid")
-            .align(Align::Stretch);
-        if !self.zap.custom {
-            for (i, sats) in WEB_APP_SATS_PRESETS.iter().enumerate() {
-                let at = format!("dialog.amount.{i}");
-                let on = *sats == self.zap.sats;
-                dialog::button(
-                    t,
-                    "dialog_choice",
-                    zap_preset(i),
-                    &at,
-                    &format_sats(*sats),
-                    on,
-                    true,
-                );
-            }
-        }
-        let at = format!("dialog.amount.{}", WEB_APP_SATS_PRESETS.len());
-        let on = self.zap.custom;
-        dialog::button(t, "dialog_choice", zap_custom(), &at, "Custom", on, true);
-        t.end();
-        if self.zap.custom {
-            t.col().part("dialog_number").align(Align::Stretch);
-            t.field(zap_amount(), "")
-                .part("dialog_number_field")
-                .surface_none()
-                .keyboard(KeyboardHint::Number);
-            t.end();
-        }
-        t.end();
+        self.zap.amounts(t);
         t.col().part("dialog_group").align(Align::Stretch);
         let ask = format!("Your comment for {name}");
         t.text("dialog_label", &ask).named("dialog.text.1");
@@ -922,25 +928,61 @@ impl ChatScreen {
             .multiline(ZAP_COMMENT_ROWS);
         t.end();
         t.end();
-        let part = if home::has_side(t.width) {
-            "dialog_primary"
-        } else {
-            "dialog_primary_small"
-        };
-        t.row()
-            .part(part)
-            .id(zap_pay())
-            .focusable()
-            .align(Align::Center)
-            .justify(Justify::Center)
-            .disabled(!self.signed_in)
-            .named("dialog.button.0");
-        t.text(&format!("{part}_text"), "Zap!");
-        t.end();
+        pay_button(t, "Zap!", self.signed_in);
         if let ZapState::Failed(e) = &self.zap.state {
             t.text("dialog_note", e);
         }
     }
+}
+
+pub fn pay_button(t: &mut Tree, label: &str, enabled: bool) {
+    let part = if home::has_side(t.width) {
+        "dialog_primary"
+    } else {
+        "dialog_primary_small"
+    };
+    t.row()
+        .part(part)
+        .id(zap_pay())
+        .focusable()
+        .align(Align::Center)
+        .justify(Justify::Center)
+        .disabled(!enabled)
+        .named("dialog.button.0");
+    t.text(&format!("{part}_text"), label);
+    t.end();
+}
+
+pub fn invoice_view(t: &mut Tree, bolt11: &str, copied: bool) {
+    t.qr("dialog_zap_qr", &bolt11.to_uppercase())
+        .id(zap_qr())
+        .align_self(Align::Center, Align::Start)
+        .named("dialog.qr");
+    t.row()
+        .part("dialog_auth_copy")
+        .id(zap_copy())
+        .focusable()
+        .align(Align::Center)
+        .align_self(Align::Center, Align::Start)
+        .named("dialog.copy");
+    t.text(
+        "dialog_auth_copy_text",
+        &crate::login_screen::shortened(bolt11, INVOICE_END_CHARS, INVOICE_END_CHARS),
+    );
+    t.svg(
+        "dialog_auth_copy_icon",
+        if copied { "check" } else { "copy" },
+    );
+    t.end();
+    dialog::button(
+        t,
+        "dialog_secondary",
+        zap_back(),
+        "dialog.back",
+        "Back",
+        false,
+        true,
+    );
 }
 
 pub fn image_emoji(m: &Message) -> Vec<String> {

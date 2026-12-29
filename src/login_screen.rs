@@ -666,7 +666,7 @@ pub fn key_hint(nsec: &str) -> String {
     shortened(nsec, KEY_HINT_END, KEY_HINT_END)
 }
 
-fn shortened(text: &str, head: usize, tail: usize) -> String {
+pub(crate) fn shortened(text: &str, head: usize, tail: usize) -> String {
     let count = text.chars().count();
     if count <= head + tail {
         return text.to_string();

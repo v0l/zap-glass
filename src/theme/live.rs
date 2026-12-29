@@ -1,9 +1,9 @@
 use glass_bench::ui::parts::PartStyle;
 
 use super::kit::{
-    Accent, Build, LAYER_3, LAYER_4, LAYER_5, ON_PRIMARY, SIGNAL, TEXT, WARNING, WHITE, body,
-    body_muted, bordered, display, focus, gap_x, gap_y, label, label_small, note, part, prose,
-    ruled, small, small_strong, square,
+    Accent, Build, CREDIT, LAYER_2, LAYER_3, LAYER_4, LAYER_5, ON_PRIMARY, SIGNAL, TEXT, WARNING,
+    WHITE, body, body_muted, bordered, display, focus, gap_x, gap_y, label, label_small, note,
+    part, prose, ruled, small, small_strong, square,
 };
 
 pub fn parts(c: Accent) -> Vec<(&'static str, PartStyle)> {
@@ -68,6 +68,7 @@ pub fn parts(c: Accent) -> Vec<(&'static str, PartStyle)> {
         ("live_link_large", part().hit(44.0)),
         ("live_link_large_text", prose().color(c.primary)),
         ("live_balance_row", gap_x(16.0)),
+        ("live_balance_stack", gap_y(16.0)),
         ("live_balance_line", gap_x(4.0)),
         (
             "live_balance",
@@ -84,6 +85,15 @@ pub fn parts(c: Accent) -> Vec<(&'static str, PartStyle)> {
         ("live_hours_low", small().lines(2).color(WARNING)),
         ("live_activity_head", part().pad([12.0, 0.0, 0.0, 0.0])),
         ("live_activity", live_status),
+        ("live_history_rule", part().height(1.0).fill(LAYER_2)),
+        ("live_history_row", gap_x(12.0).pad([10.0, 0.0, 10.0, 0.0])),
+        ("live_history_text", small().lines(3).color(TEXT)),
+        (
+            "live_history_time",
+            part().size(12.0).leading(1.3333).color(LAYER_4),
+        ),
+        ("live_history_credit", small_strong().color(CREDIT)),
+        ("live_history_debit", small_strong().color(LAYER_5)),
         ("live_empty", body_muted().lines(3)),
         ("live_warning", live_primary.fill(WARNING).color(TEXT)),
         ("live_warning:focus", focus()),

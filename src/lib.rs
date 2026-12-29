@@ -19,7 +19,11 @@ pub mod complete;
 pub mod config;
 pub mod publish;
 mod content_pages;
+pub mod dashboard_cli;
+pub mod dashboard_editor;
 pub mod dashboard_live;
+pub mod dashboard_settings;
+pub mod dashboard_wallet;
 pub mod deck;
 pub mod dialog;
 pub mod download_page;
@@ -184,13 +188,22 @@ fn still_view(name: &str) -> Result<app::StillView> {
         "servers" => app::StillView::Servers,
         "streaming" => app::StillView::Streaming { manual: false },
         "streaming-own" => app::StillView::Streaming { manual: true },
+        "live-topup" => app::StillView::LiveDialog(live_dashboard::Modal::Topup),
+        "live-withdraw" => app::StillView::LiveDialog(live_dashboard::Modal::Withdraw),
+        "live-transactions" => app::StillView::LiveDialog(live_dashboard::Modal::Transactions),
+        "live-raid" => app::StillView::LiveDialog(live_dashboard::Modal::Raid),
+        "stream-editor" => app::StillView::StreamEditor,
+        other if other.starts_with("live-settings-") => app::StillView::LiveSettings(
+            dashboard_settings::Tab::parse(&other["live-settings-".len()..])
+                .ok_or_else(|| anyhow::anyhow!("unknown settings tab in {other:?}"))?,
+        ),
         other => match other
             .strip_prefix("live-")
             .and_then(live_screen::Step::parse)
         {
             Some(step) => app::StillView::Live(step),
             None => anyhow::bail!(
-                "unknown view {other:?}, use home, login, login-key, login-remote, signup, account, watch, comments, chat, chat-mention, chat-emoji, emoji, share, share-compose, zap, zap-custom, menu, account-menu, all, clips, servers, streaming, streaming-own or live-<step>"
+                "unknown view {other:?}, use home, login, login-key, login-remote, signup, account, watch, comments, chat, chat-mention, chat-emoji, emoji, share, share-compose, zap, zap-custom, menu, account-menu, all, clips, servers, stream-editor, live-settings-<tab>, streaming, streaming-own, live-topup, live-withdraw, live-transactions, live-raid or live-<step>"
             ),
         },
     })
@@ -635,14 +648,19 @@ fn dispatch(cli: Cli) -> Result<()> {
             let signer_timeout = std::time::Duration::from_secs(
                 get_effective(&store, "auth.signer_timeout_secs")?.parse()?,
             );
+            let (mut relays, wait) = cli::relay_settings(&store)?;
+            if !common.relay.is_empty() {
+                relays.clone_from(&common.relay);
+            }
             let auth = auth::Auth::new(vault::platform_store());
             let ctx = live_cli::LiveContext {
+                relays: &relays,
+                wait,
                 api_url: &api_url,
                 timeout,
                 signer_timeout,
                 auth: &auth,
                 nsec: None,
-                relays: cli::relay_settings(&store)?,
             };
             live_cli::run_live(&action, &ctx, &mut std::io::stdin(), &mut std::io::stdout())
         }

@@ -1,26 +1,24 @@
 use glass_bench::core::flow::Justify;
-use glass_bench::core::text_focus::KeyboardHint;
 use glass_bench::widgets::parted::Run;
-use glass_bench::widgets::{Align, Id, Responses, Role, Space, Tree};
 
-use crate::account_screen::{CopyField, copy_field, end_panel, panel, panel_with};
+use crate::dashboard_editor::Mode;
+use glass_bench::widgets::{Align, Id, Query, Responses, Space, Tree};
+
+use crate::account_screen::{CopyField, copy_field, end_panel, panel};
 use crate::dashboard_live::{Around, end_stream, open_raid};
+use crate::dashboard_settings::{Outside, Tab};
 use crate::dialog::{self, Frame, Kind};
 use crate::home::SM_DP;
 use crate::live_screen::*;
 use crate::model::Status;
-use crate::screen::{View, grouped};
+use crate::screen::grouped;
 
 pub(crate) const TWO_COLUMN_DP: f32 = 1280.0;
 pub(crate) const SIDE_COLUMN_DP: f32 = 400.0;
 const CONFIRM_TALLEST_DP: f32 = 240.0;
-const INFO_TALLEST_DP: f32 = 720.0;
-const SETTINGS_TALLEST_DP: f32 = 520.0;
-const TOPUP_TALLEST_DP: f32 = 520.0;
 const RAID_TALLEST_DP: f32 = 520.0;
 const PROVIDER_NAME: &str = "zap.stream";
 const OBS_URL: &str = "https://obsproject.com/";
-const WEB_DASHBOARD_URL: &str = "https://zap.stream/dashboard";
 const SECRET_DOT: &str = "\u{2022}";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -29,6 +27,8 @@ pub enum Modal {
     Settings,
     Topup,
     Raid,
+    Withdraw,
+    Transactions,
 }
 
 pub fn edit_info() -> Id {
@@ -67,7 +67,17 @@ pub fn modal_dialog() -> Id {
 pub fn modal_close() -> Id {
     Id::new("live-modal-close")
 }
-fn modal_scroll() -> Id {
+pub(crate) fn site_check(t: &mut Tree, on: bool) {
+    t.row()
+        .part(if on { "live_check_on" } else { "live_check" })
+        .align(Align::Center)
+        .justify(Justify::Center);
+    if on {
+        t.svg("live_check_icon", "check");
+    }
+    t.end();
+}
+pub(crate) fn modal_scroll() -> Id {
     Id::new("live-modal-scroll")
 }
 
@@ -79,29 +89,26 @@ impl LiveScreen {
     }
 
     pub fn covered(&self) -> bool {
-        self.confirm_key || self.modal.is_some() || self.asks_for_terms()
+        self.modal.is_some() || self.asks_for_terms()
     }
 
-    pub(crate) fn apply_dashboard(&mut self, r: &Responses) {
+    pub(crate) fn apply_dashboard(&mut self, r: &Responses, q: &Query) {
+        self.apply_editor(r, q);
         if r.clicked(edit_info()) {
-            self.modal = Some(Modal::Info);
-            self.queue_fill();
+            let mode = match &self.current {
+                Some(c) if c.manual => Mode::Manual(Box::new(c.event.clone())),
+                _ => Mode::Provider,
+            };
+            self.open_editor(mode);
         }
         if r.clicked(open_settings()) {
-            self.modal = Some(Modal::Settings);
-        }
-        if r.clicked(open_topup()) {
-            self.modal = Some(Modal::Topup);
+            self.open_settings_tab(Tab::Restream);
         }
         if r.clicked(modal_close()) || r.cancelled(modal_dialog()) {
-            if self.modal == Some(Modal::Topup) {
-                self.topup_qr = None;
-                self.intents.push(LiveIntent::Refresh);
-            }
-            self.modal = None;
+            self.close_modal();
         }
-        if r.clicked(see_all()) || r.clicked(own_host()) {
-            self.open_link = Some(WEB_DASHBOARD_URL.to_string());
+        if r.clicked(own_host()) {
+            self.open_editor(Mode::New);
         }
         if r.clicked(obs_link()) {
             self.open_link = Some(OBS_URL.to_string());
@@ -114,9 +121,6 @@ impl LiveScreen {
         }
         if r.clicked(tos_decline()) || r.cancelled(tos_dialog()) {
             self.leave = true;
-        }
-        if r.clicked(new_key()) {
-            self.modal = None;
         }
     }
 
@@ -363,67 +367,7 @@ impl LiveScreen {
         t.end();
     }
 
-    pub(crate) fn wallet_panel(&self, t: &mut Tree, a: &AccountView, small: bool) {
-        panel_with(t, 1, "Wallet", |t| {
-            t.stack().flex(1.0);
-            t.end();
-            t.text("settings_panel_label", PROVIDER_NAME);
-        });
-        t.row().part("live_balance_row").align(Align::End);
-        t.col().flex(1.0).align(Align::Stretch);
-        t.row().part("live_balance_line").align(Align::End);
-        t.text("live_balance", &grouped(a.balance.max(0) as u64));
-        t.text("live_sats", "sats");
-        t.end();
-        if let Some(e) = self.current_key()
-            && let Some(minutes) = a.minutes_of_streaming(self.endpoint)
-        {
-            let hours = minutes / 60.0;
-            let shown = if hours < 10.0 {
-                one_decimal(hours)
-            } else {
-                grouped(hours.round() as u64)
-            };
-            t.text(
-                if hours < 1.0 {
-                    "live_hours_low"
-                } else {
-                    "live_hours"
-                },
-                &format!("About {shown} hours of {} streaming", e.label()),
-            );
-        }
-        t.end();
-        let part = if small {
-            "settings_copy_button_small"
-        } else {
-            "settings_copy_button"
-        };
-        action(t, part, open_topup(), "panel.1.button.0", None, "Topup");
-        t.end();
-        t.col().part("live_foot").align(Align::Stretch);
-        t.row().part("live_activity_head").align(Align::Center);
-        t.text("live_activity", "Recent activity");
-        t.stack().flex(1.0);
-        t.end();
-        action(
-            t,
-            "live_link",
-            see_all(),
-            "panel.1.button.1",
-            None,
-            "See all",
-        );
-        t.end();
-        if a.no_activity {
-            t.text("settings_panel_label", "No balance changes yet.")
-                .named("panel.1.text");
-        }
-        t.end();
-        end_panel(t);
-    }
-
-    pub(crate) fn dashboard_dialogs(&self, t: &mut Tree, view: &View) {
+    pub(crate) fn dashboard_dialogs(&self, t: &mut Tree, outside: Outside<'_>) {
         if !self.signed_in || self.step != Step::Dashboard {
             return;
         }
@@ -437,10 +381,16 @@ impl LiveScreen {
         let Some(modal) = self.modal else {
             return;
         };
+        let settings_title = self.settings_title();
         let (title, tallest_dp) = match modal {
-            Modal::Info => ("Edit Stream", INFO_TALLEST_DP),
-            Modal::Settings => ("Settings", SETTINGS_TALLEST_DP),
-            Modal::Topup => ("Topup", TOPUP_TALLEST_DP),
+            Modal::Info => return self.editor_dialog(t),
+            Modal::Settings => (
+                settings_title.as_str(),
+                self.settings_tallest_dp(t.width < SM_DP, outside.view.social.providers.len()),
+            ),
+            Modal::Topup | Modal::Withdraw | Modal::Transactions => {
+                return self.wallet_dialog(t, modal);
+            }
             Modal::Raid => ("Start Raid", RAID_TALLEST_DP),
         };
         let frame = Frame {
@@ -455,52 +405,13 @@ impl LiveScreen {
         dialog::dialog(t, frame, |t| {
             t.col().gap(Space::Sm).align(Align::Stretch);
             match modal {
-                Modal::Info => self.info_form(t),
-                Modal::Settings => self.settings_form(t, a),
-                Modal::Topup => self.topup_form(t),
-                Modal::Raid => self.raid_form(t, view),
+                Modal::Settings => self.settings_body(t, a, outside),
+                Modal::Raid => self.raid_form(t, outside.view),
+                Modal::Info | Modal::Topup | Modal::Withdraw | Modal::Transactions => {}
             }
             self.notice_line(t);
             t.end();
         });
-    }
-
-    fn info_form(&self, t: &mut Tree) {
-        t.field(title_field(), "Stream title");
-        t.field(summary_field(), "Description");
-        t.field(image_field(), "Cover image URL")
-            .keyboard(KeyboardHint::Url);
-        t.field(tags_field(), "Tags, separated by commas");
-        t.label("Category").role(Role::Hint);
-        self.category_chips(t);
-        t.field(goal_field(), "Goal event id");
-        t.row().gap(Space::Sm).align(Align::Center);
-        t.toggle(warning_toggle(), self.form.content_warning);
-        t.label("Content warning").flex(1.0);
-        t.end();
-        t.button(save(), "Save");
-    }
-
-    fn settings_form(&self, t: &mut Tree, a: &AccountView) {
-        t.label("Stream forwarding").role(Role::Title);
-        self.forwards(t, a);
-        t.label("Stream keys").role(Role::Title);
-        if a.extra_keys > 0 {
-            t.label(&format!("{} additional keys on this account", a.extra_keys))
-                .role(Role::Caption)
-                .wrap_lines(2);
-        }
-        t.button(new_key(), "Create another key");
-    }
-
-    fn topup_form(&self, t: &mut Tree) {
-        t.field(topup_field(), "Top up in sats")
-            .keyboard(KeyboardHint::Number);
-        t.button(topup_go(), "Get invoice");
-        if self.topup_qr.is_some() {
-            t.label("Pay this Lightning invoice").role(Role::Hint);
-            t.custom(topup_qr(), QR_SIDE_DP, QR_SIDE_DP);
-        }
     }
 
     fn terms(&self, t: &mut Tree) {
@@ -528,18 +439,7 @@ impl LiveScreen {
                 .selected(self.tos_checked)
                 .named("dialog.input")
                 .named("tos.check");
-            t.row()
-                .part(if self.tos_checked {
-                    "live_check_on"
-                } else {
-                    "live_check"
-                })
-                .align(Align::Center)
-                .justify(Justify::Center);
-            if self.tos_checked {
-                t.svg("live_check_icon", "check");
-            }
-            t.end();
+            site_check(t, self.tos_checked);
             t.end();
             let provider = format!("I have read and agree with {PROVIDER_NAME}'s ");
             t.rich(
@@ -591,7 +491,7 @@ fn run<'a>(text: &'a str, part: Option<&'a str>, id: Option<Id>) -> Run<'a> {
     Run { text, part, id }
 }
 
-fn one_decimal(v: f64) -> String {
+pub(crate) fn one_decimal(v: f64) -> String {
     let rounded = (v * 10.0).round() / 10.0;
     if rounded.fract() == 0.0 {
         grouped(rounded as u64)
