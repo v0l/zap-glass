@@ -5,6 +5,7 @@ use glass_bench::ui::qr::QrModules;
 use glass_bench::widgets::{Align, Id, Query, Responses, Role, Space, Tree};
 use zap_stream_api_common::{AccountInfo, PatchEvent};
 
+use crate::dashboard_settings::{SettingsIntent, SettingsState, forward_intent};
 use crate::live_dashboard::Modal;
 use crate::model::{CATEGORIES, Status};
 
@@ -214,18 +215,6 @@ pub fn copy_key() -> Id {
 pub fn copy_url() -> Id {
     Id::new("live-copy-url")
 }
-pub fn new_key() -> Id {
-    Id::new("live-new-key")
-}
-pub fn dialog() -> Id {
-    Id::new("live-dialog")
-}
-pub fn dialog_cancel() -> Id {
-    Id::new("live-dialog-cancel")
-}
-pub fn dialog_confirm() -> Id {
-    Id::new("live-dialog-confirm")
-}
 pub fn endpoint_chip(i: usize) -> Id {
     Id::new("live-endpoint").index(i as u32)
 }
@@ -350,7 +339,6 @@ pub struct AccountView {
     pub forwards: Vec<ForwardView>,
     pub details: InfoForm,
     pub has_nwc: bool,
-    pub extra_keys: usize,
     pub no_activity: bool,
 }
 
@@ -467,7 +455,6 @@ impl From<&AccountInfo> for AccountView {
                 goal: d.and_then(|d| d.goal.clone()).unwrap_or_default(),
             },
             has_nwc: a.has_nwc,
-            extra_keys: 0,
             no_activity: false,
         };
         view.endpoints
@@ -516,7 +503,7 @@ pub fn duration_text(secs: u64) -> String {
 pub enum LiveIntent {
     Refresh,
     Save(InfoForm),
-    CreateKey(InfoForm),
+    Settings(SettingsIntent),
     AcceptTos,
     Topup(u64),
     AddForward { name: String, target: String },
@@ -538,7 +525,8 @@ pub struct LiveScreen {
     pub open_link: Option<String>,
     pub leave: bool,
     pub since_refresh: f32,
-    pub confirm_key: bool,
+    pub settings: SettingsState,
+    pub goto: Option<crate::screen::Page>,
     pub notice: String,
     pub status: Status,
     pub summary: Option<SummaryView>,
@@ -566,7 +554,8 @@ impl Default for LiveScreen {
             open_link: None,
             leave: false,
             since_refresh: 0.0,
-            confirm_key: false,
+            settings: SettingsState::default(),
+            goto: None,
             notice: String::new(),
             status: Status::Unknown,
             summary: None,
@@ -625,7 +614,6 @@ pub fn stills_account() -> AccountView {
             goal: String::new(),
         },
         has_nwc: false,
-        extra_keys: 1,
         no_activity: false,
     }
 }
@@ -786,16 +774,7 @@ impl LiveScreen {
             self.intents.push(LiveIntent::Copy(e.url.clone()));
             self.copied = Some(copy_url());
         }
-        if r.clicked(new_key()) {
-            self.confirm_key = true;
-        }
-        if r.clicked(dialog_cancel()) || r.cancelled(dialog()) {
-            self.confirm_key = false;
-        }
-        if r.clicked(dialog_confirm()) {
-            self.confirm_key = false;
-            self.intents.push(LiveIntent::CreateKey(self.form.clone()));
-        }
+        self.apply_settings(r, q);
         if r.clicked(accept_tos()) {
             self.intents.push(LiveIntent::AcceptTos);
         }
@@ -840,12 +819,16 @@ impl LiveScreen {
             self.intents.push(LiveIntent::Save(self.form.clone()));
         }
         if r.clicked(forward_add()) {
-            let name = q.field_text(forward_name_field()).trim().to_string();
-            let target = q.field_text(forward_target_field()).trim().to_string();
-            if name.is_empty() || target.is_empty() {
-                self.notice = "Give the destination a name and an rtmp:// address".to_string();
-            } else {
-                self.intents.push(LiveIntent::AddForward { name, target });
+            match forward_intent(
+                self.service(),
+                q.field_text(forward_name_field()),
+                q.field_text(forward_target_field()),
+            ) {
+                Ok(intent) => {
+                    self.notice.clear();
+                    self.intents.push(intent);
+                }
+                Err(e) => self.notice = e,
             }
         }
         if let Some(a) = &self.account {
@@ -974,11 +957,8 @@ impl LiveScreen {
         t.end();
     }
 
-    pub fn sheet(&self, t: &mut Tree) {
-        if self.confirm_key {
-            self.key_dialog(t);
-        }
-        self.dashboard_dialogs(t);
+    pub fn sheet(&self, t: &mut Tree, outside: crate::dashboard_settings::Outside<'_>) {
+        self.dashboard_dialogs(t, outside);
     }
 
     pub(crate) fn notice_line(&self, t: &mut Tree) {
@@ -1166,7 +1146,15 @@ impl LiveScreen {
         self.primary_button(t, desk, next_button(), "Continue", "button.1");
     }
 
-    fn input_box(&self, t: &mut Tree, id: Id, placeholder: &str, name: &str, h: f32, flex: bool) {
+    pub(crate) fn input_box(
+        &self,
+        t: &mut Tree,
+        id: Id,
+        placeholder: &str,
+        name: &str,
+        h: f32,
+        flex: bool,
+    ) {
         if flex {
             t.col()
                 .part("intro_box")
@@ -1284,7 +1272,14 @@ impl LiveScreen {
         self.primary_button(t, desk, next_button(), "Continue", "button");
     }
 
-    fn select_box(&self, t: &mut Tree, kind: IntroSelect, h: f32, flex: bool, w: Option<f32>) {
+    pub(crate) fn select_box(
+        &self,
+        t: &mut Tree,
+        kind: IntroSelect,
+        h: f32,
+        flex: bool,
+        w: Option<f32>,
+    ) {
         let name = match kind {
             IntroSelect::Category | IntroSelect::Platform | IntroSelect::Goal => "input.0",
             IntroSelect::Currency => "input.3",
@@ -1377,22 +1372,6 @@ impl LiveScreen {
         t.end();
     }
 
-    pub(crate) fn forwards(&self, t: &mut Tree, a: &AccountView) {
-        for (i, f) in a.forwards.iter().enumerate() {
-            t.row().gap(Space::Sm).align(Align::Center);
-            t.label(&f.name).wrap_lines(1).flex(1.0);
-            if f.disabled {
-                t.badge("off");
-            }
-            t.button(forward_remove(i), "Remove");
-            t.end();
-        }
-        t.field(forward_name_field(), "Name");
-        t.field(forward_target_field(), "rtmp://host/app/key")
-            .keyboard(KeyboardHint::Url);
-        t.button(forward_add(), "Add destination");
-    }
-
     pub(crate) fn summary_stats(&self, t: &mut Tree, s: &SummaryView) {
         t.label(&s.title).role(Role::Title).wrap_lines(2);
         t.grid(2).gap(Space::Sm);
@@ -1411,25 +1390,6 @@ impl LiveScreen {
                 .map(|v| format!("{v} sats"))
                 .unwrap_or_else(|| "loading".into()),
         );
-        t.end();
-    }
-
-    fn key_dialog(&self, t: &mut Tree) {
-        let _ = t.dialog(dialog()).dismissable();
-        t.panel()
-            .gap(Space::Sm)
-            .align(Align::Stretch)
-            .max_w(DIALOG_MAX_DP)
-            .align_self(Align::Center, Align::Center);
-        t.label("Create another stream key?").role(Role::Title);
-        t.label("The new key is tied to its own stream event. Your current key keeps working.")
-            .role(Role::Hint)
-            .wrap_lines(5);
-        t.row().gap(Space::Sm);
-        t.button(dialog_cancel(), "Cancel");
-        t.button(dialog_confirm(), "Create key").default_focus();
-        t.end();
-        t.end();
         t.end();
     }
 }

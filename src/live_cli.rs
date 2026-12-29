@@ -97,11 +97,12 @@ pub fn run_live(
         auth: ctx.auth,
         nsec: ctx.nsec.clone(),
     };
-    if action.nsec_stdin() {
-        let mut text = String::new();
-        input.read_to_string(&mut text)?;
-        ctx.nsec = Some(text);
-    }
+    let dash = match action {
+        LiveCommand::Dashboard(d) => Some(d),
+        _ => None,
+    };
+    let stdin = crate::dashboard_cli::read_stdin(action.nsec_stdin(), dash, input)?;
+    ctx.nsec = stdin.nsec.or(ctx.nsec);
     let rt = tokio::runtime::Builder::new_multi_thread()
         .enable_all()
         .build()?;
@@ -173,6 +174,9 @@ pub fn run_live(
                 api.set_event(&*signer, &form.to_patch()).await?;
                 let after = AccountView::from(&api.account(&*signer).await?);
                 print_account(out, &after, *show, *json)
+            }
+            LiveCommand::Dashboard(d) => {
+                crate::dashboard_cli::run(d, &api, &*signer, &stdin.secret, out).await
             }
         }
     })

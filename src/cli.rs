@@ -346,6 +346,8 @@ pub enum LiveCommand {
         #[command(flatten)]
         common: LiveCommon,
     },
+    #[command(flatten)]
+    Dashboard(crate::dashboard_cli::DashCommand),
 }
 
 #[derive(clap::Args, Debug)]
@@ -366,6 +368,7 @@ impl LiveCommand {
             LiveCommand::Status { common, .. }
             | LiveCommand::Key { common, .. }
             | LiveCommand::Set { common, .. } => common,
+            LiveCommand::Dashboard(d) => d.common(),
         }
     }
 
@@ -378,6 +381,7 @@ impl LiveCommand {
             LiveCommand::Status { .. } => "status",
             LiveCommand::Key { .. } => "key",
             LiveCommand::Set { .. } => "set",
+            LiveCommand::Dashboard(d) => d.name(),
         }
     }
 }

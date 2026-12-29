@@ -9,6 +9,7 @@ use nostr::filter::{Filter, SingleLetterTag};
 use zap_stream_api_common::{ForwardRequest, PatchAccount};
 
 use crate::account::Relays;
+use crate::dashboard_settings::{SettingsOutcome, run_settings};
 use crate::live_api::LiveApi;
 use crate::live_screen::{AccountView, LiveIntent, LiveScreen};
 use crate::live_stream::{StreamState, ZAP_RECEIPT_KIND, stream_state, zap_total_sats};
@@ -28,7 +29,7 @@ pub enum LiveOutcome {
     Goal(String),
     Stream(StreamState),
     Zaps(u64),
-    NewKey(String),
+    Settings(SettingsOutcome),
 }
 
 pub struct LiveLink {
@@ -59,6 +60,14 @@ impl Controller {
                 tx: crate::wake::Outbox::new(tx, self.wake.clone()),
                 rx: Mutex::new(rx),
             });
+        }
+    }
+
+    pub fn use_live_api(&self, api_url: &str) {
+        if let Ok(mut slot) = self.live.lock()
+            && let Some(l) = slot.as_mut()
+        {
+            l.api = Arc::new(LiveApi::new(api_url, l.timeout));
         }
     }
 
@@ -209,10 +218,7 @@ impl Controller {
                         s.zaps_sats = Some(sats);
                     }
                 }
-                LiveOutcome::NewKey(_) => {
-                    screen.notice = "Created a new stream key".to_string();
-                    self.live_handle(LiveIntent::Refresh);
-                }
+                LiveOutcome::Settings(o) => screen.settings_outcome(o),
             }
         }
     }
@@ -228,8 +234,7 @@ async fn refreshed(
 ) -> Result<Vec<LiveOutcome>> {
     let started = std::time::Instant::now();
     let info = api.account(signer).await?;
-    let mut view = AccountView::from(&info);
-    view.extra_keys = api.keys(signer).await.map(|k| k.len()).unwrap_or(0);
+    let view = AccountView::from(&info);
     let _ = tx.send(LiveOutcome::Account(view));
     if let Some(n) = notice {
         let _ = tx.send(LiveOutcome::Notice(n.to_string()));
@@ -315,15 +320,22 @@ async fn run_intent(
         LiveIntent::AddForward { name, target } => {
             api.create_forward(signer, &ForwardRequest { name, target })
                 .await?;
+            let _ = tx.send(LiveOutcome::Settings(SettingsOutcome::ForwardAdded));
             refreshed(api, signer, relays, wait, tx, None).await
         }
         LiveIntent::RemoveForward(id) => {
             api.delete_forward(signer, id).await?;
             refreshed(api, signer, relays, wait, tx, None).await
         }
-        LiveIntent::CreateKey(form) => {
-            let r = api.create_key(signer, form.to_details()).await?;
-            Ok(vec![LiveOutcome::NewKey(r.key)])
+        LiveIntent::Settings(intent) => {
+            let send = |o| {
+                let _ = tx.send(LiveOutcome::Settings(o));
+            };
+            if run_settings(api, signer, intent, send).await? {
+                refreshed(api, signer, relays, wait, tx, None).await
+            } else {
+                Ok(Vec::new())
+            }
         }
         LiveIntent::CreateGoal { name, sats } => {
             let who = signer.public_key().await?;

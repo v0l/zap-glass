@@ -2,6 +2,7 @@ mod cards;
 mod chat;
 mod chrome;
 mod clips;
+mod dash;
 mod dialog;
 mod emoji;
 mod global;
@@ -45,6 +46,7 @@ fn build(accent: Color, colours: Accent) -> Theme {
         upload::parts(colours),
         profile::parts(colours),
         clips::parts(colours),
+        dash::parts(colours),
     ] {
         kit::set_all(&mut theme.parts, &parts);
     }

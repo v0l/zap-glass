@@ -6,13 +6,62 @@ use serde_json::Value;
 use url::Url;
 use zap_stream_api_common::{
     AccountInfo, CreateStreamKeyRequest, CreateStreamKeyResponse, ForwardRequest, ForwardResponse,
-    HistoryResponse, PatchAccount, PatchEvent, PatchEventDetails, StreamKey, TopupResponse,
-    UpdateForwardRequest,
+    HistoryResponse, PatchAccount, PatchEvent, TopupResponse, UpdateForwardRequest,
 };
 
 use crate::signer::Signer;
 
 pub const API_PREFIX: &str = "/api/v1";
+pub const TWITCH_INGESTS_URL: &str = "https://ingest.twitch.tv/ingests";
+const TWITCH_REGION: &str = "europe:";
+
+#[derive(Clone, Default, serde::Deserialize)]
+pub struct KeyItem {
+    #[serde(default)]
+    pub id: u64,
+    #[serde(default)]
+    pub key: String,
+    #[serde(default)]
+    pub stream_id: Option<String>,
+    #[serde(default)]
+    pub stream: Option<Value>,
+}
+
+#[derive(serde::Deserialize)]
+#[serde(untagged)]
+enum KeyList {
+    Plain(Vec<KeyItem>),
+    Paged { items: Vec<KeyItem> },
+}
+
+#[derive(serde::Deserialize)]
+struct Ingests {
+    #[serde(default)]
+    ingests: Vec<Ingest>,
+}
+
+#[derive(serde::Deserialize)]
+struct Ingest {
+    #[serde(default)]
+    name: String,
+    #[serde(default)]
+    availability: f64,
+    #[serde(default)]
+    url_template: String,
+}
+
+pub fn pick_ingest(body: &str, seed: usize) -> Result<String> {
+    let list: Ingests = serde_json::from_str(body).context("twitch ingests: unexpected reply")?;
+    let usable: Vec<&Ingest> = list
+        .ingests
+        .iter()
+        .filter(|i| i.name.to_lowercase().starts_with(TWITCH_REGION) && i.availability == 1.0)
+        .collect();
+    if usable.is_empty() {
+        bail!("Could not create stream URL");
+    }
+    Ok(usable[seed % usable.len()].url_template.clone())
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Verb {
@@ -269,6 +318,7 @@ impl LiveApi {
             Some(serde_json::to_string(req)?),
         )
         .await
+        .map_err(|e| scrubbed(&e, &req.target))
     }
 
     pub async fn set_forward_disabled(
@@ -319,28 +369,45 @@ impl LiveApi {
         .await
     }
 
-    pub async fn keys(&self, signer: &dyn Signer) -> Result<Vec<StreamKey>> {
-        self.call(signer, spec("keys.list"), None, &[], None).await
+    pub async fn keys(&self, signer: &dyn Signer) -> Result<Vec<KeyItem>> {
+        let list: KeyList = self
+            .call(signer, spec("keys.list"), None, &[], None)
+            .await?;
+        Ok(match list {
+            KeyList::Plain(items) | KeyList::Paged { items } => items,
+        })
+    }
+
+    pub async fn twitch_ingest(&self, url: &str) -> Result<String> {
+        let agent = self.agent.clone();
+        let url = url.to_string();
+        let started = Instant::now();
+        let (status, body) =
+            tokio::task::spawn_blocking(move || exchange(&agent, Verb::Get, &url, None, None))
+                .await
+                .context("api task")??;
+        let ms = started.elapsed().as_millis() as u64;
+        tracing::info!(status, ms, "twitch ingest list");
+        if !(200..300).contains(&status) {
+            bail!("twitch ingests: {status}");
+        }
+        let seed = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(0, |d| d.subsec_nanos() as usize);
+        pick_ingest(&body, seed)
     }
 
     pub async fn create_key(
         &self,
         signer: &dyn Signer,
-        event: PatchEventDetails,
+        req: &CreateStreamKeyRequest,
     ) -> Result<CreateStreamKeyResponse> {
-        let req = CreateStreamKeyRequest {
-            event,
-            expires: None,
-            status: None,
-            starts: None,
-            ends: None,
-        };
         self.call(
             signer,
             spec("keys.create"),
             None,
             &[],
-            Some(serde_json::to_string(&req)?),
+            Some(serde_json::to_string(req)?),
         )
         .await
     }
@@ -361,6 +428,17 @@ impl LiveApi {
             .call(signer, spec("stream.delete"), Some(id), &[], None)
             .await?;
         Ok(())
+    }
+
+    pub async fn set_nwc(&self, signer: &dyn Signer, uri: Option<&str>) -> Result<()> {
+        let patch = PatchAccount {
+            accept_tos: None,
+            nwc: uri.map(str::to_string),
+            remove_nwc: uri.is_none().then_some(true),
+        };
+        self.patch_account(signer, &patch)
+            .await
+            .map_err(|e| scrubbed(&e, uri.unwrap_or_default()))
     }
 
     pub async fn server_time(&self, signer: &dyn Signer) -> Result<u64> {
@@ -402,6 +480,15 @@ fn error_text(body: &str) -> String {
 }
 
 pub const HIDDEN: &str = "<hidden>";
+
+pub fn scrubbed(error: &anyhow::Error, secret: &str) -> anyhow::Error {
+    let text = format!("{error:#}");
+    if secret.is_empty() {
+        anyhow!("{text}")
+    } else {
+        anyhow!("{}", text.replace(secret, HIDDEN))
+    }
+}
 
 pub fn shown_key(key: &str, show: bool) -> String {
     if show || key.is_empty() {

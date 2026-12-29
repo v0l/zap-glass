@@ -4,6 +4,7 @@ use glass_bench::widgets::parted::Run;
 use glass_bench::widgets::{Align, Id, Responses, Role, Space, Tree};
 
 use crate::account_screen::{CopyField, copy_field, end_panel, panel, panel_with};
+use crate::dashboard_settings::{Outside, Tab};
 use crate::dialog::{self, Frame, Kind};
 use crate::home::SM_DP;
 use crate::live_screen::*;
@@ -14,7 +15,6 @@ const TWO_COLUMN_DP: f32 = 1280.0;
 const SIDE_COLUMN_DP: f32 = 400.0;
 const CONFIRM_TALLEST_DP: f32 = 240.0;
 const INFO_TALLEST_DP: f32 = 720.0;
-const SETTINGS_TALLEST_DP: f32 = 520.0;
 const TOPUP_TALLEST_DP: f32 = 520.0;
 const PROVIDER_NAME: &str = "zap.stream";
 const OBS_URL: &str = "https://obsproject.com/";
@@ -76,7 +76,7 @@ impl LiveScreen {
     }
 
     pub fn covered(&self) -> bool {
-        self.confirm_key || self.modal.is_some() || self.asks_for_terms()
+        self.modal.is_some() || self.asks_for_terms()
     }
 
     pub(crate) fn apply_dashboard(&mut self, r: &Responses) {
@@ -85,17 +85,13 @@ impl LiveScreen {
             self.queue_fill();
         }
         if r.clicked(open_settings()) {
-            self.modal = Some(Modal::Settings);
+            self.open_settings_tab(Tab::Restream);
         }
         if r.clicked(open_topup()) {
             self.modal = Some(Modal::Topup);
         }
         if r.clicked(modal_close()) || r.cancelled(modal_dialog()) {
-            if self.modal == Some(Modal::Topup) {
-                self.topup_qr = None;
-                self.intents.push(LiveIntent::Refresh);
-            }
-            self.modal = None;
+            self.close_modal();
         }
         if r.clicked(see_all()) || r.clicked(own_host()) {
             self.open_link = Some(WEB_DASHBOARD_URL.to_string());
@@ -111,9 +107,6 @@ impl LiveScreen {
         }
         if r.clicked(tos_decline()) || r.cancelled(tos_dialog()) {
             self.leave = true;
-        }
-        if r.clicked(new_key()) {
-            self.modal = None;
         }
     }
 
@@ -412,7 +405,7 @@ impl LiveScreen {
         end_panel(t);
     }
 
-    pub(crate) fn dashboard_dialogs(&self, t: &mut Tree) {
+    pub(crate) fn dashboard_dialogs(&self, t: &mut Tree, outside: Outside<'_>) {
         if !self.signed_in || self.step != Step::Dashboard {
             return;
         }
@@ -426,9 +419,13 @@ impl LiveScreen {
         let Some(modal) = self.modal else {
             return;
         };
+        let settings_title = self.settings_title();
         let (title, tallest_dp) = match modal {
             Modal::Info => ("Edit Stream", INFO_TALLEST_DP),
-            Modal::Settings => ("Settings", SETTINGS_TALLEST_DP),
+            Modal::Settings => (
+                settings_title.as_str(),
+                self.settings_tallest_dp(t.width < SM_DP, outside.view.social.providers.len()),
+            ),
             Modal::Topup => ("Topup", TOPUP_TALLEST_DP),
         };
         let frame = Frame {
@@ -444,7 +441,7 @@ impl LiveScreen {
             t.col().gap(Space::Sm).align(Align::Stretch);
             match modal {
                 Modal::Info => self.info_form(t),
-                Modal::Settings => self.settings_form(t, a),
+                Modal::Settings => self.settings_body(t, a, outside),
                 Modal::Topup => self.topup_form(t),
             }
             self.notice_line(t);
@@ -466,18 +463,6 @@ impl LiveScreen {
         t.label("Content warning").flex(1.0);
         t.end();
         t.button(save(), "Save");
-    }
-
-    fn settings_form(&self, t: &mut Tree, a: &AccountView) {
-        t.label("Stream forwarding").role(Role::Title);
-        self.forwards(t, a);
-        t.label("Stream keys").role(Role::Title);
-        if a.extra_keys > 0 {
-            t.label(&format!("{} additional keys on this account", a.extra_keys))
-                .role(Role::Caption)
-                .wrap_lines(2);
-        }
-        t.button(new_key(), "Create another key");
     }
 
     fn topup_form(&self, t: &mut Tree) {

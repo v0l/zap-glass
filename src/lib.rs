@@ -19,6 +19,8 @@ pub mod complete;
 pub mod config;
 pub mod publish;
 mod content_pages;
+pub mod dashboard_cli;
+pub mod dashboard_settings;
 pub mod deck;
 pub mod dialog;
 pub mod download_page;
@@ -180,6 +182,10 @@ fn still_view(name: &str) -> Result<app::StillView> {
         "all" => app::StillView::AllVideos,
         "clips" => app::StillView::Clips,
         "servers" => app::StillView::Servers,
+        other if other.starts_with("live-settings-") => app::StillView::LiveSettings(
+            dashboard_settings::Tab::parse(&other["live-settings-".len()..])
+                .ok_or_else(|| anyhow::anyhow!("unknown settings tab in {other:?}"))?,
+        ),
         other => match other
             .strip_prefix("live-")
             .and_then(live_screen::Step::parse)
