@@ -246,6 +246,7 @@ pub struct View {
     pub social: Social,
     pub theme: Theme,
     pub previewing: bool,
+    pub settling: bool,
     pub avatar: Option<String>,
     pub signed_in: bool,
     pub lists: crate::relations::MyLists,
@@ -267,6 +268,7 @@ impl View {
             social: Social::default(),
             theme: Theme::cinema(),
             previewing: false,
+            settling: false,
             avatar: None,
             signed_in: false,
             lists: Default::default(),
@@ -838,6 +840,10 @@ impl Shell {
                     crate::stream_page::build(t, view, rail, s, *watch, *chat);
                     for id in crate::stream_page::owner_links() {
                         thumbs.push(Thumb::link(id, Page::Profile(s.host.clone())));
+                    }
+                    for (i, tag) in crate::stream_page::chip_tags(s).enumerate() {
+                        let id = crate::stream_page::tag_chip(i);
+                        thumbs.push(Thumb::link(id, Page::Tag(tag.clone())));
                     }
                 }
                 None if view.loading => crate::stream_page::loading(t, view, rail),

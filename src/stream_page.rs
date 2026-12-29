@@ -105,6 +105,22 @@ pub fn speed() -> Id {
 pub fn wide() -> Id {
     Id::new("stream-wide")
 }
+
+pub fn sliders() -> [Id; 2] {
+    [volume(), seek()]
+}
+
+pub fn buttons() -> [Id; 7] {
+    [
+        play(),
+        mute(),
+        quality(),
+        theatre(),
+        speed(),
+        wide(),
+        go_live(),
+    ]
+}
 pub fn surface() -> Id {
     Id::new("stream-surface")
 }
@@ -119,6 +135,12 @@ pub fn owner_links() -> [Id; 2] {
 }
 pub fn about() -> Id {
     Id::new("stream-about")
+}
+pub fn tag_chip(i: usize) -> Id {
+    Id::new("stream-tag").index(i as u32)
+}
+pub(crate) fn chip_tags(s: &Stream) -> impl Iterator<Item = &String> {
+    s.tags.iter().filter(|t| !t.contains(':'))
 }
 pub fn controls_id() -> Id {
     Id::new("stream-controls")
@@ -137,6 +159,7 @@ pub struct Watch {
     pub canned: bool,
     pub opened: bool,
     pub idle_secs: f32,
+    pub touched: bool,
     pub source: usize,
     pub wide: bool,
     pub scrub: Option<Scrub>,
@@ -175,6 +198,7 @@ impl Watch {
             canned: false,
             opened: false,
             idle_secs: 0.0,
+            touched: false,
             source: 0,
             wide: false,
             scrub: None,
@@ -316,7 +340,7 @@ pub fn player(t: &mut Tree, stage: &Stage, w: &Watch) {
     if !w.state.shows_picture() && !w.canned && !failed && stage.poster.is_some() {
         t.picture("clip_poster", stage.poster).inset(OVER_ALL);
     }
-    if clip && !failed {
+    if !failed {
         t.stack().id(surface()).focusable().inset(OVER_BAR);
         t.end();
     }
@@ -661,7 +685,7 @@ pub(crate) fn summary_head(summary: &str) -> &str {
 }
 
 fn about_card(t: &mut Tree, s: &Stream, open: bool) {
-    let tags: Vec<&String> = s.tags.iter().filter(|t| !t.contains(':')).collect();
+    let tags: Vec<&String> = chip_tags(s).collect();
     if s.summary.is_empty() && tags.is_empty() {
         return;
     }
@@ -698,7 +722,11 @@ fn about_card(t: &mut Tree, s: &Stream, open: bool) {
     t.wrap().part("stream_tags");
     for (i, tag) in tags.iter().enumerate() {
         let name = format!("about.tag.{i}");
-        t.row().part("stream_tag").named(&name);
+        t.row()
+            .part("stream_tag")
+            .id(tag_chip(i))
+            .focusable()
+            .named(&name);
         t.text("stream_tag_text", tag)
             .named(&format!("{name}.text"));
         t.end();

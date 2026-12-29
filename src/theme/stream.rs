@@ -239,7 +239,11 @@ pub fn parts(c: Accent) -> Vec<(&'static str, PartStyle)> {
         ("stream_tags", part().gap([8.0, 8.0])),
         (
             "stream_tag",
-            part().pad([4.0, 8.0, 4.0, 8.0]).radius(8.0).fill(LAYER_2),
+            part()
+                .hit(44.0)
+                .pad([4.0, 8.0, 4.0, 8.0])
+                .radius(8.0)
+                .fill(LAYER_2),
         ),
         ("stream_tag_text", summary_panel_heading),
     ]
