@@ -17,6 +17,10 @@ use crate::player_state::{Effect, Event as PlayEvent};
 use crate::screen::{Page, list};
 use crate::shorts_page::{self, Reel};
 use crate::sources::Device;
+
+const SEEK_STEP: Duration = Duration::from_secs(10);
+const VOLUME_STEP: i32 = 3;
+const UNMUTE_VOLUME: u32 = 25;
 use crate::stream_page::{self, Scrub, Watch};
 use crate::talk::Subject;
 use crate::video_page;
@@ -56,8 +60,10 @@ impl App {
         self.reel.as_ref().is_some_and(|r| r.comments) && !self.sheet_open()
     }
 
-    pub(crate) fn take_clip_keys(&mut self, events: Vec<Event>) -> Vec<Event> {
-        if self.shell.page.clip().is_none() || self.covered_clip() || self.sheet_open() {
+    pub(crate) fn take_player_keys(&mut self, events: Vec<Event>) -> Vec<Event> {
+        let live = matches!(self.shell.page, Page::Stream(_));
+        let watching = live || self.shell.page.clip().is_some();
+        if !watching || self.covered_clip() || self.sheet_open() {
             return events;
         }
         let reel = matches!(self.shell.page, Page::Short(_));
@@ -77,17 +83,58 @@ impl App {
                     return true;
                 }
                 let pressed = *down && !*repeat;
+                let focus = self.ui.focus();
+                let surface = focus == Some(stream_page::surface());
+                let button = focus.is_some_and(|id| stream_page::buttons().contains(&id));
+                let slider = focus.is_some_and(|id| stream_page::sliders().contains(&id));
+                let within = surface || button || slider;
+                if !reel && !within && (live || focus.is_some()) {
+                    return true;
+                }
+                let arrow = matches!(
+                    key,
+                    KeyName::Left | KeyName::Right | KeyName::Up | KeyName::Down
+                );
+                if slider && arrow {
+                    return true;
+                }
                 match key {
                     KeyName::Up | KeyName::PageUp if reel => self.turn(-1, pressed),
                     KeyName::Down | KeyName::PageDown if reel => self.turn(1, pressed),
+                    KeyName::Space | KeyName::Char(' ') if button => return true,
                     KeyName::Space | KeyName::Char('k' | ' ') => {
                         if pressed {
-                            self.toggle_clip();
+                            self.toggle_playing();
                         }
                     }
                     KeyName::Char('m') => {
-                        if pressed && let Some(w) = &self.watch {
-                            self.send(PlayEvent::SetMuted(!w.state.muted));
+                        if pressed {
+                            self.toggle_muted();
+                        }
+                    }
+                    KeyName::Char('f') if !reel => {
+                        if pressed && let Some(w) = self.watch.as_mut() {
+                            w.theatre = !w.theatre;
+                        }
+                    }
+                    KeyName::Left | KeyName::Char('j') if !reel && within => {
+                        if *down {
+                            self.skip(false);
+                        }
+                    }
+                    KeyName::Right | KeyName::Char('l') if !reel && within => {
+                        if *down {
+                            self.skip(true);
+                        }
+                    }
+                    KeyName::Up if within => {
+                        if *down {
+                            self.nudge_volume(VOLUME_STEP);
+                        }
+                    }
+                    KeyName::Down if within => {
+                        if *down {
+                            self.nudge_volume(-VOLUME_STEP);
                         }
                     }
                     _ => return true,
@@ -103,7 +150,32 @@ impl App {
         }
     }
 
-    fn toggle_clip(&mut self) {
+    fn toggle_muted(&mut self) {
+        let Some(w) = &self.watch else { return };
+        let e = match (w.state.muted, w.state.volume) {
+            (_, 0) => PlayEvent::SetVolume(UNMUTE_VOLUME),
+            (muted, _) => PlayEvent::SetMuted(!muted),
+        };
+        self.send(e);
+    }
+
+    fn nudge_volume(&mut self, by: i32) {
+        let Some(w) = &self.watch else { return };
+        let volume = w.state.volume.saturating_add_signed(by);
+        self.send(PlayEvent::SetVolume(volume));
+    }
+
+    fn skip(&mut self, forward: bool) {
+        let Some(w) = &self.watch else { return };
+        let to = if forward {
+            w.state.at + SEEK_STEP
+        } else {
+            w.state.at.saturating_sub(SEEK_STEP)
+        };
+        self.send(PlayEvent::Seek(to));
+    }
+
+    pub(crate) fn toggle_playing(&mut self) {
         let Some(w) = self.watch.as_mut() else {
             return;
         };
@@ -288,9 +360,7 @@ impl App {
         };
         let r = &self.ui.responses;
         let hit = |id: Id| r.acted(id);
-        let surface = hit(stream_page::surface())
-            || hit(shorts_page::surface(0))
-            || hit(shorts_page::surface(1));
+        let surface = hit(shorts_page::surface(0)) || hit(shorts_page::surface(1));
         let wide = hit(stream_page::wide());
         let turns = [false, true].map(|down| hit(shorts_page::turn(down)));
         let leave = hit(shorts_page::back());
@@ -313,7 +383,7 @@ impl App {
             reel.caption ^= toggles[2];
         }
         if surface {
-            self.toggle_clip();
+            self.toggle_playing();
         }
         if let Some(w) = self.watch.as_mut() {
             w.wide ^= wide;
