@@ -310,7 +310,8 @@ pub fn age_gate(t: &mut Tree, root: Id, width: f32) {
         .max_w(width)
         .wrap_lines(3)
         .named("age.title");
-    t.text("age_heading", "Confirm your age").named("age.heading");
+    t.text("age_heading", "Confirm your age")
+        .named("age.heading");
     t.row().part("age_buttons");
     for (id, name, part, label) in [
         (age_yes(), "age.yes", "age_yes", "Yes, I am over 18"),

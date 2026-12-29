@@ -221,7 +221,13 @@ fn a_tile_clears_on_hover_only_after_the_age_is_confirmed() {
             frames(&mut app, &[]);
             let before = pictures(&mut app);
             let at = centre(&app, id);
-            frames(&mut app, &[Event::PointerMoved(at)]);
+            app.frame(
+                &[Event::PointerMoved(at)],
+                1.0 / 60.0,
+                &mut FixedMeasure::default(),
+            );
+            assert!(!accepted || app.needs_redraw(), "{page:?}");
+            frames(&mut app, &[]);
             let after = pictures(&mut app);
             let clear = |shown: &[String]| shown.iter().filter(|s| !s.starts_with(BLUR)).count();
             assert_eq!(clear(&before), 0, "{page:?}");

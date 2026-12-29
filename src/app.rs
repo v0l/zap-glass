@@ -429,6 +429,9 @@ impl App {
         if self.ui.needs_redraw() {
             return true;
         }
+        if self.view.grown_up && self.ui.hovered() != self.view.hovered {
+            return true;
+        }
         if self.watch.as_ref().is_some_and(|w| w.state.active()) {
             return true;
         }

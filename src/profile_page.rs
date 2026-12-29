@@ -592,8 +592,7 @@ impl Profile<'_> {
 }
 
 fn thumbnail(t: &mut Tree, s: &Stream, picture: Option<&str>) {
-    t.picture("card_picture", picture)
-        .inset(home::FILL);
+    t.picture("card_picture", picture).inset(home::FILL);
     if s.image.is_none() {
         t.svg("card_placeholder", "logo")
             .align_self(Align::Center, Align::Stretch);
