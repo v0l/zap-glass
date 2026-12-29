@@ -3,7 +3,7 @@ use glass_bench::ui::parts::PartStyle;
 use super::kit::{
     Accent, Build, LAYER_3, LAYER_4, LAYER_5, ON_PRIMARY, SIGNAL, TEXT, WARNING, WHITE, body,
     body_muted, bordered, display, focus, gap_x, gap_y, label, label_small, note, part, prose,
-    small, small_strong, square,
+    ruled, small, small_strong, square,
 };
 
 pub fn parts(c: Accent) -> Vec<(&'static str, PartStyle)> {
@@ -80,10 +80,95 @@ pub fn parts(c: Accent) -> Vec<(&'static str, PartStyle)> {
                 .weight(500)
                 .color(c.primary),
         ),
+        ("live_hours", note().lines(2)),
         ("live_hours_low", small().lines(2).color(WARNING)),
         ("live_activity_head", part().pad([12.0, 0.0, 0.0, 0.0])),
         ("live_activity", live_status),
         ("live_empty", body_muted().lines(3)),
+        ("live_warning", live_primary.fill(WARNING).color(TEXT)),
+        ("live_warning:focus", focus()),
+        ("live_warning_text", label()),
+        (
+            "live_warning_small",
+            live_primary_small.fill(WARNING).color(TEXT),
+        ),
+        ("live_warning_small:focus", focus()),
+        ("live_warning_small_text", label_small()),
+        (
+            "live_card_foot",
+            part()
+                .pad([12.0, 16.0, 12.0, 16.0])
+                .line(LAYER_3)
+                .line_edges([1.0, 0.0, 0.0, 0.0]),
+        ),
+        ("live_health", small_strong()),
+        ("live_stats", gap_x(24.0).pad([16.0, 16.0, 16.0, 16.0])),
+        (
+            "live_stat_value",
+            display(24.0, 800).leading(1.25).tabular(true).color(TEXT),
+        ),
+        (
+            "live_earned",
+            display(36.0, 800).leading(1.1).tabular(true).color(TEXT),
+        ),
+        ("live_earned_line", gap_x(6.0)),
+        (
+            "live_chatter",
+            ruled()
+                .height(45.0)
+                .pad([8.0, 16.0, 8.0, 16.0])
+                .gap([0.0, 12.0]),
+        ),
+        (
+            "live_chatter_last",
+            part()
+                .height(45.0)
+                .pad([8.0, 16.0, 8.0, 16.0])
+                .gap([0.0, 12.0]),
+        ),
+        ("live_chatter_who", gap_x(8.0)),
+        ("live_chatter_face", square(28.0).radius(14.0)),
+        ("live_chatter_name", body().color(TEXT)),
+        ("live_chatters_none", body_muted().size(14.0).lines(3)),
+        ("live_chatters_empty", part().pad([16.0, 16.0, 16.0, 16.0])),
+        ("live_popout", gap_x(6.0).hit(32.0)),
+        ("live_popout_icon", square(16.0).color(LAYER_4)),
+        ("live_popout_text", note()),
+        ("live_popout:focus", focus()),
+        (
+            "live_highlight",
+            bordered()
+                .pad([16.0, 16.0, 16.0, 16.0])
+                .gap([8.0, 0.0])
+                .radius(12.0)
+                .fill(c.primary.alpha(0.1))
+                .line(c.primary.alpha(0.4)),
+        ),
+        ("live_highlight_head", gap_x(12.0)),
+        (
+            "live_highlight_name",
+            body().size(20.0).weight(600).color(TEXT),
+        ),
+        (
+            "live_highlight_sats",
+            body().size(20.0).weight(600).color(c.primary),
+        ),
+        (
+            "live_highlight_message",
+            body().size(18.0).lines(20).color(LAYER_5),
+        ),
+        ("live_raid_heading", small_strong().color(LAYER_4)),
+        ("live_raid_group", gap_y(4.0)),
+        ("live_raid_chips", part().gap([8.0, 8.0])),
+        (
+            "live_raid_chip",
+            bordered()
+                .hit(40.0)
+                .radius(20.0)
+                .pad([8.0, 16.0, 8.0, 16.0]),
+        ),
+        ("live_raid_chip:focus", focus()),
+        ("live_raid_chip_text", body()),
         ("live_tos_body", gap_y(20.0)),
         ("live_tos_label", gap_x(8.0)),
         ("live_tos_check", part().hit(44.0).width(13.0)),

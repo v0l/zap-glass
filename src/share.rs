@@ -4,7 +4,7 @@ use glass_bench::widgets::{Align, Id, Responses, Tree, Ui};
 use nostr::event::{EventId, Kind};
 use nostr::key::PublicKey;
 use nostr::nips::nip01::Coordinate;
-use nostr::nips::nip19::{Nip19Coordinate, Nip19Event, ToBech32};
+use nostr::nips::nip19::{FromBech32, Nip19Coordinate, Nip19Event, ToBech32};
 use nostr::types::url::RelayUrl;
 
 use crate::browse::Video;
@@ -54,6 +54,36 @@ fn scroll() -> Id {
     Id::new("share-scroll")
 }
 
+fn address(stream: &Stream) -> Option<(Coordinate, String)> {
+    let author = PublicKey::parse(&stream.author).ok()?;
+    let coordinate = Coordinate::new(Kind::from(STREAM_KIND), author).identifier(&stream.d);
+    let relays: Vec<RelayUrl> = stream
+        .relays
+        .iter()
+        .filter_map(|r| RelayUrl::parse(r).ok())
+        .collect();
+    let naddr = Nip19Coordinate::new(coordinate.clone(), relays)
+        .to_bech32()
+        .ok()?;
+    Some((coordinate, naddr))
+}
+
+pub fn naddr(stream: &Stream) -> Option<String> {
+    address(stream).map(|(_, naddr)| naddr)
+}
+
+pub fn chat_url(stream: &Stream) -> Option<String> {
+    Some(format!("{WEB_ORIGIN}/chat/{}?chat=true", naddr(stream)?))
+}
+
+pub fn parse_naddr(text: &str) -> Option<(String, Vec<String>)> {
+    let text = text.trim();
+    let text = text.strip_prefix("nostr:").unwrap_or(text);
+    let at = Nip19Coordinate::from_bech32(text).ok()?;
+    let relays = at.relays.iter().map(ToString::to_string).collect();
+    Some((at.coordinate.to_string(), relays))
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ShareIntent {
     Broadcast {
@@ -74,17 +104,8 @@ pub struct Target {
 
 impl Target {
     pub fn of(stream: &Stream, viewer: Option<&str>) -> Option<Target> {
-        let author = PublicKey::parse(&stream.author).ok()?;
         let host = PublicKey::parse(&stream.host).ok()?;
-        let coordinate = Coordinate::new(Kind::from(STREAM_KIND), author).identifier(&stream.d);
-        let relays: Vec<RelayUrl> = stream
-            .relays
-            .iter()
-            .filter_map(|r| RelayUrl::parse(r).ok())
-            .collect();
-        let naddr = Nip19Coordinate::new(coordinate.clone(), relays)
-            .to_bech32()
-            .ok()?;
+        let (coordinate, naddr) = address(stream)?;
         Target::new(
             naddr,
             &host,

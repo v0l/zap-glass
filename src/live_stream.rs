@@ -1,12 +1,20 @@
-use crate::live_screen::SummaryView;
+use crate::chat::Scope;
 use crate::model::{LIVE_EVENT_KIND, RawEvent, Status, Stream};
 
-pub use crate::chat::{ZAP_RECEIPT_KIND, zap_total_sats};
+pub const RAID_KIND: u16 = 1312;
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Current {
+    pub stream: Stream,
+    pub event: RawEvent,
+    pub coordinate: String,
+    pub manual: bool,
+}
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct StreamState {
     pub status: Status,
-    pub summary: Option<SummaryView>,
+    pub current: Option<Current>,
 }
 
 fn is_hosted_by(e: &RawEvent, who: &str) -> bool {
@@ -18,36 +26,56 @@ fn is_hosted_by(e: &RawEvent, who: &str) -> bool {
     }) || e.pubkey == who
 }
 
-pub fn coordinate(e: &RawEvent) -> String {
-    let d = e
-        .tags
-        .iter()
-        .find(|t| t.len() > 1 && t[0] == "d")
-        .map(|t| t[1].as_str())
-        .unwrap_or_default();
-    format!("{LIVE_EVENT_KIND}:{}:{d}", e.pubkey)
+pub fn current_of(event: &RawEvent, who: &str) -> Option<Current> {
+    let mut stream = Stream::from_event(event)?;
+    let coordinate = Scope::of(&stream).coordinate;
+    stream.id.clone_from(&coordinate);
+    Some(Current {
+        coordinate,
+        manual: event.pubkey == who,
+        event: event.clone(),
+        stream,
+    })
 }
 
 pub fn stream_state(events: &[RawEvent], who: &str) -> StreamState {
-    let mut mine: Vec<&RawEvent> = events
+    let mut mine: Vec<Current> = events
         .iter()
         .filter(|e| e.kind == LIVE_EVENT_KIND && is_hosted_by(e, who))
+        .filter_map(|e| current_of(e, who))
         .collect();
-    mine.sort_by_key(|e| std::cmp::Reverse(e.created_at));
-    let status = mine
-        .first()
-        .and_then(|e| Stream::from_event(e))
-        .map(|s| s.status)
-        .unwrap_or(Status::Unknown);
-    let summary = mine.iter().find_map(|e| {
-        let s = Stream::from_event(e)?;
-        (s.status == Status::Ended && s.starts > 0 && s.ends >= s.starts).then(|| SummaryView {
-            title: s.title.clone(),
-            duration_secs: s.ends - s.starts,
-            viewers: s.watching,
-            zaps_sats: None,
-            coordinate: coordinate(e),
+    mine.sort_by_key(|c| std::cmp::Reverse(c.stream.created_at));
+    let at = mine
+        .iter()
+        .position(|c| c.stream.status == Status::Live)
+        .unwrap_or(0);
+    let current = (at < mine.len()).then(|| mine.swap_remove(at));
+    StreamState {
+        status: current
+            .as_ref()
+            .map_or(Status::Unknown, |c| c.stream.status),
+        current,
+    }
+}
+
+pub fn ended_tags(tags: &[Vec<String>], now: u64) -> Vec<Vec<String>> {
+    let mut out: Vec<Vec<String>> = tags
+        .iter()
+        .filter(|t| t.first().is_none_or(|k| k != "status" && k != "ends"))
+        .cloned()
+        .collect();
+    out.push(vec!["status".to_string(), "ended".to_string()]);
+    out.push(vec!["ends".to_string(), now.to_string()]);
+    out
+}
+
+pub fn raid_tags(from: &str, to: &str, from_relay: &str, to_relay: &str) -> Vec<Vec<String>> {
+    [(from, from_relay, "root"), (to, to_relay, "mention")]
+        .into_iter()
+        .map(|(coordinate, relay, marker)| {
+            ["a", coordinate, relay, marker]
+                .map(str::to_string)
+                .to_vec()
         })
-    });
-    StreamState { status, summary }
+        .collect()
 }

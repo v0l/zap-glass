@@ -1,0 +1,133 @@
+use std::sync::{Arc, Mutex};
+
+use glass_bench::Rect;
+use glass_bench::widgets::{FixedMeasure, Id};
+use zap_glass::app::{App, StillView, scale_for};
+use zap_glass::dashboard_live::{end_stream, open_raid, pop_out, raid_go, raid_target};
+use zap_glass::live_dashboard::{Modal, open_settings};
+use zap_glass::live_screen::LiveIntent;
+use zap_glass::stream_page;
+
+const SIZES: [(f32, f32); 4] = [
+    (390.0, 844.0),
+    (412.0, 900.0),
+    (1280.0, 800.0),
+    (1920.0, 1080.0),
+];
+
+fn frames(app: &mut App) {
+    for _ in 0..4 {
+        app.frame(&[], 1.0 / 60.0, &mut FixedMeasure::default());
+    }
+}
+
+fn streaming(w: f32, h: f32, manual: bool) -> App {
+    let mut app = App::new(zap_glass::theme::app_look(), scale_for(w, h, 1.0));
+    app.ui.inspect = true;
+    app.show(StillView::Streaming { manual });
+    frames(&mut app);
+    app
+}
+
+fn rect(app: &App, id: Id) -> Option<Rect> {
+    let i = app.ui.tree.find(id)?;
+    Some(app.ui.tree.nodes[i as usize].rect)
+}
+
+fn named(app: &App, name: &str) -> Rect {
+    let found = app.ui.named_parts().find(|p| p.name == name);
+    found.unwrap_or_else(|| panic!("{name} shown")).node.rect
+}
+
+fn click(app: &mut App, id: Id) {
+    use glass_bench::core::input::{Button, Event, Point};
+    let (x, y) = rect(app, id).expect("control shown").center();
+    let button = |down| Event::PointerButton {
+        button: Button::Left,
+        down,
+    };
+    for e in [
+        Event::PointerMoved(Point { x, y }),
+        button(true),
+        button(false),
+    ] {
+        app.frame(&[e], 1.0 / 60.0, &mut FixedMeasure::default());
+    }
+    frames(app);
+}
+
+#[test]
+fn the_live_view_stacks_below_1280_and_has_three_columns_from_there() {
+    for (w, h) in SIZES {
+        let app = streaming(w, h, false);
+        let [player, chatters, zaps, chat] =
+            ["live.player", "live.chatters", "live.zaps", "live.chat"].map(|n| named(&app, n));
+        for r in [player, chatters, zaps, chat] {
+            assert!(r.x >= 0.0 && r.right() <= w + 0.5, "{w}: {r:?}");
+        }
+        if w >= 1280.0 {
+            assert!(player.right() <= zaps.x && zaps.right() <= chat.x, "{w}");
+            assert!((zaps.w - 380.0).abs() < 1.0, "{w}: {}", zaps.w);
+        } else {
+            assert!(player.bottom() <= chatters.y && chatters.bottom() <= zaps.y);
+            assert!(zaps.bottom() <= chat.y, "{w}");
+        }
+    }
+}
+
+#[test]
+fn a_manual_stream_offers_end_and_a_provider_stream_offers_settings() {
+    for (w, h) in SIZES {
+        let manual = streaming(w, h, true);
+        assert!(rect(&manual, end_stream()).is_some());
+        assert!(rect(&manual, open_settings()).is_none());
+        let hosted = streaming(w, h, false);
+        assert!(rect(&hosted, end_stream()).is_none());
+        assert!(rect(&hosted, open_settings()).is_some());
+        for app in [&manual, &hosted] {
+            let raid = rect(app, open_raid()).expect("raid shown");
+            assert!(raid.right() <= w + 0.5, "{w}: {raid:?}");
+            assert!(rect(app, stream_page::play()).is_some(), "{w}: player");
+        }
+    }
+}
+
+#[test]
+fn end_stream_and_pop_out_act_on_the_current_stream() {
+    let mut app = streaming(1280.0, 800.0, true);
+    let opened = Arc::new(Mutex::new(Vec::new()));
+    let sink = opened.clone();
+    app.open_url = Box::new(move |url| sink.lock().unwrap().push(url.to_string()));
+    click(&mut app, pop_out());
+    let urls = opened.lock().unwrap().clone();
+    assert!(
+        urls.len() == 1 && urls[0].starts_with("https://zap.stream/chat/naddr1"),
+        "pop out opens the chat page: {urls:?}"
+    );
+    click(&mut app, end_stream());
+    assert!(
+        matches!(app.live.intents.last(), Some(LiveIntent::End(_))),
+        "{:?}",
+        app.live.intents
+    );
+}
+
+#[test]
+fn a_raid_needs_a_stream_address_and_its_dialog_fits_every_size() {
+    for (w, h) in SIZES {
+        let mut app = streaming(w, h, false);
+        click(&mut app, open_raid());
+        for id in [raid_target(), raid_go()] {
+            let r = rect(&app, id).expect("raid control shown");
+            assert!(r.x >= 0.0 && r.right() <= w + 0.5, "{w}: {r:?}");
+            assert!(r.y >= 0.0 && r.bottom() <= h + 0.5, "{w}: {r:?}");
+        }
+    }
+    let mut app = streaming(1280.0, 800.0, false);
+    click(&mut app, open_raid());
+    assert_eq!(app.live.modal, Some(Modal::Raid));
+    app.ui.field_mut(raid_target()).set_text("nonsense");
+    click(&mut app, raid_go());
+    assert_eq!(app.live.modal, Some(Modal::Raid));
+    assert!(app.live.intents.is_empty());
+}

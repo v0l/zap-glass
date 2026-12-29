@@ -5,8 +5,11 @@ use glass_bench::ui::qr::QrModules;
 use glass_bench::widgets::{Align, Id, Query, Responses, Role, Space, Tree};
 use zap_stream_api_common::{AccountInfo, PatchEvent};
 
+use crate::dashboard_live::Around;
 use crate::live_dashboard::Modal;
-use crate::model::{CATEGORIES, Status};
+use crate::live_stream::{Current, current_of};
+use crate::model::{CATEGORIES, LIVE_EVENT_KIND, RawEvent, Status};
+use crate::screen::View;
 
 pub const FORM_MAX_DP: f32 = 560.0;
 pub const COLUMN_MAX_DP: f32 = 620.0;
@@ -492,26 +495,6 @@ impl AccountView {
     }
 }
 
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct SummaryView {
-    pub title: String,
-    pub duration_secs: u64,
-    pub viewers: Option<u64>,
-    pub zaps_sats: Option<u64>,
-    pub coordinate: String,
-}
-
-pub fn duration_text(secs: u64) -> String {
-    let h = secs / 3600;
-    let m = (secs % 3600) / 60;
-    let s = secs % 60;
-    if h > 0 {
-        format!("{h}h {m:02}m {s:02}s")
-    } else {
-        format!("{m}m {s:02}s")
-    }
-}
-
 #[derive(Clone, Debug, PartialEq)]
 pub enum LiveIntent {
     Refresh,
@@ -519,11 +502,23 @@ pub enum LiveIntent {
     CreateKey(InfoForm),
     AcceptTos,
     Topup(u64),
-    AddForward { name: String, target: String },
+    AddForward {
+        name: String,
+        target: String,
+    },
     RemoveForward(u64),
-    CreateGoal { name: String, sats: u64 },
+    CreateGoal {
+        name: String,
+        sats: u64,
+    },
     Copy(String),
-    LoadZaps(String),
+    Raid {
+        from: Box<Current>,
+        to: String,
+        to_relays: Vec<String>,
+        message: String,
+    },
+    End(Box<RawEvent>),
 }
 
 pub struct LiveScreen {
@@ -541,12 +536,12 @@ pub struct LiveScreen {
     pub confirm_key: bool,
     pub notice: String,
     pub status: Status,
-    pub summary: Option<SummaryView>,
+    pub current: Option<Current>,
+    pub peak: u64,
     pub topup_qr: Option<QrModules>,
     pub intents: Vec<LiveIntent>,
     pub fill: Vec<(Id, String)>,
     pub requested: bool,
-    pub zaps_requested: Option<String>,
     pub menu: Option<IntroSelect>,
     pub platform: usize,
     pub currency: usize,
@@ -569,12 +564,12 @@ impl Default for LiveScreen {
             confirm_key: false,
             notice: String::new(),
             status: Status::Unknown,
-            summary: None,
+            current: None,
+            peak: 0,
             topup_qr: None,
             intents: Vec::new(),
             fill: Vec::new(),
             requested: false,
-            zaps_requested: None,
             menu: None,
             platform: 0,
             currency: 0,
@@ -654,14 +649,31 @@ pub fn stills_new_account() -> AccountView {
     }
 }
 
-pub fn stills_summary() -> SummaryView {
-    SummaryView {
-        title: "Evening coding stream".to_string(),
-        duration_secs: 5_025,
-        viewers: Some(42),
-        zaps_sats: Some(21_000),
-        coordinate: String::new(),
-    }
+pub fn stills_stream(status: Status) -> Current {
+    let scope = crate::chat::sample_scope();
+    let ended = status == Status::Ended;
+    let tags = [
+        ["d", "sample"],
+        ["title", "Evening coding stream"],
+        ["summary", "Building a Nostr client in Rust"],
+        ["status", if ended { "ended" } else { "live" }],
+        ["starts", "900"],
+        ["current_participants", "42"],
+        ["streaming", "https://example.com/live.m3u8"],
+    ];
+    let event = RawEvent {
+        id: "5".repeat(64),
+        kind: LIVE_EVENT_KIND,
+        pubkey: scope.host,
+        created_at: 6_000,
+        content: String::new(),
+        sig: String::new(),
+        tags: tags
+            .iter()
+            .map(|t| t.map(str::to_string).to_vec())
+            .collect(),
+    };
+    current_of(&event, "").expect("the sample stream event reads")
 }
 
 impl LiveScreen {
@@ -676,11 +688,27 @@ impl LiveScreen {
     pub fn load_stills_data(&mut self, step: Step) {
         self.signed_in = true;
         self.account = Some(stills_account());
-        self.summary = Some(stills_summary());
-        self.status = Status::Ended;
+        self.show_stream(Some(stills_stream(Status::Ended)));
         self.requested = true;
         self.form = stills_account().details;
         self.go(step);
+    }
+
+    pub fn show_stream(&mut self, current: Option<Current>) {
+        let coordinate = |c: &Option<Current>| c.as_ref().map(|c| c.coordinate.clone());
+        if coordinate(&self.current) != coordinate(&current) {
+            self.peak = 0;
+        }
+        self.status = current
+            .as_ref()
+            .map_or(Status::Unknown, |c| c.stream.status);
+        self.peak = self.peak.max(
+            current
+                .as_ref()
+                .and_then(|c| c.stream.watching)
+                .unwrap_or(0),
+        );
+        self.current = current;
     }
 
     pub fn set_account(&mut self, account: AccountView) {
@@ -902,24 +930,16 @@ impl LiveScreen {
         self.go(next);
     }
 
-    fn follow_summary(&mut self) {
-        if self.step != Step::Dashboard {
-            return;
-        }
-        let Some(s) = &self.summary else { return };
-        if s.zaps_sats.is_none()
-            && !s.coordinate.is_empty()
-            && self.zaps_requested.as_deref() != Some(s.coordinate.as_str())
-        {
-            self.zaps_requested = Some(s.coordinate.clone());
-            self.intents
-                .push(LiveIntent::LoadZaps(s.coordinate.clone()));
-        }
-    }
-
-    pub fn build(&mut self, t: &mut Tree, r: &Responses, q: &Query, class: SizeClass) {
+    pub fn build(
+        &mut self,
+        t: &mut Tree,
+        r: &Responses,
+        q: &Query,
+        class: SizeClass,
+        around: &Around,
+    ) {
         self.apply(r, q);
-        self.follow_summary();
+        self.apply_live(r, q, around);
         t.col().expand().align(Align::Stretch);
         let intro = is_intro(self.step);
         if !self.signed_in {
@@ -951,9 +971,14 @@ impl LiveScreen {
             t.end();
             return;
         }
+        if self.step == Step::Dashboard && self.fills_window(t.width) {
+            self.dashboard(t, around);
+            t.end();
+            return;
+        }
         t.scroll(page_scroll()).expand();
         match self.step {
-            Step::Dashboard => self.dashboard(t),
+            Step::Dashboard => self.dashboard(t, around),
             step => {
                 let width = if class.side_nav() {
                     2.0 * COLUMN_MAX_DP + COLUMN_GAP_DP
@@ -974,11 +999,11 @@ impl LiveScreen {
         t.end();
     }
 
-    pub fn sheet(&self, t: &mut Tree) {
+    pub fn sheet(&self, t: &mut Tree, view: &View) {
         if self.confirm_key {
             self.key_dialog(t);
         }
-        self.dashboard_dialogs(t);
+        self.dashboard_dialogs(t, view);
     }
 
     pub(crate) fn notice_line(&self, t: &mut Tree) {
@@ -1393,27 +1418,6 @@ impl LiveScreen {
         t.button(forward_add(), "Add destination");
     }
 
-    pub(crate) fn summary_stats(&self, t: &mut Tree, s: &SummaryView) {
-        t.label(&s.title).role(Role::Title).wrap_lines(2);
-        t.grid(2).gap(Space::Sm);
-        stat(t, "Duration", &duration_text(s.duration_secs));
-        stat(
-            t,
-            "Viewers",
-            &s.viewers
-                .map(|v| v.to_string())
-                .unwrap_or_else(|| "n/a".into()),
-        );
-        stat(
-            t,
-            "Zapped",
-            &s.zaps_sats
-                .map(|v| format!("{v} sats"))
-                .unwrap_or_else(|| "loading".into()),
-        );
-        t.end();
-    }
-
     fn key_dialog(&self, t: &mut Tree) {
         let _ = t.dialog(dialog()).dismissable();
         t.panel()
@@ -1432,11 +1436,4 @@ impl LiveScreen {
         t.end();
         t.end();
     }
-}
-
-fn stat(t: &mut Tree, label: &str, value: &str) {
-    t.panel().gap(Space::Xs).align(Align::Stretch);
-    t.label(label).role(Role::Hint);
-    t.label(value).text_size(22.0).wrap_lines(1);
-    t.end();
 }

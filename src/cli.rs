@@ -325,6 +325,8 @@ pub enum LiveCommand {
         #[command(flatten)]
         common: LiveCommon,
     },
+    #[command(flatten)]
+    Own(crate::live_stream_cli::StreamCommand),
     #[command(about = "Set the stream info, then read it back")]
     Set {
         #[arg(long)]
@@ -366,6 +368,7 @@ impl LiveCommand {
             LiveCommand::Status { common, .. }
             | LiveCommand::Key { common, .. }
             | LiveCommand::Set { common, .. } => common,
+            LiveCommand::Own(own) => own.common(),
         }
     }
 
@@ -378,6 +381,7 @@ impl LiveCommand {
             LiveCommand::Status { .. } => "status",
             LiveCommand::Key { .. } => "key",
             LiveCommand::Set { .. } => "set",
+            LiveCommand::Own(own) => own.name(),
         }
     }
 }

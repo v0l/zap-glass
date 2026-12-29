@@ -9,9 +9,10 @@ use nostr::key::Keys;
 use nostr::nips::nip19::ToBech32;
 use zap_glass::account_screen::Intent;
 use zap_glass::auth::Auth;
+use zap_glass::chat::{ZAP_RECEIPT_KIND, zap_total_sats};
 use zap_glass::clipboard::{ClipboardSink, MemorySink, NoClipboard};
 use zap_glass::live_screen::{LiveIntent, LiveScreen};
-use zap_glass::live_stream::{ZAP_RECEIPT_KIND, stream_state, zap_total_sats};
+use zap_glass::live_stream::{ended_tags, raid_tags, stream_state};
 use zap_glass::model::{RawEvent, Status};
 use zap_glass::session::Controller;
 use zap_glass::vault::MemoryStore;
@@ -197,7 +198,7 @@ fn event(id: &str, kind: u16, created: u64, tags: &[&[&str]], pubkey: &str) -> R
 }
 
 #[test]
-fn the_stream_state_comes_from_the_newest_30311_and_the_summary_from_the_last_ended_one() {
+fn the_stream_state_takes_the_live_30311_else_the_newest_one() {
     let me = "a".repeat(64);
     let ended = event(
         "e1",
@@ -227,14 +228,52 @@ fn the_stream_state_comes_from_the_newest_30311_and_the_summary_from_the_last_en
         &[&["d", "x"], &["status", "live"]],
         &"b".repeat(64),
     );
-    let state = stream_state(&[ended.clone(), live, other], &me);
+    let state = stream_state(&[ended.clone(), live, other.clone()], &me);
     assert_eq!(state.status, Status::Live);
-    let s = state.summary.unwrap();
-    assert_eq!(s.title, "Last night");
-    assert_eq!(s.duration_secs, 4025);
-    assert_eq!(s.viewers, Some(42));
-    assert_eq!(s.coordinate, format!("30311:{me}:one"));
+    let c = state.current.unwrap();
+    assert_eq!(c.coordinate, format!("30311:{me}:two"));
+    assert_eq!(c.stream.id, c.coordinate);
+    assert!(c.manual);
+    let state = stream_state(&[ended, other], &me);
+    assert_eq!(state.status, Status::Ended);
+    assert_eq!(state.current.unwrap().stream.title, "Last night");
     assert_eq!(stream_state(&[], &me).status, Status::Unknown);
+}
+
+fn tags(rows: &[&[&str]]) -> Vec<Vec<String>> {
+    rows.iter()
+        .map(|r| r.iter().map(|s| s.to_string()).collect())
+        .collect()
+}
+
+#[test]
+fn ending_a_manual_stream_keeps_its_tags_and_replaces_status_and_end() {
+    let before = tags(&[
+        &["d", "x"],
+        &["status", "live"],
+        &["ends", "1"],
+        &["title", "t"],
+    ]);
+    assert_eq!(
+        ended_tags(&before, 9),
+        tags(&[
+            &["d", "x"],
+            &["title", "t"],
+            &["status", "ended"],
+            &["ends", "9"]
+        ])
+    );
+}
+
+#[test]
+fn a_raid_names_the_stream_it_leaves_as_root_and_its_target_as_mention() {
+    assert_eq!(
+        raid_tags("30311:a:one", "30311:b:two", "", "wss://r"),
+        tags(&[
+            &["a", "30311:a:one", "", "root"],
+            &["a", "30311:b:two", "wss://r", "mention"],
+        ])
+    );
 }
 
 #[test]

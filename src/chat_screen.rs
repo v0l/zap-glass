@@ -470,7 +470,7 @@ impl ChatScreen {
                 (newest_first < NAMED_MARKERS).then(|| format!("chat.message.{newest_first}"));
             match line {
                 Line::Item(i, Item::Message(m)) => self.message(t, *i, m, name.as_deref()),
-                Line::Item(i, Item::Zap(z)) => self.zap_card(t, *i, z),
+                Line::Item(i, Item::Zap(z)) => self.zap_card(t, z, Some(avatar(*i))),
                 Line::Rule(_) | Line::Date(_) => marker(t, line, name.as_deref()),
             }
         }
@@ -505,6 +505,11 @@ impl ChatScreen {
             t.end();
         }
         self.zapper_row(t, wide);
+        self.feed(t, wide);
+        t.end();
+    }
+
+    pub fn feed(&self, t: &mut Tree, wide: bool) {
         self.goal(t);
         let b = t
             .scroll(list())
@@ -529,7 +534,7 @@ impl ChatScreen {
         for line in &lines {
             match line {
                 Line::Item(i, Item::Message(m)) => self.message(t, *i, m, None),
-                Line::Item(i, Item::Zap(z)) => self.zap_card(t, *i, z),
+                Line::Item(i, Item::Zap(z)) => self.zap_card(t, z, Some(avatar(*i))),
                 Line::Rule(_) | Line::Date(_) => {
                     markers -= 1;
                     let name = match (many, markers) {
@@ -549,7 +554,6 @@ impl ChatScreen {
         if !self.notice.is_empty() {
             t.label(&self.notice).role(Role::Hint).wrap_lines(3);
         }
-        t.end();
     }
 
     fn zapper_row(&self, t: &mut Tree, wide: bool) {
@@ -691,7 +695,7 @@ impl ChatScreen {
         t.end();
     }
 
-    fn zap_card(&self, t: &mut Tree, i: usize, z: &Zap) {
+    pub(crate) fn zap_card(&self, t: &mut Tree, z: &Zap, face: Option<Id>) {
         let who = match &z.sender {
             Some(s) => self.name(s),
             None => "Anon".to_string(),
@@ -702,8 +706,10 @@ impl ChatScreen {
         t.row().part("chat_zap_head").align(Align::Center);
         t.row().part("chat_zap_who").flex(1.0).align(Align::Center);
         if let Some(sender) = &z.sender {
-            t.picture("chat_zap_face", Some(&self.picture(sender)))
-                .id(avatar(i));
+            let picture = t.picture("chat_zap_face", Some(&self.picture(sender)));
+            if let Some(id) = face {
+                picture.id(id);
+            }
         }
         t.text("chat_zap_name", &who).shrinks();
         t.end();

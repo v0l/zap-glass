@@ -830,24 +830,26 @@ impl Shell {
         if let (Page::Short(_), Some(reel)) = (&view.page, pane.reel) {
             shown_reel(view, reel, (pane.watch, pane.waiting), pane.chat).overlay(t, pane.thumbs);
         }
-        if let (Page::Stream(_) | Page::Profile(_) | Page::Video(_) | Page::Short(_), Some(chat)) =
-            (&view.page, pane.chat)
+        if let (
+            Page::Stream(_) | Page::Profile(_) | Page::Video(_) | Page::Short(_) | Page::Live,
+            Some(chat),
+        ) = (&view.page, pane.chat)
         {
             chat_overlays(t, q, view, chat);
         }
-        if let (Page::Stream(_) | Page::Video(_) | Page::Short(_), Some(share)) =
+        if let (Page::Stream(_) | Page::Video(_) | Page::Short(_) | Page::Live, Some(share)) =
             (&view.page, pane.share)
         {
             share.build(t);
         }
-        if matches!(view.page, Page::Profile(_)) {
+        if matches!(view.page, Page::Profile(_) | Page::Live) {
             crate::relations::dialog(t, &view.lists);
         }
         if view.page == Page::Upload {
             crate::upload_page::dialog(t, q, &self.upload);
         }
         if matches!(view.page, Page::Live | Page::LiveIntro(_)) {
-            pane.live.sheet(t);
+            pane.live.sheet(t, view);
         }
         login_screen::build(t, q, pane.account);
     }
@@ -922,7 +924,12 @@ impl Shell {
             return;
         }
         if matches!(view.page, Page::Live | Page::LiveIntro(_)) {
-            live.build(t, r, q, class);
+            let around = crate::dashboard_live::Around {
+                view,
+                watch: *watch,
+                chat: *chat,
+            };
+            live.build(t, r, q, class, &around);
             t.end();
             return;
         }

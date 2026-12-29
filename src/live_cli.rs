@@ -16,6 +16,7 @@ pub struct LiveContext<'a> {
     pub signer_timeout: Duration,
     pub auth: &'a Auth,
     pub nsec: Option<String>,
+    pub relays: (Vec<String>, Duration),
 }
 
 fn signer_for(ctx: &LiveContext) -> Result<Box<dyn Signer>> {
@@ -96,6 +97,7 @@ pub fn run_live(
         signer_timeout: ctx.signer_timeout,
         auth: ctx.auth,
         nsec: ctx.nsec.clone(),
+        relays: ctx.relays.clone(),
     };
     if action.nsec_stdin() {
         let mut text = String::new();
@@ -110,6 +112,10 @@ pub fn run_live(
     tracing::info!(api = api.base(), command = action.name(), "live command");
     rt.block_on(async {
         match action {
+            LiveCommand::Own(own) => {
+                let relays = (ctx.relays.0.as_slice(), ctx.relays.1);
+                crate::live_stream_cli::run(own, &*signer, relays, out).await
+            }
             LiveCommand::Status { json, show, .. } => {
                 let account = AccountView::from(&api.account(&*signer).await?);
                 print_account(out, &account, *show, *json)

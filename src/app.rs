@@ -463,6 +463,12 @@ impl App {
         if self.preview.needs_tick() {
             return true;
         }
+        if self.shell.page == Page::Live
+            && self.live.status == crate::model::Status::Live
+            && crate::loader::unix_now() != self.view.now
+        {
+            return true;
+        }
         self.player.as_ref().is_some_and(|p| p.needs_tick())
     }
 
@@ -753,7 +759,7 @@ impl App {
             self.set_streams(s.streams);
             self.set_social(s.social);
         }
-        if matches!(self.shell.page, Page::Stream(_)) {
+        if matches!(self.shell.page, Page::Stream(_) | Page::Live) {
             self.view.now = crate::loader::unix_now();
         }
         if let Some(loader) = &self.loader {
@@ -992,6 +998,10 @@ impl App {
         if self.chat.log.own_mutes != self.view.lists.mutes {
             self.chat.log.own_mutes = self.view.lists.mutes.clone();
         }
+        if self.shell.page == Page::Live {
+            self.drive_live_lists(viewer);
+            return;
+        }
         let Page::Profile(who) = &self.shell.page else {
             self.view.lists.problem = None;
             self.view.clip_playing = None;
@@ -1028,6 +1038,21 @@ impl App {
         }
     }
 
+    fn drive_live_lists(&mut self, viewer: Option<String>) {
+        let r = &self.ui.responses;
+        let clicked = crate::dashboard_live::chatters(&self.chat.log)
+            .into_iter()
+            .enumerate()
+            .find(|(i, _)| r.clicked(crate::dashboard_live::mute_chatter(*i)));
+        let change = match clicked {
+            Some((_, who)) => self.view.lists.toggle_mute(&who),
+            None => self.view.lists.clicked(r, "", &self.view.social.follows),
+        };
+        if let (Some(change), Some(c), Some(viewer)) = (change, &self.controller, viewer) {
+            c.change_list(viewer, change);
+        }
+    }
+
     fn chat_context(&self, zap: bool) -> Option<ChatContext> {
         if let Page::Profile(key) = &self.shell.page {
             return Some(self.profile_context(key));
@@ -1044,7 +1069,7 @@ impl App {
             });
         }
         let id = self.chat_page()?;
-        let s = self.view.streams.iter().find(|s| s.id == id)?;
+        let s = self.stream_of(&id)?;
         let scope = Scope::of(s);
         let relays = self.chat_relays(s);
         let lud16 = self.chat.log.person(&s.host).and_then(|p| p.lud16.clone());
@@ -1101,8 +1126,17 @@ impl App {
     fn chat_page(&self) -> Option<String> {
         match &self.shell.page {
             Page::Stream(id) | Page::Summary(id) | Page::Popout(id) => Some(id.clone()),
+            Page::Live => self.live.current.as_ref().map(|c| c.coordinate.clone()),
             _ => None,
         }
+    }
+
+    fn stream_of(&self, id: &str) -> Option<&Stream> {
+        if self.shell.page == Page::Live {
+            let own = self.live.current.as_ref().map(|c| &c.stream);
+            return own.filter(|s| s.id == id);
+        }
+        self.view.streams.iter().find(|s| s.id == id)
     }
 
     fn follow_chat(&mut self) {
@@ -1110,9 +1144,7 @@ impl App {
         if id == self.chat_stream {
             return;
         }
-        let found = id
-            .as_ref()
-            .and_then(|id| self.view.streams.iter().find(|s| &s.id == id).cloned());
+        let found = id.as_ref().and_then(|id| self.stream_of(id).cloned());
         if id.is_some() && found.is_none() && self.chat_stream.is_none() {
             return;
         }
@@ -1153,10 +1185,10 @@ impl App {
         let Some(id) = self.chat_page() else {
             return;
         };
-        let Some(s) = self.view.streams.iter().find(|s| s.id == id) else {
+        let Some(s) = self.stream_of(&id).cloned() else {
             return;
         };
-        let mut log = ChatLog::new(Scope::of(s));
+        let mut log = ChatLog::new(Scope::of(&s));
         log.ingest_all(events.iter());
         self.chat_stream = Some(id.clone());
         self.chat = ChatScreen {
@@ -1165,16 +1197,16 @@ impl App {
             signed_in,
             ..ChatScreen::default()
         };
-        self.chat.follow(s, self.view.now);
+        self.chat.follow(&s, self.view.now);
     }
 
     fn drive_chat(&mut self) {
         self.follow_chat();
         let followed = self.chat_stream.as_ref();
-        if let Some(s) = self.view.streams.iter().find(|s| Some(&s.id) == followed)
+        if let Some(s) = followed.and_then(|id| self.stream_of(id)).cloned()
             && self.chat_feed.is_some()
         {
-            self.chat.follow(s, self.view.now);
+            self.chat.follow(&s, self.view.now);
         }
         if let Some(f) = &self.chat_feed {
             for e in f.drain() {
@@ -1245,7 +1277,9 @@ impl App {
     }
 
     fn drive_share(&mut self) {
-        if !matches!(self.shell.page, Page::Stream(_)) && self.shell.page.clip().is_none() {
+        if !matches!(self.shell.page, Page::Stream(_) | Page::Live)
+            && self.shell.page.clip().is_none()
+        {
             self.share = Share::default();
             return;
         }
@@ -1275,10 +1309,10 @@ impl App {
         if let Some(video) = self.clip() {
             return share::Target::of_video(video, self.viewer_key().as_deref());
         }
-        let Page::Stream(id) = &self.shell.page else {
+        if !matches!(self.shell.page, Page::Stream(_) | Page::Live) {
             return None;
-        };
-        let stream = self.view.streams.iter().find(|s| &s.id == id)?;
+        }
+        let stream = self.stream_of(&self.chat_page()?)?;
         share::Target::of(stream, self.viewer_key().as_deref())
     }
 
@@ -1291,7 +1325,9 @@ impl App {
     }
 
     pub fn ensure_player(&mut self, gpu: &Arc<Gpu>) {
-        let plays = matches!(self.shell.page, Page::Stream(_)) || self.shell.page.clip().is_some();
+        let plays = matches!(self.shell.page, Page::Stream(_))
+            || self.shell.page.clip().is_some()
+            || (self.shell.page == Page::Live && self.live.playing().is_some());
         if plays && self.player.is_none() && !self.player_failed {
             let made = self.new_player(gpu);
             open_once(&mut self.player, &mut self.player_failed, || made);
@@ -1303,6 +1339,7 @@ impl App {
         let watched = match &self.shell.page {
             page if self.view.age_gated(page) => None,
             Page::Stream(id) => Some(id),
+            Page::Live => self.live.playing().map(|c| &c.coordinate),
             page => page.clip().is_some().then(|| match page {
                 Page::Video(key) | Page::Short(key) => key,
                 _ => unreachable!(),
@@ -1317,6 +1354,9 @@ impl App {
                     }
                     if let Some(p) = self.player.as_mut() {
                         p.close();
+                    }
+                    if self.shell.page == Page::Live {
+                        self.send(PlayEvent::SetMuted(true));
                     }
                 }
             }
@@ -1450,7 +1490,7 @@ impl App {
         let found = if clip {
             self.clip_addresses(id)
         } else {
-            let stream = self.view.streams.iter().find(|s| s.id == id);
+            let stream = self.stream_of(id);
             let awaited = stream.is_none() && self.view.loading;
             let source = stream.and_then(|s| s.source().map(str::to_string));
             (!awaited).then(|| {
@@ -1567,6 +1607,7 @@ impl App {
             Page::Short(_) if shorts_page::is_phone(self.view.size_dp.0) => "reel_stage_phone",
             Page::Short(_) => "reel_stage",
             Page::Video(_) => return 0.0,
+            Page::Live => "stream_player",
             _ if theatre || !crate::home::has_side(self.view.size_dp.0) => return 0.0,
             _ => "stream_player",
         };
@@ -1999,9 +2040,15 @@ pub enum StillView {
     AccountMenu,
     Servers,
     Live(crate::live_screen::Step),
+    Streaming { manual: bool },
 }
 
 impl App {
+    fn seed_own_stream(&mut self) {
+        let events = crate::chat::sample_events(&crate::chat::sample_scope());
+        self.seed_chat(&events, true);
+    }
+
     pub fn show_chat(&mut self, zap: bool) {
         self.show(StillView::Watch);
         let scope = crate::chat::sample_scope();
@@ -2117,6 +2164,21 @@ impl App {
             self.view.page = Page::Live;
             self.live.load_stills_data(step);
             self.live.topup_qr = QrModules::new("lnbc210n1sampleinvoiceforstills");
+            self.seed_own_stream();
+            return;
+        }
+        if let StillView::Streaming { manual } = view {
+            self.shell.page = Page::Live;
+            self.view.page = Page::Live;
+            self.live
+                .load_stills_data(crate::live_screen::Step::Dashboard);
+            let mut own = crate::live_screen::stills_stream(crate::model::Status::Live);
+            own.manual = manual;
+            self.live.show_stream(Some(own));
+            self.view.now = STILL_LIVE_NOW;
+            self.seed_own_stream();
+            self.follow_stream();
+            self.show_canned(Canned::gradient(640, 360));
             return;
         }
         let step = match view {
@@ -2173,6 +2235,7 @@ impl App {
 }
 
 pub const STILL_SETTLE_FRAMES: usize = 20;
+const STILL_LIVE_NOW: u64 = 5_925;
 const STILL_MENTION_TYPED: &str = "hi @a";
 const STILL_BAD_ADDRESS: &str = "nobody@example.com";
 const STILL_EMOJI_TYPED: &str = "nice :so";

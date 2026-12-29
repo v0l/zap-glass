@@ -11,7 +11,7 @@ use zap_stream_api_common::{ForwardRequest, PatchAccount};
 use crate::account::Relays;
 use crate::live_api::LiveApi;
 use crate::live_screen::{AccountView, LiveIntent, LiveScreen};
-use crate::live_stream::{StreamState, ZAP_RECEIPT_KIND, stream_state, zap_total_sats};
+use crate::live_stream::{Current, RAID_KIND, StreamState, ended_tags, raid_tags, stream_state};
 use crate::model::Provider;
 use crate::model::{LIVE_EVENT_KIND, RawEvent};
 use crate::providers_page::{Info, ProvidersScreen, api_base};
@@ -26,8 +26,7 @@ pub enum LiveOutcome {
     Notice(String),
     Invoice(String),
     Goal(String),
-    Stream(StreamState),
-    Zaps(u64),
+    Stream(Box<StreamState>),
     NewKey(String),
 }
 
@@ -194,21 +193,7 @@ impl Controller {
                     screen.queue_fill();
                     self.live_handle(LiveIntent::Save(screen.form.clone()));
                 }
-                LiveOutcome::Stream(state) => {
-                    screen.status = state.status;
-                    screen.summary = match (state.summary, screen.summary.take()) {
-                        (Some(mut fresh), Some(old)) if old.coordinate == fresh.coordinate => {
-                            fresh.zaps_sats = old.zaps_sats;
-                            Some(fresh)
-                        }
-                        (fresh, _) => fresh,
-                    };
-                }
-                LiveOutcome::Zaps(sats) => {
-                    if let Some(s) = screen.summary.as_mut() {
-                        s.zaps_sats = Some(sats);
-                    }
-                }
+                LiveOutcome::Stream(state) => screen.show_stream(state.current),
                 LiveOutcome::NewKey(_) => {
                     screen.notice = "Created a new stream key".to_string();
                     self.live_handle(LiveIntent::Refresh);
@@ -237,11 +222,8 @@ async fn refreshed(
     let ms = started.elapsed().as_millis() as u64;
     tracing::info!(ms, "live account delivered");
     let mut out = Vec::new();
-    match stream_events(signer, relays, wait).await {
-        Ok(events) => {
-            let who = signer.public_key().await?.to_hex();
-            out.push(LiveOutcome::Stream(stream_state(&events, &who)));
-        }
+    match own_stream(signer, relays, wait).await {
+        Ok(state) => out.push(LiveOutcome::Stream(Box::new(state))),
         Err(e) => tracing::warn!("{e:#}"),
     }
     let ms = started.elapsed().as_millis() as u64;
@@ -270,16 +252,80 @@ async fn stream_events(
     Ok(events.iter().map(crate::fetch::raw).collect())
 }
 
-async fn zap_receipts(coordinate: &str, relays: &[String], wait: Duration) -> Result<u64> {
+pub async fn own_stream(
+    signer: &dyn crate::signer::Signer,
+    relays: &[String],
+    wait: Duration,
+) -> Result<StreamState> {
+    let events = stream_events(signer, relays, wait).await?;
+    let who = signer.public_key().await?.to_hex();
+    Ok(stream_state(&events, &who))
+}
+
+async fn publish(
+    signer: &dyn crate::signer::Signer,
+    relays: &[String],
+    wait: Duration,
+    kind: u16,
+    content: &str,
+    tags: &[Vec<String>],
+) -> Result<String> {
+    let who = signer.public_key().await?;
+    let tags = tags
+        .iter()
+        .map(|t| Tag::parse(t.iter().map(String::as_str)))
+        .collect::<Result<Vec<_>, _>>()?;
+    let unsigned = EventBuilder::new(Kind::Custom(kind), content)
+        .tags(tags)
+        .finalize_unsigned(who);
+    let event = signer.sign_event(unsigned).await?;
     let pool = Relays::connect(relays, wait).await?;
-    let filter = Filter::new()
-        .kind(Kind::Custom(ZAP_RECEIPT_KIND))
-        .custom_tag(SingleLetterTag::from_char('a').unwrap(), coordinate)
-        .limit(500);
-    let events = pool.events(filter).await?;
+    let accepted = pool.publish(&event).await?;
     pool.shutdown().await;
-    let raws: Vec<RawEvent> = events.iter().map(crate::fetch::raw).collect();
-    Ok(zap_total_sats(&raws))
+    if accepted == 0 {
+        return Err(anyhow!("no relay accepted the event"));
+    }
+    tracing::info!(kind, accepted, "event published");
+    Ok(event.id.to_hex())
+}
+
+fn with_relays(relays: &[String], more: &[String]) -> Vec<String> {
+    let mut all = relays.to_vec();
+    all.extend(more.iter().filter(|r| !relays.contains(r)).cloned());
+    all
+}
+
+pub async fn end_stream(
+    signer: &dyn crate::signer::Signer,
+    relays: &[String],
+    wait: Duration,
+    event: &RawEvent,
+) -> Result<String> {
+    let own = crate::model::Stream::from_event(event)
+        .map(|s| s.relays)
+        .unwrap_or_default();
+    let tags = ended_tags(&event.tags, crate::loader::unix_now());
+    let to = with_relays(relays, &own);
+    publish(signer, &to, wait, event.kind, &event.content, &tags).await
+}
+
+pub async fn raid(
+    signer: &dyn crate::signer::Signer,
+    relays: &[String],
+    wait: Duration,
+    from: &Current,
+    (to, to_relays): (&str, &[String]),
+    message: &str,
+) -> Result<String> {
+    let first = |r: &[String]| r.first().cloned().unwrap_or_default();
+    let tags = raid_tags(
+        &from.coordinate,
+        to,
+        &first(&from.stream.relays),
+        &first(to_relays),
+    );
+    let all = with_relays(&with_relays(relays, &from.stream.relays), to_relays);
+    publish(signer, &all, wait, RAID_KIND, message, &tags).await
 }
 
 async fn run_intent(
@@ -326,26 +372,26 @@ async fn run_intent(
             Ok(vec![LiveOutcome::NewKey(r.key)])
         }
         LiveIntent::CreateGoal { name, sats } => {
-            let who = signer.public_key().await?;
-            let mut tags = vec![Tag::parse(["amount", &(sats * MSATS_PER_SAT).to_string()])?];
+            let amount = vec!["amount".to_string(), (sats * MSATS_PER_SAT).to_string()];
             let mut relay_tag = vec!["relays".to_string()];
             relay_tag.extend(relays.iter().cloned());
-            tags.push(Tag::parse(relay_tag)?);
-            let unsigned = EventBuilder::new(Kind::Custom(GOAL_KIND), name)
-                .tags(tags)
-                .finalize_unsigned(who);
-            let event = signer.sign_event(unsigned).await?;
-            let pool = Relays::connect(relays, wait).await?;
-            let accepted = pool.publish(&event).await?;
-            pool.shutdown().await;
-            if accepted == 0 {
-                return Err(anyhow!("no relay accepted the goal"));
-            }
-            Ok(vec![LiveOutcome::Goal(event.id.to_hex())])
+            let tags = [amount, relay_tag];
+            let id = publish(signer, relays, wait, GOAL_KIND, &name, &tags).await?;
+            Ok(vec![LiveOutcome::Goal(id)])
         }
-        LiveIntent::LoadZaps(coordinate) => Ok(vec![LiveOutcome::Zaps(
-            zap_receipts(&coordinate, relays, wait).await?,
-        )]),
+        LiveIntent::Raid {
+            from,
+            to,
+            to_relays,
+            message,
+        } => {
+            raid(signer, relays, wait, &from, (&to, &to_relays), &message).await?;
+            Ok(vec![LiveOutcome::Notice("Raid sent".to_string())])
+        }
+        LiveIntent::End(event) => {
+            end_stream(signer, relays, wait, &event).await?;
+            refreshed(api, signer, relays, wait, tx, None).await
+        }
         LiveIntent::Copy(_) => Ok(Vec::new()),
     }
 }

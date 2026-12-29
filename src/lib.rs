@@ -29,6 +29,7 @@ pub mod history;
 pub mod home;
 pub mod images;
 pub mod links;
+pub mod dashboard_live;
 pub mod lists;
 pub mod live_api;
 pub mod live_cli;
@@ -36,6 +37,7 @@ pub mod live_dashboard;
 pub mod live_screen;
 pub mod live_session;
 pub mod live_stream;
+pub mod live_stream_cli;
 pub mod loader;
 pub mod logging;
 pub mod login_screen;
@@ -180,13 +182,15 @@ fn still_view(name: &str) -> Result<app::StillView> {
         "all" => app::StillView::AllVideos,
         "clips" => app::StillView::Clips,
         "servers" => app::StillView::Servers,
+        "streaming" => app::StillView::Streaming { manual: false },
+        "streaming-own" => app::StillView::Streaming { manual: true },
         other => match other
             .strip_prefix("live-")
             .and_then(live_screen::Step::parse)
         {
             Some(step) => app::StillView::Live(step),
             None => anyhow::bail!(
-                "unknown view {other:?}, use home, login, login-key, login-remote, signup, account, watch, comments, chat, chat-mention, chat-emoji, emoji, share, share-compose, zap, zap-custom, menu, account-menu, all, clips, servers or live-<step>"
+                "unknown view {other:?}, use home, login, login-key, login-remote, signup, account, watch, comments, chat, chat-mention, chat-emoji, emoji, share, share-compose, zap, zap-custom, menu, account-menu, all, clips, servers, streaming, streaming-own or live-<step>"
             ),
         },
     })
@@ -638,6 +642,7 @@ fn dispatch(cli: Cli) -> Result<()> {
                 signer_timeout,
                 auth: &auth,
                 nsec: None,
+                relays: cli::relay_settings(&store)?,
             };
             live_cli::run_live(&action, &ctx, &mut std::io::stdin(), &mut std::io::stdout())
         }

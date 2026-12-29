@@ -5,14 +5,6 @@ use zap_glass::model::RawEvent;
 const ALLOWED: &[(&str, &str)] = &[
     ("src/chat.rs", "the one parser module"),
     (
-        "src/live_stream.rs",
-        "re-exports the one parser, no parsing",
-    ),
-    (
-        "src/live_session.rs",
-        "relay filter by kind, the total goes through zap_total_sats",
-    ),
-    (
         "src/chat_net.rs",
         "relay filters by kind, parsing goes through parse_zap",
     ),

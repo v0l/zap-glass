@@ -122,16 +122,29 @@ impl MyLists {
                     .collect(),
             })
         } else if r.clicked(mute()) {
-            Some(ListChange {
-                kind: MUTES,
-                target: who.to_string(),
-                present: !self.mutes.contains(who),
-                create_if_missing: false,
-                fallback: Vec::new(),
-            })
+            Some(self.mute_change(who))
         } else {
             None
         }?;
+        self.start(change)
+    }
+
+    pub fn toggle_mute(&mut self, who: &str) -> Option<ListChange> {
+        let change = self.mute_change(who);
+        self.start(change)
+    }
+
+    fn mute_change(&self, who: &str) -> ListChange {
+        ListChange {
+            kind: MUTES,
+            target: who.to_string(),
+            present: !self.mutes.contains(who),
+            create_if_missing: false,
+            fallback: Vec::new(),
+        }
+    }
+
+    fn start(&mut self, change: ListChange) -> Option<ListChange> {
         if !self.busy.insert(change.kind) {
             return None;
         }

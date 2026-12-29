@@ -7,8 +7,8 @@ use glass_bench::widgets::FixedMeasure;
 use zap_glass::app::{App, StillView, scale_for};
 use zap_glass::live_api::{API_PREFIX, ENDPOINTS, HIDDEN, request_url, shown_key, spec};
 use zap_glass::live_screen::{
-    EndpointView, InfoForm, IntroSelect, LiveIntent, STEPS, Step, SummaryView, accept_tos,
-    copy_key, copy_url, duration_text, endpoint_chip, page_scroll, select_option, select_trigger,
+    EndpointView, InfoForm, IntroSelect, LiveIntent, STEPS, Step, accept_tos,
+    copy_key, copy_url, endpoint_chip, page_scroll, select_option, select_trigger,
 };
 use zap_glass::model::Status;
 use zap_glass::screen::Page;
@@ -306,14 +306,6 @@ fn a_patch_from_the_form_carries_every_field_the_api_takes() {
     assert_eq!(v["title"], "T");
     assert_eq!(f.category_tag(), Some("internal:music"));
     assert_eq!(f.plain_tags(), vec!["a".to_string()]);
-}
-
-#[test]
-fn summary_numbers_read_as_text() {
-    assert_eq!(duration_text(5_025), "1h 23m 45s");
-    assert_eq!(duration_text(61), "1m 01s");
-    let s = SummaryView::default();
-    assert_eq!(s.viewers, None);
 }
 
 fn core_routes() -> Option<Vec<String>> {

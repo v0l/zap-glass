@@ -4,18 +4,20 @@ use glass_bench::widgets::parted::Run;
 use glass_bench::widgets::{Align, Id, Responses, Role, Space, Tree};
 
 use crate::account_screen::{CopyField, copy_field, end_panel, panel, panel_with};
+use crate::dashboard_live::{Around, end_stream, open_raid};
 use crate::dialog::{self, Frame, Kind};
 use crate::home::SM_DP;
 use crate::live_screen::*;
 use crate::model::Status;
-use crate::screen::grouped;
+use crate::screen::{View, grouped};
 
-const TWO_COLUMN_DP: f32 = 1280.0;
-const SIDE_COLUMN_DP: f32 = 400.0;
+pub(crate) const TWO_COLUMN_DP: f32 = 1280.0;
+pub(crate) const SIDE_COLUMN_DP: f32 = 400.0;
 const CONFIRM_TALLEST_DP: f32 = 240.0;
 const INFO_TALLEST_DP: f32 = 720.0;
 const SETTINGS_TALLEST_DP: f32 = 520.0;
 const TOPUP_TALLEST_DP: f32 = 520.0;
+const RAID_TALLEST_DP: f32 = 520.0;
 const PROVIDER_NAME: &str = "zap.stream";
 const OBS_URL: &str = "https://obsproject.com/";
 const WEB_DASHBOARD_URL: &str = "https://zap.stream/dashboard";
@@ -26,6 +28,7 @@ pub enum Modal {
     Info,
     Settings,
     Topup,
+    Raid,
 }
 
 pub fn edit_info() -> Id {
@@ -117,20 +120,31 @@ impl LiveScreen {
         }
     }
 
-    pub(crate) fn dashboard(&self, t: &mut Tree) {
+    pub(crate) fn dashboard(&self, t: &mut Tree, around: &Around) {
         let Some(a) = &self.account else {
             return;
         };
         let small = t.width < SM_DP;
         let two = t.width >= TWO_COLUMN_DP;
-        t.col()
+        let fills = self.fills_window(t.width);
+        let page = t
+            .col()
             .part(if small {
                 "live_page_small"
             } else {
                 "live_page"
             })
             .align(Align::Stretch);
+        if fills {
+            page.expand();
+        }
         self.header(t, small);
+        if self.status == Status::Live && self.current.is_some() {
+            self.live_view(t, a, around, small);
+            self.notice_line(t);
+            t.end();
+            return;
+        }
         if two {
             t.row().part("live_columns").align(Align::Start);
             t.col()
@@ -140,18 +154,21 @@ impl LiveScreen {
         } else {
             t.col().part("live_column").align(Align::Stretch);
         }
-        let idle = !matches!(self.status, Status::Live | Status::Planned);
-        if idle {
+        let manual = self.current.as_ref().is_some_and(|c| c.manual);
+        if self.status == Status::Planned && manual {
+            self.player_card(t, around);
+        }
+        if !matches!(self.status, Status::Live | Status::Planned) {
             self.go_live_panel(t, a);
         }
-        self.wallet_panel(t, a, small);
+        if !manual {
+            self.wallet_panel(t, a, small);
+        }
         if two {
             t.end();
             t.col().part("live_column").flex(1.0).align(Align::Stretch);
         }
-        if self.status != Status::Live {
-            self.stream_panel(t);
-        }
+        self.stream_panel(t, around);
         t.end();
         if two {
             t.end();
@@ -169,6 +186,10 @@ impl LiveScreen {
                 .align(Align::End)
                 .justify(Justify::SpaceBetween);
         }
+        let current = self
+            .current
+            .as_ref()
+            .filter(|_| matches!(self.status, Status::Live | Status::Planned));
         t.col()
             .part("live_heading")
             .align(Align::Stretch)
@@ -191,16 +212,23 @@ impl LiveScreen {
         t.text(part, label).named("status.label");
         t.end();
         let size = (t.width * 0.026).clamp(24.0, 34.0);
-        t.text("settings_title", "Creator dashboard")
+        let title = current
+            .map(|c| c.stream.title.as_str())
+            .filter(|title| !title.is_empty())
+            .unwrap_or("Creator dashboard");
+        t.text("settings_title", title)
             .text_size(size)
             .named("title");
         t.end();
-        t.row().part("live_actions").align(Align::Center);
+        t.wrap().part("live_actions").align(Align::Center);
         let part = if small {
             "settings_copy_button_small"
         } else {
             "settings_copy_button"
         };
+        if current.is_some() {
+            action(t, part, open_raid(), "header.raid", None, "Raid");
+        }
         action(
             t,
             part,
@@ -209,14 +237,25 @@ impl LiveScreen {
             None,
             "Edit stream info",
         );
-        action(
-            t,
-            part,
-            open_settings(),
-            "header.button.1",
-            Some("settings"),
-            "Settings",
-        );
+        let manual = self.current.as_ref().is_some_and(|c| c.manual);
+        if !manual {
+            action(
+                t,
+                part,
+                open_settings(),
+                "header.button.1",
+                Some("settings"),
+                "Settings",
+            );
+        }
+        if manual && current.is_some() {
+            let part = if small {
+                "live_warning_small"
+            } else {
+                "live_warning"
+            };
+            action(t, part, end_stream(), "header.end", None, "End stream");
+        }
         t.end();
         t.end();
     }
@@ -324,7 +363,7 @@ impl LiveScreen {
         t.end();
     }
 
-    fn wallet_panel(&self, t: &mut Tree, a: &AccountView, small: bool) {
+    pub(crate) fn wallet_panel(&self, t: &mut Tree, a: &AccountView, small: bool) {
         panel_with(t, 1, "Wallet", |t| {
             t.stack().flex(1.0);
             t.end();
@@ -349,7 +388,7 @@ impl LiveScreen {
                 if hours < 1.0 {
                     "live_hours_low"
                 } else {
-                    "settings_panel_label"
+                    "live_hours"
                 },
                 &format!("About {shown} hours of {} streaming", e.label()),
             );
@@ -384,35 +423,7 @@ impl LiveScreen {
         end_panel(t);
     }
 
-    fn stream_panel(&self, t: &mut Tree) {
-        let planned = self.status == Status::Planned;
-        panel(
-            t,
-            2,
-            if planned {
-                "Planned stream"
-            } else {
-                "Last stream"
-            },
-        );
-        match &self.summary {
-            Some(s) if !planned => self.summary_stats(t, s),
-            _ => {
-                t.text(
-                    "live_empty",
-                    if planned {
-                        "Your stream will show up here when it goes live."
-                    } else {
-                        "Your stream stats will show up here after your first stream."
-                    },
-                )
-                .named("panel.2.text");
-            }
-        }
-        end_panel(t);
-    }
-
-    pub(crate) fn dashboard_dialogs(&self, t: &mut Tree) {
+    pub(crate) fn dashboard_dialogs(&self, t: &mut Tree, view: &View) {
         if !self.signed_in || self.step != Step::Dashboard {
             return;
         }
@@ -430,6 +441,7 @@ impl LiveScreen {
             Modal::Info => ("Edit Stream", INFO_TALLEST_DP),
             Modal::Settings => ("Settings", SETTINGS_TALLEST_DP),
             Modal::Topup => ("Topup", TOPUP_TALLEST_DP),
+            Modal::Raid => ("Start Raid", RAID_TALLEST_DP),
         };
         let frame = Frame {
             id: modal_dialog(),
@@ -446,6 +458,7 @@ impl LiveScreen {
                 Modal::Info => self.info_form(t),
                 Modal::Settings => self.settings_form(t, a),
                 Modal::Topup => self.topup_form(t),
+                Modal::Raid => self.raid_form(t, view),
             }
             self.notice_line(t);
             t.end();
@@ -587,7 +600,14 @@ fn one_decimal(v: f64) -> String {
     }
 }
 
-fn action(t: &mut Tree, part: &str, id: Id, name: &str, icon: Option<&str>, label: &str) {
+pub(crate) fn action(
+    t: &mut Tree,
+    part: &str,
+    id: Id,
+    name: &str,
+    icon: Option<&str>,
+    label: &str,
+) {
     t.row()
         .part(part)
         .id(id)

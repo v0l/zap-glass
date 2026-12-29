@@ -590,6 +590,11 @@ pub(crate) fn panel(t: &mut Tree, n: usize, title: &str) {
 
 pub(crate) fn panel_with(t: &mut Tree, n: usize, title: &str, action: impl FnOnce(&mut Tree)) {
     t.col().part("settings_panel").named(&format!("panel.{n}"));
+    panel_head(t, n, title, action);
+    t.col().part("settings_panel_body");
+}
+
+pub(crate) fn panel_head(t: &mut Tree, n: usize, title: &str, action: impl FnOnce(&mut Tree)) {
     t.row()
         .part("settings_panel_head")
         .align(Align::Center)
@@ -598,7 +603,6 @@ pub(crate) fn panel_with(t: &mut Tree, n: usize, title: &str, action: impl FnOnc
         .named(&format!("panel.{n}.title"));
     action(t);
     t.end();
-    t.col().part("settings_panel_body");
 }
 
 pub(crate) fn end_panel(t: &mut Tree) {

@@ -163,12 +163,16 @@ pub fn build(t: &mut Tree, view: &View, id: &str, chat: Option<&ChatScreen>) {
     let empty = ChatLog::default();
     let log = chat.map_or(&empty, |c| &c.log);
     t.scroll(list()).part("page_scroll").expand();
+    body(t, view, s, log);
+    t.end();
+}
+
+pub fn body(t: &mut Tree, view: &View, s: &Stream, log: &ChatLog) {
     t.col().part("summary_page").align(Align::Stretch);
     head(t, s);
     stats(t, s, log, view.now);
     chart_part(t, &view.theme, log, span(s, view.now));
     panels(t, view, log);
-    t.end();
     t.end();
 }
 
@@ -286,7 +290,7 @@ fn panel(t: &mut Tree, log: &ChatLog, name: &str, title: &str, rows: &[Row]) {
 }
 
 fn person(t: &mut Tree, log: &ChatLog, who: Option<&str>, name: Option<&str>) {
-    t.row().part("summary_who").align(Align::Center);
+    t.row().part("summary_who").align(Align::Center).shrinks();
     let source = who.map(|w| picture_of(log.person(w), w));
     let face = t.picture("summary_face", source.as_deref());
     if let Some(name) = name {
