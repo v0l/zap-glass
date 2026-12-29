@@ -80,7 +80,9 @@ fn stub_api() -> String {
             let n = stream.read(&mut buf).unwrap();
             let request = String::from_utf8_lossy(&buf[..n]);
             let line = request.lines().next().unwrap_or_default();
-            let body = if line.contains("/keys") {
+            let body = if line.starts_with("POST /api/v1/keys") {
+                "{\"key\":\"made\"}".to_string()
+            } else if line.contains("/keys") {
                 "[]".to_string()
             } else if line.contains("/forward") {
                 "{\"id\":1}".to_string()
@@ -170,6 +172,50 @@ fn the_account_wakes_the_window_while_the_relays_are_still_silent() {
             screen.notice
         );
     }
+}
+
+#[test]
+fn settings_actions_reach_the_api_and_come_back_to_the_dialog() {
+    use zap_glass::dashboard_settings::{Secret, SettingsIntent, ShowDraft, Sub};
+    let c = controller(Arc::new(NoClipboard));
+    c.configure_live_with(&stub_api(), Duration::from_secs(5), Arc::new(NoClipboard));
+    let (wake, woken) = channel();
+    let wake = Mutex::new(wake);
+    c.set_wake(Arc::new(move || {
+        let _ = wake.lock().unwrap().send(());
+    }));
+    c.handle(Intent::Nsec(
+        Keys::generate().secret_key().to_bech32().unwrap(),
+    ));
+    let mut screen = LiveScreen::default();
+    let mut run = |intent, done: fn(&LiveScreen) -> bool| {
+        let name = format!("{intent:?}");
+        screen.intents.push(LiveIntent::Settings(intent));
+        assert!(
+            pump_on_wake(&c, &mut screen, &woken, done),
+            "{name}: {:?}",
+            screen.notice
+        );
+        screen.settings.shows = None;
+        screen.settings.sub = None;
+        screen.settings.nwc_done = None;
+    };
+    run(SettingsIntent::LoadKeys, |s| s.settings.shows.is_some());
+    let draft = ShowDraft {
+        title: "Show".to_string(),
+        start: "2099-01-01 10:00".to_string(),
+        ..ShowDraft::default()
+    };
+    run(SettingsIntent::Schedule(draft), |s| {
+        matches!(s.settings.sub, Some(Sub::Scheduled { .. })) && s.settings.shows.is_some()
+    });
+    run(SettingsIntent::Delete("s1".to_string()), |s| {
+        s.settings.shows.is_some()
+    });
+    run(
+        SettingsIntent::SetNwc(Some(Secret("nostr+walletconnect://x".to_string()))),
+        |s| s.settings.nwc_done.is_some() && s.account.is_some(),
+    );
 }
 
 #[test]
