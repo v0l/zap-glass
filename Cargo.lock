@@ -3264,7 +3264,7 @@ checksum = "4050469837a6ff301cd14c1f8f24f88549e6d548f24f64e2148eb0f72cebc51f"
 [[package]]
 name = "lumina-video-core"
 version = "0.2.2"
-source = "git+https://github.com/v0l/lumina-video.git?rev=fe4119c1159dc4b83f8512e034e267b82f56e887#fe4119c1159dc4b83f8512e034e267b82f56e887"
+source = "git+https://github.com/v0l/lumina-video.git?rev=fce941d6893cb716e425e8aa573425eb0eddf731#fce941d6893cb716e425e8aa573425eb0eddf731"
 dependencies = [
  "aes 0.8.4",
  "ash",
