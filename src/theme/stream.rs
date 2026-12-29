@@ -197,6 +197,32 @@ pub fn parts(c: Accent) -> Vec<(&'static str, PartStyle)> {
         ("stream_option:focus", focus()),
         ("stream_option:selected", part().fill(LAYER_3)),
         ("stream_option_text", small()),
+        (
+            "stream_speed_value",
+            part().size(24.0).weight(700).leading(1.3333),
+        ),
+        (
+            "stream_speed_step",
+            part()
+                .hit(44.0)
+                .width(32.0)
+                .height(32.0)
+                .radius(16.0)
+                .fill(LAYER_3),
+        ),
+        ("stream_speed_step:focus", focus()),
+        ("stream_speed_sign", label()),
+        (
+            "stream_speed_track",
+            part().hit(44.0).height(44.0).margin([0.0, 8.0, 0.0, 8.0]),
+        ),
+        (
+            "stream_speed_preset",
+            part().width(48.0).height(32.0).radius(16.0).fill(LAYER_3),
+        ),
+        ("stream_speed_preset:selected", part().fill(LAYER_5)),
+        ("stream_speed_chosen_text", small().color(LAYER_0)),
+        ("stream_speed_normal", part().size(12.0).leading(1.3333)),
         ("stream_meta", part().gap([4.0, 16.0])),
         ("stream_status", gap_x(8.0)),
         ("stream_status_dot", live_dot(c.primary)),

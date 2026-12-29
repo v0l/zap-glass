@@ -226,6 +226,7 @@ fn still_view(name: &str) -> Result<app::StillView> {
         "account" => app::StillView::Account,
         "account-errors" => app::StillView::AccountErrors,
         "watch" => app::StillView::Watch,
+        "speed" => app::StillView::Speed,
         "comments" => app::StillView::Comments,
         "chat" => app::StillView::Chat,
         "chat-mention" => app::StillView::Mention,
