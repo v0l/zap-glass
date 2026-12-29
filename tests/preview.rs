@@ -55,7 +55,11 @@ fn a_featured_stream_that_changes_while_feeds_settle_opens_the_preview_once() {
     for n in 0..4 {
         featured(&mut app, &mut r, n);
     }
-    assert_eq!(app.preview_opens(), 0, "opened while the feeds were settling");
+    assert_eq!(
+        app.preview_opens(),
+        0,
+        "opened while the feeds were settling"
+    );
     app.view.settling = false;
     featured(&mut app, &mut r, 3);
     app.view.settling = true;

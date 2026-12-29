@@ -8,8 +8,8 @@ use nostr_sdk::prelude::*;
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
 
 use crate::browse::{
-    CLIP_KIND, FOLLOW_LIST_KIND, PROFILE_CLIPS, SHORT_KINDS, Social, TOP_STREAMERS, VIDEO_KINDS, WEB_APP_VIDEO_LIMIT,
-    ZAP_WINDOW_SECS, event_key,
+    CLIP_KIND, FOLLOW_LIST_KIND, PROFILE_CLIPS, SHORT_KINDS, Social, TOP_STREAMERS, VIDEO_KINDS,
+    WEB_APP_VIDEO_LIMIT, ZAP_WINDOW_SECS, event_key,
 };
 use crate::chat_net::{profile_filter, received_zaps_filter, talk_filter, zap_receipt_filter};
 use crate::fetch::{Nip11Limits, fetch_limits, live_filter, raw, search_filter};

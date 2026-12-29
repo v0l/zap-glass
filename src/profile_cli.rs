@@ -164,7 +164,12 @@ fn change(
         create_if_missing: args.create,
         fallback: Vec::new(),
     };
-    match rt.block_on(lists::publish(signer.as_ref(), ctx.relays, ctx.wait, &change))? {
+    match rt.block_on(lists::publish(
+        signer.as_ref(),
+        ctx.relays,
+        ctx.wait,
+        &change,
+    ))? {
         ListResult::Published { event, entries } => {
             let id = event.id.to_hex();
             if args.json {

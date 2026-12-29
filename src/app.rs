@@ -665,7 +665,11 @@ impl App {
             0
         };
         (tab == 2)
-            .then(|| self.view.clip_playing.and_then(|i| self.view.social.clips_of(who).nth(i)))
+            .then(|| {
+                self.view
+                    .clip_playing
+                    .and_then(|i| self.view.social.clips_of(who).nth(i))
+            })
             .flatten()
     }
 
@@ -981,7 +985,11 @@ impl App {
             .social
             .clips_of(who)
             .enumerate()
-            .find(|(i, _)| self.ui.responses.clicked(crate::profile_page::clip_card(*i)))
+            .find(|(i, _)| {
+                self.ui
+                    .responses
+                    .clicked(crate::profile_page::clip_card(*i))
+            })
             .map(|(i, _)| i);
         if let Some(i) = clip {
             if self.view.clip_playing == Some(i) {
