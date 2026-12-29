@@ -410,16 +410,25 @@ fn profile_page_matches_the_site() {
         serde_json::from_str(&std::fs::read_to_string(format!("{dir}/profile.json")).unwrap())
             .unwrap();
     let npub = site["url"].as_str().unwrap().rsplit('/').next().unwrap();
-    let pubkey = nostr_sdk::prelude::PublicKey::parse(npub)
-        .unwrap()
-        .to_hex();
+    let pubkey = nostr_sdk::prelude::PublicKey::parse(npub).unwrap().to_hex();
     page_matches(
         "profile",
         &format!("profile:{pubkey}"),
         None,
         &[
-            "banner", "picture", "name", "handle", "zap", "about", "stats", "live", "tabs", "card",
-            "empty", "aside", "supporter",
+            "banner",
+            "picture",
+            "name",
+            "handle",
+            "zap",
+            "about",
+            "stats",
+            "live",
+            "tabs",
+            "card",
+            "empty",
+            "aside",
+            "supporter",
         ],
     );
 }
@@ -553,9 +562,8 @@ fn video_page_fits_the_window_where_the_site_runs_past_its_edge() {
     let now = site["now"].as_u64().unwrap();
     let events = fixture("site/video.events.json");
     let ours = run_rects(&events, &["--page", VIDEO_PAGE], w, h, now);
-    let right = |boxes: &Value| {
-        boxes["rect"][0].as_f64().unwrap() + boxes["rect"][2].as_f64().unwrap()
-    };
+    let right =
+        |boxes: &Value| boxes["rect"][0].as_f64().unwrap() + boxes["rect"][2].as_f64().unwrap();
     for key in ["player", "action.1", "more.0"] {
         assert!(right(&shown[key]) > w as f64, "{key}");
         assert!(right(&ours[key]) <= w as f64, "{key}");

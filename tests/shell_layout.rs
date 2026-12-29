@@ -33,8 +33,7 @@ const WIDTHS: [(f32, f32, SizeClass); 6] = [
 fn fixture_events() -> Vec<RawEvent> {
     let mut all: Vec<RawEvent> =
         serde_json::from_str(include_str!("fixtures/live_events.json")).unwrap();
-    let videos: Vec<RawEvent> =
-        serde_json::from_str(include_str!("fixtures/videos.json")).unwrap();
+    let videos: Vec<RawEvent> = serde_json::from_str(include_str!("fixtures/videos.json")).unwrap();
     all.extend(videos);
     all
 }

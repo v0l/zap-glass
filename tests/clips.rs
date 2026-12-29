@@ -76,7 +76,11 @@ fn app(page: Page, kind: u16, (w, h): (f32, f32)) -> App {
     let look = zap_glass::theme::app_look();
     let mut app = App::with_view(look, scale_for(w, h, 1.0), page.clone(), Vec::new(), NOW);
     app.set_social(Social::from_events(&clips(kind, 40), NOW, None));
-    app.shell.all_videos = Some(if kind == 22 { Page::Shorts } else { Page::Videos });
+    app.shell.all_videos = Some(if kind == 22 {
+        Page::Shorts
+    } else {
+        Page::Videos
+    });
     for _ in 0..4 {
         step(&mut app, &[]);
     }
@@ -211,7 +215,10 @@ fn the_shorts_player_is_laid_out_like_the_reference() {
         let author = named(&app, "reel.author");
         let caption = named(&app, "reel.caption");
         if size == PHONE {
-            assert_eq!((video.x, video.y, video.w, video.h), (0.0, 0.0, 390.0, 844.0));
+            assert_eq!(
+                (video.x, video.y, video.w, video.h),
+                (0.0, 0.0, 390.0, 844.0)
+            );
             assert!(actions.iter().all(|a| a.right() <= video.right()));
         } else {
             assert!((video.w / video.h - 9.0 / 16.0).abs() < 0.002, "{video:?}");
@@ -246,7 +253,12 @@ fn comments_open_beside_the_video_or_as_a_sheet_over_it() {
     let sheet = named(&app, "reel.comments");
     assert_eq!((sheet.x, sheet.w, sheet.bottom()), (0.0, 390.0, 844.0));
     assert!(sheet.y > 200.0);
-    assert!(app.ui.tree.find(comments::act(0, comments::Act::Like)).is_some());
+    assert!(
+        app.ui
+            .tree
+            .find(comments::act(0, comments::Act::Like))
+            .is_some()
+    );
     key(&mut app, KeyName::Escape);
     settle(&mut app);
     assert!(app.ui.tree.find(shorts_page::sheet()).is_none());
