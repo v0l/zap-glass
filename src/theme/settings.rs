@@ -75,7 +75,12 @@ pub fn parts(c: Accent) -> Vec<(&'static str, PartStyle)> {
         ),
         (
             "settings_panel_title",
-            part().size(15.0).weight(600).leading(1.15).lines(2).color(TEXT),
+            part()
+                .size(15.0)
+                .weight(600)
+                .leading(1.15)
+                .lines(2)
+                .color(TEXT),
         ),
         (
             "settings_panel_body",

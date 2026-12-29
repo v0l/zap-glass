@@ -1,9 +1,9 @@
 use glass_bench::ui::parts::PartStyle;
 
 use super::kit::{
-    Accent, Build, CREDIT, LAYER_1, LAYER_2, LAYER_3, LAYER_4, LAYER_5, ON_PRIMARY, SIGNAL, TEXT, WARNING,
-    WHITE, body, body_muted, bordered, display, focus, gap_x, gap_y, label, label_small, note,
-    part, prose, ruled, small, small_strong, square,
+    Accent, Build, CREDIT, LAYER_1, LAYER_2, LAYER_3, LAYER_4, LAYER_5, ON_PRIMARY, SIGNAL, TEXT,
+    WARNING, WHITE, body, body_muted, bordered, display, focus, gap_x, gap_y, label, label_small,
+    note, part, prose, ruled, small, small_strong, square,
 };
 
 pub fn parts(c: Accent) -> Vec<(&'static str, PartStyle)> {
@@ -128,15 +128,11 @@ pub fn parts(c: Accent) -> Vec<(&'static str, PartStyle)> {
         ("live_earned_line", gap_x(6.0)),
         (
             "live_chatter",
-            ruled()
-                .pad([8.0, 16.0, 8.0, 16.0])
-                .gap([0.0, 12.0]),
+            ruled().pad([8.0, 16.0, 8.0, 16.0]).gap([0.0, 12.0]),
         ),
         (
             "live_chatter_last",
-            part()
-                .pad([8.0, 16.0, 8.0, 16.0])
-                .gap([0.0, 12.0]),
+            part().pad([8.0, 16.0, 8.0, 16.0]).gap([0.0, 12.0]),
         ),
         ("live_chatter_who", gap_x(8.0)),
         ("live_chatter_face", square(28.0).radius(14.0)),

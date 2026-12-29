@@ -1296,10 +1296,7 @@ impl LiveScreen {
         }
         let _ = b;
         if kind == IntroSelect::Platform {
-            t.row()
-                .h(h - 16.0)
-                .gaps(8.0, 0.0)
-                .align(Align::Center);
+            t.row().h(h - 16.0).gaps(8.0, 0.0).align(Align::Center);
             t.label(&text)
                 .part("intro_plain")
                 .surface_none()
