@@ -33,7 +33,10 @@ fn no_source_switches_a_feature_off_on_a_phone() {
                 "no lumina-video player",
                 "NoClipboard)\n    }",
             ] {
-                assert!(!source.contains(stub), "{path:?} holds a phone stub: {stub}");
+                assert!(
+                    !source.contains(stub),
+                    "{path:?} holds a phone stub: {stub}"
+                );
             }
         }
     }

@@ -25,6 +25,9 @@ jobs:
     name: build ${{ matrix.target }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
+    env:
+      CMAKE_POLICY_VERSION_MINIMUM: "3.5"
+      IPHONEOS_DEPLOYMENT_TARGET: "16.0"
     strategy:
       fail-fast: false
       matrix:
