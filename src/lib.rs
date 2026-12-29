@@ -37,6 +37,8 @@ pub mod images;
 #[cfg(target_os = "ios")]
 pub mod ios;
 pub mod links;
+pub mod list_controls;
+pub mod listing;
 pub mod lists;
 pub mod live_api;
 pub mod live_cli;
@@ -236,6 +238,7 @@ fn still_view(name: &str) -> Result<app::StillView> {
         "menu" => app::StillView::Menu,
         "account-menu" => app::StillView::AccountMenu,
         "all" => app::StillView::AllVideos,
+        "filters" => app::StillView::ListFilters,
         "clips" => app::StillView::Clips,
         "servers" => app::StillView::Servers,
         "streaming" => app::StillView::Streaming { manual: false },
@@ -346,6 +349,7 @@ fn dispatch(cli: Cli) -> Result<()> {
             page,
             relay,
             viewer,
+            filter,
             json,
         } => {
             let store = cli::open_store(&paths)?;
@@ -376,6 +380,7 @@ fn dispatch(cli: Cli) -> Result<()> {
                 },
                 &page,
                 viewer.as_deref(),
+                filter.as_deref(),
                 json,
             )
         }

@@ -5,6 +5,7 @@ use glasswork::widgets::{Align, Query, Tree};
 use crate::artwork::{COVER, has_cover};
 use crate::browse::{TOP_STREAMERS, compact_sats};
 use crate::home::{self, Cards, VideoTiles};
+use crate::list_controls::list_toggle;
 use crate::model::{
     CATEGORIES, Category, FEED_WINDOW_SECS, Stream, category, category_live_count, coordinate,
     sort_streams,
@@ -246,12 +247,11 @@ impl Shell {
         shorts: bool,
         thumbs: &mut Vec<Thumb>,
     ) {
-        let all = self.all_videos.as_ref() == Some(&self.page);
-        let items = if all {
-            view.videos(shorts)
-        } else {
-            view.subscribed(shorts)
-        };
+        let filter = self.lists.of(shorts);
+        let all = filter.all;
+        let items = filter.apply(&view.social, shorts);
+        let narrowed =
+            !(filter.topic.is_empty() && filter.author.is_empty() && filter.search.is_empty());
         let (title, grid) = if shorts {
             ("Latest Shorts", "shorts")
         } else {
@@ -272,8 +272,21 @@ impl Shell {
             };
             t.action_button(part, video_filter(i), &format!("filter.{i}"), None, label);
         }
+        let part = match (wide, self.lists.shows_tools(shorts)) {
+            (true, true) => "video_filter",
+            (true, false) => "video_filter_off",
+            (false, true) => "video_filter_small",
+            (false, false) => "video_filter_small_off",
+        };
+        t.action_button(part, list_toggle(), "filter.tools", None, "Filters");
         t.end();
-        note(t, view, "Loading", "");
+        self.lists.build(t, view, shorts);
+        let empty = if narrowed && items.is_empty() {
+            "Nothing matches"
+        } else {
+            ""
+        };
+        note(t, view, "Loading", empty);
         let tiles = VideoTiles {
             name: grid,
             items: &items,

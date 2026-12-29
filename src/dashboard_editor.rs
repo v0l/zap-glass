@@ -716,7 +716,7 @@ fn named_field(t: &mut Tree, label: &str, name: &str) {
     t.text("intro_label", label).named(&format!("{name}.label"));
 }
 
-fn select(t: &mut Tree, part: &str, id: Id, text: &str, name: &str, w: Option<f32>) {
+pub(crate) fn select(t: &mut Tree, part: &str, id: Id, text: &str, name: &str, w: Option<f32>) {
     let row = t
         .row()
         .part(part)
@@ -732,16 +732,19 @@ fn select(t: &mut Tree, part: &str, id: Id, text: &str, name: &str, w: Option<f3
     t.end();
 }
 
-fn options(
+pub(crate) fn options(
     t: &mut Tree,
     menu: Id,
     anchor: Id,
-    width: f32,
+    (width, tall): (f32, Option<(Id, f32)>),
     option: fn(usize) -> Id,
     labels: &[&str],
     name: &str,
 ) {
     t.menu(menu, anchor);
+    if let Some((scroll, max_h)) = tall {
+        t.scroll(scroll).max_h(max_h);
+    }
     t.col()
         .part("intro_menu")
         .gaps(0.0, 4.0)
@@ -754,6 +757,9 @@ fn options(
             .focusable()
             .named(&format!("{name}.option.{i}"));
         t.text("intro_select_text", label).shrinks();
+        t.end();
+    }
+    if tall.is_some() {
         t.end();
     }
     t.end();
@@ -1314,7 +1320,7 @@ impl LiveScreen {
                 t,
                 goal_menu(),
                 goal_select(),
-                inner,
+                (inner, None),
                 goal_option,
                 &labels,
                 "editor.goal",
@@ -1360,7 +1366,7 @@ impl LiveScreen {
                     t,
                     unit_menu(),
                     unit_select(),
-                    UNIT_DP,
+                    (UNIT_DP, None),
                     unit_option,
                     &UNITS,
                     "editor.goal.unit",

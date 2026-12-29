@@ -59,6 +59,20 @@ pub fn parts(c: Accent) -> Vec<(&'static str, PartStyle)> {
         ),
         ("video_filters", gap_x(8.0).pad([24.0, 0.0, 16.0, 0.0])),
         ("video_filter", video_filter),
+        (
+            "list_tools",
+            part().gap([8.0, 8.0]).pad([0.0, 0.0, 16.0, 0.0]),
+        ),
+        (
+            "list_select",
+            gap_x(8.0)
+                .hit(44.0)
+                .height(44.0)
+                .pad([0.0, 16.0, 0.0, 16.0])
+                .radius(12.0)
+                .fill(LAYER_2),
+        ),
+        ("list_select:focus", focus_ring()),
         ("video_filter_off", video_filter.fill(LAYER_1.alpha(0.5))),
         ("video_filter_small", video_filter_small),
         (
