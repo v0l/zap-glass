@@ -119,9 +119,17 @@ pub struct Goal {
     pub description: String,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Delivery {
+    Sending,
+    Sent,
+    Failed,
+}
+
 #[derive(Clone, Debug, Default)]
 pub struct ChatLog {
     scope: Option<Scope>,
+    delivery: HashMap<String, Delivery>,
     items: Vec<Item>,
     ids: HashSet<String>,
     reactions: HashMap<String, BTreeMap<String, BTreeSet<String>>>,
@@ -427,6 +435,30 @@ impl ChatLog {
         if self.goal_zap_ids.insert(z.id.clone()) {
             self.goal_raised_msat += z.amount_msat;
         }
+    }
+
+    pub fn echo(&mut self, e: &RawEvent) {
+        if self.ingest(e) {
+            self.delivery.insert(e.id.clone(), Delivery::Sending);
+        }
+    }
+
+    pub fn resign(&mut self, was: &str, e: &RawEvent) {
+        if self.delivery.remove(was).is_some() {
+            self.items.retain(|i| i.id() != was);
+            self.ids.remove(was);
+            self.echo(e);
+        }
+    }
+
+    pub fn delivered(&mut self, id: &str, state: Delivery) {
+        if let Some(d) = self.delivery.get_mut(id) {
+            *d = state;
+        }
+    }
+
+    pub fn delivery(&self, id: &str) -> Option<Delivery> {
+        self.delivery.get(id).copied()
     }
 
     pub fn ingest(&mut self, e: &RawEvent) -> bool {

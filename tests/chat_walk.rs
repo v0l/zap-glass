@@ -367,7 +367,6 @@ fn walk(w: u32, h: u32, out: &std::path::Path) {
             zap_glass::chat::Scope::parse(&coordinate, None).unwrap(),
             None,
             1.0,
-            RELAY_WAIT,
         ))
         .unwrap();
     let mut log = ChatLog::new(zap_glass::chat::Scope::parse(&coordinate, None).unwrap());
