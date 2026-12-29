@@ -4,23 +4,31 @@ use std::io::{Read, Write};
 use std::net::TcpListener;
 use std::process::{Command, Stdio};
 use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
 
 use glass_bench::Rect;
 use glass_bench::check::{Labelled, overlapping_pairs};
 use glass_bench::core::input::{Button, Event, Point};
 use glass_bench::widgets::{FixedMeasure, Id};
+use nostr::key::Keys;
+use nostr::nips::nip19::ToBech32;
 use support::SIZES;
+use zap_glass::account_screen::Intent;
 use zap_glass::app::{App, StillView, scale_for};
+use zap_glass::auth::Auth;
+use zap_glass::clipboard::NoClipboard;
 use zap_glass::dashboard_settings::{
-    SERVICES, SettingsIntent, Show, ShowAction, Sub, TABS, Tab, all_providers, forward_intent,
-    nwc_enable, nwc_field, nwc_remove, schedule_button, show_button, show_from, show_start_field,
-    show_title_field, sorted_shows, submit_button, tab_button,
+    SERVICES, Secret, SettingsIntent, Show, ShowAction, ShowDraft, Sub, TABS, Tab, all_providers,
+    forward_intent, nwc_enable, nwc_field, nwc_remove, schedule_button, show_button, show_from,
+    show_start_field, show_title_field, sorted_shows, submit_button, tab_button,
 };
 use zap_glass::live_api::{KeyItem, pick_ingest};
 use zap_glass::live_dashboard::{Modal, modal_close, modal_dialog, open_settings};
-use zap_glass::live_screen::{LiveIntent, Step, forward_add, forward_target_field};
+use zap_glass::live_screen::{LiveIntent, LiveScreen, Step, forward_add, forward_target_field};
 use zap_glass::providers_page::load_button;
 use zap_glass::screen::Page;
+use zap_glass::session::Controller;
+use zap_glass::vault::MemoryStore;
 
 fn key(id: u64, title: &str, status: &str, starts: &str) -> KeyItem {
     serde_json::from_value(serde_json::json!({
@@ -333,6 +341,16 @@ fn stub_api(seen: Arc<Mutex<Vec<String>>>) -> String {
             let body = request.split_once("\r\n\r\n").map_or("", |p| p.1);
             let (status, reply) = if body.contains("REFUSE") {
                 (400, serde_json::json!({ "error": body }).to_string())
+            } else if line.starts_with("GET /api/v1/account") {
+                let account = serde_json::json!({
+                    "endpoints": [],
+                    "balance": 5,
+                    "tos": {"accepted": true, "link": "l"},
+                    "forwards": [],
+                    "details": null,
+                    "has_nwc": false,
+                });
+                (200, account.to_string())
             } else if line.starts_with("GET /api/v1/keys") {
                 (
                     200,
@@ -352,6 +370,50 @@ fn stub_api(seen: Arc<Mutex<Vec<String>>>) -> String {
         }
     });
     url
+}
+
+#[test]
+fn settings_actions_reach_the_api_and_come_back_to_the_dialog() {
+    let c = Controller::new(
+        Auth::new(Box::new(MemoryStore::default())),
+        Duration::from_secs(1),
+        Duration::from_secs(1),
+        vec!["ws://127.0.0.1:1".to_string()],
+    )
+    .unwrap();
+    let api = stub_api(Arc::default());
+    c.configure_live_with(&api, Duration::from_secs(5), Arc::new(NoClipboard));
+    c.handle(Intent::Nsec(
+        Keys::generate().secret_key().to_bech32().unwrap(),
+    ));
+    let mut screen = LiveScreen::default();
+    let mut run = |intent, done: fn(&LiveScreen) -> bool| {
+        let name = format!("{intent:?}");
+        screen.settings = Default::default();
+        screen.intents.push(LiveIntent::Settings(intent));
+        let deadline = Instant::now() + Duration::from_secs(10);
+        while !done(&screen) {
+            assert!(Instant::now() < deadline, "{name}: {:?}", screen.notice);
+            std::thread::sleep(Duration::from_millis(10));
+            c.pump_live(&mut screen);
+        }
+    };
+    run(SettingsIntent::LoadKeys, |s| s.settings.shows.is_some());
+    let draft = ShowDraft {
+        title: "Show".to_string(),
+        start: "2099-01-01 10:00".to_string(),
+        ..ShowDraft::default()
+    };
+    run(SettingsIntent::Schedule(draft), |s| {
+        matches!(s.settings.sub, Some(Sub::Scheduled { .. })) && s.settings.shows.is_some()
+    });
+    run(SettingsIntent::Delete("s1".to_string()), |s| {
+        s.settings.shows.is_some()
+    });
+    run(
+        SettingsIntent::SetNwc(Some(Secret("nostr+walletconnect://x".to_string()))),
+        |s| s.settings.nwc_done.is_some() && s.account.is_some(),
+    );
 }
 
 #[test]
