@@ -1,0 +1,21 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="zap-glass" Manufacturer="v0l" Version="$(Version)" UpgradeCode="f07c10d3-9766-4e49-b77a-033d9b670eda" Scope="perMachine">
+    <MajorUpgrade DowngradeErrorMessage="A newer version of zap-glass is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+    <Icon Id="icon.ico" SourceFile="$(Icon)" />
+    <Property Id="ARPPRODUCTICON" Value="icon.ico" />
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="zap-glass" />
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Component Id="Shortcut" Guid="*">
+        <Shortcut Id="StartMenu" Name="zap.stream" Target="[INSTALLFOLDER]zap-glass.exe" Icon="icon.ico" />
+        <RegistryValue Root="HKLM" Key="Software\v0l\zap-glass" Name="installed" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </StandardDirectory>
+    <Feature Id="Main">
+      <Files Include="$(BinDir)\**" Directory="INSTALLFOLDER" />
+      <ComponentRef Id="Shortcut" />
+    </Feature>
+  </Package>
+</Wix>

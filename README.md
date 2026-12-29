@@ -2,7 +2,30 @@
 
 A zap.stream client built only from glass_bench parts. The frame and home page are laid out to match the web app at every width, and `zap-glass rects --width W --height H --fixture FILE` prints their boxes as JSON. `scripts/site-measure.ts` records the site the tests compare against.
 
+## Install
+
+Packages are on the [releases page](https://github.com/v0l/zap-glass/releases), with `SHA256SUMS`.
+
+| System | How |
+|---|---|
+| Debian, Ubuntu (x86_64, arm64) | `sudo apt install ./zap-glass-v<version>-<target>.deb` |
+| Arch | the AUR package `zap-glass-bin` |
+| Other Linux | unpack the `.tar.gz` and run `./zap-glass` |
+| Windows x86_64 | run the `.msi`, or unpack the `.zip`. It is not signed, so SmartScreen asks first |
+| macOS 15, Apple silicon | open the `.dmg` and drag the app to Applications. It is not notarised: allow it in System Settings, Privacy and Security |
+| Android 8 or later, arm64 | install the `.apk`. No video playback yet |
+
+There is no iOS package. The Linux and macOS packages carry their own LGPL FFmpeg; its licence and source are in the package.
+
+## Releasing
+
+Set `version` in `Cargo.toml`, move the changelog entries under `## [x.y.z] - date`, run `cargo check` and push. Dry run with `gh workflow run release.yml -f tag=vx.y.z` (builds everything, publishes nothing), then push the tag `vx.y.z`.
+
+Repository secrets: `SIGNING_KEYSTORE_BASE64`, `SIGNING_STORE_PASSWORD`, `SIGNING_KEY_PASSWORD`, `SIGNING_KEY_ALIAS` (Android, a tag build fails without them), `APT_API_USER`, `APT_API_PASSWORD` (apt) and `AUR_SSH_KEY` (AUR).
+
 ## Build and run
+
+Linux and macOS need the FFmpeg development libraries, ALSA on Linux, and pkg-config and libclang.
 
 ```sh
 cargo build

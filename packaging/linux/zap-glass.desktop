@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=zap.stream
+GenericName=Live streaming
+Comment=Watch and go live on zap.stream
+Exec=zap-glass
+Icon=zap-glass
+Terminal=false
+Categories=AudioVideo;Video;Network;

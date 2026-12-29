@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  fmt:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          components: rustfmt
+      - run: cargo fmt --check
+
+  test:
+    name: clippy and tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      CARGO_PROFILE_DEV_DEBUG: "0"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+      - uses: ./.github/actions/ffmpeg
+      - name: Test tools
+        run: |
+          sudo apt-get install -y --no-install-recommends \
+            ffmpeg mesa-vulkan-drivers libvulkan1 gnome-keyring dbus libxkbcommon-x11-0
+          echo "RUSTFLAGS=-C link-arg=-Wl,--disable-new-dtags -C link-arg=-Wl,-rpath,$FFMPEG_PREFIX/lib" >> "$GITHUB_ENV"
+          icd=/usr/share/vulkan/icd.d
+          [ -e $icd/lvp_icd.json ] || sudo ln -s "$(ls $icd/lvp_icd.*.json | head -n 1)" $icd/lvp_icd.json
+          curl -fsSL -o "$RUNNER_TEMP/nak" https://github.com/fiatjaf/nak/releases/download/v0.23.0/nak-v0.23.0-linux-amd64
+          echo "4ed5491b00c7f10cf590c599f5b2295e72cdbfefa167a6be7ca4a0b88b359ffe  $RUNNER_TEMP/nak" | sha256sum -c -
+          sudo install -m 755 "$RUNNER_TEMP/nak" /usr/local/bin/nak
+      - name: Clippy
+        run: cargo clippy --locked --all-targets -- -D warnings
+      - name: Test
+        run: cargo test --locked --no-fail-fast

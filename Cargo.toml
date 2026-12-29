@@ -7,6 +7,24 @@ license = "MIT"
 rust-version = "1.90"
 build = "build.rs"
 
+[package.metadata.deb]
+maintainer = "v0l <kieran@harkin.me>"
+copyright = "v0l"
+license-file = ["LICENSE", "0"]
+section = "video"
+priority = "optional"
+extended-description = "A native zap.stream client: watch live streams, chat, zap and go live."
+depends = "libc6 (>= 2.35), libgcc-s1, libstdc++6, libasound2t64 | libasound2, libgnutls30t64 | libgnutls30, libegl1, libvulkan1, libwayland-client0, libwayland-egl1, libx11-6, libx11-xcb1, libxcursor1, libxi6, libxkbcommon0, libxkbcommon-x11-0, liblzma5, zlib1g"
+recommends = "libva2, libva-drm2, mesa-vulkan-drivers, xdg-desktop-portal, gnome-keyring"
+assets = [
+    ["target/release/zap-glass", "usr/bin/", "755"],
+    ["out/deb/lib/*", "usr/lib/zap-glass/", "644"],
+    ["out/deb/licenses/*", "usr/share/doc/zap-glass/licenses/", "644"],
+    ["out/deb/doc/*", "usr/share/doc/zap-glass/", "644"],
+    ["packaging/linux/zap-glass.desktop", "usr/share/applications/", "644"],
+    ["packaging/icons/icon-256.png", "usr/share/icons/hicolor/256x256/apps/zap-glass.png", "644"],
+]
+
 [lib]
 name = "zap_glass"
 crate-type = ["rlib", "cdylib"]

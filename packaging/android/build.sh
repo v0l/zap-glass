@@ -27,7 +27,8 @@ VERSION=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
 IFS=. read -r MAJOR MINOR PATCH <<<"${VERSION%%[-+]*}"
 CODE=${VERSION_CODE:-$((MAJOR * 10000 + MINOR * 100 + PATCH))}
 sed "s/@DEBUGGABLE@/$DEBUGGABLE/" packaging/android/AndroidManifest.xml > "$OUT/AndroidManifest.xml"
-"$BT/aapt2" link -o "$OUT/base.apk" -I "$LINK_JAR" --manifest "$OUT/AndroidManifest.xml" \
+"$BT/aapt2" compile --dir packaging/android/res -o "$OUT/res.zip"
+"$BT/aapt2" link -o "$OUT/base.apk" -I "$LINK_JAR" --manifest "$OUT/AndroidManifest.xml" "$OUT/res.zip" \
     --min-sdk-version 26 --target-sdk-version "$TARGET_SDK" --version-code "$CODE" --version-name "$VERSION"
 cp "$LIB" "$OUT/stage/lib/$ABI/"
 KOTLINC=${KOTLINC:-$(command -v kotlinc || true)}

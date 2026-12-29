@@ -13,6 +13,7 @@
     <application
         android:name="stream.zap.glass.GlueApp"
         android:label="zap.stream"
+        android:icon="@mipmap/ic_launcher"
         android:hasCode="true"
         android:debuggable="@DEBUGGABLE@"
         android:extractNativeLibs="false">

@@ -1,0 +1,75 @@
+name: LGPL FFmpeg
+description: Install the native libraries and build or restore the FFmpeg that lumina-video pins.
+runs:
+  using: composite
+  steps:
+    - name: Linux libraries
+      if: runner.os == 'Linux'
+      shell: bash
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y --no-install-recommends \
+          pkg-config nasm libclang-dev libasound2-dev libgnutls28-dev libdav1d-dev libxml2-dev
+
+    - name: macOS libraries
+      if: runner.os == 'macOS'
+      shell: bash
+      run: |
+        brew install nasm pkg-config dav1d libxml2
+        echo "PKG_CONFIG_PATH=$(brew --prefix libxml2)/lib/pkgconfig" >> "$GITHUB_ENV"
+
+    - name: Cache key
+      id: key
+      shell: bash
+      run: |
+        rev=$(grep -o 'lumina-video.git?rev=[0-9a-f]*' Cargo.lock | head -n 1 | cut -d= -f2)
+        echo "key=ffmpeg-${ImageOS}-${RUNNER_ARCH}-${rev}" >> "$GITHUB_OUTPUT"
+
+    - id: cache
+      uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+      with:
+        path: out/ffmpeg
+        key: ${{ steps.key.outputs.key }}-${{ hashFiles('scripts/ffmpeg.sh') }}
+
+    - name: MSYS2
+      if: runner.os == 'Windows' && steps.cache.outputs.cache-hit != 'true'
+      uses: msys2/setup-msys2@44f5200f40cc9c28b5d3fdc83540783f92d61f5e # v2
+      with:
+        msystem: MSYS
+        update: true
+        install: make diffutils pkgconf nasm curl tar xz binutils git
+
+    - name: MSVC tools for MSYS2
+      if: runner.os == 'Windows' && steps.cache.outputs.cache-hit != 'true'
+      shell: pwsh
+      run: |
+        $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath
+        cmd /c "`"$vs\VC\Auxiliary\Build\vcvars64.bat`" >nul && set" | ForEach-Object {
+          if ($_ -match '^([^=]+)=(.*)$' -and $Matches[1] -in 'PATH','INCLUDE','LIB','LIBPATH') {
+            "$($Matches[1])=$($Matches[2])" | Out-File -FilePath $env:GITHUB_ENV -Append
+          }
+        }
+        "MSYS2_PATH_TYPE=inherit" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+    - name: Build FFmpeg
+      if: runner.os != 'Windows' && steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: bash scripts/ffmpeg.sh out/ffmpeg
+
+    - name: Build FFmpeg with MSVC
+      if: runner.os == 'Windows' && steps.cache.outputs.cache-hit != 'true'
+      shell: msys2 {0}
+      run: bash scripts/ffmpeg.sh out/ffmpeg
+
+    - name: Point the build at it
+      shell: bash
+      run: |
+        prefix="$PWD/out/ffmpeg"
+        if [ "$RUNNER_OS" = Windows ]; then
+          prefix=$(cygpath -m "$prefix")
+          echo "FFMPEG_DIR=$prefix" >> "$GITHUB_ENV"
+          echo "LIBCLANG_PATH=C:\\Program Files\\LLVM\\bin" >> "$GITHUB_ENV"
+        else
+          echo "PKG_CONFIG_PATH=$prefix/lib/pkgconfig:${PKG_CONFIG_PATH:-}" >> "$GITHUB_ENV"
+        fi
+        echo "FFMPEG_PREFIX=$prefix" >> "$GITHUB_ENV"
