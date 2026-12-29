@@ -22,11 +22,15 @@ use crate::chat::{ChatLog, Scope};
 use crate::chat_net::ChatFeed;
 use crate::chat_screen::{self, ChatIntent, ChatScreen};
 use crate::clips::scroll_of;
-use crate::config::{AGE_SETTING, ConfigStore, MUTED_SETTING, VOLUME_SETTING};
+use crate::config::{
+    AGE_SETTING, ConfigStore, LIST_SETTINGS, MUTED_SETTING, VOLUME_SETTING,
+};
 use crate::deck::{self, Deck};
 use crate::emoji_picker;
 use crate::history;
 use crate::images::ImageStore;
+use crate::list_controls::list_search;
+use crate::listing::ListFilter;
 use crate::loader::{Loader, Need, Setup};
 use crate::login_screen::{Step, bunker_field, name_field, nsec_field};
 use crate::lumina::LuminaPlayer;
@@ -80,6 +84,7 @@ pub struct App {
     age_saved: bool,
     pub(crate) sound: Sound,
     saved_sound: Sound,
+    saved_lists: [ListFilter; 2],
     pub live: crate::live_screen::LiveScreen,
     pub providers: crate::providers_page::ProvidersScreen,
     pub open_url: Box<dyn FnMut(&str)>,
@@ -164,6 +169,7 @@ impl App {
             age_saved: false,
             sound: Sound::default(),
             saved_sound: Sound::default(),
+            saved_lists: Default::default(),
             live: crate::live_screen::LiveScreen::default(),
             providers: Default::default(),
             open_url: Box::new(open_in_browser),
@@ -255,6 +261,20 @@ impl App {
             volume: crate::config::get_effective(store.as_ref(), VOLUME_SETTING)?.parse()?,
         };
         self.saved_sound = self.sound;
+        for (shorts, key) in [false, true].into_iter().zip(LIST_SETTINGS) {
+            let Some(text) = store.get(key)? else {
+                continue;
+            };
+            let filter = ListFilter::parse(&text).unwrap_or_else(|e| {
+                tracing::error!("reading {key}: {e}");
+                ListFilter::default()
+            });
+            self.ui
+                .field_mut(list_search(shorts))
+                .set_text(&filter.search);
+            *self.shell.lists.of_mut(shorts) = filter.clone();
+            self.saved_lists[usize::from(shorts)] = filter;
+        }
         self.settings = Some(store);
         Ok(())
     }
@@ -291,6 +311,21 @@ impl App {
         let mut watch = Watch::new(id);
         self.sound.give(&mut watch.state);
         watch
+    }
+
+    fn save_lists(&mut self) {
+        for (shorts, key) in [false, true].into_iter().zip(LIST_SETTINGS) {
+            let filter = self.shell.lists.of(shorts);
+            if *filter == self.saved_lists[usize::from(shorts)] {
+                continue;
+            }
+            self.saved_lists[usize::from(shorts)] = filter.clone();
+            if let Some(store) = &self.settings
+                && let Err(e) = store.set(key, &filter.to_text())
+            {
+                tracing::error!("saving {key}: {e:#}");
+            }
+        }
     }
 
     fn own_picture(&self) -> Option<String> {
@@ -907,6 +942,7 @@ impl App {
         let info = self.ui.frame(&mut self.nav, events, dt, meas, &mut build);
         self.save_age_answer();
         self.save_sound();
+        self.save_lists();
         if self.shell.page != was {
             self.show_search_term();
         }
@@ -2072,6 +2108,7 @@ pub enum StillView {
     Zap,
     ZapCustom,
     AllVideos,
+    ListFilters,
     Clips,
     Menu,
     AccountMenu,
@@ -2132,8 +2169,14 @@ impl App {
             }
             return;
         }
+        if view == StillView::ListFilters {
+            self.show(StillView::AllVideos);
+            self.shell.lists.open_tools();
+            return;
+        }
         if view == StillView::AllVideos {
-            self.shell.all_videos = Some(self.shell.page.clone());
+            self.shell.lists.videos.all = true;
+            self.shell.lists.shorts.all = true;
             return;
         }
         if view == StillView::Share {

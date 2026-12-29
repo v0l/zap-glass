@@ -86,6 +86,7 @@ pub struct Reel {
     pub comments: bool,
     pub caption: bool,
     pub flash: Option<(bool, f32)>,
+    pub narrowed: bool,
 }
 
 impl Reel {
