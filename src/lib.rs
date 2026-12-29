@@ -240,6 +240,7 @@ fn still_view(name: &str) -> Result<app::StillView> {
         "servers" => app::StillView::Servers,
         "streaming" => app::StillView::Streaming { manual: false },
         "streaming-own" => app::StillView::Streaming { manual: true },
+        "streaming-two" => app::StillView::StreamingTwo,
         "live-topup" => app::StillView::LiveDialog(live_dashboard::Modal::Topup),
         "live-withdraw" => app::StillView::LiveDialog(live_dashboard::Modal::Withdraw),
         "live-transactions" => app::StillView::LiveDialog(live_dashboard::Modal::Transactions),
@@ -258,7 +259,7 @@ fn still_view(name: &str) -> Result<app::StillView> {
         {
             Some(step) => app::StillView::Live(step),
             None => anyhow::bail!(
-                "unknown view {other:?}, use home, login, login-key, login-remote, signup, account, watch, comments, chat, chat-mention, chat-emoji, emoji, share, share-compose, zap, zap-custom, menu, account-menu, all, clips, servers, stream-editor, live-edit, live-schedule, live-invoice, live-settings-<tab>, streaming, streaming-own, live-topup, live-withdraw, live-transactions, live-raid or live-<step>"
+                "unknown view {other:?}, use home, login, login-key, login-remote, signup, account, watch, comments, chat, chat-mention, chat-emoji, emoji, share, share-compose, zap, zap-custom, menu, account-menu, all, clips, servers, stream-editor, live-edit, live-schedule, live-invoice, live-settings-<tab>, streaming, streaming-own, streaming-two, live-topup, live-withdraw, live-transactions, live-raid or live-<step>"
             ),
         },
     })

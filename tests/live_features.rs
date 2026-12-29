@@ -197,6 +197,38 @@ fn event(id: &str, kind: u16, created: u64, tags: &[&[&str]], pubkey: &str) -> R
     }
 }
 
+fn mine(me: &str, d: &str, at: u64, starts: &str, status: &str) -> RawEvent {
+    event(
+        &format!("{d}{at}"),
+        30311,
+        at,
+        &[&["d", d], &["status", status], &["starts", starts]],
+        me,
+    )
+}
+
+#[test]
+fn two_live_streams_republishing_in_turn_keep_the_chosen_one() {
+    let me = "a".repeat(64);
+    let (one, two) = (format!("30311:{me}:one"), format!("30311:{me}:two"));
+    let mut screen = LiveScreen::default();
+    let mut shown = |events: &[RawEvent]| {
+        screen.show_state(stream_state(events, &me));
+        screen.current.as_ref().unwrap().coordinate.clone()
+    };
+    let a = |at| mine(&me, "one", at, "1000", "live");
+    let b = |at| mine(&me, "two", at, "2000", "live");
+    let first = shown(&[a(10), b(11)]);
+    assert_eq!(first, two);
+    for at in [20, 30, 40] {
+        assert_eq!(shown(&[a(at + 1), b(at)]), first);
+        assert_eq!(shown(&[a(at), b(at + 1)]), first);
+    }
+    let over = mine(&me, "two", 60, "2000", "ended");
+    assert_eq!(shown(&[a(50), b(55), over]), one);
+    assert_eq!(shown(&[a(70), b(71)]), one);
+}
+
 #[test]
 fn the_stream_state_takes_the_live_30311_else_the_newest_one() {
     let me = "a".repeat(64);
