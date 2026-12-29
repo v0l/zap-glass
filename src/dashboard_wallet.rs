@@ -4,7 +4,7 @@ use glass_bench::core::flow::Justify;
 use glass_bench::core::text_focus::KeyboardHint;
 use glass_bench::widgets::parted::Run;
 use glass_bench::widgets::{Align, Id, Query, Responses, Tree};
-use nostr::event::Event;
+use nostr::event::{Event, Kind as EventKind};
 use nostr::nips::nip01::Coordinate;
 use nostr::nips::nip19::{Nip19Coordinate, ToBech32};
 use serde_json::json;
@@ -22,14 +22,12 @@ use crate::live_dashboard::{
     see_all,
 };
 use crate::live_screen::{AccountView, LiveIntent, LiveScreen};
-use crate::live_stream::ZAP_RECEIPT_KIND;
 use crate::loader::unix_now;
 use crate::model::LIVE_EVENT_KIND;
 use crate::screen::grouped;
 
 pub const PANEL_ROWS: u32 = 4;
 pub const ALL_ROWS: u32 = 50;
-const ZAP_REQUEST_KIND: u16 = ZAP_RECEIPT_KIND - 1;
 const PROVIDER_NAME: &str = "zap.stream";
 const CREDIT: i32 = 0;
 const SHORT_KEY_CHARS: usize = 12;
@@ -114,6 +112,12 @@ impl HistoryRow {
 }
 
 fn event_what(e: &Event) -> RowWhat {
+    if e.kind == EventKind::ZapRequest {
+        return RowWhat::Zap {
+            from: e.pubkey.to_hex(),
+            comment: e.content.clone(),
+        };
+    }
     match e.kind.as_u16() {
         LIVE_EVENT_KIND => {
             let d = e.tags.identifier().unwrap_or_default();
@@ -125,10 +129,6 @@ fn event_what(e: &Event) -> RowWhat {
                 Err(_) => RowWhat::Text(String::new()),
             }
         }
-        ZAP_REQUEST_KIND => RowWhat::Zap {
-            from: e.pubkey.to_hex(),
-            comment: e.content.clone(),
-        },
         _ => RowWhat::Text(String::new()),
     }
 }

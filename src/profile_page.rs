@@ -677,8 +677,8 @@ impl Profile<'_> {
                     "profile_supporter_picture",
                     Some(&self.view.social.face(who)),
                 )
-                .size(SUPPORTER_PICTURE_DP, SUPPORTER_PICTURE_DP)
-                .named(&format!("{name}.picture"));
+                    .size(SUPPORTER_PICTURE_DP, SUPPORTER_PICTURE_DP)
+                    .named(&format!("{name}.picture"));
                 t.end();
                 opens.push(Thumb::link(supporter(i), Page::Profile(who.clone())));
             }
