@@ -34,6 +34,11 @@
             android:exported="false"
             android:launchMode="singleTop"
             android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+        <activity
+            android:name="stream.zap.glass.PickerActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize|uiMode|density"/>
     </application>
     <instrumentation
         android:name="stream.zap.glass.ProofInstrumentation"

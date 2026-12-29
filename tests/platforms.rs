@@ -18,17 +18,24 @@ fn every_platform_links_the_video_player() {
 
 #[test]
 fn no_source_switches_a_feature_off_on_a_phone() {
-    let player = [include_str!("../src/lumina.rs"), include_str!("../src/play.rs")];
-    for source in player {
-        assert!(!source.contains("#[cfg(not("), "a platform stub is back");
-    }
-    for source in [
-        include_str!("../src/picker.rs"),
-        include_str!("../src/video_file.rs"),
-        include_str!("../src/clipboard.rs"),
-    ] {
-        assert!(!source.contains("not supported on phones"));
-        assert!(!source.contains("NoClipboard;\n    }"));
+    let mut dirs = vec![std::path::PathBuf::from("src")];
+    while let Some(dir) = dirs.pop() {
+        for entry in std::fs::read_dir(dir).unwrap() {
+            let path = entry.unwrap().path();
+            if path.is_dir() {
+                dirs.push(path);
+                continue;
+            }
+            let source = std::fs::read_to_string(&path).unwrap_or_default();
+            for stub in [
+                "on phones yet",
+                "needs a desktop build",
+                "no lumina-video player",
+                "NoClipboard)\n    }",
+            ] {
+                assert!(!source.contains(stub), "{path:?} holds a phone stub: {stub}");
+            }
+        }
     }
 }
 

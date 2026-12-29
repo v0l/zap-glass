@@ -1,5 +1,13 @@
-#[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
-use anyhow::Result;
+use std::time::{Duration, Instant};
+
+use anyhow::{Context, Result, bail};
+
+#[cfg(target_os = "android")]
+use crate::android as platform;
+#[cfg(target_os = "ios")]
+use crate::ios as platform;
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
+use desktop as platform;
 
 const POSTER_QUALITY: u8 = 85;
 
@@ -7,13 +15,87 @@ const POSTER_QUALITY: u8 = 85;
 pub struct VideoInfo {
     pub width: u32,
     pub height: u32,
-    pub duration: Option<std::time::Duration>,
+    pub duration: Option<Duration>,
 }
 
-#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
+impl VideoInfo {
+    pub fn upright(
+        width: u32,
+        height: u32,
+        rotation: i32,
+        duration: Option<Duration>,
+    ) -> Result<Self> {
+        if width == 0 || height == 0 {
+            bail!("that file has no video picture");
+        }
+        let (width, height) = if rotation.rem_euclid(180) == 90 {
+            (height, width)
+        } else {
+            (width, height)
+        };
+        Ok(Self {
+            width,
+            height,
+            duration: duration.filter(|d| !d.is_zero()),
+        })
+    }
+}
+
+pub fn poster_time(duration: Duration) -> Duration {
+    duration / 10
+}
+
+pub fn from_report(raw: &str) -> Result<VideoInfo> {
+    let v = crate::bridge::reply(raw)?;
+    let number = |name: &str| v.get(name).and_then(serde_json::Value::as_i64);
+    let side = |name: &str| {
+        number(name)
+            .and_then(|n| u32::try_from(n).ok())
+            .context("that file has no video picture")
+    };
+    VideoInfo::upright(
+        side("width")?,
+        side("height")?,
+        number("rotation")
+            .and_then(|r| i32::try_from(r).ok())
+            .unwrap_or(0),
+        number("duration_ms")
+            .and_then(|ms| u64::try_from(ms).ok())
+            .map(Duration::from_millis),
+    )
+}
+
+pub fn probe(source: &str) -> Result<VideoInfo> {
+    let started = Instant::now();
+    let out = platform::probe_video(source);
+    let millis = started.elapsed().as_millis() as u64;
+    match &out {
+        Ok(i) => tracing::info!(
+            width = i.width,
+            height = i.height,
+            duration = ?i.duration,
+            millis,
+            "video read"
+        ),
+        Err(e) => tracing::error!(millis, "{e:#}"),
+    }
+    out
+}
+
+pub fn poster(source: &str) -> Result<Vec<u8>> {
+    let started = Instant::now();
+    let out = platform::video_poster(source, POSTER_QUALITY);
+    let millis = started.elapsed().as_millis() as u64;
+    match &out {
+        Ok(jpeg) => tracing::info!(bytes = jpeg.len(), millis, "thumbnail taken from the video"),
+        Err(e) => tracing::error!(millis, "thumbnail: {e:#}"),
+    }
+    out
+}
+
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 mod desktop {
     use std::sync::Arc;
-    use std::time::Instant;
 
     use anyhow::{Context, Result, anyhow, bail};
     use image::RgbImage;
@@ -26,7 +108,7 @@ mod desktop {
     };
     use yuv::{YuvBiPlanarImage, YuvConversionMode, YuvPlanarImage, YuvRange, YuvStandardMatrix};
 
-    use super::{POSTER_QUALITY, VideoInfo};
+    use super::{VideoInfo, poster_time};
 
     fn open(source: &str) -> Result<MediaVideoDecoder> {
         let providers = default_providers().context("this build cannot read video files")?;
@@ -35,37 +117,17 @@ mod desktop {
     }
 
     fn info(m: &VideoMetadata) -> Result<VideoInfo> {
-        if m.width == 0 || m.height == 0 {
-            bail!("that file has no video picture");
-        }
-        Ok(VideoInfo {
-            width: m.width,
-            height: m.height,
-            duration: m.duration.filter(|d| !d.is_zero()),
-        })
+        VideoInfo::upright(m.width, m.height, 0, m.duration)
     }
 
-    pub fn probe(source: &str) -> Result<VideoInfo> {
-        let started = Instant::now();
-        let out = open(source).and_then(|d| info(d.metadata()));
-        let millis = started.elapsed().as_millis() as u64;
-        match &out {
-            Ok(i) => tracing::info!(
-                width = i.width,
-                height = i.height,
-                duration = ?i.duration,
-                millis,
-                "video read"
-            ),
-            Err(e) => tracing::error!(millis, "{e:#}"),
-        }
-        out
+    pub fn probe_video(source: &str) -> Result<VideoInfo> {
+        open(source).and_then(|d| info(d.metadata()))
     }
 
-    pub fn poster(source: &str) -> Result<Vec<u8>> {
+    pub fn video_poster(source: &str, quality: u8) -> Result<Vec<u8>> {
         let mut decoder = open(source)?;
         if let Some(d) = decoder.metadata().duration
-            && let Err(e) = decoder.seek(d / 10)
+            && let Err(e) = decoder.seek(poster_time(d))
         {
             tracing::warn!("poster taken from the start: {e}");
             decoder = open(source)?;
@@ -79,13 +141,12 @@ mod desktop {
         };
         let rgb = to_rgb(&cpu, decoder.colour())?;
         let mut out = Vec::new();
-        rgb.write_with_encoder(JpegEncoder::new_with_quality(&mut out, POSTER_QUALITY))?;
+        rgb.write_with_encoder(JpegEncoder::new_with_quality(&mut out, quality))?;
         tracing::info!(
             width = cpu.width,
             height = cpu.height,
             format = ?cpu.format,
-            bytes = out.len(),
-            "thumbnail taken from the video"
+            "frame decoded"
         );
         Ok(out)
     }
@@ -191,18 +252,4 @@ mod desktop {
         }
         RgbImage::from_raw(width, height, rgb).context("the frame size is wrong")
     }
-}
-
-#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
-pub use desktop::{poster, probe};
-
-#[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
-pub fn probe(_source: &str) -> Result<VideoInfo> {
-    anyhow::bail!("reading a video file is not supported on phones yet")
-}
-
-#[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
-pub fn poster(_source: &str) -> Result<Vec<u8>> {
-    let _ = POSTER_QUALITY;
-    anyhow::bail!("making a thumbnail is not supported on phones yet")
 }

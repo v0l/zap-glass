@@ -8,7 +8,7 @@ mod playback {
 
     use glass_bench::Rect;
     use glass_bench::render::{Gpu, SCENE_FORMAT, VideoLayer};
-    use lumina_video_core::audio_only::{set_null_audio, AudioOnly};
+    use lumina_video_core::audio_only::{AudioOnly, set_null_audio};
     use lumina_video_core::capabilities::note_opened;
     use lumina_video_core::gpu_video::{ColorParams, VideoRenderer, VideoTexture};
     use lumina_video_core::hls_open::{live_target_duration_secs, stall_bound};

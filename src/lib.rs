@@ -6,6 +6,7 @@ pub mod app;
 pub mod artwork;
 pub mod auth;
 pub mod badge;
+pub mod bridge;
 pub mod browse;
 pub mod chat;
 pub mod chat_cli;
@@ -24,6 +25,7 @@ pub mod dashboard_live;
 pub mod dashboard_settings;
 pub mod dashboard_wallet;
 pub mod deck;
+pub mod device_cli;
 pub mod dialog;
 pub mod download_page;
 pub mod emoji_picker;
@@ -32,6 +34,8 @@ pub mod gpu;
 pub mod history;
 pub mod home;
 pub mod images;
+#[cfg(target_os = "ios")]
+pub mod ios;
 pub mod links;
 pub mod lists;
 pub mod live_api;
@@ -128,6 +132,24 @@ fn run_auth_command(
     )
 }
 
+fn run_device_command(
+    paths: &Paths,
+    action: &device_cli::DeviceCommand,
+    input: &mut dyn std::io::Read,
+    out: &mut dyn std::io::Write,
+) -> Result<()> {
+    let store = cli::open_store(paths)?;
+    let level = get_effective(&store, "log.level")?;
+    let _guard = logging::init(&paths.logs(), &level, false).ok();
+    device_cli::run(
+        action,
+        &*clipboard::platform_sink(),
+        &picker::PlatformPicker,
+        input,
+        out,
+    )
+}
+
 #[cfg(target_os = "android")]
 pub fn run_captured(args: Vec<String>, stdin: &str) -> String {
     let mut out: Vec<u8> = Vec::new();
@@ -165,7 +187,11 @@ pub fn run_captured(args: Vec<String>, stdin: &str) -> String {
                 out.push(b'\n');
                 Ok(())
             }
-            _ => anyhow::bail!("only auth and play check run through the instrumentation"),
+            Some(Command::Device { action }) => {
+                let mut input = stdin.as_bytes();
+                run_device_command(&paths, &action, &mut input, &mut out)
+            }
+            _ => anyhow::bail!("only auth, device and play check run through the instrumentation"),
         }
     })();
     let mut text = String::from_utf8_lossy(&out).into_owned();
@@ -562,6 +588,11 @@ fn dispatch(cli: Cli) -> Result<()> {
             let mut stdin = std::io::stdin();
             let mut stdout = std::io::stdout();
             run_auth_command(&paths, &action, &mut stdin, &mut stdout)
+        }
+        Command::Device { action } => {
+            let mut stdin = std::io::stdin();
+            let mut stdout = std::io::stdout();
+            run_device_command(&paths, &action, &mut stdin, &mut stdout)
         }
         Command::Chat {
             stream,

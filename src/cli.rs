@@ -167,6 +167,11 @@ pub enum Command {
         #[arg(short = 'n', long, default_value_t = 40)]
         lines: usize,
     },
+    #[command(about = "Check the clipboard, the file picker and video reading")]
+    Device {
+        #[command(subcommand)]
+        action: crate::device_cli::DeviceCommand,
+    },
     #[command(about = "Sign in and out, and show the signed in account")]
     Auth {
         #[command(subcommand)]

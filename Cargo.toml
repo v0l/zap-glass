@@ -101,6 +101,12 @@ lumina-video-core = { git = "https://github.com/v0l/lumina-video.git", rev = "5f
 lumina-video-core = { git = "https://github.com/v0l/lumina-video.git", rev = "5fcf878f7ce18b4674f6ab1fe458c0b48655c201", default-features = false }
 keyring-core = "1"
 apple-native-keyring-store = { version = "1", default-features = false, features = ["protected"] }
+robius-file-picker = "0.3"
+objc2 = "0.6"
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSData", "NSError", "NSString", "NSURL"] }
+objc2-ui-kit = { version = "0.3", default-features = false, features = ["std", "UIImage", "UIPasteboard", "objc2-core-graphics", "objc2-core-foundation"] }
+objc2-av-foundation = { version = "0.3", default-features = false, features = ["std", "AVAsset", "AVAssetImageGenerator", "AVAssetTrack", "AVMediaFormat", "objc2-core-media", "objc2-core-graphics", "objc2-core-foundation"] }
+objc2-core-media = { version = "0.3", default-features = false, features = ["std", "CMTime"] }
 
 [target.'cfg(target_os = "android")'.dependencies]
 winit = { version = "0.30", default-features = false, features = ["rwh_06", "android-native-activity"] }

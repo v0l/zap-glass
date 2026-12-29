@@ -2,25 +2,30 @@ use std::sync::{Arc, Mutex};
 
 use anyhow::{Result, anyhow};
 
+#[cfg(target_os = "android")]
+use crate::android as platform;
+#[cfg(target_os = "ios")]
+use crate::ios as platform;
+
 pub trait ClipboardSink: Send + Sync {
     fn available(&self) -> bool;
     fn set(&self, text: &str) -> Result<()>;
 }
 
-#[cfg(not(any(target_os = "android", target_os = "ios")))]
 pub struct OsClipboard;
 
-#[cfg(not(any(target_os = "android", target_os = "ios")))]
 impl ClipboardSink for OsClipboard {
     fn available(&self) -> bool {
         true
     }
 
     fn set(&self, text: &str) -> Result<()> {
-        let mut board = arboard::Clipboard::new().map_err(|e| anyhow!("clipboard: {e}"))?;
-        board
-            .set_text(text.to_string())
-            .map_err(|e| anyhow!("clipboard: {e}"))
+        let out = platform::set_clipboard(text).map_err(|e| anyhow!("clipboard: {e:#}"));
+        match &out {
+            Ok(()) => tracing::info!(chars = text.chars().count(), "text copied"),
+            Err(e) => tracing::error!("{e:#}"),
+        }
+        out
     }
 }
 
@@ -37,14 +42,7 @@ impl ClipboardSink for NoClipboard {
 }
 
 pub fn platform_sink() -> Arc<dyn ClipboardSink> {
-    #[cfg(not(any(target_os = "android", target_os = "ios")))]
-    {
-        Arc::new(OsClipboard)
-    }
-    #[cfg(any(target_os = "android", target_os = "ios"))]
-    {
-        Arc::new(NoClipboard)
-    }
+    Arc::new(OsClipboard)
 }
 
 #[derive(Default)]
@@ -59,6 +57,16 @@ impl ClipboardSink for MemorySink {
 
     fn set(&self, text: &str) -> Result<()> {
         *self.last.lock().map_err(|_| anyhow!("sink poisoned"))? = Some(text.to_string());
+        Ok(())
+    }
+}
+
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
+mod platform {
+    use anyhow::Result;
+
+    pub fn set_clipboard(text: &str) -> Result<()> {
+        arboard::Clipboard::new()?.set_text(text.to_string())?;
         Ok(())
     }
 }

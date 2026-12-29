@@ -62,7 +62,7 @@ Build the APK for the emulator (use the default `arm64-v8a` for a phone):
 ABI=x86_64 packaging/android/build.sh
 ```
 
-It needs `kotlinc` (set `KOTLINC`), the API 34 platform and, for the manifest link, the newest installed platform (36 or later). It runs cargo-ndk, aapt2 and the debug key and writes `out/android/zap-glass.apk`; `RELEASE=1 KEYSTORE=... KEYSTORE_PASS=...` signs a release. Run it on an API 34 emulator without a window:
+It needs JDK 17 or later, the NDK, and the API 36 platform and build tools from `ANDROID_HOME`. It runs cargo-ndk and then Gradle (lumina-video's wrapper and ExoPlayer bridge), signs with the debug key and writes `out/android/zap-glass.apk`; `RELEASE=1 KEYSTORE=... KEYSTORE_PASS=...` signs a release. Run it on an API 34 emulator without a window:
 
 ```sh
 emulator -avd <name> -no-window -no-audio -gpu swiftshader_indirect -no-snapshot -read-only -port 5570 &
@@ -71,7 +71,7 @@ adb -s emulator-5570 shell am start -n stream.zap.glass/android.app.NativeActivi
 adb -s emulator-5570 logcat -s zap-glass
 ```
 
-The app draws (class compact, 411 dp) and connects to the relays. It has no video player on Android. The entry point is `android_main` in `src/lib.rs`.
+Video plays through ExoPlayer on Android and AVPlayer on iOS. The entry point is `android_main` in `src/lib.rs`.
 
 ## iOS
 

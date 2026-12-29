@@ -8,13 +8,18 @@ use jni::refs::Global;
 use jni::{Env, EnvUnowned, JavaVM, jni_sig, jni_str};
 use nostr::key::PublicKey;
 
+use crate::picker::{Kind, PickingFile};
 use crate::signer::{IntentBridge, Nip55Request};
 use crate::vault::SecretStore;
+use crate::video_file::{self, VideoInfo};
 
 struct Glue {
     context: Global<JObject<'static>>,
     vault: Global<JClass<'static>>,
     signer: Global<JClass<'static>>,
+    clipboard: Global<JClass<'static>>,
+    picker: Global<JClass<'static>>,
+    video: Global<JClass<'static>>,
     files: String,
 }
 
@@ -87,6 +92,145 @@ fn text(env: &mut Env, obj: JObject) -> jni::errors::Result<Option<String>> {
     }
     let s = env.cast_local::<JString>(obj)?;
     Ok(Some(s.try_to_string(env)?))
+}
+
+pub fn set_clipboard(text: &str) -> Result<()> {
+    let g = glue()?;
+    let raw = with_env(|env| {
+        let value = JString::from_str(env, text)?;
+        let out = env
+            .call_static_method(
+                &g.clipboard,
+                jni_str!("set"),
+                jni_sig!("(Landroid/content/Context;Ljava/lang/String;)Ljava/lang/String;"),
+                &[JValue::Object(&g.context), JValue::Object(&value)],
+            )?
+            .l()?;
+        string(env, out)
+    })?;
+    crate::bridge::reply(&raw).map(drop)
+}
+
+fn string(env: &mut Env, obj: JObject) -> jni::errors::Result<String> {
+    Ok(text(env, obj)?.unwrap_or_default())
+}
+
+fn cache_dir() -> Result<std::path::PathBuf> {
+    let g = glue()?;
+    let path = with_env(|env| {
+        let dir = env
+            .call_method(
+                &g.context,
+                jni_str!("getCacheDir"),
+                jni_sig!("()Ljava/io/File;"),
+                &[],
+            )?
+            .l()?;
+        let path = env
+            .call_method(
+                &dir,
+                jni_str!("getAbsolutePath"),
+                jni_sig!("()Ljava/lang/String;"),
+                &[],
+            )?
+            .l()?;
+        string(env, path)
+    })?;
+    Ok(std::path::PathBuf::from(path))
+}
+
+fn choose_blocking(kind: Kind) -> Result<Option<std::path::PathBuf>> {
+    let g = glue()?;
+    let dir = crate::picker::fresh_dir(&cache_dir()?, kind)?;
+    let types = match kind {
+        Kind::Picture => "image/png,image/jpeg,image/webp",
+        Kind::Video => "video/*",
+    };
+    let raw = with_env(|env| {
+        let types = JString::from_str(env, types)?;
+        let dir = JString::from_str(env, dir.to_string_lossy())?;
+        let out = env
+            .call_static_method(
+                &g.picker,
+                jni_str!("pick"),
+                jni_sig!("(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;"),
+                &[
+                    JValue::Object(&g.context),
+                    JValue::Object(&types),
+                    JValue::Object(&dir),
+                ],
+            )?
+            .l()?;
+        string(env, out)
+    })?;
+    crate::picker::from_report(&raw)
+}
+
+pub fn choose_file(kind: Kind) -> PickingFile {
+    Box::pin(async move {
+        tokio::task::spawn_blocking(move || choose_blocking(kind))
+            .await
+            .context("picker task")?
+    })
+}
+
+pub fn probe_video(source: &str) -> Result<VideoInfo> {
+    let g = glue()?;
+    let raw = with_env(|env| {
+        let source = JString::from_str(env, source)?;
+        let out = env
+            .call_static_method(
+                &g.video,
+                jni_str!("probe"),
+                jni_sig!("(Ljava/lang/String;)Ljava/lang/String;"),
+                &[JValue::Object(&source)],
+            )?
+            .l()?;
+        string(env, out)
+    })?;
+    video_file::from_report(&raw).context("that video cannot be read")
+}
+
+pub fn video_poster(source: &str, quality: u8) -> Result<Vec<u8>> {
+    let g = glue()?;
+    let at = probe_video(source)?
+        .duration
+        .map(video_file::poster_time)
+        .unwrap_or_default();
+    let target = cache_dir()?.join(format!(
+        "poster-{}.jpg",
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap_or_default()
+            .as_nanos()
+    ));
+    let raw = with_env(|env| {
+        let source = JString::from_str(env, source)?;
+        let out_path = JString::from_str(env, target.to_string_lossy())?;
+        let out = env
+            .call_static_method(
+                &g.video,
+                jni_str!("poster"),
+                jni_sig!("(Ljava/lang/String;Ljava/lang/String;JI)Ljava/lang/String;"),
+                &[
+                    JValue::Object(&source),
+                    JValue::Object(&out_path),
+                    JValue::Long(at.as_micros() as i64),
+                    JValue::Int(i32::from(quality)),
+                ],
+            )?
+            .l()?;
+        string(env, out)
+    })?;
+    let out = crate::bridge::reply(&raw)
+        .context("that video cannot be decoded")
+        .and_then(|_| std::fs::read(&target).context("read the thumbnail"));
+    if let Err(e) = std::fs::remove_file(&target)
+        && e.kind() != std::io::ErrorKind::NotFound
+    {
+        tracing::warn!("the thumbnail file was not removed: {e}");
+    }
+    out
 }
 
 pub struct KeystoreStore;
@@ -241,11 +385,8 @@ pub struct Reply {
 }
 
 pub fn parse_reply(raw: &str) -> Result<Reply> {
-    let v: serde_json::Value = serde_json::from_str(raw).context("bad bridge reply")?;
+    let v = crate::bridge::reply(raw)?;
     let field = |name: &str| v.get(name).and_then(|x| x.as_str()).map(str::to_string);
-    if let Some(e) = field("error") {
-        bail!("{e}");
-    }
     if field("rejected").is_some() {
         bail!("the signer app rejected the request");
     }
@@ -299,10 +440,25 @@ pub extern "system" fn Java_stream_zap_glass_Glue_nativeInit<'caller>(
             let c = env.find_class(jni_str!("stream/zap/glass/SignerBridge"))?;
             env.new_global_ref(c)?
         };
+        let clipboard = {
+            let c = env.find_class(jni_str!("stream/zap/glass/ClipboardBridge"))?;
+            env.new_global_ref(c)?
+        };
+        let picker = {
+            let c = env.find_class(jni_str!("stream/zap/glass/PickerBridge"))?;
+            env.new_global_ref(c)?
+        };
+        let video = {
+            let c = env.find_class(jni_str!("stream/zap/glass/VideoBridge"))?;
+            env.new_global_ref(c)?
+        };
         let _ = GLUE.set(Glue {
             context,
             vault,
             signer,
+            clipboard,
+            picker,
+            video,
             files,
         });
         Ok(())

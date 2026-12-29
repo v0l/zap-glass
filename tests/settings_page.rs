@@ -250,6 +250,10 @@ impl PicturePicker for Chosen {
         let data = self.0.clone();
         Box::pin(async move { Ok(data) })
     }
+
+    fn pick_video(&self) -> zap_glass::picker::PickingFile {
+        Box::pin(async { Ok(None) })
+    }
 }
 
 #[test]
