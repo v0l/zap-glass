@@ -2,8 +2,9 @@ use glass_bench::ui::parts::PartStyle;
 
 use super::kit::{
     Accent, BUTTON_NEUTRAL, Build, GREY_EE, LAYER_0, LAYER_1, LAYER_2, LAYER_3, LAYER_5,
-    ON_PRIMARY, TEXT, WARNING, WHITE, WHITE_20, body, bordered, dimmed, display, focus, gap_x, gap_y, label,
-    label_small, live_dot, note, part, prose, rgb, ruled, small, small_strong, square,
+    ON_PRIMARY, TEXT, WARNING, WHITE, WHITE_20, body, bordered, dimmed, display, focus, gap_x,
+    gap_y, label, label_small, live_dot, note, part, prose, rgb, ruled, small, small_strong,
+    square,
 };
 
 fn age_button(height: f32) -> PartStyle {
@@ -57,7 +58,10 @@ pub fn parts(c: Accent) -> Vec<(&'static str, PartStyle)> {
         ),
         (
             "age_heading",
-            display(26.0, 700).leading(1.15).tracking(-0.015).color(TEXT),
+            display(26.0, 700)
+                .leading(1.15)
+                .tracking(-0.015)
+                .color(TEXT),
         ),
         ("age_buttons", gap_x(12.0)),
         ("age_yes", age_button(32.0).fill(WARNING)),
