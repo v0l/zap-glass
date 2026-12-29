@@ -758,9 +758,9 @@ impl Shell {
             self.widgets.apply(r, q, pane.account);
         }
         if self.page == Page::Upload {
-            self.upload.apply(r);
+            self.upload.apply(r, q);
         } else {
-            self.upload.servers = false;
+            self.upload.close();
         }
         self.open_from(r, pane.thumbs);
         pane.thumbs.clear();
@@ -844,7 +844,7 @@ impl Shell {
             crate::relations::dialog(t, &view.lists);
         }
         if view.page == Page::Upload {
-            crate::upload_page::dialog(t, &self.upload);
+            crate::upload_page::dialog(t, q, &self.upload);
         }
         if matches!(view.page, Page::Live | Page::LiveIntro(_)) {
             pane.live.sheet(t);

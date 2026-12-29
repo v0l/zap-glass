@@ -640,17 +640,21 @@ impl App {
     fn follow_preview(&mut self, gpu: &Arc<Gpu>) {
         let hero = matches!(self.shell.page, Page::Home | Page::Streams);
         let featured = self.view.featured().and_then(|s| s.streaming);
-        let mut url = preview::wanted(featured.as_deref(), hero, self.ui.reduced);
-        let open = self.preview.url().map(str::to_string);
-        if self.view.settling && url.is_some() {
-            url = open.as_deref();
-        }
-        let url = url
-            .map(str::to_string)
-            .or_else(|| self.playing_clip().map(|c| c.url.clone()));
+        let ambient = hero || self.shell.page == Page::Upload;
+        let url = if self.shell.page == Page::Upload {
+            self.shell.upload.video_url().map(str::to_string)
+        } else {
+            let mut url = preview::wanted(featured.as_deref(), hero, self.ui.reduced);
+            let open = self.preview.url().map(str::to_string);
+            if self.view.settling && url.is_some() {
+                url = open.as_deref();
+            }
+            url.map(str::to_string)
+                .or_else(|| self.playing_clip().map(|c| c.url.clone()))
+        };
         self.preview
-            .follow(url.as_deref(), gpu, self.wake.as_ref(), hero);
-        if !hero {
+            .follow(url.as_deref(), gpu, self.wake.as_ref(), ambient);
+        if !ambient {
             self.preview.set_paused(self.clip_paused);
         }
     }
@@ -673,10 +677,10 @@ impl App {
         if !self.preview.has_picture() {
             return None;
         }
-        let id = if matches!(self.view.page, Page::Home | Page::Streams) {
-            crate::screen::featured()
-        } else {
-            crate::profile_page::clip_card(self.view.clip_playing?)
+        let id = match self.view.page {
+            Page::Home | Page::Streams => crate::screen::featured(),
+            Page::Upload => crate::upload_page::drop_box(),
+            _ => crate::profile_page::clip_card(self.view.clip_playing?),
         };
         let area = self.node_px(id);
         if area.w <= 0.0 {
@@ -798,6 +802,13 @@ impl App {
             if self.shell.page == Page::Live {
                 c.pump_live(&mut self.live);
             }
+            if self.shell.page == Page::Upload {
+                let me = self.account.session.as_ref().map(|s| s.npub.as_str());
+                c.pump_upload(&mut self.shell.upload, me);
+            }
+        }
+        if let Some(key) = self.shell.upload.published.take() {
+            self.open(Page::Video(key));
         }
         self.follow_qr();
         self.forget_login_fields();

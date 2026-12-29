@@ -62,7 +62,9 @@ pub struct Controller {
     pub(crate) live: Mutex<Option<crate::live_session::LiveLink>>,
     qr: Mutex<Option<JoinHandle<()>>>,
     checks: [Mutex<Option<JoinHandle<()>>>; 2],
-    picker: Arc<dyn PicturePicker>,
+    pub(crate) picker: Arc<dyn PicturePicker>,
+    pub(crate) upload_tx: crate::wake::Outbox<crate::upload_session::Tagged>,
+    pub(crate) upload_rx: Receiver<crate::upload_session::Tagged>,
     pub(crate) wake: crate::wake::WakeSlot,
     tx: crate::wake::Outbox<Outcome>,
     rx: Receiver<Outcome>,
@@ -85,6 +87,7 @@ impl Controller {
             .build()?;
         let (tx, rx) = channel();
         let (chat_tx, chat_rx) = channel();
+        let (upload_tx, upload_rx) = channel();
         let (list_tx, list_rx) = channel();
         let wake = crate::wake::WakeSlot::new();
         Ok(Controller {
@@ -97,6 +100,8 @@ impl Controller {
             qr: Mutex::new(None),
             checks: [Mutex::new(None), Mutex::new(None)],
             picker: Arc::new(PlatformPicker),
+            upload_tx: crate::wake::Outbox::new(upload_tx, wake.clone()),
+            upload_rx,
             wake: wake.clone(),
             tx: crate::wake::Outbox::new(tx, wake.clone()),
             rx,

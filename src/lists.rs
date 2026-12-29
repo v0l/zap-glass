@@ -8,11 +8,13 @@ use nostr::key::PublicKey;
 use nostr::types::{RelayUrl, Timestamp};
 
 use crate::account::Relays;
+use crate::media;
 use crate::signer::Signer;
 
 pub const FOLLOWS: u16 = crate::browse::FOLLOW_LIST_KIND;
 pub const MUTES: u16 = crate::chat::MUTE_KIND;
 const RELAY_LIST: u16 = 10002;
+pub const MEDIA_SERVERS: u16 = 10063;
 
 type Tags = Vec<Vec<String>>;
 
@@ -53,6 +55,19 @@ fn set_tag(tags: &mut Tags, target: &str, present: bool) {
     } else if !tags.iter().any(same) {
         tags.push(vec!["p".to_string(), target.to_string()]);
     }
+}
+
+fn set_server(tags: &mut Tags, server: &str, present: bool) -> Result<()> {
+    let url = media::server_url(server)?;
+    let same = |t: &Vec<String>| {
+        t.len() > 1 && t[0] == "server" && media::server_url(&t[1]).is_ok_and(|u| u == url)
+    };
+    if !present {
+        tags.retain(|t| !same(t));
+    } else if !tags.iter().any(same) {
+        tags.push(vec!["server".to_string(), url.to_string()]);
+    }
+    Ok(())
 }
 
 fn parse(tags: &Tags) -> Result<Vec<Tag>> {
@@ -128,7 +143,16 @@ pub async fn build(
     };
     let mut content = latest.map(|e| e.content.clone()).unwrap_or_default();
     let created = latest.map_or(now, |e| now.max(e.created_at.as_secs() + 1));
-    let (builder, listed) = if change.kind == MUTES {
+    let (builder, listed) = if change.kind == MEDIA_SERVERS {
+        set_server(&mut tags, &change.target, change.present)?;
+        let listed = tags
+            .iter()
+            .filter(|t| t.len() > 1 && t[0] == "server")
+            .map(|t| t[1].clone())
+            .collect();
+        let builder = EventBuilder::new(Kind::BlossomServerList, content).tags(parse(&tags)?);
+        (builder, listed)
+    } else if change.kind == MUTES {
         let Some(mut secret) = private_tags(signer, &me, &content).await else {
             return Ok(ListResult::Unreadable);
         };

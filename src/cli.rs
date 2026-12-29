@@ -177,6 +177,11 @@ pub enum Command {
         #[command(subcommand)]
         action: crate::profile_cli::ProfileCommand,
     },
+    #[command(about = "Upload and publish videos and manage your Blossom servers")]
+    Upload {
+        #[command(subcommand)]
+        action: crate::upload_cli::UploadCommand,
+    },
     #[command(about = "Read and change settings in the config store")]
     Config {
         #[command(subcommand)]
