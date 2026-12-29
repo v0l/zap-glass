@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
-use glass_bench::render::Gpu;
-use glass_bench::{Color, Painter, Rect, Renderer};
+use glasswork::render::Gpu;
+use glasswork::{Color, Painter, Rect, Renderer};
 
 use crate::lumina::LuminaPlayer;
 use crate::play::host_of;

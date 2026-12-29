@@ -1,8 +1,8 @@
 mod support;
 
-use glass_bench::core::input::{Button, Event, Point};
-use glass_bench::widgets::effects::Cmd;
-use glass_bench::widgets::{DrawOp, FixedMeasure, Id};
+use glasswork::core::input::{Button, Event, Point};
+use glasswork::widgets::effects::Cmd;
+use glasswork::widgets::{DrawOp, FixedMeasure, Id};
 use support::app_with;
 use zap_glass::app::App;
 use zap_glass::screen::{

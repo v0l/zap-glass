@@ -1,6 +1,6 @@
-use glass_bench::Color;
-use glass_bench::render::TextAlign;
-use glass_bench::ui::parts::{PartStyle, Parts};
+use glasswork::Color;
+use glasswork::render::TextAlign;
+use glasswork::ui::parts::{PartStyle, Parts};
 
 #[derive(Clone, Copy)]
 pub struct Accent {

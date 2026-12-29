@@ -1,5 +1,5 @@
-use glass_bench::core::flow::Justify;
-use glass_bench::widgets::{Align, Id, Run, Tree};
+use glasswork::core::flow::Justify;
+use glasswork::widgets::{Align, Id, Run, Tree};
 use serde::Deserialize;
 
 use crate::home::SM_DP;

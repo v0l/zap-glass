@@ -851,7 +851,7 @@ fn android_main(app: winit::platform::android::activity::AndroidApp) {
         console: false,
         page: None,
     };
-    glass_bench::render::set_device_opener(lumina_video_core::android_gpu::open_device);
+    glasswork::render::set_device_opener(lumina_video_core::android_gpu::open_device);
     if let Err(e) = android::keep_activity(&activity) {
         eprintln!("keeping the activity: {e:#}");
     }

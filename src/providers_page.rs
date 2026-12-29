@@ -1,7 +1,7 @@
 use std::collections::BTreeMap;
 use std::sync::mpsc::{Receiver, Sender, channel};
 
-use glass_bench::widgets::{Align, Id, Tree};
+use glasswork::widgets::{Align, Id, Tree};
 
 use crate::content_pages::page_head;
 use crate::live_screen::AccountView;

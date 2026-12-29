@@ -1,7 +1,7 @@
-use glass_bench::Theme;
-use glass_bench::core::flow::Justify;
-use glass_bench::ui::{ChartAxisStyle, ChartData, ChartSeries, ChartTipStyle};
-use glass_bench::widgets::{Align, Id, Tree};
+use glasswork::Theme;
+use glasswork::core::flow::Justify;
+use glasswork::ui::{ChartAxisStyle, ChartData, ChartSeries, ChartTipStyle};
+use glasswork::widgets::{Align, Id, Tree};
 
 use crate::chat::{ChatLog, picture_of};
 use crate::chat_screen::ChatScreen;

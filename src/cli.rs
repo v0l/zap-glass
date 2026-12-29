@@ -4,8 +4,8 @@ use std::path::PathBuf;
 
 use anyhow::{Context, Result, bail};
 use clap::{Parser, Subcommand};
-use glass_bench::core::input::{Event, KeyName, Mods};
-use glass_bench::widgets::{FixedMeasure, Look};
+use glasswork::core::input::{Event, KeyName, Mods};
+use glasswork::widgets::{FixedMeasure, Look};
 use serde::Serialize;
 
 use crate::app::{App, scale_for};
@@ -14,7 +14,7 @@ use crate::gpu::{self, AdapterReport};
 use crate::paths::Paths;
 
 #[derive(Parser, Debug)]
-#[command(name = "zap-glass", version = concat!(env!("CARGO_PKG_VERSION"), " (", env!("ZAP_GLASS_REV"), ")"), about = "A zap.stream client built from glass_bench parts")]
+#[command(name = "zap-glass", version = concat!(env!("CARGO_PKG_VERSION"), " (", env!("ZAP_GLASS_REV"), ")"), about = "A zap.stream client built from glasswork parts")]
 pub struct Cli {
     #[arg(
         long,

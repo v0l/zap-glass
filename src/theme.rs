@@ -20,8 +20,8 @@ mod widgets;
 use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex, PoisonError};
 
-use glass_bench::widgets::Look;
-use glass_bench::{Color, Theme};
+use glasswork::widgets::Look;
+use glasswork::{Color, Theme};
 
 use kit::{AMBER, AMBER_BRIGHT, Accent, rgb};
 

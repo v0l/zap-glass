@@ -178,8 +178,8 @@ fn a_finished_image_fetch_wakes_the_window() {
         assert!(Instant::now() < until, "image server did not start");
         std::thread::sleep(Duration::from_millis(20));
     }
-    let gpu = Arc::new(glass_bench::Gpu::software().unwrap());
-    let r = glass_bench::Renderer::new(gpu).unwrap();
+    let gpu = Arc::new(glasswork::Gpu::software().unwrap());
+    let r = glasswork::Renderer::new(gpu).unwrap();
     let mut store = ImageStore::fetching(cache.path(), &r, Duration::from_secs(5));
     let (n, wake) = counter();
     store.wake_slot().unwrap().set(wake);
@@ -218,7 +218,7 @@ fn an_app_hands_the_wake_to_every_producer_it_owns() {
     );
     let (n, wake) = counter();
     app.set_wake(wake);
-    let mut meas = glass_bench::widgets::FixedMeasure::default();
+    let mut meas = glasswork::widgets::FixedMeasure::default();
     app.frame(&[], 1.0 / 60.0, &mut meas);
     assert_eq!(n.load(Ordering::SeqCst), 0, "a quiet frame must not wake");
 }

@@ -1,8 +1,8 @@
-use glass_bench::Rect;
-use glass_bench::check::{Labelled, outside, overlapping_pairs, tap_target_ok};
-use glass_bench::core::SizeClass;
-use glass_bench::core::scale::MIN_TOUCH_DP;
-use glass_bench::widgets::{DrawOp, FixedMeasure, Id, Kind};
+use glasswork::Rect;
+use glasswork::check::{Labelled, outside, overlapping_pairs, tap_target_ok};
+use glasswork::core::SizeClass;
+use glasswork::core::scale::MIN_TOUCH_DP;
+use glasswork::widgets::{DrawOp, FixedMeasure, Id, Kind};
 use zap_glass::app::{App, StillView, scale_for};
 use zap_glass::home::has_side;
 use zap_glass::live_screen::STEPS;
@@ -438,7 +438,7 @@ fn a_card_keeps_the_space_between_its_host_and_category() {
     let events: Vec<RawEvent> =
         serde_json::from_str(include_str!("fixtures/site/category.events.json")).unwrap();
     let now = events.iter().map(|e| e.created_at).max().unwrap();
-    let mut text = glass_bench::render::TextEngine::new(false);
+    let mut text = glasswork::render::TextEngine::new(false);
     zap_glass::artwork::load_fonts(&mut text);
     let mut app = App::with_view(
         zap_glass::theme::app_look(),

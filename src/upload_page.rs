@@ -1,7 +1,7 @@
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use glass_bench::core::flow::Justify;
-use glass_bench::widgets::{Align, Id, Query, Responses, Tree};
+use glasswork::core::flow::Justify;
+use glasswork::widgets::{Align, Id, Query, Responses, Tree};
 
 use crate::chat::picture_of;
 use crate::dialog;

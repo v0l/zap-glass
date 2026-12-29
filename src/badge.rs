@@ -1,6 +1,6 @@
-use glass_bench::render::TextMeasurer;
-use glass_bench::ui::{Badge, BadgeMark, BadgeMetrics, Icon, badge, badge_pair_layout};
-use glass_bench::{Color, Painter, Rect, Skin, Theme};
+use glasswork::render::TextMeasurer;
+use glasswork::ui::{Badge, BadgeMark, BadgeMetrics, Icon, badge, badge_pair_layout};
+use glasswork::{Color, Painter, Rect, Skin, Theme};
 
 pub type Tagged = (BadgeMark, String);
 

@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
 use anyhow::Result;
-use glass_bench::Gpu;
+use glasswork::Gpu;
 use serde::Serialize;
 
 #[derive(Clone, Debug, Serialize, PartialEq, Eq)]

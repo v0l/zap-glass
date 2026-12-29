@@ -25,8 +25,8 @@ fn the_renderer_is_built_with_colour_emoji() {
     let tree = String::from_utf8_lossy(&out.stdout);
     let render = tree
         .lines()
-        .find(|l| l.starts_with("glass_bench_render "))
-        .expect("glass_bench_render in the tree");
+        .find(|l| l.starts_with("glasswork_render "))
+        .expect("glasswork_render in the tree");
     assert!(render.contains("color-emoji"), "{render}");
 }
 

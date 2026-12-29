@@ -2,10 +2,10 @@ mod support;
 
 use std::time::Instant;
 
-use glass_bench::core::SizeClass;
-use glass_bench::core::input::{Event, Point};
-use glass_bench::core::input::{KeyName, Mods};
-use glass_bench::widgets::{FixedMeasure, Id};
+use glasswork::core::SizeClass;
+use glasswork::core::input::{Event, Point};
+use glasswork::core::input::{KeyName, Mods};
+use glasswork::widgets::{FixedMeasure, Id};
 use support::SIZES;
 use zap_glass::app::{App, StillView, scale_for};
 use zap_glass::browse::{Social, Video};

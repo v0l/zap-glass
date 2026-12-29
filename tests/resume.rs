@@ -5,7 +5,7 @@ use common::need_file;
 use std::path::Path;
 use std::sync::Arc;
 
-use glass_bench::{Gpu, Renderer};
+use glasswork::{Gpu, Renderer};
 use zap_glass::app::{App, Canned, scale_for};
 use zap_glass::images::{ImageStore, file_name};
 use zap_glass::model::{RawEvent, streams_from};

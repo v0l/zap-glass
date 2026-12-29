@@ -1,6 +1,6 @@
-use glass_bench::Rect;
-use glass_bench::core::input::{Button, Event, KeyName, Mods, Point, TouchPhase};
-use glass_bench::widgets::{FixedMeasure, Id};
+use glasswork::Rect;
+use glasswork::core::input::{Button, Event, KeyName, Mods, Point, TouchPhase};
+use glasswork::widgets::{FixedMeasure, Id};
 use nostr::event::{Event as Signed, FinalizeEvent};
 use nostr::key::Keys;
 use nostr::nips::nip19::ToBech32;

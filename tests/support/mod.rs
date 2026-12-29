@@ -1,7 +1,7 @@
 #![allow(dead_code)]
 
-use glass_bench::core::SizeClass;
-use glass_bench::widgets::FixedMeasure;
+use glasswork::core::SizeClass;
+use glasswork::widgets::FixedMeasure;
 use zap_glass::app::{App, scale_for};
 use zap_glass::browse::Social;
 use zap_glass::model::{RawEvent, streams_from};
@@ -73,14 +73,14 @@ pub fn app_with(name: &str, w: f32, h: f32, viewer: Option<&str>) -> App {
 }
 
 #[allow(dead_code)]
-pub fn shown_rect(app: &App, i: usize) -> Option<glass_bench::Rect> {
+pub fn shown_rect(app: &App, i: usize) -> Option<glasswork::Rect> {
     let nodes = &app.ui.tree.nodes;
     let mut seen = nodes[i].rect;
     let mut p = nodes[i].parent as usize;
     while p < nodes.len() {
         let a = &nodes[p];
-        if a.kind == glass_bench::widgets::Kind::Scroll && a.count == 1 {
-            seen = seen.intersect(&glass_bench::Rect::new(a.rect.x, seen.y, a.rect.w, seen.h))?;
+        if a.kind == glasswork::widgets::Kind::Scroll && a.count == 1 {
+            seen = seen.intersect(&glasswork::Rect::new(a.rect.x, seen.y, a.rect.w, seen.h))?;
         }
         p = a.parent as usize;
     }
@@ -88,7 +88,7 @@ pub fn shown_rect(app: &App, i: usize) -> Option<glass_bench::Rect> {
 }
 
 #[allow(dead_code)]
-pub fn icon_painted(app: &mut App, w: f32, h: f32, control: glass_bench::widgets::Id) -> bool {
+pub fn icon_painted(app: &mut App, w: f32, h: f32, control: glasswork::widgets::Id) -> bool {
     app.paint(w, h, None);
     let Some(i) = app.ui.tree.find(control).map(|i| i as usize) else {
         return false;
@@ -96,12 +96,12 @@ pub fn icon_painted(app: &mut App, w: f32, h: f32, control: glass_bench::widgets
     let inside = &app.ui.tree.nodes[i..app.ui.tree.nodes[i].end as usize];
     let svg = inside
         .iter()
-        .find(|n| n.kind == glass_bench::widgets::Kind::Svg);
+        .find(|n| n.kind == glasswork::widgets::Kind::Svg);
     svg.is_some_and(|svg| {
         svg.rect.w > 0.0
             && svg.rect.h > 0.0
             && app.ui.ops.iter().any(|op| {
-                matches!(op, glass_bench::widgets::DrawOp::Svg { rect, .. } if *rect == svg.rect)
+                matches!(op, glasswork::widgets::DrawOp::Svg { rect, .. } if *rect == svg.rect)
             })
     })
 }

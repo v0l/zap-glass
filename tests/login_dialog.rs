@@ -2,8 +2,8 @@ mod common;
 
 use std::time::{Duration, Instant};
 
-use glass_bench::core::input::{Button, Event, Point};
-use glass_bench::widgets::{FixedMeasure, Id};
+use glasswork::core::input::{Button, Event, Point};
+use glasswork::widgets::{FixedMeasure, Id};
 use zap_glass::app::{App, scale_for};
 use zap_glass::auth::Auth;
 use zap_glass::login_screen::{self, Step};
@@ -105,8 +105,8 @@ fn the_desktop_welcome_offers_no_browser_extension_and_puts_the_remote_signer_fi
 
 #[test]
 fn only_the_welcome_subtitle_is_centred() {
-    use glass_bench::TextAlign;
-    use glass_bench::render::Item;
+    use glasswork::TextAlign;
+    use glasswork::render::Item;
     use zap_glass::app::StillView;
     for (w, h) in [
         (390.0, 844.0),

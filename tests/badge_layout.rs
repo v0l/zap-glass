@@ -1,8 +1,8 @@
 use std::sync::Arc;
 
-use glass_bench::render::TextMeasurer;
-use glass_bench::ui::BadgeMark as Mark;
-use glass_bench::{Gpu, Rect, Renderer};
+use glasswork::render::TextMeasurer;
+use glasswork::ui::BadgeMark as Mark;
+use glasswork::{Gpu, Rect, Renderer};
 use zap_glass::badge::{tile_badge_layout, zap_mark};
 use zap_glass::browse::compact_sats;
 use zap_glass::theme::app_theme;

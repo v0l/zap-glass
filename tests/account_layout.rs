@@ -1,9 +1,9 @@
-use glass_bench::Rect;
-use glass_bench::check::{Labelled, outside, overlapping_pairs};
-use glass_bench::core::input::{Event, Point, TouchPhase};
-use glass_bench::core::text_focus::{KeyboardHint, KeyboardRequest};
-use glass_bench::render::Item;
-use glass_bench::widgets::{FixedMeasure, Kind};
+use glasswork::Rect;
+use glasswork::check::{Labelled, outside, overlapping_pairs};
+use glasswork::core::input::{Event, Point, TouchPhase};
+use glasswork::core::text_focus::{KeyboardHint, KeyboardRequest};
+use glasswork::render::Item;
+use glasswork::widgets::{FixedMeasure, Kind};
 use zap_glass::app::{App, StillView, scale_for};
 use zap_glass::login_screen::{login_dialog, login_scroll};
 

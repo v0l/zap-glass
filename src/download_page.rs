@@ -1,4 +1,4 @@
-use glass_bench::widgets::{Align, Id, Tree};
+use glasswork::widgets::{Align, Id, Tree};
 
 use crate::artwork::BADGE;
 use crate::content_pages::page_head;

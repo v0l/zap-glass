@@ -1,5 +1,5 @@
-use glass_bench::core::nav::{NavStack, ScreenState};
-use glass_bench::core::scroll::ScrollSnapshot;
+use glasswork::core::nav::{NavStack, ScreenState};
+use glasswork::core::scroll::ScrollSnapshot;
 
 use crate::screen::Page;
 

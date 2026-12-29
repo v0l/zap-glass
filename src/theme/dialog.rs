@@ -1,5 +1,5 @@
-use glass_bench::render::TextAlign;
-use glass_bench::ui::parts::PartStyle;
+use glasswork::render::TextAlign;
+use glasswork::ui::parts::PartStyle;
 
 use super::kit::{
     Accent, BUTTON_NEUTRAL, Build, LAYER_1, LAYER_2, LAYER_3, LAYER_4, LAYER_5, ON_PRIMARY, TEXT,

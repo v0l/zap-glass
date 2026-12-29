@@ -165,7 +165,7 @@ fn serve_with(dir: PathBuf, stall_after_segments: usize, ranges: bool) -> Server
 }
 
 fn player() -> LuminaPlayer {
-    let gpu = Arc::new(glass_bench::Gpu::software().unwrap());
+    let gpu = Arc::new(glasswork::Gpu::software().unwrap());
     let mut p = LuminaPlayer::new(gpu).unwrap();
     p.set_null_audio(true);
     p
@@ -202,7 +202,7 @@ fn a_paused_picture_survives_a_new_graphics_device() {
     drive(&mut p, &mut s, 20, |s| s.frames > 0);
     assert!(p.has_picture(), "never played: {:?}", s.phase);
     p.set_paused(true);
-    p.rebind(Arc::new(glass_bench::Gpu::software().unwrap()))
+    p.rebind(Arc::new(glasswork::Gpu::software().unwrap()))
         .unwrap();
     assert!(p.has_picture());
 }

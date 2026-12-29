@@ -1,10 +1,10 @@
 mod support;
 
-use glass_bench::SizeClass;
-use glass_bench::core::Color;
-use glass_bench::render::{Item, Painter};
-use glass_bench::ui::effects::Cmd;
-use glass_bench::widgets::{DrawOp, FixedMeasure, Id, Kind};
+use glasswork::SizeClass;
+use glasswork::core::Color;
+use glasswork::render::{Item, Painter};
+use glasswork::ui::effects::Cmd;
+use glasswork::widgets::{DrawOp, FixedMeasure, Id, Kind};
 use support::{VIEWER, app_with};
 use zap_glass::app::{App, StillView};
 use zap_glass::live_dashboard::Modal;

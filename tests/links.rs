@@ -2,8 +2,8 @@ mod support;
 
 use std::sync::{Arc, Mutex};
 
-use glass_bench::core::input::{Button, Event, Point};
-use glass_bench::widgets::FixedMeasure;
+use glasswork::core::input::{Button, Event, Point};
+use glasswork::widgets::FixedMeasure;
 use nostr::event::{EventBuilder, FinalizeEvent, Kind, Tag};
 use nostr::key::Keys;
 use zap_glass::app::App;
@@ -110,7 +110,7 @@ fn chat_app(e: RawEvent, w: f32, h: f32, signed_in: bool) -> (App, Opened) {
     (app, opened)
 }
 
-fn tap(app: &mut App, id: glass_bench::widgets::Id) {
+fn tap(app: &mut App, id: glasswork::widgets::Id) {
     let rect = app.ui.responses.get(id).rect;
     assert!(rect.w > 0.0, "{id:?} is not on screen");
     let at = Point {

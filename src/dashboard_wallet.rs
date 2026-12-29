@@ -1,9 +1,9 @@
 use std::collections::HashMap;
 
-use glass_bench::core::flow::Justify;
-use glass_bench::core::text_focus::KeyboardHint;
-use glass_bench::widgets::parted::Run;
-use glass_bench::widgets::{Align, Id, Query, Responses, Tree};
+use glasswork::core::flow::Justify;
+use glasswork::core::text_focus::KeyboardHint;
+use glasswork::widgets::parted::Run;
+use glasswork::widgets::{Align, Id, Query, Responses, Tree};
 use nostr::event::{Event, Kind as EventKind};
 use nostr::nips::nip01::Coordinate;
 use nostr::nips::nip19::{Nip19Coordinate, ToBech32};

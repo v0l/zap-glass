@@ -1,5 +1,5 @@
-use glass_bench::core::flow::Justify;
-use glass_bench::widgets::{Align, Id, Piece, Run, Tree};
+use glasswork::core::flow::Justify;
+use glasswork::widgets::{Align, Id, Piece, Run, Tree};
 
 use crate::browse::{VIDEO_KINDS, Video};
 use crate::chat_screen::ChatScreen;

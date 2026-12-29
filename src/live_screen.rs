@@ -1,9 +1,9 @@
 use crate::dashboard_editor::{Editor, EditorIntent};
 use crate::dashboard_wallet::Wallet;
-use glass_bench::core::SizeClass;
-use glass_bench::core::flow::{Edges, Justify};
-use glass_bench::core::text_focus::KeyboardHint;
-use glass_bench::widgets::{Align, Id, Query, Responses, Role, Space, Tree};
+use glasswork::core::SizeClass;
+use glasswork::core::flow::{Edges, Justify};
+use glasswork::core::text_focus::KeyboardHint;
+use glasswork::widgets::{Align, Id, Query, Responses, Role, Space, Tree};
 use zap_stream_api_common::{AccountInfo, PatchEvent};
 
 use crate::dashboard_live::Around;

@@ -4,8 +4,8 @@ use std::sync::{Arc, Condvar, Mutex};
 use std::time::Duration;
 
 use anyhow::{Context, Result};
-use glass_bench::ui::{CachedTexture, TextureCache};
-use glass_bench::{Renderer, TextureId};
+use glasswork::ui::{CachedTexture, TextureCache};
+use glasswork::{Renderer, TextureId};
 
 pub fn key(url: &str) -> u64 {
     let mut h: u64 = 0xcbf29ce484222325;

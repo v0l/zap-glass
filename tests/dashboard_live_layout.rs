@@ -1,7 +1,7 @@
 use std::sync::{Arc, Mutex};
 
-use glass_bench::Rect;
-use glass_bench::widgets::{FixedMeasure, Id};
+use glasswork::Rect;
+use glasswork::widgets::{FixedMeasure, Id};
 use zap_glass::app::{App, StillView, scale_for};
 use zap_glass::dashboard_live::{end_stream, open_raid, pop_out, raid_go, raid_target};
 use zap_glass::live_dashboard::{Modal, open_settings};
@@ -40,7 +40,7 @@ fn named(app: &App, name: &str) -> Rect {
 }
 
 fn click(app: &mut App, id: Id) {
-    use glass_bench::core::input::{Button, Event, Point};
+    use glasswork::core::input::{Button, Event, Point};
     let (x, y) = rect(app, id).expect("control shown").center();
     let button = |down| Event::PointerButton {
         button: Button::Left,

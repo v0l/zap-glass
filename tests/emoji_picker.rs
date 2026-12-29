@@ -1,5 +1,5 @@
-use glass_bench::core::input::{Event, KeyName, Mods, Point, TouchPhase};
-use glass_bench::widgets::{FixedMeasure, Id};
+use glasswork::core::input::{Event, KeyName, Mods, Point, TouchPhase};
+use glasswork::widgets::{FixedMeasure, Id};
 use zap_glass::app::{App, StillView, scale_for};
 use zap_glass::chat_screen::{
     composer, emoji_button, zap_amount, zap_comment, zap_custom, zap_preset, zap_unit,
@@ -45,7 +45,7 @@ fn settle(app: &mut App) {
     }
 }
 
-fn rect(app: &App, id: Id) -> glass_bench::Rect {
+fn rect(app: &App, id: Id) -> glasswork::Rect {
     app.ui
         .tree
         .find(id)
@@ -135,7 +135,7 @@ fn broadcast_opens_a_filled_dialog_that_closes_again() {
 
 #[test]
 fn text_typed_into_any_stream_page_field_is_drawn_light() {
-    use glass_bench::render::Item;
+    use glasswork::render::Item;
     let fields = [
         (StillView::Chat, composer()),
         (StillView::EmojiPicker, search()),

@@ -1,8 +1,8 @@
 use std::rc::Rc;
 
-use glass_bench::Rect;
-use glass_bench::core::input::{Button, Event, Point};
-use glass_bench::widgets::{DrawOp, FixedMeasure, Id};
+use glasswork::Rect;
+use glasswork::core::input::{Button, Event, Point};
+use glasswork::widgets::{DrawOp, FixedMeasure, Id};
 use zap_glass::app::{App, look_named, scale_for};
 use zap_glass::artwork::BLUR;
 use zap_glass::browse::Social;

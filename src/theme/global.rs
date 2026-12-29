@@ -1,5 +1,5 @@
-use glass_bench::ui::{FrameStyleOverride, Framed, Insets, Paint, Swatch};
-use glass_bench::{Color, Theme};
+use glasswork::ui::{FrameStyleOverride, Framed, Insets, Paint, Swatch};
+use glasswork::{Color, Theme};
 
 use super::kit::{
     AMBER, Accent, BLACK, BUTTON_NEUTRAL, BUTTON_TEXT, LAYER_0, LAYER_1, LAYER_2, LAYER_3, LAYER_4,

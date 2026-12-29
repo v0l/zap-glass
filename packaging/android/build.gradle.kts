@@ -25,7 +25,7 @@ android {
     sourceSets["main"].apply {
         manifest.srcFile("AndroidManifest.xml")
         res.srcDirs("res")
-        java.srcDirs("kotlin", providers.gradleProperty("glassBenchAndroid").get())
+        java.srcDirs("kotlin", providers.gradleProperty("glassworkAndroid").get())
         jniLibs.srcDirs(providers.gradleProperty("jniLibs").get())
     }
 

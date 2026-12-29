@@ -1,8 +1,8 @@
-use glass_bench::core::flow::Justify;
-use glass_bench::core::input::KeyName;
-use glass_bench::core::scale::MIN_TOUCH_DP;
-use glass_bench::core::text_focus::KeyboardHint;
-use glass_bench::widgets::{Align, Id, Piece, Responses, Role, Run, Space, Tree};
+use glasswork::core::flow::Justify;
+use glasswork::core::input::KeyName;
+use glasswork::core::scale::MIN_TOUCH_DP;
+use glasswork::core::text_focus::KeyboardHint;
+use glasswork::widgets::{Align, Id, Piece, Responses, Role, Run, Space, Tree};
 
 use crate::chat::{
     ChatLog, Item, Message, Seg, WEB_APP_CHAT_LIMIT_ROWS, Zap, format_sats, format_zap_sats,

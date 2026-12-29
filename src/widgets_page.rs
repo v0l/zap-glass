@@ -1,6 +1,6 @@
-use glass_bench::core::flow::Justify;
-use glass_bench::core::text_focus::KeyboardHint;
-use glass_bench::widgets::{Align, Id, Query, Responses, Tree};
+use glasswork::core::flow::Justify;
+use glasswork::core::text_focus::KeyboardHint;
+use glasswork::widgets::{Align, Id, Query, Responses, Tree};
 
 use crate::account_screen::{AccountScreen, CopyField, Intent, copy_field, end_panel, panel};
 use crate::browse::{ZapRow, compact_sats};

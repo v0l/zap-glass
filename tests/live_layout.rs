@@ -1,9 +1,9 @@
 use std::path::PathBuf;
 
-use glass_bench::Rect;
-use glass_bench::check::{Labelled, overlapping_pairs};
-use glass_bench::core::input::{Button, Event, Point};
-use glass_bench::widgets::FixedMeasure;
+use glasswork::Rect;
+use glasswork::check::{Labelled, overlapping_pairs};
+use glasswork::core::input::{Button, Event, Point};
+use glasswork::widgets::FixedMeasure;
 use zap_glass::app::{App, StillView, scale_for};
 use zap_glass::live_api::{API_PREFIX, ENDPOINTS, HIDDEN, request_url, shown_key, spec};
 use zap_glass::live_screen::{
@@ -20,7 +20,7 @@ const SIZES: [(f32, f32); 4] = [
     (1920.0, 1080.0),
 ];
 
-fn tap(app: &mut App, id: glass_bench::widgets::Id) {
+fn tap(app: &mut App, id: glasswork::widgets::Id) {
     let r = app.ui.tree.nodes[app.ui.tree.find(id).expect("control shown") as usize].rect;
     let (x, y) = r.center();
     let button = |down| Event::PointerButton {

@@ -1,9 +1,9 @@
 mod support;
 
-use glass_bench::check::tap_target_ok;
-use glass_bench::core::input::{Button, Event, Point};
-use glass_bench::core::scale::MIN_TOUCH_DP;
-use glass_bench::widgets::{FixedMeasure, Id};
+use glasswork::check::tap_target_ok;
+use glasswork::core::input::{Button, Event, Point};
+use glasswork::core::scale::MIN_TOUCH_DP;
+use glasswork::widgets::{FixedMeasure, Id};
 use zap_glass::app::{App, scale_for};
 use zap_glass::browse::Social;
 use zap_glass::chat_screen::zap_dialog;
@@ -55,7 +55,7 @@ fn profile(w: f32, h: f32) -> App {
     open(Page::Profile(PUBKEY.to_string()), w, h)
 }
 
-fn rect(app: &App, id: Id) -> glass_bench::Rect {
+fn rect(app: &App, id: Id) -> glasswork::Rect {
     app.ui.tree.nodes[app.ui.tree.find(id).expect("control shown") as usize].rect
 }
 

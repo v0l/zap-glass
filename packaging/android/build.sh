@@ -29,13 +29,13 @@ crate_dir() {
     cargo metadata --format-version 1 --filter-platform aarch64-linux-android |
         grep -o "\"manifest_path\":\"[^\"]*/$1/Cargo.toml\"" | head -1 | cut -d'"' -f4 | xargs dirname
 }
-GLASS_BENCH=$(crate_dir glass_bench)
-[ -d "$GLASS_BENCH/android" ] || { echo "no android sources in glass_bench at $GLASS_BENCH" >&2; exit 1; }
+GLASSWORK=$(crate_dir glasswork)
+[ -d "$GLASSWORK/android" ] || { echo "no android sources in glasswork at $GLASSWORK" >&2; exit 1; }
 LUMINA=$(crate_dir lumina-video-core)/../../android
 [ -d "$LUMINA/lumina-video-bridge" ] || { echo "no android bridge in lumina-video at $LUMINA" >&2; exit 1; }
 bash "$LUMINA/gradlew" -p packaging/android --no-daemon --project-cache-dir "$OUT/gradle-cache" "assemble$VARIANT" \
     -Pout="$OUT" -PjniLibs="$JNI" -PluminaBridge="$LUMINA/lumina-video-bridge" \
-    -PglassBenchAndroid="$GLASS_BENCH/android" -PversionCode="$CODE" -PversionName="$VERSION"
+    -PglassworkAndroid="$GLASSWORK/android" -PversionCode="$CODE" -PversionName="$VERSION"
 BUILT=$(ls "$OUT/gradle/zap-glass/outputs/apk/$PROFILE"/*.apk | head -1)
 "$BT/zipalign" -f -p 4 "$BUILT" "$OUT/aligned.apk"
 

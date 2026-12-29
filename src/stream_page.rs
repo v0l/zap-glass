@@ -1,5 +1,5 @@
-use glass_bench::core::flow::{Inset, Justify};
-use glass_bench::widgets::{Align, Id, Space, Tree};
+use glasswork::core::flow::{Inset, Justify};
+use glasswork::widgets::{Align, Id, Space, Tree};
 
 use crate::browse::compact_sats;
 use crate::chat_screen::{ChatScreen, has_links, paragraphs};

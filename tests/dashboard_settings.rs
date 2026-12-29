@@ -7,10 +7,10 @@ use std::rc::Rc;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use glass_bench::Rect;
-use glass_bench::check::{Labelled, overlapping_pairs};
-use glass_bench::core::input::{Button, Event, Point};
-use glass_bench::widgets::{FixedMeasure, Id};
+use glasswork::Rect;
+use glasswork::check::{Labelled, overlapping_pairs};
+use glasswork::core::input::{Button, Event, Point};
+use glasswork::widgets::{FixedMeasure, Id};
 use nostr::key::Keys;
 use nostr::nips::nip19::ToBech32;
 use support::SIZES;

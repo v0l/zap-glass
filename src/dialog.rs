@@ -1,5 +1,5 @@
-use glass_bench::core::flow::{Inset, Justify};
-use glass_bench::widgets::{Align, Id, Tree};
+use glasswork::core::flow::{Inset, Justify};
+use glasswork::widgets::{Align, Id, Tree};
 
 use crate::home::SM_DP;
 

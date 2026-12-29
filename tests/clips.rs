@@ -1,8 +1,8 @@
 mod support;
 
-use glass_bench::Rect;
-use glass_bench::core::input::{Event, KeyName, Mods, Point, TouchPhase};
-use glass_bench::widgets::{FixedMeasure, Id};
+use glasswork::Rect;
+use glasswork::core::input::{Event, KeyName, Mods, Point, TouchPhase};
+use glasswork::widgets::{FixedMeasure, Id};
 use zap_glass::app::{App, StillView, scale_for};
 use zap_glass::browse::Social;
 use zap_glass::model::RawEvent;

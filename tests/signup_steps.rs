@@ -4,8 +4,8 @@ use std::io::{Read, Write};
 use std::net::TcpListener;
 use std::time::{Duration, Instant};
 
-use glass_bench::core::input::{Button, Event, Point};
-use glass_bench::widgets::{FixedMeasure, Id};
+use glasswork::core::input::{Button, Event, Point};
+use glasswork::widgets::{FixedMeasure, Id};
 use zap_glass::app::{App, scale_for};
 use zap_glass::auth::Auth;
 use zap_glass::login_screen::{self, Step};

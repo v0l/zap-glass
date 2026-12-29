@@ -1,7 +1,7 @@
-use glass_bench::Rect;
-use glass_bench::check::{Labelled, outside, overlapping_pairs};
-use glass_bench::core::SizeClass;
-use glass_bench::widgets::FixedMeasure;
+use glasswork::Rect;
+use glasswork::check::{Labelled, outside, overlapping_pairs};
+use glasswork::core::SizeClass;
+use glasswork::widgets::FixedMeasure;
 use zap_glass::app::{App, StillView, scale_for};
 use zap_glass::browse::Social;
 use zap_glass::chat_screen::{list, zap_close, zap_pay};
@@ -35,7 +35,7 @@ fn app_at(w: f32, h: f32, view: StillView) -> App {
     app
 }
 
-fn rect(app: &App, id: glass_bench::widgets::Id) -> Rect {
+fn rect(app: &App, id: glasswork::widgets::Id) -> Rect {
     app.ui.responses.get(id).rect
 }
 
@@ -57,7 +57,7 @@ fn the_chat_sits_beside_the_video_wide_and_below_it_compact() {
 
 #[test]
 fn every_field_of_the_stream_page_stays_above_a_raised_keyboard() {
-    use glass_bench::core::input::{Event, Point, TouchPhase};
+    use glasswork::core::input::{Event, Point, TouchPhase};
     use zap_glass::chat_screen::{composer, zap_amount, zap_comment};
     for (w, h) in [(360.0, 800.0), (390.0, 844.0), (412.0, 900.0)] {
         for (view, id) in [
@@ -128,7 +128,7 @@ fn chat_controls_stay_inside_the_window_and_do_not_overlap() {
 
 #[test]
 fn the_phone_zap_action_covers_no_chat_part_and_takes_a_tap() {
-    use glass_bench::core::input::{Event, Point, TouchPhase};
+    use glasswork::core::input::{Event, Point, TouchPhase};
     for (w, h) in [(390.0, 844.0), (412.0, 900.0)] {
         let mut events: Vec<RawEvent> =
             serde_json::from_str(include_str!("fixtures/site/stream.events.json")).unwrap();

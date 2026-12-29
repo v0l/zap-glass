@@ -1,9 +1,9 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use glass_bench::core::input::{Event, KeyName};
-use glass_bench::render::Gpu;
-use glass_bench::widgets::Id;
+use glasswork::core::input::{Event, KeyName};
+use glasswork::render::Gpu;
+use glasswork::widgets::Id;
 
 use crate::app::App;
 use crate::browse::Video;

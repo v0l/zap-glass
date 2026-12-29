@@ -4,10 +4,10 @@ use std::time::Duration;
 
 use anyhow::{Context, Result, anyhow, bail};
 use chrono::{Local, NaiveDateTime, TimeZone};
-use glass_bench::core::flow::{Edges, Justify};
-use glass_bench::core::text_field::TextField;
-use glass_bench::core::text_focus::KeyboardHint;
-use glass_bench::widgets::{Align, Id, Query, Responses, Tree};
+use glasswork::core::flow::{Edges, Justify};
+use glasswork::core::text_field::TextField;
+use glasswork::core::text_focus::KeyboardHint;
+use glasswork::widgets::{Align, Id, Query, Responses, Tree};
 use nostr::event::{Event, EventBuilder, FinalizeUnsignedEvent, Kind, Tag};
 use nostr::filter::{Filter, SingleLetterTag};
 use nostr::key::PublicKey;

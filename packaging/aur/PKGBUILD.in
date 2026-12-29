@@ -1,7 +1,7 @@
 pkgname=zap-glass-bin
 pkgver=@PKGVER@
 pkgrel=1
-pkgdesc='Native zap.stream client built from glass_bench parts'
+pkgdesc='Native zap.stream client built from glasswork parts'
 arch=('x86_64' 'aarch64')
 url='https://github.com/v0l/zap-glass'
 license=('MIT' 'LGPL-2.1-or-later' 'BSD-2-Clause')

@@ -1,7 +1,7 @@
 mod support;
 
-use glass_bench::core::input::{Button, Event, KeyName, Mods, Point, TouchPhase};
-use glass_bench::widgets::{FixedMeasure, Id};
+use glasswork::core::input::{Button, Event, KeyName, Mods, Point, TouchPhase};
+use glasswork::widgets::{FixedMeasure, Id};
 use support::app_with;
 use zap_glass::app::App;
 use zap_glass::screen::{PAGE_NAMES, Page, nav_dialog, sample_arg};

@@ -1,6 +1,6 @@
 # zap-glass
 
-A zap.stream client built only from glass_bench parts. The frame and home page are laid out to match the web app at every width, and `zap-glass rects --width W --height H --fixture FILE` prints their boxes as JSON. `scripts/site-measure.ts` records the site the tests compare against.
+A zap.stream client built only from glasswork parts. The frame and home page are laid out to match the web app at every width, and `zap-glass rects --width W --height H --fixture FILE` prints their boxes as JSON. `scripts/site-measure.ts` records the site the tests compare against.
 
 ## Install
 
@@ -52,7 +52,7 @@ zap-glass still --view login|account --width 390 --height 844 --out out/login.pn
 
 Software rendering on a machine without a GPU needs `VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json`. `scripts/headless-window.sh` runs the window in a private headless sway and takes a screenshot.
 
-The app pins glass_bench by git rev (`Cargo.toml`) and builds from it alone. The window loop is `glass_bench::winit_run` and the size class is `Scale::size_class`.
+The app pins glasswork by git rev (`Cargo.toml`) and builds from it alone. The window loop is `glasswork::winit_run` and the size class is `Scale::size_class`.
 
 ## Android
 

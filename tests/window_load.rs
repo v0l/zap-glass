@@ -7,8 +7,8 @@ use std::path::Path;
 use std::time::{Duration, Instant};
 
 use common::{LocalRelay, loopback_only};
-use glass_bench::Renderer;
-use glass_bench::core::input::{Button, Event as Input, Point};
+use glasswork::Renderer;
+use glasswork::core::input::{Button, Event as Input, Point};
 use nostr::event::{Event, EventBuilder, FinalizeEvent, IntoEventBuilder, Kind, Tag};
 use nostr::key::Keys;
 use nostr::nips::nip57::ZapRequestData;
@@ -258,7 +258,7 @@ impl Window {
         self.r.render(&p).unwrap();
     }
 
-    fn tap(&mut self, id: glass_bench::widgets::Id) {
+    fn tap(&mut self, id: glasswork::widgets::Id) {
         let ui = &self.app.ui;
         let node = ui.tree.find(id).expect("control shown") as usize;
         let (x, y) = ui.tree.nodes[node].rect.center();
@@ -297,7 +297,7 @@ impl Window {
     }
 }
 
-fn shown(app: &App, id: glass_bench::widgets::Id) -> bool {
+fn shown(app: &App, id: glasswork::widgets::Id) -> bool {
     app.ui.tree.find(id).is_some()
 }
 
@@ -313,7 +313,7 @@ fn thumb_urls(app: &App) -> Vec<String> {
     let pictures = tree
         .nodes
         .iter()
-        .filter(|n| n.kind == glass_bench::widgets::Kind::Picture)
+        .filter(|n| n.kind == glasswork::widgets::Kind::Picture)
         .map(|n| tree.node_text(n).to_string());
     app.thumbs
         .iter()

@@ -13,7 +13,7 @@ use crate::account_screen::{AccountScreen, Field, Intent, SessionView, copy_secr
 use crate::auth::{Auth, parse_secret_key};
 use crate::picker::{PicturePicker, PlatformPicker};
 use crate::profile_check::{self, FieldError};
-use glass_bench::widgets::Id;
+use glasswork::widgets::Id;
 
 const CHECK_DEBOUNCE: Duration = Duration::from_millis(500);
 use crate::signer::Signer;

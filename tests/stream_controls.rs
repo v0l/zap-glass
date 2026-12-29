@@ -2,9 +2,9 @@ mod common;
 
 use std::time::{Duration, Instant};
 
-use glass_bench::Rect;
-use glass_bench::core::input::{Button, Event, Point};
-use glass_bench::widgets::{FixedMeasure, Id};
+use glasswork::Rect;
+use glasswork::core::input::{Button, Event, Point};
+use glasswork::widgets::{FixedMeasure, Id};
 use nostr::event::FinalizeEvent;
 
 use zap_glass::app::{App, StillView, scale_for};

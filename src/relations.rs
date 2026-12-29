@@ -1,7 +1,7 @@
 use std::collections::BTreeSet;
 
-use glass_bench::core::flow::Justify;
-use glass_bench::widgets::{Align, Id, Responses, Tree};
+use glasswork::core::flow::Justify;
+use glasswork::widgets::{Align, Id, Responses, Tree};
 
 use crate::dialog::{self, Kind, Modal};
 use crate::lists::{FOLLOWS, Held, ListChange, ListResult, MUTES};

@@ -1,6 +1,6 @@
 [package]
 name = "zap-glass"
-description = "A zap.stream client built from glass_bench parts"
+description = "A zap.stream client built from glasswork parts"
 edition = "2024"
 version = "0.1.0"
 license = "MIT"
@@ -44,8 +44,8 @@ default = []
 hwmedia = ["lumina-video-core/hwmedia"]
 
 [dependencies]
-glass_bench = { git = "https://github.com/v0l/glass_bench", rev = "01eb3f9aeb609627d52f0fd4b98db825851564bf", features = ["bundled-fonts", "color-emoji", "kit", "winit", "check"] }
-glass_bench_svg = { git = "https://github.com/v0l/glass_bench", rev = "01eb3f9aeb609627d52f0fd4b98db825851564bf" }
+glasswork = { git = "https://github.com/v0l/glasswork", rev = "d4607fbda0a72d82b3bfaf0b208d1393dc1435dd", features = ["bundled-fonts", "color-emoji", "kit", "winit", "check"] }
+glasswork_svg = { git = "https://github.com/v0l/glasswork", rev = "d4607fbda0a72d82b3bfaf0b208d1393dc1435dd" }
 wgpu = { version = "30", default-features = false, features = ["std", "parking_lot", "wgsl", "vulkan", "metal", "dx12"] }
 winit = { version = "0.30", default-features = false, features = ["rwh_06", "x11", "wayland", "wayland-dlopen"] }
 pollster = "0.4"

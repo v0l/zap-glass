@@ -1,5 +1,5 @@
-use glass_bench::core::flow::Justify;
-use glass_bench::widgets::{Align, Id, Query, Responses, Tree};
+use glasswork::core::flow::Justify;
+use glasswork::widgets::{Align, Id, Query, Responses, Tree};
 
 pub const WIDTH_DP: f32 = 280.0;
 pub const HEIGHT_DP: f32 = 300.0;

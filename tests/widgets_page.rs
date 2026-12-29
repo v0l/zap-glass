@@ -1,10 +1,10 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use glass_bench::check::tap_target_ok;
-use glass_bench::core::input::{Button, Event, Point};
-use glass_bench::core::scale::MIN_TOUCH_DP;
-use glass_bench::widgets::{FixedMeasure, Id};
+use glasswork::check::tap_target_ok;
+use glasswork::core::input::{Button, Event, Point};
+use glasswork::core::scale::MIN_TOUCH_DP;
+use glasswork::widgets::{FixedMeasure, Id};
 use nostr::key::Keys;
 use zap_glass::app::{App, scale_for};
 use zap_glass::auth::Auth;

@@ -1,7 +1,7 @@
-use glass_bench::Rect;
-use glass_bench::check::{Labelled, outside, overlapping_pairs};
-use glass_bench::core::SizeClass;
-use glass_bench::widgets::FixedMeasure;
+use glasswork::Rect;
+use glasswork::check::{Labelled, outside, overlapping_pairs};
+use glasswork::core::SizeClass;
+use glasswork::widgets::FixedMeasure;
 use zap_glass::app::{App, Canned, StillView, scale_for};
 use zap_glass::model::{RawEvent, streams_from};
 use zap_glass::screen::{Page, SAMPLE_STREAM_ID};
@@ -33,18 +33,18 @@ fn app_at(w: f32, h: f32) -> App {
     app
 }
 
-fn rect(app: &App, id: glass_bench::widgets::Id) -> Rect {
+fn rect(app: &App, id: glasswork::widgets::Id) -> Rect {
     app.ui.responses.get(id).rect
 }
 
-fn tap(app: &mut App, id: glass_bench::widgets::Id) {
+fn tap(app: &mut App, id: glasswork::widgets::Id) {
     let r = rect(app, id);
     assert!(r.w > 0.0, "{id:?} is not on screen");
     click(app, r.x + r.w / 2.0, r.y + r.h / 2.0);
 }
 
 fn click(app: &mut App, x: f32, y: f32) {
-    use glass_bench::core::input::{Button, Event, Point};
+    use glasswork::core::input::{Button, Event, Point};
     let at = Point { x, y };
     let button = |down| Event::PointerButton {
         button: Button::Left,
@@ -85,7 +85,7 @@ fn the_quality_button_opens_the_list_and_a_choice_closes_it() {
 
 #[test]
 fn the_quality_list_closes_on_escape_and_on_a_click_outside() {
-    use glass_bench::core::input::{Event, KeyName, Mods};
+    use glasswork::core::input::{Event, KeyName, Mods};
     use zap_glass::player_state::Quality;
     use zap_glass::stream_page::{quality, quality_list, quality_option};
     let escape = |app: &mut App| {
@@ -188,8 +188,8 @@ fn every_tag_chip_opens_its_tag_page() {
     }
 }
 
-fn scroll_to(app: &mut App, id: glass_bench::widgets::Id, width: f32, height: f32) {
-    use glass_bench::core::input::{Event, Point};
+fn scroll_to(app: &mut App, id: glasswork::widgets::Id, width: f32, height: f32) {
+    use glasswork::core::input::{Event, Point};
     let mut m = FixedMeasure::default();
     let at = Point {
         x: width * 0.4,
@@ -213,7 +213,7 @@ fn scroll_to(app: &mut App, id: glass_bench::widgets::Id, width: f32, height: f3
 
 #[test]
 fn the_controls_hide_over_a_playing_picture_and_return_with_the_pointer() {
-    use glass_bench::core::input::{Event, Point};
+    use glasswork::core::input::{Event, Point};
     for (w, h, _) in SIZES {
         let mut app = app_at(w, h);
         app.show_canned(Canned::gradient(64, 36));
@@ -279,7 +279,7 @@ fn a_missing_stream_keeps_the_way_home_at_every_size() {
 
 #[test]
 fn the_video_corners_are_rounded_only_beside_the_chat() {
-    use glass_bench::Painter;
+    use glasswork::Painter;
     use zap_glass::preview::round_corners;
     for (w, h, class) in SIZES {
         let mut app = app_at(w, h);
@@ -421,7 +421,7 @@ fn a_stopped_stream_offers_a_retry_over_its_last_picture() {
 
 #[test]
 fn the_video_backdrop_never_covers_the_status_or_the_retry_button() {
-    use glass_bench::render::Item;
+    use glasswork::render::Item;
     use zap_glass::player_state::Phase;
     use zap_glass::stream_page::retry;
     for phase in Phase::samples() {

@@ -2,17 +2,17 @@ use std::path::Path;
 use std::sync::{Arc, Weak};
 
 use anyhow::Result;
-use glass_bench::core::SizeClass;
-use glass_bench::core::input::{Event, KeyName, Point};
-use glass_bench::core::nav::NavStack;
-use glass_bench::core::text_field::TextState;
-use glass_bench::core::text_field::{Edit, TextField};
-use glass_bench::core::text_focus::{KeyboardHint, KeyboardRequest};
-use glass_bench::render::image_out::write_png;
-use glass_bench::widgets::{
+use glasswork::core::SizeClass;
+use glasswork::core::input::{Event, KeyName, Point};
+use glasswork::core::nav::NavStack;
+use glasswork::core::text_field::TextState;
+use glasswork::core::text_field::{Edit, TextField};
+use glasswork::core::text_focus::{KeyboardHint, KeyboardRequest};
+use glasswork::render::image_out::write_png;
+use glasswork::widgets::{
     BackKind, FrameInfo, Id, Kind, Look, Measurer, Query, Responses, Tree, Ui, replay_ops_with,
 };
-use glass_bench::{Color, Gpu, Painter, Rect, Renderer, Scale};
+use glasswork::{Color, Gpu, Painter, Rect, Renderer, Scale};
 
 use crate::account_screen::{
     ABOUT_FIELD, AccountScreen, CHECKED_FIELDS, PROFILE_LIMITS, profile_field, profile_texts,
@@ -66,7 +66,7 @@ pub struct App {
     pub ui: Ui,
     pub nav: NavStack<Page>,
     leave: bool,
-    pointer: Option<glass_bench::core::input::Point>,
+    pointer: Option<glasswork::core::input::Point>,
     artwork: Artwork,
     preview: Preview,
     clip_paused: bool,
@@ -96,7 +96,7 @@ pub struct App {
     player_failed: bool,
     gpu: Option<Weak<Gpu>>,
     pub canned: Option<Canned>,
-    canned_tex: Option<(glass_bench::render::TextureId, (u32, u32))>,
+    canned_tex: Option<(glasswork::render::TextureId, (u32, u32))>,
     wake: Option<crate::wake::Wake>,
 }
 
@@ -1842,7 +1842,7 @@ impl App {
             let area = Rect::new(rect.x * k, rect.y * k, rect.w * k, rect.h * k);
             p.push_clip(Rect::new(view.x * k, view.y * k, view.w * k, view.h * k));
             if is_avatar {
-                let image = glass_bench::ui::CardImage {
+                let image = glasswork::ui::CardImage {
                     tex: t.id,
                     size: t.size,
                     fade: 1.0,
@@ -1903,7 +1903,7 @@ impl App {
                         }
                         _ => None,
                     };
-                    let image = tex.map(|t| glass_bench::ui::CardImage {
+                    let image = tex.map(|t| glasswork::ui::CardImage {
                         tex: t.id,
                         size: t.size,
                         fade: 1.0,
@@ -1949,7 +1949,7 @@ impl App {
 mod keyboard_tests {
     use super::*;
     use crate::login_screen::{bunker_field, nsec_field};
-    use glass_bench::widgets::FixedMeasure;
+    use glasswork::widgets::FixedMeasure;
 
     #[test]
     fn the_sign_in_fields_keep_their_keyboard_layout_once_shown() {
@@ -2005,18 +2005,18 @@ fn open_once<P>(slot: &mut Option<P>, failed: &mut bool, open: impl FnOnce() -> 
 #[allow(clippy::too_many_arguments)]
 fn paint_avatar(
     p: &mut Painter,
-    theme: glass_bench::Theme,
+    theme: glasswork::Theme,
     k: f32,
     rect: Rect,
-    image: Option<glass_bench::ui::CardImage>,
+    image: Option<glasswork::ui::CardImage>,
 ) {
-    let layout = glass_bench::ui::avatar_layout(&theme.avatar_metrics(), rect, false);
-    let spec = glass_bench::ui::AvatarSpec {
+    let layout = glasswork::ui::avatar_layout(&theme.avatar_metrics(), rect, false);
+    let spec = glasswork::ui::AvatarSpec {
         image,
         ringed: false,
     };
     p.push_scale_about(0.0, 0.0, k);
-    glass_bench::ui::avatar(p, &glass_bench::Skin::new(theme), &layout, &spec);
+    glasswork::ui::avatar(p, &glasswork::Skin::new(theme), &layout, &spec);
     p.pop_transform();
 }
 

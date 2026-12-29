@@ -1,4 +1,4 @@
-use glass_bench::widgets::{Align, Id, Piece, Run, Tree};
+use glasswork::widgets::{Align, Id, Piece, Run, Tree};
 
 use crate::browse::{Video, age, compact_sats};
 use crate::chat::{picture_of, segments};

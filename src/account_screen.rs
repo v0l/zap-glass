@@ -1,6 +1,6 @@
-use glass_bench::core::flow::{Inset, Justify};
-use glass_bench::core::text_focus::KeyboardHint;
-use glass_bench::widgets::{Align, Id, Query, Responses, Role, Tree};
+use glasswork::core::flow::{Inset, Justify};
+use glasswork::core::text_focus::KeyboardHint;
+use glasswork::widgets::{Align, Id, Query, Responses, Role, Tree};
 
 use crate::account::Profile;
 use crate::home::SM_DP;

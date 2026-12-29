@@ -2,7 +2,7 @@ use zap_glass::theme::{ACCENTS, accented_look, app_theme};
 
 #[test]
 fn asking_for_the_theme_again_does_not_build_new_part_tables() {
-    let table = |t: &glass_bench::Theme| format!("{:p}", t.parts.names().next().unwrap().as_ptr());
+    let table = |t: &glasswork::Theme| format!("{:p}", t.parts.names().next().unwrap().as_ptr());
     assert_eq!(table(&app_theme()), table(&app_theme()));
     for accent in ACCENTS {
         let one = accented_look(accent).unwrap().theme;

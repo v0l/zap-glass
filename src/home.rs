@@ -1,8 +1,8 @@
-use glass_bench::core::flow::{Edges, Inset, Justify};
-use glass_bench::widgets::components::{
+use glasswork::core::flow::{Edges, Inset, Justify};
+use glasswork::widgets::components::{
     CoverCard, Hero, MediaCard, NavItem, StatPanel, StatRow, Tag,
 };
-use glass_bench::widgets::{Align, Id, Query, Tree};
+use glasswork::widgets::{Align, Id, Query, Tree};
 
 use crate::artwork::{BLUR, COVER, PREVIEW, has_cover};
 use crate::browse::{Video, compact_sats, time_ago};

@@ -1,10 +1,10 @@
 mod support;
 
-use glass_bench::Rect;
-use glass_bench::check::{Labelled, outside, overlapping_pairs, tap_target_ok};
-use glass_bench::core::SizeClass;
-use glass_bench::core::scale::MIN_TOUCH_DP;
-use glass_bench::widgets::FixedMeasure;
+use glasswork::Rect;
+use glasswork::check::{Labelled, outside, overlapping_pairs, tap_target_ok};
+use glasswork::core::SizeClass;
+use glasswork::core::scale::MIN_TOUCH_DP;
+use glasswork::widgets::FixedMeasure;
 use zap_glass::app::{App, scale_for};
 use zap_glass::browse::Social;
 use zap_glass::chat::{ChatLog, sample_events, sample_scope};
@@ -248,7 +248,7 @@ fn category_tiles_stay_portrait_cards_at_every_size() {
     }
 }
 
-fn app_rect(app: &App, id: glass_bench::widgets::Id) -> Rect {
+fn app_rect(app: &App, id: glasswork::widgets::Id) -> Rect {
     app.ui.responses.get(id).rect
 }
 

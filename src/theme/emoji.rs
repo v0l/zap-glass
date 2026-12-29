@@ -1,4 +1,4 @@
-use glass_bench::ui::parts::PartStyle;
+use glasswork::ui::parts::PartStyle;
 
 use super::kit::{BLACK, Build, LAYER_2, LAYER_4, SIGNAL, TEXT, focus, gap_x, part, rgb, square};
 

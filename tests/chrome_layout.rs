@@ -1,9 +1,9 @@
 use std::sync::Arc;
 
-use glass_bench::core::input::{Button, Event, Point};
-use glass_bench::core::scale::MIN_TOUCH_DP;
-use glass_bench::widgets::Id;
-use glass_bench::{Gpu, Rect, Renderer};
+use glasswork::core::input::{Button, Event, Point};
+use glasswork::core::scale::MIN_TOUCH_DP;
+use glasswork::widgets::Id;
+use glasswork::{Gpu, Rect, Renderer};
 use zap_glass::app::{App, StillView, scale_for, still};
 use zap_glass::model::{RawEvent, Status, streams_from};
 use zap_glass::screen::{

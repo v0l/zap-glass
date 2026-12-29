@@ -6,8 +6,8 @@ mod playback {
     use std::sync::{Arc, Mutex};
     use std::time::{Duration, Instant};
 
-    use glass_bench::Rect;
-    use glass_bench::render::{Gpu, SCENE_FORMAT, VideoLayer};
+    use glasswork::Rect;
+    use glasswork::render::{Gpu, SCENE_FORMAT, VideoLayer};
     use lumina_video_core::audio_only::{AudioOnly, set_null_audio};
     use lumina_video_core::capabilities::note_opened;
     use lumina_video_core::gpu_video::{ColorParams, VideoRenderer, VideoTexture};

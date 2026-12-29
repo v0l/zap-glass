@@ -1,7 +1,7 @@
 use std::time::Duration;
 
-use glass_bench::core::input::{Button, Event, KeyName, Mods, Point, TouchPhase};
-use glass_bench::widgets::{FixedMeasure, Id};
+use glasswork::core::input::{Button, Event, KeyName, Mods, Point, TouchPhase};
+use glasswork::widgets::{FixedMeasure, Id};
 
 use zap_glass::app::{App, StillView, scale_for};
 use zap_glass::model::{RawEvent, Status, streams_from};

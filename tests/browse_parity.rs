@@ -1,9 +1,9 @@
 mod support;
 
-use glass_bench::Rect;
-use glass_bench::check::{Labelled, overlapping_pairs, tap_target_ok};
-use glass_bench::core::scale::MIN_TOUCH_DP;
-use glass_bench::widgets::{FixedMeasure, Id};
+use glasswork::Rect;
+use glasswork::check::{Labelled, overlapping_pairs, tap_target_ok};
+use glasswork::core::scale::MIN_TOUCH_DP;
+use glasswork::widgets::{FixedMeasure, Id};
 use support::{SIZES, VIEWER, all_events, app_with, feed_now};
 use zap_glass::app::{App, StillView};
 use zap_glass::browse::{Social, Zaps, compact_sats};
@@ -232,7 +232,7 @@ fn cards_show_the_profile_name_with_an_npub_fallback() {
 fn the_phone_drawer_lists_the_nav_and_following_inside_the_window() {
     let mut app = app_with("home", 390.0, 844.0, Some(VIEWER));
     app.shell.flyout = true;
-    let mut m = glass_bench::widgets::FixedMeasure::default();
+    let mut m = glasswork::widgets::FixedMeasure::default();
     for _ in 0..4 {
         app.frame(&[], 1.0 / 60.0, &mut m);
     }

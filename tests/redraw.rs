@@ -1,7 +1,7 @@
 mod support;
 
-use glass_bench::core::input::Event;
-use glass_bench::widgets::FixedMeasure;
+use glasswork::core::input::Event;
+use glasswork::widgets::FixedMeasure;
 use zap_glass::app::{App, scale_for};
 use zap_glass::browse::Social;
 use zap_glass::model::{Status, Stream};

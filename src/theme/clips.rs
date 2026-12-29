@@ -1,4 +1,4 @@
-use glass_bench::ui::parts::PartStyle;
+use glasswork::ui::parts::PartStyle;
 
 use super::kit::{
     Accent, BLACK, BLACK_60, BUTTON_NEUTRAL, Build, CLEAR, GREY_0F, GREY_73, GREY_AA, GREY_EE,

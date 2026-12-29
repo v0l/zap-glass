@@ -1,8 +1,8 @@
-use glass_bench::core::flow::Justify;
-use glass_bench::widgets::parted::Run;
+use glasswork::core::flow::Justify;
+use glasswork::widgets::parted::Run;
 
 use crate::dashboard_editor::Mode;
-use glass_bench::widgets::{Align, Id, Query, Responses, Space, Tree};
+use glasswork::widgets::{Align, Id, Query, Responses, Space, Tree};
 
 use crate::account_screen::{CopyField, copy_field, end_panel, panel};
 use crate::dashboard_live::{Around, end_stream, open_raid};

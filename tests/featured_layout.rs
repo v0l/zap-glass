@@ -1,6 +1,6 @@
 mod support;
 
-use glass_bench::widgets::FixedMeasure;
+use glasswork::widgets::FixedMeasure;
 use support::app_with;
 
 const TITLES: [&str; 3] = [

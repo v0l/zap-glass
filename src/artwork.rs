@@ -1,9 +1,9 @@
 use std::collections::HashMap;
 
-use glass_bench::render::TextEngine;
-use glass_bench::widgets::Media;
-use glass_bench::{Color, Painter, Rect, Renderer, TextureId};
-use glass_bench_svg::{SvgColor, SvgSet};
+use glasswork::render::TextEngine;
+use glasswork::widgets::Media;
+use glasswork::{Color, Painter, Rect, Renderer, TextureId};
+use glasswork_svg::{SvgColor, SvgSet};
 
 use crate::images::{Blur, ImageStore};
 

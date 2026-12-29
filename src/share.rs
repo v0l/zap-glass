@@ -1,6 +1,6 @@
-use glass_bench::core::flow::Justify;
-use glass_bench::core::text_field::{Edit, TextField};
-use glass_bench::widgets::{Align, Id, Responses, Tree, Ui};
+use glasswork::core::flow::Justify;
+use glasswork::core::text_field::{Edit, TextField};
+use glasswork::widgets::{Align, Id, Responses, Tree, Ui};
 use nostr::event::{EventId, Kind};
 use nostr::key::PublicKey;
 use nostr::nips::nip01::Coordinate;

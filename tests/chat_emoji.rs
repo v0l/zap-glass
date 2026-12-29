@@ -4,7 +4,7 @@ use common::need_file;
 
 use std::sync::Arc;
 
-use glass_bench::{Gpu, Renderer};
+use glasswork::{Gpu, Renderer};
 use nostr::event::{EventBuilder, FinalizeEvent, Kind, Tag};
 use nostr::key::Keys;
 use zap_glass::app::{App, StillView, scale_for};
@@ -114,7 +114,7 @@ fn fixture(w: f32, h: f32, typed: &str) -> Fixture {
     Fixture { app, r, cache }
 }
 
-fn area(app: &App, id: glass_bench::widgets::Id) -> glass_bench::Rect {
+fn area(app: &App, id: glasswork::widgets::Id) -> glasswork::Rect {
     app.ui.responses.get(id).rect
 }
 
@@ -155,7 +155,7 @@ fn a_custom_emoji_keeps_the_whole_image_and_no_corner_radius_in_a_message_and_a_
         assert_eq!(op.radius, 0.0, "{name}: {op:?}");
         assert_eq!(
             op.uv,
-            glass_bench::Rect::new(0.0, 0.0, 1.0, 1.0),
+            glasswork::Rect::new(0.0, 0.0, 1.0, 1.0),
             "{name}: {op:?}"
         );
         let shown = op.rect.w / op.rect.h;
@@ -200,7 +200,7 @@ fn a_chat_avatar_keeps_its_round_crop_in_a_message_and_a_suggestion() {
             op.rect
         );
         assert!(
-            op.uv.w < 1.0 || op.uv.h < 1.0 || op.uv == glass_bench::Rect::new(0.0, 0.0, 1.0, 1.0),
+            op.uv.w < 1.0 || op.uv.h < 1.0 || op.uv == glasswork::Rect::new(0.0, 0.0, 1.0, 1.0),
             "{name}: {op:?}"
         );
         let shown = (op.uv.w * 64.0) / (op.uv.h * 64.0);
@@ -222,7 +222,7 @@ fn chat_images_paint_at_phone_and_desktop_widths() {
         let ops = painter.image_ops();
         let emoji = ops
             .iter()
-            .filter(|o| o.radius == 0.0 && o.uv == glass_bench::Rect::new(0.0, 0.0, 1.0, 1.0))
+            .filter(|o| o.radius == 0.0 && o.uv == glasswork::Rect::new(0.0, 0.0, 1.0, 1.0))
             .count();
         assert!(emoji >= 2, "{w}: {ops:?}");
     }

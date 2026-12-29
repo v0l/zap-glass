@@ -2,9 +2,9 @@ use std::process::{Child, Command, Stdio};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use glass_bench::Renderer;
-use glass_bench::core::input::{Button, Event, Point};
-use glass_bench::render::image_out::write_png;
+use glasswork::Renderer;
+use glasswork::core::input::{Button, Event, Point};
+use glasswork::render::image_out::write_png;
 use nostr::event::{EventBuilder, FinalizeEvent, Kind, Tag};
 use nostr::key::Keys;
 use zap_glass::app::{App, STILL_SETTLE_FRAMES, look_named, scale_for, still};
@@ -155,7 +155,7 @@ impl Walk {
     }
 
     #[track_caller]
-    fn click(&mut self, id: glass_bench::widgets::Id) {
+    fn click(&mut self, id: glasswork::widgets::Id) {
         let rect = self.app.ui.responses.get(id).rect;
         assert!(rect.w > 0.0, "{id:?} is not on screen");
         let at = Point {
@@ -179,7 +179,7 @@ impl Walk {
         );
     }
 
-    fn type_into(&mut self, id: glass_bench::widgets::Id, text: &str) {
+    fn type_into(&mut self, id: glasswork::widgets::Id, text: &str) {
         self.click(id);
         self.frames(1, &[Event::Text(text.to_string())]);
     }

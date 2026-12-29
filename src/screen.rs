@@ -1,6 +1,6 @@
-use glass_bench::Theme;
-use glass_bench::core::SizeClass;
-use glass_bench::widgets::{Align, Id, Query, Responses, Tree};
+use glasswork::Theme;
+use glasswork::core::SizeClass;
+use glasswork::widgets::{Align, Id, Query, Responses, Tree};
 
 use crate::account_screen::{AccountScreen, account_tab};
 use crate::artwork::{COVER, has_cover};
@@ -17,8 +17,8 @@ use crate::profile_page;
 use crate::shorts_page::Reel;
 use crate::upload_page::UploadState;
 use crate::widgets_page::WidgetsState;
-use glass_bench::ui::BadgeMark as Mark;
-use glass_bench::widgets::components::{CoverCard, Tag};
+use glasswork::ui::BadgeMark as Mark;
+use glasswork::widgets::components::{CoverCard, Tag};
 use nostr_sdk::prelude::PublicKey;
 
 pub const PAGE_NAMES: [&str; 20] = [

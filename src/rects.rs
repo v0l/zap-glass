@@ -1,8 +1,8 @@
 use std::collections::BTreeMap;
 
-use glass_bench::Color;
-use glass_bench::render::TextEngine;
-use glass_bench::widgets::{Kind, Ui};
+use glasswork::Color;
+use glasswork::render::TextEngine;
+use glasswork::widgets::{Kind, Ui};
 use serde::Serialize;
 
 use crate::app::{App, StillView, scale_for};

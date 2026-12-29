@@ -1,6 +1,6 @@
 use std::cell::RefCell;
 
-use glass_bench::widgets::{Id, Responses};
+use glasswork::widgets::{Id, Responses};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Target {

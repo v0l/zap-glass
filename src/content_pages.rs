@@ -1,6 +1,6 @@
-use glass_bench::core::flow::{Edges, Inset, Justify};
-use glass_bench::widgets::components::NavItem;
-use glass_bench::widgets::{Align, Query, Tree};
+use glasswork::core::flow::{Edges, Inset, Justify};
+use glasswork::widgets::components::NavItem;
+use glasswork::widgets::{Align, Query, Tree};
 
 use crate::artwork::{COVER, has_cover};
 use crate::browse::{TOP_STREAMERS, compact_sats};

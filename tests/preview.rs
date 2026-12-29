@@ -1,4 +1,4 @@
-use glass_bench::{Color, Painter, Rect, Renderer};
+use glasswork::{Color, Painter, Rect, Renderer};
 use zap_glass::app::App;
 use zap_glass::browse::Social;
 use zap_glass::loader::{Family, Progress, Snapshot};
@@ -128,13 +128,13 @@ fn tapping_a_clip_plays_it_in_the_clip_tile_and_not_the_hero() {
     app.view.clip_playing = Some(0);
     app.drive(&[], 1.0 / 60.0, &mut r);
     assert_eq!(app.preview_opens(), 1);
-    let mut m = glass_bench::widgets::FixedMeasure::default();
+    let mut m = glasswork::widgets::FixedMeasure::default();
     app.frame(&[], 1.0 / 60.0, &mut m);
     let tree = &app.ui.tree;
     let shown = tree
         .nodes
         .iter()
-        .filter(|n| n.kind == glass_bench::widgets::Kind::Picture)
+        .filter(|n| n.kind == glasswork::widgets::Kind::Picture)
         .map(|n| tree.node_text(n).to_string())
         .any(|t| t.starts_with(zap_glass::artwork::PREVIEW));
     assert!(shown, "the clip tile held no preview picture");

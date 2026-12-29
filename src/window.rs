@@ -1,9 +1,9 @@
 use anyhow::Result;
-use glass_bench::core::input::Event;
-use glass_bench::core::text_field::TextState;
-use glass_bench::core::text_focus::{KeyboardHint, KeyboardRequest};
-use glass_bench::winit_run::{self, Ready, WindowApp};
-use glass_bench::{Painter, Renderer};
+use glasswork::core::input::Event;
+use glasswork::core::text_field::TextState;
+use glasswork::core::text_focus::{KeyboardHint, KeyboardRequest};
+use glasswork::winit_run::{self, Ready, WindowApp};
+use glasswork::{Painter, Renderer};
 use winit::event_loop::EventLoop;
 
 use crate::app::{App, look_named, scale_for};
@@ -177,9 +177,9 @@ pub fn run(mut opts: Options, event_loop: Option<EventLoop<()>>) -> Result<()> {
 mod tests {
     use super::*;
     use crate::login_screen::{Step, nsec_field};
-    use glass_bench::clipboard::{Clipboard, Selection, pump};
-    use glass_bench::core::input::{Button, KeyName, Mods, Point};
-    use glass_bench::widgets::FixedMeasure;
+    use glasswork::clipboard::{Clipboard, Selection, pump};
+    use glasswork::core::input::{Button, KeyName, Mods, Point};
+    use glasswork::widgets::FixedMeasure;
 
     struct Fake(String);
 

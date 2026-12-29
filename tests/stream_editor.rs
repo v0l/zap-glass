@@ -3,7 +3,7 @@ mod support;
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use glass_bench::{Gpu, Rect, Renderer};
+use glasswork::{Gpu, Rect, Renderer};
 use zap_glass::app::{App, StillView};
 use zap_glass::artwork::load_fonts;
 use zap_glass::dashboard_editor::{self as editor, Draft, StreamStatus};

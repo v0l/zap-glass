@@ -1,13 +1,13 @@
-use glass_bench::ui::parts::PartStyle;
+use glasswork::ui::parts::PartStyle;
 
 use super::kit::{
     Accent, BUTTON_NEUTRAL, Build, LAYER_1, LAYER_2, LAYER_4, LAYER_5, ON_PRIMARY, TEXT, WARNING,
     WHITE, body, display, focus, gap_x, gap_y, label, label_small, note, part, small,
 };
 
-const GOOD: glass_bench::Color = super::kit::rgba(0x22c55e33);
-const GOOD_LINE: glass_bench::Color = super::kit::rgba(0x22c55e80);
-const REMOVE: glass_bench::Color = super::kit::rgb(0xfb2c36);
+const GOOD: glasswork::Color = super::kit::rgba(0x22c55e33);
+const GOOD_LINE: glasswork::Color = super::kit::rgba(0x22c55e80);
+const REMOVE: glasswork::Color = super::kit::rgb(0xfb2c36);
 
 pub fn parts(c: Accent) -> Vec<(&'static str, PartStyle)> {
     let tab = part()
