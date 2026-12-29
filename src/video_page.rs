@@ -1,7 +1,9 @@
+use std::collections::BTreeSet;
+
 use glasswork::core::flow::Justify;
 use glasswork::widgets::{Align, Id, Piece, Run, Tree};
 
-use crate::browse::{VIDEO_KINDS, Video};
+use crate::browse::Video;
 use crate::chat_screen::ChatScreen;
 use crate::comments;
 use crate::home::{has_side, side_width};
@@ -17,6 +19,8 @@ const ASIDE_DP: f32 = 450.0;
 const TALLEST_DVH: f32 = 0.8;
 const UNKNOWN_ASPECT: f32 = 10.0 / 16.0;
 const MORE: usize = 10;
+const SAME_CHANNEL: usize = 3;
+const KEPT_FOR_OTHERS: usize = 3;
 
 pub fn scroll() -> Id {
     Id::new("clip-scroll")
@@ -36,14 +40,23 @@ pub fn height(width: f32, window: f32, video: &Video) -> f32 {
 }
 
 pub fn others<'a>(view: &'a View, video: &Video) -> Vec<&'a Video> {
-    let mut found: Vec<&Video> = view
-        .social
-        .videos
-        .iter()
-        .filter(|v| v.kind == VIDEO_KINDS[0] && v.host == video.host && v.key != video.key)
-        .collect();
-    found.sort_by_key(|v| std::cmp::Reverse(v.published_at));
-    found.truncate(MORE);
+    let mut pool = view.videos(false);
+    pool.sort_by_key(|v| std::cmp::Reverse(v.published_at));
+    let mut seen = BTreeSet::from([video.key.as_str()]);
+    pool.retain(|v| seen.insert(v.key.as_str()));
+    let (mut found, rest): (Vec<&Video>, Vec<&Video>) =
+        pool.into_iter().partition(|v| v.host == video.host);
+    let (mut followed, mut others): (Vec<&Video>, Vec<&Video>) = rest
+        .into_iter()
+        .partition(|v| view.social.follows.contains(&v.host));
+    let spare = found.split_off(found.len().min(SAME_CHANNEL));
+    let room = MORE - found.len();
+    followed.truncate(room - others.len().min(KEPT_FOR_OTHERS));
+    others.truncate(room - followed.len());
+    found.extend(followed);
+    found.extend(others);
+    let left = MORE - found.len();
+    found.extend(spare.into_iter().take(left));
     found
 }
 
@@ -250,6 +263,10 @@ fn aside(t: &mut Tree, view: &View, video: &Video, width: Option<f32>, thumbs: &
             .named(&format!("{name}.title"));
         t.text("card_by", &view.social.name(&v.host))
             .named(&format!("{name}.host"));
+        if v.host == video.host {
+            t.text("card_by", "Same channel")
+                .named(&format!("{name}.same"));
+        }
         t.end();
         t.end();
     }

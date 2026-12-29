@@ -609,10 +609,11 @@ impl Hub {
         if !addresses.is_empty() {
             filters.push(talk_filter('a', addresses));
         }
-        if !video.short
-            && let Ok(author) = PublicKey::parse(&video.host)
-        {
-            filters.push(more_filter(author));
+        if !video.short {
+            filters.push(recent_videos(VIDEO_KINDS));
+            if let Ok(author) = PublicKey::parse(&video.host) {
+                filters.push(more_filter(author));
+            }
         }
         let key = video.key.clone();
         self.talked = wanted;
@@ -758,11 +759,13 @@ fn provider_query() -> Query {
 }
 
 fn video_query(kinds: [u16; 2]) -> Query {
-    Query::Filters(vec![
-        Filter::new()
-            .kinds(kinds.map(Kind::Custom))
-            .limit(WEB_APP_VIDEO_LIMIT),
-    ])
+    Query::Filters(vec![recent_videos(kinds)])
+}
+
+fn recent_videos(kinds: [u16; 2]) -> Filter {
+    Filter::new()
+        .kinds(kinds.map(Kind::Custom))
+        .limit(WEB_APP_VIDEO_LIMIT)
 }
 
 fn chunked<T: Clone>(
