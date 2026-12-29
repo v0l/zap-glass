@@ -110,6 +110,32 @@ pub enum Effect {
     ApplyAudio { muted: bool, volume: u32 },
 }
 
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Sound {
+    pub muted: bool,
+    pub volume: u32,
+}
+
+impl Default for Sound {
+    fn default() -> Self {
+        Sound::of(&PlayerState::default())
+    }
+}
+
+impl Sound {
+    pub fn of(state: &PlayerState) -> Sound {
+        Sound {
+            muted: state.muted,
+            volume: state.volume,
+        }
+    }
+
+    pub fn give(self, state: &mut PlayerState) {
+        state.muted = self.muted;
+        state.volume = self.volume;
+    }
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct PlayerState {
     pub phase: Phase,

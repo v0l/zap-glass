@@ -11,6 +11,8 @@ const META: TableDefinition<&str, &str> = TableDefinition::new("meta");
 const VERSION_KEY: &str = "schema";
 const SEEDED_KEY: &str = "seeded";
 pub const AGE_SETTING: &str = "ui.content_warning_accepted";
+pub const VOLUME_SETTING: &str = "player.volume";
+pub const MUTED_SETTING: &str = "player.muted";
 
 pub struct Setting {
     pub key: &'static str,
@@ -22,7 +24,17 @@ pub const WEB_APP_DEFAULT_RELAYS: &str = "wss://relay.snort.social,wss://nos.lol
 
 pub const WEB_APP_SEARCH_RELAYS: &str = "wss://search.nos.today,wss://relay.noswhere.com,wss://relay.ditto.pub,wss://nostr.polyserv.xyz";
 
-pub const SETTINGS_LIST: [Setting; 13] = [
+pub const SETTINGS_LIST: [Setting; 15] = [
+    Setting {
+        key: VOLUME_SETTING,
+        default: "100",
+        help: "volume of every player, a whole number from 0 to 100",
+    },
+    Setting {
+        key: MUTED_SETTING,
+        default: "false",
+        help: "true when the players are muted, else false",
+    },
     Setting {
         key: AGE_SETTING,
         default: "false",
@@ -105,6 +117,12 @@ pub fn validate(key: &str, value: &str) -> Result<()> {
         "ui.accent" => bail!("ui.accent must be one of the accent colours, not {value:?}"),
         AGE_SETTING if matches!(value, "true" | "false") => Ok(()),
         AGE_SETTING => bail!("{AGE_SETTING} must be true or false, not {value:?}"),
+        VOLUME_SETTING => match value.parse::<u32>() {
+            Ok(v) if v <= 100 => Ok(()),
+            _ => bail!("{VOLUME_SETTING} must be a whole number from 0 to 100, not {value:?}"),
+        },
+        MUTED_SETTING if matches!(value, "true" | "false") => Ok(()),
+        MUTED_SETTING => bail!("{MUTED_SETTING} must be true or false, not {value:?}"),
         "account.relays" => parse_relays(value).map(|_| ()),
         "account.search_relays" | "account.provider_relays" => {
             parse_relay_list(key, value).map(|_| ())
