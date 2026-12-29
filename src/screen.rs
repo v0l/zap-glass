@@ -850,7 +850,14 @@ impl Shell {
             crate::upload_page::dialog(t, q, &self.upload);
         }
         if matches!(view.page, Page::Live | Page::LiveIntro(_)) {
-            pane.live.sheet(t);
+            pane.live.sheet(
+                t,
+                crate::dashboard_settings::Outside {
+                    view,
+                    providers: pane.providers,
+                    thumbs: pane.thumbs,
+                },
+            );
         }
         login_screen::build(t, q, pane.account);
     }
@@ -878,6 +885,9 @@ impl Shell {
         for (i, p) in view.social.providers.iter().enumerate() {
             if r.clicked(crate::providers_page::load_button(i)) {
                 providers.intents.push(p.coordinate.clone());
+            }
+            if r.clicked(crate::providers_page::select_button(i)) {
+                providers.chosen = Some(p.url.clone());
             }
         }
         t.col().expand().align(Align::Stretch);

@@ -1,9 +1,11 @@
 use glass_bench::core::flow::Justify;
-use glass_bench::core::text_focus::KeyboardHint;
 use glass_bench::widgets::parted::Run;
-use glass_bench::widgets::{Align, Id, Responses, Role, Space, Tree};
+
+use crate::dashboard_editor::Mode;
+use glass_bench::widgets::{Align, Id, Query, Responses, Space, Tree};
 
 use crate::account_screen::{CopyField, copy_field, end_panel, panel};
+use crate::dashboard_settings::{Outside, Tab};
 use crate::dialog::{self, Frame, Kind};
 use crate::home::SM_DP;
 use crate::live_screen::*;
@@ -13,11 +15,8 @@ use crate::screen::grouped;
 pub(crate) const TWO_COLUMN_DP: f32 = 1280.0;
 const SIDE_COLUMN_DP: f32 = 400.0;
 const CONFIRM_TALLEST_DP: f32 = 240.0;
-const INFO_TALLEST_DP: f32 = 720.0;
-const SETTINGS_TALLEST_DP: f32 = 520.0;
 const PROVIDER_NAME: &str = "zap.stream";
 const OBS_URL: &str = "https://obsproject.com/";
-const WEB_DASHBOARD_URL: &str = "https://zap.stream/dashboard";
 const SECRET_DOT: &str = "\u{2022}";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -65,6 +64,16 @@ pub fn modal_dialog() -> Id {
 pub fn modal_close() -> Id {
     Id::new("live-modal-close")
 }
+pub(crate) fn site_check(t: &mut Tree, on: bool) {
+    t.row()
+        .part(if on { "live_check_on" } else { "live_check" })
+        .align(Align::Center)
+        .justify(Justify::Center);
+    if on {
+        t.svg("live_check_icon", "check");
+    }
+    t.end();
+}
 pub(crate) fn modal_scroll() -> Id {
     Id::new("live-modal-scroll")
 }
@@ -77,25 +86,26 @@ impl LiveScreen {
     }
 
     pub fn covered(&self) -> bool {
-        self.confirm_key || self.modal.is_some() || self.asks_for_terms()
+        self.modal.is_some() || self.asks_for_terms()
     }
 
-    pub(crate) fn apply_dashboard(&mut self, r: &Responses) {
+    pub(crate) fn apply_dashboard(&mut self, r: &Responses, q: &Query) {
+        self.apply_editor(r, q);
         if r.clicked(edit_info()) {
-            self.modal = Some(Modal::Info);
-            self.queue_fill();
+            let mode = match &self.current {
+                Some(e) if self.manual => Mode::Manual(Box::new(e.clone())),
+                _ => Mode::Provider,
+            };
+            self.open_editor(mode);
         }
         if r.clicked(open_settings()) {
-            self.modal = Some(Modal::Settings);
+            self.open_settings_tab(Tab::Restream);
         }
         if r.clicked(modal_close()) || r.cancelled(modal_dialog()) {
-            if self.modal == Some(Modal::Topup) {
-                self.intents.push(LiveIntent::Refresh);
-            }
-            self.modal = None;
+            self.close_modal();
         }
         if r.clicked(own_host()) {
-            self.open_link = Some(WEB_DASHBOARD_URL.to_string());
+            self.open_editor(Mode::New);
         }
         if r.clicked(obs_link()) {
             self.open_link = Some(OBS_URL.to_string());
@@ -108,9 +118,6 @@ impl LiveScreen {
         }
         if r.clicked(tos_decline()) || r.cancelled(tos_dialog()) {
             self.leave = true;
-        }
-        if r.clicked(new_key()) {
-            self.modal = None;
         }
     }
 
@@ -349,7 +356,7 @@ impl LiveScreen {
         end_panel(t);
     }
 
-    pub(crate) fn dashboard_dialogs(&self, t: &mut Tree) {
+    pub(crate) fn dashboard_dialogs(&self, t: &mut Tree, outside: Outside<'_>) {
         if !self.signed_in || self.step != Step::Dashboard {
             return;
         }
@@ -363,12 +370,15 @@ impl LiveScreen {
         let Some(modal) = self.modal else {
             return;
         };
+        let settings_title = self.settings_title();
         let (title, tallest_dp) = match modal {
-            Modal::Info => ("Edit Stream", INFO_TALLEST_DP),
-            Modal::Settings => ("Settings", SETTINGS_TALLEST_DP),
+            Modal::Info => return self.editor_dialog(t),
+            Modal::Settings => (
+                settings_title.as_str(),
+                self.settings_tallest_dp(t.width < SM_DP, outside.view.social.providers.len()),
+            ),
             Modal::Topup | Modal::Withdraw | Modal::Transactions => {
-                self.wallet_dialog(t, modal);
-                return;
+                return self.wallet_dialog(t, modal);
             }
         };
         let frame = Frame {
@@ -383,41 +393,12 @@ impl LiveScreen {
         dialog::dialog(t, frame, |t| {
             t.col().gap(Space::Sm).align(Align::Stretch);
             match modal {
-                Modal::Info => self.info_form(t),
-                Modal::Settings => self.settings_form(t, a),
-                Modal::Topup | Modal::Withdraw | Modal::Transactions => {}
+                Modal::Settings => self.settings_body(t, a, outside),
+                Modal::Info | Modal::Topup | Modal::Withdraw | Modal::Transactions => {}
             }
             self.notice_line(t);
             t.end();
         });
-    }
-
-    fn info_form(&self, t: &mut Tree) {
-        t.field(title_field(), "Stream title");
-        t.field(summary_field(), "Description");
-        t.field(image_field(), "Cover image URL")
-            .keyboard(KeyboardHint::Url);
-        t.field(tags_field(), "Tags, separated by commas");
-        t.label("Category").role(Role::Hint);
-        self.category_chips(t);
-        t.field(goal_field(), "Goal event id");
-        t.row().gap(Space::Sm).align(Align::Center);
-        t.toggle(warning_toggle(), self.form.content_warning);
-        t.label("Content warning").flex(1.0);
-        t.end();
-        t.button(save(), "Save");
-    }
-
-    fn settings_form(&self, t: &mut Tree, a: &AccountView) {
-        t.label("Stream forwarding").role(Role::Title);
-        self.forwards(t, a);
-        t.label("Stream keys").role(Role::Title);
-        if a.extra_keys > 0 {
-            t.label(&format!("{} additional keys on this account", a.extra_keys))
-                .role(Role::Caption)
-                .wrap_lines(2);
-        }
-        t.button(new_key(), "Create another key");
     }
 
     fn terms(&self, t: &mut Tree) {
@@ -445,18 +426,7 @@ impl LiveScreen {
                 .selected(self.tos_checked)
                 .named("dialog.input")
                 .named("tos.check");
-            t.row()
-                .part(if self.tos_checked {
-                    "live_check_on"
-                } else {
-                    "live_check"
-                })
-                .align(Align::Center)
-                .justify(Justify::Center);
-            if self.tos_checked {
-                t.svg("live_check_icon", "check");
-            }
-            t.end();
+            site_check(t, self.tos_checked);
             t.end();
             let provider = format!("I have read and agree with {PROVIDER_NAME}'s ");
             t.rich(

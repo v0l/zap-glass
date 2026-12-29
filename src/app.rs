@@ -741,7 +741,11 @@ impl App {
 
     fn drive_loader(&mut self) {
         let viewer = self.viewer_key();
-        let need = Need::of(&self.shell.page);
+        let need = if self.shows_providers() {
+            Need::Providers
+        } else {
+            Need::of(&self.shell.page)
+        };
         let Some(loader) = self.loader.as_mut() else {
             return;
         };
@@ -830,7 +834,7 @@ impl App {
         self.chat.avatar_dp = self.view.theme.avatar_metrics().size;
         self.sync_account();
         for (id, text) in std::mem::take(&mut self.live.fill) {
-            self.ui.field_mut(id).set_text(&text);
+            crate::dashboard_editor::fill_field(self.ui.field_mut(id), id, &text);
         }
         self.view.signed_in = self.view.social.signed_in || self.account.session.is_some();
         self.view.page = self.shell.page.clone();
@@ -871,6 +875,9 @@ impl App {
         self.follow_history(info.back, left);
         self.follow_turn();
         self.drive_providers();
+        if let Some(page) = self.live.goto.take() {
+            self.open(page);
+        }
         if let Some(link) = self.shell.open_link.take() {
             (self.open_url)(&link);
         }
@@ -883,6 +890,14 @@ impl App {
         }
         if let Some(link) = self.live.open_link.take() {
             (self.open_url)(&link);
+        }
+        if let Some(event) = self.live.open_stream.take()
+            && let Some(stream) = Stream::from_event(&event)
+        {
+            let id = stream.id.clone();
+            self.view.streams.retain(|s| s.id != id);
+            self.view.streams.push(stream);
+            self.open(Page::Stream(id));
         }
         if std::mem::take(&mut self.live.leave) {
             self.open(Page::Home);
@@ -900,12 +915,12 @@ impl App {
     }
 
     fn drive_providers(&mut self) {
-        if self.shell.page != Page::Providers {
+        if !self.shows_providers() {
             return;
         }
         self.providers.take();
-        if self.shell.page != Page::Providers {
-            return;
+        if let Some(url) = self.providers.chosen.take() {
+            self.use_provider(&url);
         }
         if let Some(c) = &self.controller {
             c.pump_providers(&mut self.providers, &self.view.social.providers);
@@ -916,6 +931,33 @@ impl App {
                 crate::providers_page::Info::Failed(crate::providers_page::NO_SIGNER.to_string()),
             );
         }
+    }
+
+    fn shows_providers(&self) -> bool {
+        self.shell.page == Page::Providers
+            || (self.shell.page == Page::Live && self.live.shows_providers())
+    }
+
+    fn use_provider(&mut self, url: &str) {
+        let base = crate::providers_page::api_base(url);
+        let base = match crate::config::parse_api_url(base) {
+            Ok(base) => base,
+            Err(e) => {
+                tracing::warn!("provider not used: {e:#}");
+                return;
+            }
+        };
+        if let Some(store) = &self.settings
+            && let Err(e) = store.set("live.api_url", &base)
+        {
+            tracing::error!("saving the stream provider: {e:#}");
+        }
+        if let Some(c) = &self.controller {
+            c.use_live_api(&base);
+        }
+        tracing::info!(api = base, "stream provider picked");
+        self.live.forget_account();
+        self.providers.info.clear();
     }
 
     fn take_suggestion_keys(&mut self, events: &[Event]) -> Vec<Event> {
@@ -1964,6 +2006,8 @@ pub enum StillView {
     AccountMenu,
     Servers,
     Live(crate::live_screen::Step),
+    LiveSettings(crate::dashboard_settings::Tab),
+    StreamEditor,
 }
 
 impl App {
@@ -2075,6 +2119,16 @@ impl App {
             if let Some(reel) = self.reel.as_mut() {
                 reel.comments = true;
             }
+            return;
+        }
+        if let StillView::LiveSettings(tab) = view {
+            self.show(StillView::Live(crate::live_screen::Step::Dashboard));
+            self.live.show_stills_settings(tab);
+            return;
+        }
+        if view == StillView::StreamEditor {
+            self.show(StillView::Live(crate::live_screen::Step::Dashboard));
+            self.live.open_editor(crate::dashboard_editor::Mode::New);
             return;
         }
         if let StillView::Live(step) = view {

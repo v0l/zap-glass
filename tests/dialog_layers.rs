@@ -128,7 +128,14 @@ fn every_dialog_draws_the_sites_black_scrim_over_a_blurred_page() {
         ("private key", "home", show(StillView::LoginKey)),
         ("remote signer", "home", show(StillView::LoginRemote)),
         ("create account", "home", show(StillView::Signup)),
-        ("stream key", "home", dashboard(|l| l.confirm_key = true)),
+        (
+            "schedule a show",
+            "home",
+            dashboard(|l| {
+                l.modal = Some(Modal::Settings);
+                l.settings.sub = Some(zap_glass::dashboard_settings::Sub::Schedule);
+            }),
+        ),
         (
             "terms",
             "home",
@@ -175,12 +182,17 @@ fn every_dialog_draws_the_sites_black_scrim_over_a_blurred_page() {
 }
 
 #[test]
-fn nothing_from_the_page_paints_over_the_key_dialog() {
+fn nothing_from_the_page_paints_over_the_settings_dialog() {
     let mut app = app_with("home", 390.0, 844.0, Some(VIEWER));
     app.show(StillView::Live(Step::Dashboard));
-    app.live.confirm_key = true;
+    app.live.modal = Some(Modal::Settings);
     settle(&mut app);
-    let over = leaks(&mut app, 390.0, 844.0, zap_glass::live_screen::dialog());
+    let over = leaks(
+        &mut app,
+        390.0,
+        844.0,
+        zap_glass::live_dashboard::modal_dialog(),
+    );
     assert!(over.is_empty(), "{over:?}");
 }
 

@@ -13,6 +13,7 @@ pub const CONFIRM_WIDTH_DP: f32 = 440.0;
 #[derive(Clone, Copy)]
 pub enum Kind {
     Closable(Id),
+    Headed,
     Confirm,
 }
 
@@ -38,7 +39,7 @@ pub struct Modal<'a> {
 
 pub fn dialog(t: &mut Tree, frame: Frame<'_>, body: impl FnOnce(&mut Tree)) {
     let (width_dp, panel, sheet) = match frame.kind {
-        Kind::Closable(_) => (WIDTH_DP, "dialog_panel", "dialog_sheet"),
+        Kind::Closable(_) | Kind::Headed => (WIDTH_DP, "dialog_panel", "dialog_sheet"),
         Kind::Confirm => (
             CONFIRM_WIDTH_DP,
             "dialog_confirm_panel",
@@ -128,7 +129,7 @@ pub fn modal(t: &mut Tree, frame: Modal<'_>, body: impl FnOnce(&mut Tree)) {
     let scrolls = room < frame.tallest_dp;
     let y = if sheet { Align::End } else { Align::Center };
     let opened = t.dialog(frame.id);
-    if let Kind::Closable(_) = frame.kind {
+    if let Kind::Closable(_) | Kind::Headed = frame.kind {
         opened.dismissable();
     }
     let stack = t

@@ -131,7 +131,7 @@ pub fn invoice_for(pay: &str, sats: u64, comment: &str, timeout: Duration) -> Re
 
 pub fn invoice_matches(bolt11: &str, sats: u64) -> Option<bool> {
     let info = describe_invoice(bolt11).ok()?;
-    Some(Some(info.amount_msat) == sats.checked_mul(1000))
+    Some(Some(info.amount_msat) == sats_to_msat(sats).ok())
 }
 
 pub fn redact_query(url: &str) -> String {
