@@ -13,7 +13,7 @@ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
 use zap_glass::lumina::LuminaPlayer;
-use zap_glass::player_state::{Phase, PlayerState};
+use zap_glass::player_state::{Phase, PlayerState, Sound};
 
 const SOFTWARE_ICD: &str = "/usr/share/vulkan/icd.d/lvp_icd.json";
 
@@ -290,16 +290,16 @@ fn a_profile_clip_plays_in_the_shared_preview_player() {
     let url = format!("http://127.0.0.1:{}/clip.mp4", srv.port);
     let (gpu, _) = zap_glass::gpu::open(true).unwrap();
     let mut preview = zap_glass::preview::Preview::default();
-    preview.follow(Some(&url), &gpu, None, false);
+    preview.follow(Some(&url), &gpu, None, false, Sound::default());
     assert_eq!(preview.opens(), 1);
     let end = Instant::now() + Duration::from_secs(20);
     while Instant::now() < end && !preview.has_picture() {
-        preview.follow(Some(&url), &gpu, None, false);
+        preview.follow(Some(&url), &gpu, None, false, Sound::default());
         std::thread::sleep(Duration::from_millis(10));
     }
     assert!(preview.has_picture(), "the clip never showed a picture");
     preview.set_paused(true);
-    preview.follow(None, &gpu, None, false);
+    preview.follow(None, &gpu, None, false, Sound::default());
     assert!(!preview.has_picture());
 }
 
