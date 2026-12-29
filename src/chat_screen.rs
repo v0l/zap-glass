@@ -5,8 +5,8 @@ use glasswork::core::text_focus::KeyboardHint;
 use glasswork::widgets::{Align, Id, Piece, Responses, Role, Run, Space, Tree};
 
 use crate::chat::{
-    ChatLog, Item, Message, Seg, WEB_APP_CHAT_LIMIT_ROWS, Zap, format_sats, format_zap_sats,
-    picture_of, segments,
+    ChatLog, Delivery, Item, Message, Seg, WEB_APP_CHAT_LIMIT_ROWS, Zap, format_sats,
+    format_zap_sats, picture_of, segments,
 };
 use crate::complete::{Completion, complete};
 use crate::emoji_picker::{self, EmojiPicker};
@@ -725,6 +725,18 @@ impl ChatScreen {
             source: None,
             id: Some(emoji_node(i, k)),
         }));
+        if let Some(state) = self.log.delivery(&m.id) {
+            let (part, text) = match state {
+                Delivery::Sending => ("chat_delivery", " sending"),
+                Delivery::Sent => ("chat_delivery", " sent"),
+                Delivery::Failed => ("chat_delivery_failed", " failed"),
+            };
+            pieces.push(Piece::Text(Run {
+                text,
+                part: Some(part),
+                id: None,
+            }));
+        }
         t.inline("chat_text", &pieces);
         let reactions = self.log.reactions_for(&m.id);
         if !reactions.is_empty() {

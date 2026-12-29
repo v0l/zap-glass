@@ -76,11 +76,8 @@ fn app(page: Page, kind: u16, (w, h): (f32, f32)) -> App {
     let look = zap_glass::theme::app_look();
     let mut app = App::with_view(look, scale_for(w, h, 1.0), page.clone(), Vec::new(), NOW);
     app.set_social(Social::from_events(&clips(kind, 40), NOW, None));
-    app.shell.all_videos = Some(if kind == 22 {
-        Page::Shorts
-    } else {
-        Page::Videos
-    });
+    app.shell.lists.videos.all = true;
+    app.shell.lists.shorts.all = true;
     for _ in 0..4 {
         step(&mut app, &[]);
     }

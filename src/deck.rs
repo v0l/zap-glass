@@ -1,5 +1,5 @@
 use crate::lumina::LuminaPlayer;
-use crate::player_state::Event;
+use crate::player_state::{Effect, Event};
 use crate::sources::{Choice, Device, Source, plan};
 use crate::stream_page::Watch;
 
@@ -32,6 +32,10 @@ pub fn start(watch: &mut Watch, player: &mut LuminaPlayer) {
     let Some(url) = watch.urls.get(watch.source) else {
         return;
     };
+    player.apply(vec![Effect::ApplyAudio {
+        muted: watch.state.muted,
+        volume: watch.state.volume,
+    }]);
     player.open(url, None);
     watch.opened = true;
     let fx = watch.state.apply(Event::Open);

@@ -21,7 +21,8 @@ use crate::sources::Device;
 const SEEK_STEP: Duration = Duration::from_secs(10);
 const VOLUME_STEP: i32 = 3;
 const UNMUTE_VOLUME: u32 = 25;
-use crate::stream_page::{self, Scrub, Watch};
+use crate::listing::ListFilter;
+use crate::stream_page::{self, Scrub};
 use crate::talk::Subject;
 use crate::video_page;
 
@@ -194,24 +195,31 @@ impl App {
             self.spare = None;
             return;
         };
-        let all = self.view.videos(true);
+        let filter = &self.shell.lists.shorts;
+        let narrowed = filter.apply(&self.view.social, true);
+        let everything = ListFilter {
+            all: true,
+            sort: filter.sort,
+            ..ListFilter::default()
+        }
+        .apply(&self.view.social, true);
         if self.reel.is_none() {
-            let everything = self.shell.all_videos == Some(Page::Shorts);
-            let shown = if everything {
-                all.clone()
-            } else {
-                self.view.subscribed(true)
-            };
-            let reel = Reel::starting(&shown, key);
+            let mut reel = Reel::starting(&narrowed, key);
+            reel.narrowed = narrowed.iter().any(|v| &v.key == key);
             let pitch = shorts_page::room(&self.view, false).pitch;
             self.ui
                 .start_scroll(shorts_page::reel(), reel.at as f32 * pitch);
             self.reel = Some(reel);
         }
-        if let Some(reel) = self.reel.as_mut()
-            && reel.keys.len() < all.len()
-        {
-            reel.grow(&all);
+        if let Some(reel) = self.reel.as_mut() {
+            let list = if reel.narrowed {
+                &narrowed
+            } else {
+                &everything
+            };
+            if reel.keys.len() < list.len() {
+                reel.grow(list);
+            }
         }
     }
 
@@ -236,7 +244,7 @@ impl App {
 
     fn swap_decks(&mut self, key: &str) {
         let left = self.watch.take().zip(self.player.take());
-        let mut watch = Watch::new(key);
+        let mut watch = self.new_watch(key);
         let ready = self.spare.take().is_some_and(|d| {
             let ready = d.watch.id == key;
             let mut player = d.player;
@@ -249,12 +257,11 @@ impl App {
             ready
         });
         if let Some((mut old, mut player)) = left {
-            watch.state.muted = old.state.muted;
-            watch.state.volume = old.state.volume;
             deck::set_playing(&mut old, Some(&mut player), false);
             self.spare = Some(Deck { watch: old, player });
         }
         if ready {
+            self.sound.give(&mut watch.state);
             if let Some(p) = self.player.as_mut() {
                 p.apply(vec![Effect::ApplyAudio {
                     muted: watch.state.muted,
@@ -312,7 +319,7 @@ impl App {
         };
         let Some(mut player) = player else { return };
         player.set_looped(true);
-        let mut watch = Watch::new(&next);
+        let mut watch = self.new_watch(&next);
         watch.urls = urls;
         watch.state.wants_play = false;
         tracing::info!("preloading the next short");

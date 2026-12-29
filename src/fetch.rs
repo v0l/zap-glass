@@ -86,6 +86,18 @@ pub fn raw(e: &Event) -> RawEvent {
     }
 }
 
+pub fn raw_unsigned(e: &UnsignedEvent) -> RawEvent {
+    RawEvent {
+        id: e.id.map(|id| id.to_hex()).unwrap_or_default(),
+        pubkey: e.pubkey.to_hex(),
+        created_at: e.created_at.as_secs(),
+        kind: e.kind.as_u16(),
+        tags: e.tags.iter().map(|t| t.clone().to_vec()).collect(),
+        content: e.content.clone(),
+        sig: String::new(),
+    }
+}
+
 pub fn live_filter(
     tag: Option<&str>,
     search: Option<&str>,

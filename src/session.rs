@@ -3,7 +3,8 @@ use std::sync::Mutex;
 use std::sync::mpsc::{Receiver, channel};
 use std::time::Duration;
 
-use anyhow::Result;
+use anyhow::{Context, Result};
+use nostr::event::FinalizeUnsignedEvent;
 use nostr::key::PublicKey;
 use nostr::nips::nip01::Metadata;
 use tokio::task::JoinHandle;
@@ -11,6 +12,7 @@ use tokio::task::JoinHandle;
 use crate::account::{self, Profile, Relays};
 use crate::account_screen::{AccountScreen, Field, Intent, SessionView, copy_secret};
 use crate::auth::{Auth, parse_secret_key};
+use crate::chat::Delivery;
 use crate::picker::{PicturePicker, PlatformPicker};
 use crate::profile_check::{self, FieldError};
 use glasswork::widgets::Id;
@@ -24,6 +26,9 @@ pub enum Outcome {
     Notice(String),
     Published(String),
     Chat(String),
+    Echo(crate::model::RawEvent),
+    Resigned(String, crate::model::RawEvent),
+    Delivered(String, Delivery),
     Followed(crate::model::RawEvent),
     Zap(ZapUpdate),
     Profile(Profile),
@@ -296,21 +301,7 @@ impl Controller {
                     let _ = tx.send(Outcome::Chat(publish_notice(out)));
                 });
             }
-            ChatIntent::Send(text) => {
-                self.rt.spawn(async move {
-                    let out = async {
-                        let s = signer?;
-                        let b = match &ctx.about {
-                            Some(about) => crate::chat::comment_builder(about, &text, &ctx.emoji),
-                            None => crate::chat::message_builder(&ctx.scope, &text, &ctx.emoji),
-                        }?;
-                        let ev = crate::chat::sign_builder(&*s, b).await?;
-                        crate::chat_net::publish(&ctx.relays, &ev, wait).await
-                    }
-                    .await;
-                    let _ = tx.send(Outcome::Chat(publish_notice(out)));
-                });
-            }
+            ChatIntent::Send(text) => self.send_message(text, ctx, signer),
             ChatIntent::React {
                 id,
                 author,
@@ -344,6 +335,57 @@ impl Controller {
                 });
             }
         }
+    }
+
+    fn send_message(&self, text: String, ctx: ChatContext, signer: Result<Box<dyn Signer>>) {
+        let tx = self.chat_tx.clone();
+        let wait = self.relay_wait;
+        let built = (|| {
+            let public = self.viewer_hex().context("sign in to chat")?;
+            let builder = match &ctx.about {
+                Some(about) => crate::chat::comment_builder(about, &text, &ctx.emoji),
+                None => crate::chat::message_builder(&ctx.scope, &text, &ctx.emoji),
+            }?;
+            let mut unsigned = builder.finalize_unsigned(PublicKey::parse(&public)?);
+            unsigned.ensure_id();
+            anyhow::Ok(unsigned)
+        })();
+        let unsigned = match built {
+            Ok(u) => u,
+            Err(e) => {
+                let _ = tx.send(Outcome::Chat(publish_notice(Err(e))));
+                return;
+            }
+        };
+        let echo = crate::fetch::raw_unsigned(&unsigned);
+        let mut id = echo.id.clone();
+        let _ = tx.send(Outcome::Echo(echo));
+        self.rt.spawn(async move {
+            let started = std::time::Instant::now();
+            let out = async {
+                let ev = signer?.sign_event(unsigned).await?;
+                let millis = started.elapsed().as_millis() as u64;
+                tracing::info!(event = %ev.id, millis, "chat message signed");
+                if ev.id.to_hex() != id {
+                    let raw = crate::fetch::raw(&ev);
+                    let was = std::mem::replace(&mut id, raw.id.clone());
+                    let _ = tx.send(Outcome::Resigned(was, raw));
+                }
+                let mut accepted = false;
+                crate::chat_net::publish_each(&ctx.relays, &ev, wait, |p| {
+                    if p.ok && !accepted {
+                        accepted = true;
+                        let _ = tx.send(Outcome::Delivered(p.event.clone(), Delivery::Sent));
+                    }
+                })
+                .await
+            }
+            .await;
+            if !out.as_ref().is_ok_and(|v| v.iter().any(|p| p.ok)) {
+                let _ = tx.send(Outcome::Delivered(id, Delivery::Failed));
+            }
+            let _ = tx.send(Outcome::Chat(publish_notice(out)));
+        });
     }
 
     pub fn read_lists(&self, viewer: String) {
@@ -386,6 +428,9 @@ impl Controller {
         while let Ok(o) = self.chat_rx.try_recv() {
             match o {
                 Outcome::Chat(n) => screen.notice = n,
+                Outcome::Echo(e) => screen.log.echo(&e),
+                Outcome::Resigned(was, e) => screen.log.resign(&was, &e),
+                Outcome::Delivered(id, state) => screen.log.delivered(&id, state),
                 Outcome::Followed(list) => screen.followed = Some(list),
                 Outcome::Zap(u) => {
                     screen.zap.state = match u {
@@ -637,7 +682,12 @@ impl Controller {
                 }
                 Outcome::Picture(Err(e)) => screen.upload_error = Some(e),
                 Outcome::Checked(field, value, error) => screen.checked(field, &value, error),
-                Outcome::Chat(_) | Outcome::Followed(_) | Outcome::Zap(_) => {}
+                Outcome::Chat(_)
+                | Outcome::Echo(_)
+                | Outcome::Resigned(..)
+                | Outcome::Delivered(..)
+                | Outcome::Followed(_)
+                | Outcome::Zap(_) => {}
                 Outcome::QrEnded(n) => {
                     screen.login.qr = None;
                     screen.login.qr_dismissed = true;

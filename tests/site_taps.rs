@@ -174,7 +174,7 @@ fn videos_and_shorts_list_subscriptions_until_all_is_tapped() {
         tap(&mut app, video_filter(0));
         tap(&mut app, logo());
         tap(&mut app, nav_entry(entry));
-        assert!(app.ui.tree.find(video_card(0)).is_none(), "{name} reopened");
+        assert!(app.ui.tree.find(video_card(0)).is_some(), "{name} reopened");
     }
 }
 

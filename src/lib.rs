@@ -38,6 +38,8 @@ pub mod images;
 #[cfg(target_os = "ios")]
 pub mod ios;
 pub mod links;
+pub mod list_controls;
+pub mod listing;
 pub mod lists;
 pub mod live_api;
 pub mod live_cli;
@@ -244,10 +246,12 @@ fn still_view(name: &str) -> Result<app::StillView> {
                 .code,
         ),
         "all" => app::StillView::AllVideos,
+        "filters" => app::StillView::ListFilters,
         "clips" => app::StillView::Clips,
         "servers" => app::StillView::Servers,
         "streaming" => app::StillView::Streaming { manual: false },
         "streaming-own" => app::StillView::Streaming { manual: true },
+        "streaming-two" => app::StillView::StreamingTwo,
         "live-topup" => app::StillView::LiveDialog(live_dashboard::Modal::Topup),
         "live-withdraw" => app::StillView::LiveDialog(live_dashboard::Modal::Withdraw),
         "live-transactions" => app::StillView::LiveDialog(live_dashboard::Modal::Transactions),
@@ -266,7 +270,7 @@ fn still_view(name: &str) -> Result<app::StillView> {
         {
             Some(step) => app::StillView::Live(step),
             None => anyhow::bail!(
-                "unknown view {other:?}, use home, login, login-key, login-remote, signup, account, watch, comments, chat, chat-mention, chat-emoji, emoji, share, share-compose, zap, zap-custom, menu, account-menu, create-menu, language-menu, language-<code>, all, clips, servers, stream-editor, live-edit, live-schedule, live-invoice, live-settings-<tab>, streaming, streaming-own, live-topup, live-withdraw, live-transactions, live-raid or live-<step>"
+                "unknown view {other:?}, use home, login, login-key, login-remote, signup, account, watch, comments, chat, chat-mention, chat-emoji, emoji, share, share-compose, zap, zap-custom, menu, account-menu, create-menu, language-menu, language-<code>, all, clips, servers, stream-editor, live-edit, live-schedule, live-invoice, live-settings-<tab>, streaming, streaming-own, streaming-two, live-topup, live-withdraw, live-transactions, live-raid or live-<step>"
             ),
         },
     })
@@ -353,6 +357,7 @@ fn dispatch(cli: Cli) -> Result<()> {
             page,
             relay,
             viewer,
+            filter,
             json,
         } => {
             let store = cli::open_store(&paths)?;
@@ -383,6 +388,7 @@ fn dispatch(cli: Cli) -> Result<()> {
                 },
                 &page,
                 viewer.as_deref(),
+                filter.as_deref(),
                 json,
             )
         }

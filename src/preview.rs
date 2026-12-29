@@ -5,7 +5,14 @@ use glasswork::{Color, Painter, Rect, Renderer};
 
 use crate::lumina::LuminaPlayer;
 use crate::play::host_of;
-use crate::player_state::{Effect, Event};
+use crate::player_state::{Effect, Event, Sound};
+
+pub fn audio(ambient: bool, sound: Sound) -> Effect {
+    Effect::ApplyAudio {
+        muted: ambient || sound.muted,
+        volume: if ambient { 0 } else { sound.volume },
+    }
+}
 
 #[derive(Default)]
 pub struct Preview {
@@ -39,6 +46,7 @@ impl Preview {
         gpu: &Arc<Gpu>,
         wake: Option<&crate::wake::Wake>,
         ambient: bool,
+        sound: Sound,
     ) {
         if self.url.as_deref() != url {
             if let Some(old) = self.url.take() {
@@ -70,10 +78,7 @@ impl Preview {
                     );
                     p.set_fill(ambient);
                     p.set_null_audio(ambient);
-                    p.apply(vec![Effect::ApplyAudio {
-                        muted: ambient,
-                        volume: if ambient { 0 } else { 100 },
-                    }]);
+                    p.apply(vec![audio(ambient, sound)]);
                     p.set_paused(false);
                     p.open(url, None);
                     self.player = Some(p);

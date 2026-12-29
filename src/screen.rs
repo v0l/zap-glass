@@ -9,6 +9,7 @@ use crate::browse::{SHORT_KINDS, Social, VIDEO_KINDS, Video, compact_sats};
 use crate::content_pages::{PAST_MORE, PAST_PAGE};
 use crate::home;
 use crate::links::{Links, Target};
+use crate::list_controls::Lists;
 use crate::login_screen;
 use crate::model::{
     CATEGORIES, FEED_WINDOW_SECS, Sorted, Status, Stream, category, category_live_count,
@@ -614,7 +615,7 @@ pub struct Shell {
     pub upload: UploadState,
     pub past: (String, usize),
     pub profile_tab: (String, usize),
-    pub all_videos: Option<Page>,
+    pub lists: Lists,
     pub open_link: Option<String>,
 }
 
@@ -635,7 +636,7 @@ impl Shell {
             upload: UploadState::default(),
             past: (String::new(), PAST_PAGE),
             profile_tab: (String::new(), 0),
-            all_videos: None,
+            lists: Lists::default(),
             open_link: None,
         }
     }
@@ -663,12 +664,10 @@ impl Shell {
     }
 
     pub fn apply(&mut self, r: &Responses, q: &Query) {
-        if r.clicked(video_filter(0)) {
-            self.all_videos = Some(self.page.clone());
-        }
-        let elsewhere = self.page.clip().is_none() && self.all_videos.as_ref() != Some(&self.page);
-        if r.clicked(video_filter(1)) || elsewhere {
-            self.all_videos = None;
+        for (i, all) in [true, false].into_iter().enumerate() {
+            if r.clicked(video_filter(i)) {
+                self.lists.of_mut(self.page == Page::Shorts).all = all;
+            }
         }
         for (i, store) in crate::download_page::STORES.iter().enumerate() {
             if r.clicked(crate::download_page::store_plate(i))
@@ -806,6 +805,7 @@ impl Shell {
     ) {
         let (r, q) = input;
         self.apply(r, q);
+        self.lists.apply(r, q, &self.page, view);
         self.apply_menu(r, pane.account);
         if let Some(link) = login_screen::apply(r, q, pane.account) {
             self.open_link = Some(link.to_string());

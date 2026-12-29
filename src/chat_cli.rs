@@ -136,7 +136,6 @@ pub fn run_chat(req: ChatRequest, out: &mut dyn Write) -> Result<()> {
         s.scope.clone(),
         viewer,
         req.seconds,
-        req.publish_wait,
     ))?;
     let mut log = ChatLog::new(s.scope.clone());
     let accepted = log.ingest_all(events.iter());
@@ -168,14 +167,28 @@ pub fn run_chat(req: ChatRequest, out: &mut dyn Write) -> Result<()> {
         return Ok(());
     }
     writeln!(out, "stream: {}", s.scope.coordinate)?;
+    let ms = |v: Option<u64>| v.map_or("-".to_string(), |v| v.to_string());
+    writeln!(
+        out,
+        "subscribed_ms={} first_message_ms={}",
+        report.subscribed_ms,
+        ms(report.first_message_ms)
+    )?;
     for r in &report.relays {
-        writeln!(out, "relay: {} events={}", r.relay, r.events)?;
+        writeln!(
+            out,
+            "relay: {} events={} first_event_ms={} eose_ms={}",
+            r.relay,
+            r.events,
+            ms(r.first_event_ms),
+            ms(r.eose_ms)
+        )?;
     }
     for p in &published {
         writeln!(
             out,
-            "published: kind={} relay={} event={} ok={} {}",
-            p.kind, p.relay, p.event, p.ok, p.detail
+            "published: kind={} relay={} event={} ok={} millis={} {}",
+            p.kind, p.relay, p.event, p.ok, p.millis, p.detail
         )?;
     }
     writeln!(

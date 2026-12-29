@@ -61,9 +61,12 @@ pub async fn run(
     (relays, wait): (&[String], Duration),
     out: &mut dyn Write,
 ) -> Result<()> {
-    let current = own_stream(signer, relays, wait).await?.current;
+    let state = own_stream(signer, relays, wait).await?;
+    let current = state.current;
     match action {
-        StreamCommand::Stream { json, .. } => print_stream(out, current.as_ref(), *json),
+        StreamCommand::Stream { json, .. } => {
+            print_stream(out, current.as_ref(), &state.live, *json)
+        }
         StreamCommand::Raid {
             target, message, ..
         } => {
@@ -91,7 +94,12 @@ pub async fn run(
     }
 }
 
-fn print_stream(out: &mut dyn Write, c: Option<&Current>, json: bool) -> Result<()> {
+fn print_stream(
+    out: &mut dyn Write,
+    c: Option<&Current>,
+    live: &[Current],
+    json: bool,
+) -> Result<()> {
     if json {
         let value = c.map(|c| {
             json!({
@@ -101,6 +109,14 @@ fn print_stream(out: &mut dyn Write, c: Option<&Current>, json: bool) -> Result<
                 "title": c.stream.title,
                 "watching": c.stream.watching,
                 "starts": c.stream.starts,
+                "live": live
+                    .iter()
+                    .map(|l| json!({
+                        "coordinate": l.coordinate,
+                        "title": l.stream.title,
+                        "starts": l.stream.starts,
+                    }))
+                    .collect::<Vec<_>>(),
             })
         });
         writeln!(out, "{}", serde_json::to_string_pretty(&value)?)?;
@@ -116,6 +132,13 @@ fn print_stream(out: &mut dyn Write, c: Option<&Current>, json: bool) -> Result<
     writeln!(out, "title: {}", c.stream.title)?;
     if let Some(n) = c.stream.watching {
         writeln!(out, "watching: {n}")?;
+    }
+    for l in live {
+        writeln!(
+            out,
+            "live: {} starts={} {}",
+            l.coordinate, l.stream.starts, l.stream.title
+        )?;
     }
     Ok(())
 }
