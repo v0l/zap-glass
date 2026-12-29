@@ -3,6 +3,7 @@ mod support;
 use std::io::{Read, Write};
 use std::net::TcpListener;
 use std::process::{Command, Stdio};
+use std::rc::Rc;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -17,6 +18,7 @@ use zap_glass::account_screen::Intent;
 use zap_glass::app::{App, StillView, scale_for};
 use zap_glass::auth::Auth;
 use zap_glass::clipboard::NoClipboard;
+use zap_glass::config::{RedbStore, get_effective};
 use zap_glass::dashboard_settings::{
     SERVICES, Secret, SettingsIntent, Show, ShowAction, ShowDraft, Sub, TABS, Tab, all_providers,
     forward_intent, nwc_enable, nwc_field, nwc_remove, schedule_button, show_button, show_from,
@@ -25,7 +27,7 @@ use zap_glass::dashboard_settings::{
 use zap_glass::live_api::{KeyItem, pick_ingest};
 use zap_glass::live_dashboard::{Modal, modal_close, modal_dialog, open_settings};
 use zap_glass::live_screen::{LiveIntent, LiveScreen, Step, forward_add, forward_target_field};
-use zap_glass::providers_page::load_button;
+use zap_glass::providers_page::{Info, load_button, select_button};
 use zap_glass::screen::Page;
 use zap_glass::session::Controller;
 use zap_glass::vault::MemoryStore;
@@ -296,7 +298,7 @@ fn the_provider_tab_lists_a_provider_and_fits_at_every_size() {
         "kind": 31990,
         "created_at": 10,
         "tags": [["d", "p"], ["k", "30311"], ["i", "api:zap-stream"]],
-        "content": serde_json::json!({"name": "Made up", "website": "https://stream.example/api"})
+        "content": serde_json::json!({"name": "Made up", "website": "https://stream.example/api/v1"})
             .to_string(),
     }]))
     .unwrap();
@@ -307,6 +309,24 @@ fn the_provider_tab_lists_a_provider_and_fits_at_every_size() {
         assert!(app.ui.tree.find(load_button(0)).is_some(), "no card at {w}");
         assert_fits(&app, w, "provider card");
     }
+    let home = tempfile::tempdir().unwrap();
+    let store = Rc::new(RedbStore::open(&home.path().join("settings.redb")).unwrap());
+    let mut app = open(1280.0, 800.0, Tab::Provider);
+    app.use_settings(store.clone()).unwrap();
+    app.set_social(zap_glass::browse::Social::from_events(&events, 10, None));
+    settle(&mut app);
+    let coordinate = app.view.social.providers[0].coordinate.clone();
+    app.providers.info.insert(
+        coordinate,
+        Info::Loaded(Box::new(zap_glass::live_screen::stills_account())),
+    );
+    settle(&mut app);
+    tap(&mut app, select_button(0));
+    assert_eq!(
+        get_effective(store.as_ref(), "live.api_url").unwrap(),
+        "https://stream.example"
+    );
+    assert_eq!(app.live.modal, None);
 }
 
 fn stub_api(seen: Arc<Mutex<Vec<String>>>) -> String {
