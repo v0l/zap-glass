@@ -1,6 +1,6 @@
 use std::fmt;
 
-use chrono::{DateTime, Local, NaiveDateTime, TimeZone, Timelike, Utc};
+use chrono::{DateTime, Local, Timelike, Utc};
 use glass_bench::core::flow::Justify;
 use glass_bench::core::text_focus::KeyboardHint;
 use glass_bench::widgets::{Align, Id, Query, Responses, Space, Tree};
@@ -11,6 +11,7 @@ use zap_stream_api_common::{
 };
 
 use crate::account_screen::{CopyField, copy_field};
+use crate::dashboard_editor::{parse_start, start_text};
 use crate::dialog::{self, OUTER_PAD_DP, WIDTH_DP};
 use crate::home::SM_DP;
 use crate::live_api::{HIDDEN, KeyItem, LiveApi, TWITCH_INGESTS_URL};
@@ -35,7 +36,6 @@ pub const NWC_SCHEME: &str = "nostr+walletconnect://";
 pub const PROVIDER_TEXT: &str = "Choose your preferred streaming provider. Each provider may have different pricing, features, and terms of service.";
 const SHOWN_PROVIDERS: usize = 3;
 const SECRET_DOT: &str = "\u{2022}";
-const START_FORMAT: &str = "%Y-%m-%d %H:%M";
 const PANEL_INSET_DP: f32 = 50.0;
 const SUMMARY_ROWS: u32 = 3;
 
@@ -325,25 +325,14 @@ pub fn sorted_shows(items: &[KeyItem]) -> Vec<Show> {
     shows
 }
 
-pub fn parse_start(text: &str) -> Option<DateTime<Utc>> {
-    let text = text.trim().replacen('T', " ", 1);
-    let naive = NaiveDateTime::parse_from_str(&text, START_FORMAT).ok()?;
-    Local
-        .from_local_datetime(&naive)
-        .earliest()
-        .map(|t| t.with_timezone(&Utc))
-}
-
 pub fn future_start(text: &str) -> Option<DateTime<Utc>> {
-    parse_start(text).filter(|t| *t > Utc::now())
+    let at = i64::try_from(parse_start(text)?).ok()?;
+    DateTime::from_timestamp(at, 0).filter(|t| *t > Utc::now())
 }
 
 pub fn default_start() -> String {
     let t = Local::now() + chrono::Duration::days(1);
-    t.with_minute(0)
-        .unwrap_or(t)
-        .format(START_FORMAT)
-        .to_string()
+    start_text(t.with_minute(0).unwrap_or(t).timestamp().max(0) as u64)
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -1174,7 +1163,7 @@ impl LiveScreen {
         self.input_box(
             t,
             show_start_field(),
-            "YYYY-MM-DD HH:MM",
+            "MM/DD/YYYY, HH:MM AM",
             "show.start",
             40.0,
             false,

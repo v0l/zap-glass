@@ -348,6 +348,23 @@ pub enum LiveCommand {
     },
     #[command(flatten)]
     Dashboard(crate::dashboard_cli::DashCommand),
+    #[command(about = "List your NIP-75 goals from your relays")]
+    Goals {
+        #[arg(long)]
+        json: bool,
+        #[command(flatten)]
+        common: LiveCommon,
+    },
+    #[command(about = "Search categories as the stream editor does")]
+    Categories {
+        query: String,
+        #[arg(long)]
+        json: bool,
+        #[command(flatten)]
+        common: LiveCommon,
+    },
+    #[command(about = "Publish or edit a stream from your own stream host (kind 30311)")]
+    Publish(Box<crate::live_cli::PublishArgs>),
 }
 
 #[derive(clap::Args, Debug)]
@@ -360,6 +377,12 @@ pub struct LiveCommon {
     pub api: Option<String>,
     #[arg(long, help = "Sign with an nsec or hex key read from standard input")]
     pub nsec_stdin: bool,
+    #[arg(
+        long,
+        value_name = "URL",
+        help = "Repeat for several relays, default the relays setting"
+    )]
+    pub relay: Vec<String>,
 }
 
 impl LiveCommand {
@@ -367,7 +390,10 @@ impl LiveCommand {
         match self {
             LiveCommand::Status { common, .. }
             | LiveCommand::Key { common, .. }
-            | LiveCommand::Set { common, .. } => common,
+            | LiveCommand::Set { common, .. }
+            | LiveCommand::Goals { common, .. }
+            | LiveCommand::Categories { common, .. } => common,
+            LiveCommand::Publish(args) => &args.common,
             LiveCommand::Dashboard(d) => d.common(),
         }
     }
@@ -382,6 +408,9 @@ impl LiveCommand {
             LiveCommand::Key { .. } => "key",
             LiveCommand::Set { .. } => "set",
             LiveCommand::Dashboard(d) => d.name(),
+            LiveCommand::Goals { .. } => "goals",
+            LiveCommand::Categories { .. } => "categories",
+            LiveCommand::Publish(_) => "publish",
         }
     }
 }

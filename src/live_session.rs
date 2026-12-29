@@ -1,14 +1,16 @@
 use std::sync::Arc;
 use std::sync::Mutex;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::mpsc::{Receiver, channel};
 use std::time::Duration;
 
-use anyhow::{Result, anyhow};
-use nostr::event::{EventBuilder, FinalizeUnsignedEvent, Kind, Tag};
+use anyhow::Result;
+use nostr::event::Kind;
 use nostr::filter::{Filter, SingleLetterTag};
 use zap_stream_api_common::{ForwardRequest, PatchAccount};
 
 use crate::account::Relays;
+use crate::dashboard_editor::{self as editor, EditorIntent, EditorNews, Mode};
 use crate::dashboard_settings::{SettingsOutcome, run_settings};
 use crate::live_api::LiveApi;
 use crate::live_screen::{AccountView, LiveIntent, LiveScreen};
@@ -17,9 +19,8 @@ use crate::model::Provider;
 use crate::model::{LIVE_EVENT_KIND, RawEvent};
 use crate::providers_page::{Info, ProvidersScreen, api_base};
 use crate::session::Controller;
+use crate::signer::Signer;
 
-pub const GOAL_KIND: u16 = 9041;
-pub const MSATS_PER_SAT: u64 = 1000;
 pub const COPIED: &str = "Copied";
 
 pub enum LiveOutcome {
@@ -30,6 +31,7 @@ pub enum LiveOutcome {
     Stream(StreamState),
     Zaps(u64),
     Settings(SettingsOutcome),
+    Editor(EditorNews),
 }
 
 pub struct LiveLink {
@@ -145,6 +147,112 @@ impl Controller {
         });
     }
 
+    fn editor_handle(&self, intent: EditorIntent, searches: Arc<AtomicU64>) {
+        let Some((api, tx)) = self.live_parts() else {
+            return;
+        };
+        let signer = self.signer();
+        let relays = self.relays.clone();
+        let (wait, timeout) = (self.relay_wait, self.timeout);
+        let picking = matches!(intent, EditorIntent::Upload).then(|| self.picker.clone().pick());
+        let ticket = searches.load(Ordering::SeqCst);
+        self.rt.spawn(async move {
+            let news = |n: EditorNews| {
+                let _ = tx.send(LiveOutcome::Editor(n));
+            };
+            let signer: Arc<dyn Signer> = match signer {
+                Ok(s) => Arc::from(s),
+                Err(e) => {
+                    tracing::error!("stream editor: {e:#}");
+                    news(EditorNews::Failed(format!("{e:#}")));
+                    return;
+                }
+            };
+            match intent {
+                EditorIntent::Goals => match editor::goals(&*signer, &relays, wait).await {
+                    Ok(goals) => news(EditorNews::Goals(goals)),
+                    Err(e) => tracing::warn!("goals: {e:#}"),
+                },
+                EditorIntent::Game(id) => match editor::game(&api, &*signer, &id).await {
+                    Ok(game) => news(EditorNews::Game(game)),
+                    Err(e) => tracing::warn!("category: {e:#}"),
+                },
+                EditorIntent::Search(query) => {
+                    tokio::time::sleep(editor::SEARCH_PAUSE).await;
+                    if searches.load(Ordering::SeqCst) != ticket {
+                        return;
+                    }
+                    let mut games = editor::internal_games(&query);
+                    match editor::search_games(&api, &*signer, &query).await {
+                        Ok(found) => games.extend(found),
+                        Err(e) => tracing::warn!("category search: {e:#}"),
+                    }
+                    news(EditorNews::Games(query, games));
+                }
+                EditorIntent::Upload => {
+                    let sent = async {
+                        let picked = match picking {
+                            Some(p) => p.await?,
+                            None => None,
+                        };
+                        let Some(data) = picked else {
+                            return Ok(String::new());
+                        };
+                        editor::upload_cover(signer.clone(), &relays, wait, None, data, timeout)
+                            .await
+                    };
+                    let out: Result<String> = sent.await;
+                    match out {
+                        Ok(url) if url.is_empty() => news(EditorNews::UploadFailed(String::new())),
+                        Ok(url) => news(EditorNews::Image(url)),
+                        Err(e) => {
+                            tracing::error!("cover upload: {e:#}");
+                            news(EditorNews::UploadFailed(format!("{e:#}")));
+                        }
+                    }
+                }
+                EditorIntent::Save {
+                    mut draft,
+                    mode,
+                    provider_id,
+                } => {
+                    let out: Result<()> = async {
+                        if let Some(id) = editor::make_goal(&*signer, &relays, wait, &draft).await?
+                        {
+                            news(EditorNews::GoalMade(id.clone()));
+                            draft.goal = id;
+                        }
+                        let prior = match &mode {
+                            Mode::Provider => {
+                                let id = provider_id.as_deref();
+                                editor::patch_stream(&api, &*signer, &draft, id).await?;
+                                news(EditorNews::Saved);
+                                for o in
+                                    refreshed(&api, &*signer, &relays, wait, &tx, Some("Saved"))
+                                        .await?
+                                {
+                                    let _ = tx.send(o);
+                                }
+                                return Ok(());
+                            }
+                            Mode::New => None,
+                            Mode::Manual(e) => Some(&**e),
+                        };
+                        let event =
+                            editor::publish_stream(&*signer, &relays, wait, &draft, prior).await?;
+                        news(EditorNews::Published(crate::fetch::raw(&event)));
+                        Ok(())
+                    }
+                    .await;
+                    if let Err(e) = out {
+                        tracing::error!("stream editor: {e:#}");
+                        news(EditorNews::Failed(format!("{e:#}")));
+                    }
+                }
+            }
+        });
+    }
+
     pub fn copy_text(&self, text: &str) -> String {
         let Ok(slot) = self.live.lock() else {
             return String::new();
@@ -173,10 +281,17 @@ impl Controller {
         if !screen.signed_in {
             screen.requested = false;
             screen.account = None;
+            screen.current = None;
+            screen.manual = false;
+            screen.editor = Default::default();
         }
         for intent in std::mem::take(&mut screen.intents) {
             if let LiveIntent::Copy(text) = &intent {
                 screen.notice = self.copy_text(text);
+                continue;
+            }
+            if let LiveIntent::Editor(editor) = intent {
+                self.editor_handle(editor, screen.editor.searches());
                 continue;
             }
             self.live_handle(intent);
@@ -205,6 +320,8 @@ impl Controller {
                 }
                 LiveOutcome::Stream(state) => {
                     screen.status = state.status;
+                    screen.current = state.current;
+                    screen.manual = state.manual;
                     screen.summary = match (state.summary, screen.summary.take()) {
                         (Some(mut fresh), Some(old)) if old.coordinate == fresh.coordinate => {
                             fresh.zaps_sats = old.zaps_sats;
@@ -219,6 +336,7 @@ impl Controller {
                     }
                 }
                 LiveOutcome::Settings(o) => screen.settings_outcome(o),
+                LiveOutcome::Editor(news) => screen.editor_news(news),
             }
         }
     }
@@ -314,7 +432,7 @@ async fn run_intent(
             refreshed(api, signer, relays, wait, tx, None).await
         }
         LiveIntent::Topup(sats) => {
-            let r = api.topup(signer, sats * MSATS_PER_SAT).await?;
+            let r = api.topup(signer, sats * editor::MSATS_PER_SAT).await?;
             Ok(vec![LiveOutcome::Invoice(r.pr)])
         }
         LiveIntent::AddForward { name, target } => {
@@ -338,26 +456,12 @@ async fn run_intent(
             }
         }
         LiveIntent::CreateGoal { name, sats } => {
-            let who = signer.public_key().await?;
-            let mut tags = vec![Tag::parse(["amount", &(sats * MSATS_PER_SAT).to_string()])?];
-            let mut relay_tag = vec!["relays".to_string()];
-            relay_tag.extend(relays.iter().cloned());
-            tags.push(Tag::parse(relay_tag)?);
-            let unsigned = EventBuilder::new(Kind::Custom(GOAL_KIND), name)
-                .tags(tags)
-                .finalize_unsigned(who);
-            let event = signer.sign_event(unsigned).await?;
-            let pool = Relays::connect(relays, wait).await?;
-            let accepted = pool.publish(&event).await?;
-            pool.shutdown().await;
-            if accepted == 0 {
-                return Err(anyhow!("no relay accepted the goal"));
-            }
-            Ok(vec![LiveOutcome::Goal(event.id.to_hex())])
+            let id = editor::publish_goal(signer, relays, wait, &name, sats).await?;
+            Ok(vec![LiveOutcome::Goal(id)])
         }
         LiveIntent::LoadZaps(coordinate) => Ok(vec![LiveOutcome::Zaps(
             zap_receipts(&coordinate, relays, wait).await?,
         )]),
-        LiveIntent::Copy(_) => Ok(Vec::new()),
+        LiveIntent::Copy(_) | LiveIntent::Editor(_) => Ok(Vec::new()),
     }
 }

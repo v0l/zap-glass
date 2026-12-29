@@ -1,7 +1,9 @@
 use glass_bench::core::flow::Justify;
 use glass_bench::core::text_focus::KeyboardHint;
 use glass_bench::widgets::parted::Run;
-use glass_bench::widgets::{Align, Id, Responses, Role, Space, Tree};
+
+use crate::dashboard_editor::Mode;
+use glass_bench::widgets::{Align, Id, Query, Responses, Role, Space, Tree};
 
 use crate::account_screen::{CopyField, copy_field, end_panel, panel, panel_with};
 use crate::dashboard_settings::{Outside, Tab};
@@ -14,7 +16,6 @@ use crate::screen::grouped;
 const TWO_COLUMN_DP: f32 = 1280.0;
 const SIDE_COLUMN_DP: f32 = 400.0;
 const CONFIRM_TALLEST_DP: f32 = 240.0;
-const INFO_TALLEST_DP: f32 = 720.0;
 const TOPUP_TALLEST_DP: f32 = 520.0;
 const PROVIDER_NAME: &str = "zap.stream";
 const OBS_URL: &str = "https://obsproject.com/";
@@ -64,6 +65,16 @@ pub fn modal_dialog() -> Id {
 pub fn modal_close() -> Id {
     Id::new("live-modal-close")
 }
+pub(crate) fn site_check(t: &mut Tree, on: bool) {
+    t.row()
+        .part(if on { "live_check_on" } else { "live_check" })
+        .align(Align::Center)
+        .justify(Justify::Center);
+    if on {
+        t.svg("live_check_icon", "check");
+    }
+    t.end();
+}
 fn modal_scroll() -> Id {
     Id::new("live-modal-scroll")
 }
@@ -79,10 +90,14 @@ impl LiveScreen {
         self.modal.is_some() || self.asks_for_terms()
     }
 
-    pub(crate) fn apply_dashboard(&mut self, r: &Responses) {
+    pub(crate) fn apply_dashboard(&mut self, r: &Responses, q: &Query) {
+        self.apply_editor(r, q);
         if r.clicked(edit_info()) {
-            self.modal = Some(Modal::Info);
-            self.queue_fill();
+            let mode = match &self.current {
+                Some(e) if self.manual => Mode::Manual(Box::new(e.clone())),
+                _ => Mode::Provider,
+            };
+            self.open_editor(mode);
         }
         if r.clicked(open_settings()) {
             self.open_settings_tab(Tab::Restream);
@@ -93,7 +108,10 @@ impl LiveScreen {
         if r.clicked(modal_close()) || r.cancelled(modal_dialog()) {
             self.close_modal();
         }
-        if r.clicked(see_all()) || r.clicked(own_host()) {
+        if r.clicked(own_host()) {
+            self.open_editor(Mode::New);
+        }
+        if r.clicked(see_all()) {
             self.open_link = Some(WEB_DASHBOARD_URL.to_string());
         }
         if r.clicked(obs_link()) {
@@ -421,7 +439,7 @@ impl LiveScreen {
         };
         let settings_title = self.settings_title();
         let (title, tallest_dp) = match modal {
-            Modal::Info => ("Edit Stream", INFO_TALLEST_DP),
+            Modal::Info => return self.editor_dialog(t),
             Modal::Settings => (
                 settings_title.as_str(),
                 self.settings_tallest_dp(t.width < SM_DP, outside.view.social.providers.len()),
@@ -440,29 +458,13 @@ impl LiveScreen {
         dialog::dialog(t, frame, |t| {
             t.col().gap(Space::Sm).align(Align::Stretch);
             match modal {
-                Modal::Info => self.info_form(t),
+                Modal::Info => {}
                 Modal::Settings => self.settings_body(t, a, outside),
                 Modal::Topup => self.topup_form(t),
             }
             self.notice_line(t);
             t.end();
         });
-    }
-
-    fn info_form(&self, t: &mut Tree) {
-        t.field(title_field(), "Stream title");
-        t.field(summary_field(), "Description");
-        t.field(image_field(), "Cover image URL")
-            .keyboard(KeyboardHint::Url);
-        t.field(tags_field(), "Tags, separated by commas");
-        t.label("Category").role(Role::Hint);
-        self.category_chips(t);
-        t.field(goal_field(), "Goal event id");
-        t.row().gap(Space::Sm).align(Align::Center);
-        t.toggle(warning_toggle(), self.form.content_warning);
-        t.label("Content warning").flex(1.0);
-        t.end();
-        t.button(save(), "Save");
     }
 
     fn topup_form(&self, t: &mut Tree) {
@@ -500,18 +502,7 @@ impl LiveScreen {
                 .selected(self.tos_checked)
                 .named("dialog.input")
                 .named("tos.check");
-            t.row()
-                .part(if self.tos_checked {
-                    "live_check_on"
-                } else {
-                    "live_check"
-                })
-                .align(Align::Center)
-                .justify(Justify::Center);
-            if self.tos_checked {
-                t.svg("live_check_icon", "check");
-            }
-            t.end();
+            site_check(t, self.tos_checked);
             t.end();
             let provider = format!("I have read and agree with {PROVIDER_NAME}'s ");
             t.rich(

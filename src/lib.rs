@@ -20,6 +20,7 @@ pub mod config;
 pub mod publish;
 mod content_pages;
 pub mod dashboard_cli;
+pub mod dashboard_editor;
 pub mod dashboard_settings;
 pub mod deck;
 pub mod dialog;
@@ -182,6 +183,7 @@ fn still_view(name: &str) -> Result<app::StillView> {
         "all" => app::StillView::AllVideos,
         "clips" => app::StillView::Clips,
         "servers" => app::StillView::Servers,
+        "stream-editor" => app::StillView::StreamEditor,
         other if other.starts_with("live-settings-") => app::StillView::LiveSettings(
             dashboard_settings::Tab::parse(&other["live-settings-".len()..])
                 .ok_or_else(|| anyhow::anyhow!("unknown settings tab in {other:?}"))?,
@@ -192,7 +194,7 @@ fn still_view(name: &str) -> Result<app::StillView> {
         {
             Some(step) => app::StillView::Live(step),
             None => anyhow::bail!(
-                "unknown view {other:?}, use home, login, login-key, login-remote, signup, account, watch, comments, chat, chat-mention, chat-emoji, emoji, share, share-compose, zap, zap-custom, menu, account-menu, all, clips, servers or live-<step>"
+                "unknown view {other:?}, use home, login, login-key, login-remote, signup, account, watch, comments, chat, chat-mention, chat-emoji, emoji, share, share-compose, zap, zap-custom, menu, account-menu, all, clips, servers, stream-editor or live-<step>"
             ),
         },
     })
@@ -637,8 +639,14 @@ fn dispatch(cli: Cli) -> Result<()> {
             let signer_timeout = std::time::Duration::from_secs(
                 get_effective(&store, "auth.signer_timeout_secs")?.parse()?,
             );
+            let (mut relays, wait) = cli::relay_settings(&store)?;
+            if !common.relay.is_empty() {
+                relays.clone_from(&common.relay);
+            }
             let auth = auth::Auth::new(vault::platform_store());
             let ctx = live_cli::LiveContext {
+                relays: &relays,
+                wait,
                 api_url: &api_url,
                 timeout,
                 signer_timeout,

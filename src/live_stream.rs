@@ -7,6 +7,8 @@ pub use crate::chat::{ZAP_RECEIPT_KIND, zap_total_sats};
 pub struct StreamState {
     pub status: Status,
     pub summary: Option<SummaryView>,
+    pub current: Option<RawEvent>,
+    pub manual: bool,
 }
 
 fn is_hosted_by(e: &RawEvent, who: &str) -> bool {
@@ -49,5 +51,12 @@ pub fn stream_state(events: &[RawEvent], who: &str) -> StreamState {
             coordinate: coordinate(e),
         })
     });
-    StreamState { status, summary }
+    let current = mine.first().map(|e| (*e).clone());
+    let manual = current.as_ref().is_some_and(|e| e.pubkey == who);
+    StreamState {
+        status,
+        summary,
+        current,
+        manual,
+    }
 }

@@ -2,12 +2,14 @@ use glass_bench::core::SizeClass;
 use glass_bench::core::flow::{Edges, Justify};
 use glass_bench::core::text_focus::KeyboardHint;
 use glass_bench::ui::qr::QrModules;
+
+use crate::dashboard_editor::{Editor, EditorIntent};
 use glass_bench::widgets::{Align, Id, Query, Responses, Role, Space, Tree};
 use zap_stream_api_common::{AccountInfo, PatchEvent};
 
 use crate::dashboard_settings::{SettingsIntent, SettingsState, forward_intent};
 use crate::live_dashboard::Modal;
-use crate::model::{CATEGORIES, Status};
+use crate::model::{CATEGORIES, RawEvent, Status};
 
 pub const FORM_MAX_DP: f32 = 560.0;
 pub const COLUMN_MAX_DP: f32 = 620.0;
@@ -182,12 +184,6 @@ pub fn goal_name_field() -> Id {
 pub fn goal_amount_field() -> Id {
     Id::new("live-goal-amount")
 }
-pub fn warning_toggle() -> Id {
-    Id::new("live-warning")
-}
-pub fn category_chip(i: usize) -> Id {
-    Id::new("live-category").index(i as u32)
-}
 pub fn forward_name_field() -> Id {
     Id::new("live-forward-name")
 }
@@ -217,9 +213,6 @@ pub fn copy_url() -> Id {
 }
 pub fn endpoint_chip(i: usize) -> Id {
     Id::new("live-endpoint").index(i as u32)
-}
-pub fn save() -> Id {
-    Id::new("live-save")
 }
 pub fn refresh() -> Id {
     Id::new("live-refresh")
@@ -511,6 +504,7 @@ pub enum LiveIntent {
     CreateGoal { name: String, sats: u64 },
     Copy(String),
     LoadZaps(String),
+    Editor(EditorIntent),
 }
 
 pub struct LiveScreen {
@@ -538,6 +532,10 @@ pub struct LiveScreen {
     pub menu: Option<IntroSelect>,
     pub platform: usize,
     pub currency: usize,
+    pub editor: Editor,
+    pub current: Option<RawEvent>,
+    pub manual: bool,
+    pub open_stream: Option<RawEvent>,
 }
 
 impl Default for LiveScreen {
@@ -567,6 +565,10 @@ impl Default for LiveScreen {
             menu: None,
             platform: 0,
             currency: 0,
+            editor: Editor::default(),
+            current: None,
+            manual: false,
+            open_stream: None,
         }
     }
 }
@@ -686,14 +688,7 @@ impl LiveScreen {
                 (image_field(), f.image.clone()),
             ],
             Step::Goal => vec![(goal_field(), f.goal.clone())],
-            Step::Dashboard => vec![
-                (title_field(), f.title.clone()),
-                (summary_field(), f.summary.clone()),
-                (image_field(), f.image.clone()),
-                (tags_field(), f.plain_tags().join(", ")),
-                (goal_field(), f.goal.clone()),
-            ],
-            _ => Vec::new(),
+            _ => return,
         };
     }
 
@@ -708,20 +703,13 @@ impl LiveScreen {
         if !self.fill.is_empty() {
             return;
         }
-        if matches!(self.step, Step::Info | Step::Dashboard) {
+        if self.step == Step::Info {
             self.form.title = q.field_text(title_field()).to_string();
             self.form.summary = q.field_text(summary_field()).to_string();
             self.form.image = q.field_text(image_field()).to_string();
         }
-        if matches!(self.step, Step::Goal | Step::Dashboard) {
+        if self.step == Step::Goal {
             self.form.goal = q.field_text(goal_field()).to_string();
-        }
-        if self.step == Step::Dashboard {
-            let category = self.form.category_tag().map(str::to_string);
-            self.form.tags = split_tags(q.field_text(tags_field()));
-            if let Some(c) = category {
-                self.form.tags.push(c);
-            }
         }
     }
 
@@ -778,14 +766,6 @@ impl LiveScreen {
         if r.clicked(accept_tos()) {
             self.intents.push(LiveIntent::AcceptTos);
         }
-        if r.changed(warning_toggle()) {
-            self.form.content_warning = r.value(warning_toggle()) > 0.5;
-        }
-        for (i, c) in CATEGORIES.iter().enumerate() {
-            if r.clicked(category_chip(i)) {
-                self.form.set_category(c.id);
-            }
-        }
         if r.cancelled(select_menu()) {
             self.menu = None;
         }
@@ -815,9 +795,6 @@ impl LiveScreen {
                 }
             }
         }
-        if r.clicked(save()) {
-            self.intents.push(LiveIntent::Save(self.form.clone()));
-        }
         if r.clicked(forward_add()) {
             match forward_intent(
                 self.service(),
@@ -844,7 +821,7 @@ impl LiveScreen {
                 _ => self.notice = "Enter the top up in whole sats".to_string(),
             }
         }
-        self.apply_dashboard(r);
+        self.apply_dashboard(r, q);
         if r.clicked(open_dashboard()) {
             self.go(Step::Dashboard);
         }
@@ -1086,7 +1063,7 @@ impl LiveScreen {
         t.end();
     }
 
-    fn upload_button(&self, t: &mut Tree, desk: bool) {
+    pub(crate) fn upload_button(&self, t: &mut Tree, desk: bool, id: Id, name: &str) {
         t.row()
             .part(if desk {
                 "intro_upload"
@@ -1094,9 +1071,9 @@ impl LiveScreen {
                 "intro_upload_small"
             })
             .align(Align::Center)
-            .id(upload_button())
+            .id(id)
             .focusable()
-            .named("button.0");
+            .named(name);
         t.label("Upload").part(if desk {
             "intro_upload_text"
         } else {
@@ -1138,7 +1115,7 @@ impl LiveScreen {
             40.0,
             true,
         );
-        self.upload_button(t, desk);
+        self.upload_button(t, desk, upload_button(), "button.0");
         t.end();
         t.label("Recommended size: 1920x1080 (16:9)")
             .part("intro_note")
@@ -1360,16 +1337,6 @@ impl LiveScreen {
             .and_then(|id| CATEGORIES.iter().find(|c| c.id == id))
             .map(|c| c.name.to_string())
             .unwrap_or_else(|| "Select a category".to_string())
-    }
-
-    pub(crate) fn category_chips(&self, t: &mut Tree) {
-        let selected = self.form.category_tag();
-        t.grid(2).gap(Space::Sm);
-        for (i, c) in CATEGORIES.iter().enumerate() {
-            let on = selected == Some(format!("internal:{}", c.id).as_str());
-            t.button(category_chip(i), c.name).selected(on);
-        }
-        t.end();
     }
 
     pub(crate) fn summary_stats(&self, t: &mut Tree, s: &SummaryView) {
