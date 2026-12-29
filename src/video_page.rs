@@ -235,7 +235,9 @@ fn aside(t: &mut Tree, view: &View, video: &Video, width: Option<f32>, thumbs: &
         t.stack()
             .part("clip_card_media")
             .named(&format!("{name}.thumb"));
-        match v.image.as_deref() {
+        let picture =
+            crate::home::tile_picture(view, v.image.as_deref(), v.content_warning, more(i));
+        match picture.as_deref() {
             Some(image) => t.picture("video_picture", Some(image)),
             None => t
                 .svg("clip_card_logo", "logo")

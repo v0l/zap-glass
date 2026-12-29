@@ -34,7 +34,9 @@ pub fn app(opts: &mut Options) -> Result<App> {
     if opts.theme == "zap_stream" {
         app.set_accent(&opts.accent);
     }
-    app.settings = opts.settings.take();
+    if let Some(store) = opts.settings.take() {
+        app.use_settings(store)?;
+    }
     if let Some(c) = opts.controller.take() {
         app.attach(c);
     }

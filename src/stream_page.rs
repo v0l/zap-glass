@@ -6,8 +6,9 @@ use crate::chat_screen::ChatScreen;
 use crate::home::{game, has_side};
 use crate::model::{Status, Stream};
 use crate::player_state::{Phase, PlayerState, Quality};
-use crate::screen::{View, list};
+use crate::screen::{View, age_no, age_yes, list};
 
+const WIDE_BUTTONS_DP: f32 = 1280.0;
 pub const CHAT_WIDTH_DP: f32 = 400.0;
 pub const CHAT_WIDTH_WIDE_DP: f32 = 440.0;
 pub const TAILWIND_2XL_MIN_DP: f32 = 1536.0;
@@ -289,6 +290,43 @@ fn video(t: &mut Tree, h: Option<f32>, rounded: bool, s: &Stream, w: &Watch) {
 pub fn problem(t: &mut Tree, w: &Watch) {
     t.label(&w.state.status_line()).wrap_lines(3);
     t.button(retry(), "Try again");
+}
+
+pub fn age_gate(t: &mut Tree, root: Id, width: f32) {
+    let size = if width < WIDE_BUTTONS_DP {
+        "_small"
+    } else {
+        ""
+    };
+    t.col()
+        .id(root)
+        .part("age_gate")
+        .align_self(Align::Stretch, Align::Stretch)
+        .align(Align::Center)
+        .justify(Justify::Center)
+        .named("age");
+    t.svg("age_logo", "logo").named("age.logo");
+    t.text("age_title", "Sexually explicit material ahead!")
+        .max_w(width)
+        .wrap_lines(3)
+        .named("age.title");
+    t.text("age_heading", "Confirm your age").named("age.heading");
+    t.row().part("age_buttons");
+    for (id, name, part, label) in [
+        (age_yes(), "age.yes", "age_yes", "Yes, I am over 18"),
+        (age_no(), "age.no", "age_no", "No, I am under 18"),
+    ] {
+        t.row()
+            .part(&format!("{part}{size}"))
+            .align(Align::Center)
+            .id(id)
+            .focusable()
+            .named(name);
+        t.text(&format!("age_button{size}_text"), label);
+        t.end();
+    }
+    t.end();
+    t.end();
 }
 
 pub fn player(t: &mut Tree, stage: &Stage, w: &Watch) {

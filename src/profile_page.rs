@@ -384,7 +384,7 @@ impl Profile<'_> {
         } else {
             thumb.size(THUMB_DP, THUMB_DP * 9.0 / 16.0);
         }
-        thumbnail(t, s);
+        thumbnail(t, s, s.image.as_deref());
         t.end();
         let info = t.col().part("profile_live_info").align(Align::Stretch);
         if !self.small {
@@ -484,7 +484,13 @@ impl Profile<'_> {
                 .part("card_media")
                 .aspect(16.0 / 9.0)
                 .named(&format!("{name}.thumb"));
-            thumbnail(t, s);
+            let picture = home::tile_picture(
+                self.view,
+                s.image.as_deref(),
+                s.content_warning,
+                past_card(i),
+            );
+            thumbnail(t, s, picture.as_deref());
             t.stack().part("card_edge").inset(home::FILL);
             t.end();
             t.end();
@@ -585,8 +591,8 @@ impl Profile<'_> {
     }
 }
 
-fn thumbnail(t: &mut Tree, s: &Stream) {
-    t.picture("card_picture", s.image.as_deref())
+fn thumbnail(t: &mut Tree, s: &Stream, picture: Option<&str>) {
+    t.picture("card_picture", picture)
         .inset(home::FILL);
     if s.image.is_none() {
         t.svg("card_placeholder", "logo")

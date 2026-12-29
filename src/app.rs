@@ -22,7 +22,7 @@ use crate::chat::{ChatLog, Scope};
 use crate::chat_net::ChatFeed;
 use crate::chat_screen::{self, ChatIntent, ChatScreen};
 use crate::clips::scroll_of;
-use crate::config::ConfigStore;
+use crate::config::{AGE_SETTING, ConfigStore};
 use crate::deck::{self, Deck};
 use crate::emoji_picker;
 use crate::history;
@@ -76,6 +76,7 @@ pub struct App {
     pub account: AccountScreen,
     pub settings: Option<std::rc::Rc<dyn ConfigStore>>,
     profile_shown: bool,
+    age_saved: bool,
     pub live: crate::live_screen::LiveScreen,
     pub providers: crate::providers_page::ProvidersScreen,
     pub open_url: Box<dyn FnMut(&str)>,
@@ -155,6 +156,7 @@ impl App {
             account: AccountScreen::default(),
             settings: None,
             profile_shown: false,
+            age_saved: false,
             live: crate::live_screen::LiveScreen::default(),
             providers: Default::default(),
             open_url: Box::new(open_in_browser),
@@ -235,6 +237,26 @@ impl App {
             .as_ref()
             .and_then(|s| nostr::key::PublicKey::parse(&s.npub).ok())
             .map(|k| k.to_hex())
+    }
+
+    pub fn use_settings(&mut self, store: std::rc::Rc<dyn ConfigStore>) -> anyhow::Result<()> {
+        let answer = crate::config::get_effective(store.as_ref(), AGE_SETTING)?;
+        self.view.grown_up = answer == "true";
+        self.age_saved = self.view.grown_up;
+        self.settings = Some(store);
+        Ok(())
+    }
+
+    fn save_age_answer(&mut self) {
+        if !self.view.grown_up || self.age_saved {
+            return;
+        }
+        self.age_saved = true;
+        if let Some(store) = &self.settings
+            && let Err(e) = store.set(AGE_SETTING, "true")
+        {
+            tracing::error!("saving the content warning answer: {e:#}");
+        }
     }
 
     fn sync_account(&mut self) {
@@ -695,6 +717,7 @@ impl App {
         }
         self.view.signed_in = self.view.social.signed_in || self.account.session.is_some();
         self.view.page = self.shell.page.clone();
+        self.view.hovered = self.ui.hovered();
         let picture = &self.account.profile.picture;
         self.view.avatar = Some(picture.clone()).filter(|p| !p.is_empty());
         self.view.previewing = self.preview.has_picture();
@@ -725,6 +748,7 @@ impl App {
             shell.build(t, (r, q), class, view, &mut pane)
         };
         let info = self.ui.frame(&mut self.nav, events, dt, meas, &mut build);
+        self.save_age_answer();
         if self.shell.page != was {
             self.show_search_term();
         }
@@ -1101,6 +1125,7 @@ impl App {
     fn follow_stream(&mut self) {
         self.follow_reel();
         let watched = match &self.shell.page {
+            page if self.view.age_gated(page) => None,
             Page::Stream(id) => Some(id),
             page => page.clip().is_some().then(|| match page {
                 Page::Video(key) | Page::Short(key) => key,

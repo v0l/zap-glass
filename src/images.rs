@@ -41,6 +41,44 @@ pub fn decode(bytes: &[u8], max_side: u32) -> Result<Decoded> {
     })
 }
 
+#[derive(Clone, Copy, Debug)]
+pub struct Blur {
+    pub size: (u32, u32),
+    pub radius: f32,
+    pub sigma: f32,
+}
+
+impl Blur {
+    pub fn spread(&self) -> u32 {
+        (2.0 * self.sigma).ceil() as u32
+    }
+}
+
+pub fn blur(bytes: &[u8], look: Blur) -> Result<Decoded> {
+    let (w, h) = (look.size.0.max(1), look.size.1.max(1));
+    let cover = image::load_from_memory(bytes)
+        .context("decode image")?
+        .resize_to_fill(w, h, image::imageops::FilterType::Triangle)
+        .to_rgba8();
+    let spread = look.spread();
+    let mut canvas = image::RgbaImage::new(w + 2 * spread, h + 2 * spread);
+    let r = look.radius.min(w.min(h) as f32 / 2.0);
+    for (x, y, pixel) in cover.enumerate_pixels() {
+        let (px, py) = (x as f32 + 0.5, y as f32 + 0.5);
+        let dx = (r - px).max(px - (w as f32 - r)).max(0.0);
+        let dy = (r - py).max(py - (h as f32 - r)).max(0.0);
+        if dx * dx + dy * dy <= r * r {
+            canvas.put_pixel(x + spread, y + spread, *pixel);
+        }
+    }
+    let out = image::imageops::fast_blur(&canvas, look.sigma);
+    Ok(Decoded {
+        w: out.width(),
+        h: out.height(),
+        rgba: out.into_raw(),
+    })
+}
+
 pub fn max_image_bytes(max_texture_side: u32) -> u64 {
     max_texture_side as u64 * max_texture_side as u64 * 4
 }
@@ -241,6 +279,21 @@ impl ImageStore {
         let device_side = r.gpu.device.limits().max_texture_dimension_2d;
         let side = wanted_side.clamp(1, device_side);
         let k = key(url) ^ (side as u64).wrapping_mul(0x9e37_79b9_7f4a_7c15);
+        self.cached(r, url, k, |bytes| decode(bytes, side))
+    }
+
+    pub fn blurred(&mut self, r: &mut Renderer, url: &str, look: Blur) -> Option<CachedTexture> {
+        let k = key(&format!("{look:?} {url}"));
+        self.cached(r, url, k, |bytes| blur(bytes, look))
+    }
+
+    fn cached(
+        &mut self,
+        r: &mut Renderer,
+        url: &str,
+        k: u64,
+        make: impl FnOnce(&[u8]) -> Result<Decoded>,
+    ) -> Option<CachedTexture> {
         if let Some(t) = self.cache.get(k) {
             return Some(t);
         }
@@ -254,7 +307,7 @@ impl ImageStore {
             }
             return None;
         };
-        match decode(&bytes, side) {
+        match make(&bytes) {
             Ok(d) => self.cache.insert(r, k, d.w, d.h, &d.rgba),
             Err(e) => {
                 tracing::warn!(url, error = %e, "image decode failed");

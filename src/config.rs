@@ -10,6 +10,7 @@ const SETTINGS: TableDefinition<&str, &str> = TableDefinition::new("settings");
 const META: TableDefinition<&str, &str> = TableDefinition::new("meta");
 const VERSION_KEY: &str = "schema";
 const SEEDED_KEY: &str = "seeded";
+pub const AGE_SETTING: &str = "ui.content_warning_accepted";
 
 pub struct Setting {
     pub key: &'static str,
@@ -21,7 +22,12 @@ pub const WEB_APP_DEFAULT_RELAYS: &str = "wss://relay.snort.social,wss://nos.lol
 
 pub const WEB_APP_SEARCH_RELAYS: &str = "wss://search.nos.today,wss://relay.noswhere.com,wss://relay.ditto.pub,wss://nostr.polyserv.xyz";
 
-pub const SETTINGS_LIST: [Setting; 12] = [
+pub const SETTINGS_LIST: [Setting; 13] = [
+    Setting {
+        key: AGE_SETTING,
+        default: "false",
+        help: "true once the viewer confirmed being over 18 on a stream with a content warning, else false",
+    },
     Setting {
         key: "live.api_url",
         default: "https://api-core.zap.stream",
@@ -97,6 +103,8 @@ pub fn validate(key: &str, value: &str) -> Result<()> {
         "ui.theme" => bail!("ui.theme must be zap_stream, cinema or daylight, not {value:?}"),
         "ui.accent" if crate::theme::ACCENTS.contains(&value) => Ok(()),
         "ui.accent" => bail!("ui.accent must be one of the accent colours, not {value:?}"),
+        AGE_SETTING if matches!(value, "true" | "false") => Ok(()),
+        AGE_SETTING => bail!("{AGE_SETTING} must be true or false, not {value:?}"),
         "account.relays" => parse_relays(value).map(|_| ()),
         "account.search_relays" | "account.provider_relays" => {
             parse_relay_list(key, value).map(|_| ())

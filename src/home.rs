@@ -4,7 +4,7 @@ use glass_bench::widgets::components::{
 };
 use glass_bench::widgets::{Align, Id, Query, Tree};
 
-use crate::artwork::{COVER, PREVIEW, has_cover};
+use crate::artwork::{BLUR, COVER, PREVIEW, has_cover};
 use crate::browse::{Video, compact_sats, time_ago};
 use crate::model::{CATEGORIES, FEED_WINDOW_SECS, Status, Stream, category, coordinate};
 use crate::screen::{
@@ -418,17 +418,19 @@ pub fn cards(t: &mut Tree, q: &Query, view: &View, list: Cards, opens: &mut Vec<
             note.push_str(", ");
             note.push_str(&time_ago(s.ends, view.now));
         }
+        let picture = tile_picture(view, s.image.as_deref(), s.content_warning, screen::card(i));
+        let shown = !tile_blurred(view, s.content_warning, screen::card(i));
         let card = MediaCard {
             id: screen::card(i),
             name: &format!("card.{i}"),
-            picture: s.image.as_deref(),
+            picture: picture.as_deref(),
             placeholder: "logo",
-            left: Some(Tag {
+            left: shown.then_some(Tag {
                 part: if live { "tag" } else { "tag_plain" },
                 icon: None,
                 text: &status,
             }),
-            right: (sats > 0).then_some(Tag {
+            right: (shown && sats > 0).then_some(Tag {
                 part: "tag_sats",
                 icon: Some("zap-filled"),
                 text: &zapped,
@@ -455,6 +457,21 @@ pub struct VideoTiles<'a> {
 const VIDEO_AVATAR_DP: f32 = 40.0;
 const VIDEO_TITLE_MAX: usize = 50;
 const VIDEO_TITLE_KEPT: usize = 47;
+
+pub fn tile_blurred(view: &View, warned: bool, id: Id) -> bool {
+    warned && !(view.grown_up && view.hovered == id)
+}
+
+pub fn tile_picture(view: &View, image: Option<&str>, warned: bool, id: Id) -> Option<String> {
+    let blurred = tile_blurred(view, warned, id);
+    image.map(|url| {
+        if blurred {
+            format!("{BLUR}{url}")
+        } else {
+            url.to_string()
+        }
+    })
+}
 
 fn video_length(secs: u64) -> String {
     let full = clock(secs);
@@ -492,10 +509,11 @@ pub fn video_cards(
     {
         let i = start + k;
         opens.push(Thumb::link(screen::card(i), screen::Page::watching(v)));
+        let picture = tile_picture(view, v.image.as_deref(), v.content_warning, screen::card(i));
         let card = MediaCard {
             id: screen::card(i),
             name: &format!("card.{i}"),
-            picture: v.image.as_deref(),
+            picture: picture.as_deref(),
             placeholder: "logo",
             left: None,
             right: None,
@@ -550,12 +568,21 @@ fn video_tile(t: &mut Tree, view: &View, v: &Video, i: usize, thumbs: &mut Vec<T
         .part("video_media")
         .aspect(16.0 / 9.0)
         .named(&format!("{name}.thumb"));
-    t.picture("video_picture", v.image.as_deref()).inset(FILL);
+    let picture = tile_picture(
+        view,
+        v.image.as_deref(),
+        v.content_warning,
+        screen::video_card(i),
+    );
+    t.picture("video_picture", picture.as_deref()).inset(FILL);
     if v.image.is_none() {
         t.svg("video_placeholder", "logo")
             .align_self(Align::Center, Align::Stretch);
     }
-    if let Some(secs) = v.duration {
+    if let Some(secs) = v
+        .duration
+        .filter(|_| !tile_blurred(view, v.content_warning, screen::video_card(i)))
+    {
         t.row()
             .part("video_tags")
             .align(Align::Start)
