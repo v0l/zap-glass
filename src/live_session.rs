@@ -307,6 +307,7 @@ impl Controller {
             screen.account = None;
             screen.wallet = Default::default();
             screen.current = None;
+            screen.live_streams.clear();
             screen.editor = Default::default();
         }
         for intent in std::mem::take(&mut screen.intents) {
@@ -370,7 +371,7 @@ impl Controller {
                     screen.queue_fill();
                     self.live_handle(LiveIntent::Save(screen.form.clone()));
                 }
-                LiveOutcome::Stream(state) => screen.show_stream(state.current),
+                LiveOutcome::Stream(state) => screen.show_state(*state),
                 LiveOutcome::Settings(o) => screen.settings_outcome(o),
                 LiveOutcome::Editor(news) => screen.editor_news(news),
             }

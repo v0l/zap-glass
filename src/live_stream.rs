@@ -1,3 +1,5 @@
+use std::collections::HashSet;
+
 use crate::chat::Scope;
 use crate::model::{LIVE_EVENT_KIND, RawEvent, Status, Stream};
 
@@ -15,6 +17,7 @@ pub struct Current {
 pub struct StreamState {
     pub status: Status,
     pub current: Option<Current>,
+    pub live: Vec<Current>,
 }
 
 fn is_hosted_by(e: &RawEvent, who: &str) -> bool {
@@ -45,16 +48,21 @@ pub fn stream_state(events: &[RawEvent], who: &str) -> StreamState {
         .filter_map(|e| current_of(e, who))
         .collect();
     mine.sort_by_key(|c| std::cmp::Reverse(c.stream.created_at));
-    let at = mine
+    let mut seen = HashSet::new();
+    mine.retain(|c| seen.insert(c.coordinate.clone()));
+    let mut live: Vec<Current> = mine
         .iter()
-        .position(|c| c.stream.status == Status::Live)
-        .unwrap_or(0);
-    let current = (at < mine.len()).then(|| mine.swap_remove(at));
+        .filter(|c| c.stream.status == Status::Live)
+        .cloned()
+        .collect();
+    live.sort_by(|a, b| (b.stream.starts, &a.coordinate).cmp(&(a.stream.starts, &b.coordinate)));
+    let current = live.first().cloned().or_else(|| mine.into_iter().next());
     StreamState {
         status: current
             .as_ref()
             .map_or(Status::Unknown, |c| c.stream.status),
         current,
+        live,
     }
 }
 
