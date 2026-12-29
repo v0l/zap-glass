@@ -2,7 +2,7 @@ use glass_bench::core::flow::{Inset, Justify};
 use glass_bench::widgets::{Align, Id, Space, Tree};
 
 use crate::browse::compact_sats;
-use crate::chat_screen::ChatScreen;
+use crate::chat_screen::{ChatScreen, has_links, paragraphs};
 use crate::home::{game, has_side};
 use crate::model::{Status, Stream};
 use crate::player_state::{Phase, PlayerState, Quality};
@@ -723,7 +723,7 @@ pub(crate) fn summary_head(summary: &str) -> &str {
     &summary[..lines.min(chars)]
 }
 
-fn about_card(t: &mut Tree, s: &Stream, open: bool) {
+fn about_card(t: &mut Tree, view: &View, s: &Stream, open: bool) {
     let tags: Vec<&String> = chip_tags(s).collect();
     if s.summary.is_empty() && tags.is_empty() {
         return;
@@ -736,18 +736,30 @@ fn about_card(t: &mut Tree, s: &Stream, open: bool) {
     }
     if !s.summary.is_empty() {
         t.col().named("about.text");
+        let name = |key: &str| view.social.name(key);
         if open && cut {
-            t.text("stream_summary_open", &s.summary)
-                .named("about.text.text");
+            paragraphs(
+                t,
+                "stream_summary_open",
+                &s.summary,
+                &name,
+                &view.links,
+                Some("about.text.text"),
+            );
             t.text("stream_more", "Hide");
         } else {
             let lines: Vec<&str> = head.split('\n').collect();
             for (i, line) in lines.iter().enumerate() {
                 t.stack().part("stream_summary_line");
                 t.row().inset(OVER_LINE);
-                let text = t.text("stream_summary", line);
-                if i == 0 {
-                    text.named("about.text.text");
+                let named = (i == 0).then_some("about.text.text");
+                if !cut && has_links(line) {
+                    paragraphs(t, "stream_summary", line, &name, &view.links, named);
+                } else {
+                    let text = t.text("stream_summary", line);
+                    if let Some(named) = named {
+                        text.named(named);
+                    }
                 }
                 if cut && i + 1 == lines.len() {
                     t.text("stream_more", "...more");
@@ -788,7 +800,7 @@ fn info(t: &mut Tree, view: &View, s: &Stream, w: &Watch) {
         .named("title");
     t.end();
     host_row(t, view, s);
-    about_card(t, s, w.summary_open);
+    about_card(t, view, s, w.summary_open);
     t.end();
 }
 

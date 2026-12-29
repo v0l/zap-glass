@@ -11,6 +11,7 @@ use crate::chat::{
 };
 use crate::complete::{Completion, complete};
 use crate::emoji_picker::{self, EmojiPicker};
+use crate::links::{Links, Target};
 use crate::model::{Status, Stream};
 use crate::zap::WEB_APP_SATS_PRESETS;
 use crate::{dialog, home};
@@ -175,6 +176,7 @@ impl Default for ZapSheet {
 
 #[derive(Default)]
 pub struct ChatScreen {
+    pub links: Links,
     pub log: ChatLog,
     pub stream: Option<String>,
     pub notice: String,
@@ -653,7 +655,7 @@ impl ChatScreen {
         let segs = segments(&m.content, &m.emoji);
         let names = mentions(&segs, &|p| self.name(p));
         pieces.push(plain(" "));
-        pieces.extend(body(&segs, &names, |k, _| Piece::Picture {
+        pieces.extend(body(&segs, &names, &self.links, |k, _| Piece::Picture {
             part: "chat_emoji",
             source: None,
             id: Some(emoji_node(i, k)),
@@ -712,7 +714,14 @@ impl ChatScreen {
         t.end();
         t.end();
         if !z.message.is_empty() {
-            t.text("chat_zap_message", &z.message);
+            paragraphs(
+                t,
+                "chat_zap_message",
+                &z.message,
+                &|key| self.name(key),
+                &self.links,
+                None,
+            );
         }
         t.end();
     }
@@ -986,6 +995,36 @@ fn date_label(secs: u64) -> String {
         .unwrap_or_default()
 }
 
+pub fn has_links(text: &str) -> bool {
+    segments(text, &[])
+        .iter()
+        .any(|s| matches!(s, Seg::Mention(_) | Seg::Link(_)))
+}
+
+pub fn paragraphs(
+    t: &mut Tree,
+    part: &str,
+    text: &str,
+    name: &dyn Fn(&str) -> String,
+    links: &Links,
+    named: Option<&str>,
+) {
+    t.col().align(Align::Stretch);
+    for (i, line) in text.split('\n').enumerate() {
+        let segs = segments(line, &[]);
+        let names = mentions(&segs, name);
+        let mut pieces = body(&segs, &names, links, |_, _| plain(""));
+        if pieces.is_empty() {
+            pieces.push(plain("\u{a0}"));
+        }
+        let built = t.inline(part, &pieces);
+        if let (0, Some(named)) = (i, named) {
+            built.named(named);
+        }
+    }
+    t.end();
+}
+
 pub fn mentions(segs: &[Seg], name: &dyn Fn(&str) -> String) -> Vec<String> {
     segs.iter()
         .filter_map(|s| match s {
@@ -998,6 +1037,7 @@ pub fn mentions(segs: &[Seg], name: &dyn Fn(&str) -> String) -> Vec<String> {
 pub fn body<'a>(
     segs: &'a [Seg],
     names: &'a [String],
+    links: &Links,
     emoji: impl Fn(usize, &'a str) -> Piece<'a>,
 ) -> Vec<Piece<'a>> {
     let mut names = names.iter();
@@ -1005,8 +1045,12 @@ pub fn body<'a>(
     segs.iter()
         .map(|s| match s {
             Seg::Text(x) | Seg::Unicode(x) => plain(x),
-            Seg::Mention(_) => linked(names.next().map_or("", String::as_str)),
-            Seg::Link(u) => linked(u),
+            Seg::Mention(key) => linked(
+                names.next().map_or("", String::as_str),
+                Some(Target::Profile(key.clone())),
+                links,
+            ),
+            Seg::Link(u) => linked(u, Target::web(u), links),
             Seg::Emoji { url, .. } => {
                 seen += 1;
                 emoji(seen - 1, url)
@@ -1023,10 +1067,10 @@ fn plain(text: &str) -> Piece<'_> {
     })
 }
 
-fn linked(text: &str) -> Piece<'_> {
+fn linked<'a>(text: &'a str, target: Option<Target>, links: &Links) -> Piece<'a> {
     Piece::Text(Run {
         text,
         part: Some("chat_link"),
-        id: None,
+        id: target.map(|target| links.add(target)),
     })
 }

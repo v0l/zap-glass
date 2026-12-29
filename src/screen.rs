@@ -7,6 +7,7 @@ use crate::artwork::{COVER, has_cover};
 use crate::browse::{SHORT_KINDS, Social, VIDEO_KINDS, Video, compact_sats};
 use crate::content_pages::{PAST_MORE, PAST_PAGE};
 use crate::home;
+use crate::links::{Links, Target};
 use crate::login_screen;
 use crate::model::{
     CATEGORIES, FEED_WINDOW_SECS, Sorted, Status, Stream, category, category_live_count,
@@ -234,6 +235,7 @@ impl Page {
 
 #[derive(Clone, Debug)]
 pub struct View {
+    pub links: Links,
     pub page: Page,
     pub streams: Vec<Stream>,
     pub now: u64,
@@ -258,6 +260,7 @@ pub struct View {
 impl View {
     pub fn new(page: Page, streams: Vec<Stream>, now: u64) -> View {
         View {
+            links: Links::default(),
             page,
             streams,
             now,
@@ -585,7 +588,7 @@ pub struct Shell {
     pub past: (String, usize),
     pub profile_tab: (String, usize),
     pub all_videos: Option<Page>,
-    pub open_link: Option<&'static str>,
+    pub open_link: Option<String>,
 }
 
 impl Shell {
@@ -604,6 +607,17 @@ impl Shell {
             profile_tab: (String::new(), 0),
             all_videos: None,
             open_link: None,
+        }
+    }
+
+    fn follow_link(&mut self, r: &Responses, links: &Links) {
+        match links.take_clicked(r) {
+            Some(Target::Profile(key)) => {
+                self.page = Page::Profile(key);
+                self.flyout = false;
+            }
+            Some(Target::Url(url)) => self.open_link = Some(url),
+            None => {}
         }
     }
 
@@ -630,7 +644,7 @@ impl Shell {
             if r.clicked(crate::download_page::store_plate(i))
                 || r.clicked(crate::download_page::store_badge(i))
             {
-                self.open_link = Some(store.link);
+                self.open_link = Some(store.link.to_string());
             }
         }
         if r.clicked(hamburger()) {
@@ -738,7 +752,7 @@ impl Shell {
         self.apply(r, q);
         self.apply_menu(r, pane.account);
         if let Some(link) = login_screen::apply(r, q, pane.account) {
-            self.open_link = Some(link);
+            self.open_link = Some(link.to_string());
         }
         if self.page == Page::Widgets {
             self.widgets.apply(r, q, pane.account);
@@ -750,6 +764,10 @@ impl Shell {
         }
         self.open_from(r, pane.thumbs);
         pane.thumbs.clear();
+        self.follow_link(r, &view.links);
+        if let Some(chat) = pane.chat {
+            self.follow_link(r, &chat.links);
+        }
         if r.clicked(age_yes()) {
             tracing::info!("content warning accepted");
             view.grown_up = true;

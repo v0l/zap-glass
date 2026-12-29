@@ -4,6 +4,7 @@ use glass_bench::widgets::{Align, Id, Query, Tree};
 
 use crate::artwork::PREVIEW;
 use crate::browse::{Clip, ZapRow, compact_sats};
+use crate::chat_screen::{has_links, paragraphs};
 use crate::home::{self, VideoTiles};
 use crate::model::{Status, Stream};
 use crate::relations;
@@ -20,6 +21,14 @@ const PICTURE_DP: f32 = 132.0;
 const PICTURE_LINE_DP: f32 = 4.0;
 const LIVE_DROP_DP: f32 = 8.0;
 const ABOUT_DP: f32 = 767.25;
+
+fn clip_dp(view: &View, part: &str) -> f32 {
+    view.theme.parts.get(part).map_or(f32::INFINITY, |p| {
+        p.size.zip(p.lines).map_or(f32::INFINITY, |(size, lines)| {
+            size * p.leading.unwrap_or(1.5) * lines as f32
+        })
+    })
+}
 const NAME_MIN_DP: f32 = 30.0;
 const NAME_MAX_DP: f32 = 48.0;
 const NAME_SHARE: f32 = 0.04;
@@ -357,7 +366,24 @@ impl Profile<'_> {
             .max_w(ABOUT_DP)
             .w(ABOUT_DP.min(self.view.size_dp.0 - home::side_width(self.view)))
             .named("about.0");
-        t.text("profile_about_text", about);
+        if has_links(about) {
+            t.col()
+                .part("profile_about_clip")
+                .align(Align::Stretch)
+                .max_h(clip_dp(self.view, "profile_about_text"));
+            let name = |key: &str| self.view.social.name(key);
+            paragraphs(
+                t,
+                "profile_about_text",
+                about,
+                &name,
+                &self.view.links,
+                None,
+            );
+            t.end();
+        } else {
+            t.text("profile_about_text", about);
+        }
         t.end();
     }
 

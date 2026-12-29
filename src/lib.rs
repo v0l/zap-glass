@@ -27,6 +27,7 @@ pub mod gpu;
 pub mod history;
 pub mod home;
 pub mod images;
+pub mod links;
 pub mod live_api;
 pub mod live_cli;
 pub mod live_dashboard;
