@@ -77,6 +77,10 @@ pub fn volume() -> Id {
 pub fn quality() -> Id {
     Id::new("stream-quality")
 }
+pub fn quality_list() -> Id {
+    Id::new("stream-quality-list")
+}
+
 pub fn quality_option(i: usize) -> Id {
     Id::new("stream-quality-option").index(i as u32)
 }
@@ -206,6 +210,10 @@ impl Watch {
     pub fn progress(&self) -> f32 {
         self.scrub
             .map_or_else(|| self.state.progress(), |s| s.share)
+    }
+
+    pub fn quality_menu_open(&self) -> bool {
+        self.qualities_open && !self.state.qualities.is_empty()
     }
 
     pub fn controls_shown(&self) -> bool {
@@ -406,7 +414,7 @@ pub fn player(t: &mut Tree, stage: &Stage, w: &Watch) {
         t.end();
     }
     controls(t, w, alpha, stage.timeline);
-    if w.qualities_open && !w.state.qualities.is_empty() {
+    if w.quality_menu_open() {
         quality_menu(t, &w.state);
     }
     t.end();
@@ -566,6 +574,7 @@ fn rendition(t: &mut Tree, st: &PlayerState) {
 fn quality_menu(t: &mut Tree, st: &PlayerState) {
     t.col()
         .part("stream_menu")
+        .id(quality_list())
         .inset(OVER_CORNER)
         .align(Align::Stretch);
     let chosen = st
