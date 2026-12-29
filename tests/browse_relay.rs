@@ -30,8 +30,7 @@ fn write_jsonl(events: &[RawEvent]) -> tempfile::NamedTempFile {
 #[test]
 fn a_video_opened_by_link_also_brings_videos_from_other_channels() {
     need("nak");
-    let events: Vec<RawEvent> =
-        serde_json::from_str(include_str!("fixtures/videos.json")).unwrap();
+    let events: Vec<RawEvent> = serde_json::from_str(include_str!("fixtures/videos.json")).unwrap();
     let watched = events.iter().find(|e| e.kind == 21).unwrap();
     let jsonl = write_jsonl(&events);
     let relay = LocalRelay::start(Some(jsonl.path()));
