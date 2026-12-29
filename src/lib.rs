@@ -33,6 +33,7 @@ pub mod fetch;
 pub mod gpu;
 pub mod history;
 pub mod home;
+pub mod i18n;
 pub mod images;
 #[cfg(target_os = "ios")]
 pub mod ios;
@@ -235,6 +236,13 @@ fn still_view(name: &str) -> Result<app::StillView> {
         "zap" => app::StillView::Zap,
         "menu" => app::StillView::Menu,
         "account-menu" => app::StillView::AccountMenu,
+        "create-menu" => app::StillView::CreateMenu,
+        "language-menu" => app::StillView::LanguageMenu,
+        other if other.starts_with("language-") => app::StillView::Language(
+            i18n::find(&other["language-".len()..])
+                .ok_or_else(|| anyhow::anyhow!("no translation for {other:?}"))?
+                .code,
+        ),
         "all" => app::StillView::AllVideos,
         "clips" => app::StillView::Clips,
         "servers" => app::StillView::Servers,
@@ -258,7 +266,7 @@ fn still_view(name: &str) -> Result<app::StillView> {
         {
             Some(step) => app::StillView::Live(step),
             None => anyhow::bail!(
-                "unknown view {other:?}, use home, login, login-key, login-remote, signup, account, watch, comments, chat, chat-mention, chat-emoji, emoji, share, share-compose, zap, zap-custom, menu, account-menu, all, clips, servers, stream-editor, live-edit, live-schedule, live-invoice, live-settings-<tab>, streaming, streaming-own, live-topup, live-withdraw, live-transactions, live-raid or live-<step>"
+                "unknown view {other:?}, use home, login, login-key, login-remote, signup, account, watch, comments, chat, chat-mention, chat-emoji, emoji, share, share-compose, zap, zap-custom, menu, account-menu, create-menu, language-menu, language-<code>, all, clips, servers, stream-editor, live-edit, live-schedule, live-invoice, live-settings-<tab>, streaming, streaming-own, live-topup, live-withdraw, live-transactions, live-raid or live-<step>"
             ),
         },
     })

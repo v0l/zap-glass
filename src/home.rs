@@ -6,9 +6,10 @@ use glasswork::widgets::{Align, Id, Query, Tree};
 
 use crate::artwork::{BLUR, COVER, PREVIEW, has_cover};
 use crate::browse::{Video, compact_sats, time_ago};
+use crate::i18n::LANGUAGES;
 use crate::model::{CATEGORIES, FEED_WINDOW_SECS, Status, Stream, category, coordinate};
 use crate::screen::{
-    self, FOLLOWING_ROWS, NAV_ENTRIES, Thumb, ThumbLayer, ThumbSource, View, grouped,
+    self, FOLLOWING_ROWS, NAV_ENTRIES, Page, Thumb, ThumbLayer, ThumbSource, View, grouped,
 };
 use crate::stream_page::clock;
 
@@ -24,6 +25,12 @@ pub const MENU_ITEMS: [(&str, &str); 5] = [
     ("Logout", "logout"),
 ];
 const MENU_DIVIDERS: [usize; 2] = [2, 4];
+pub const CREATE_ITEMS: [(&str, &str, Page); 2] = [
+    ("Upload", "upload", Page::Upload),
+    ("Widgets", "widget", Page::Widgets),
+];
+const LANGUAGE_MENU_CLEAR_DP: f32 = 96.0;
+pub const CHAT_ROOM_URL: &str = "https://web.nostrord.com/#/g/relay.zap.stream/acleprush";
 pub const SM_DP: f32 = 640.0;
 const PANEL_BESIDE_MIN_DP: f32 = 1100.0;
 pub(crate) const CARD_MIN_DP: f32 = 268.0;
@@ -95,9 +102,15 @@ pub fn header(t: &mut Tree, view: &View) {
         "search",
     );
     t.row().part("bar_group").align(Align::Center);
-    t.row().part("language").align(Align::Center);
-    t.svg("flag", "flag-us").named("bar.flag");
-    t.text("language_text", "EN").named("bar.lang");
+    t.row()
+        .part("language")
+        .align(Align::Center)
+        .id(screen::language_button())
+        .focusable();
+    t.svg("flag", &crate::i18n::flag_of(view.language))
+        .named("bar.flag");
+    t.text("language_text", &crate::i18n::short_of(view.language))
+        .named("bar.lang");
     t.end();
     if view.signed_in {
         t.row().part("bar_account").align(Align::Center);
@@ -181,18 +194,51 @@ pub fn account_menu(t: &mut Tree) {
                 .named(&format!("menu.divider.{i}"));
             t.end();
         }
-        t.row()
-            .part("menu_item")
-            .align(Align::Center)
-            .id(screen::account_menu_item(i))
-            .focusable()
-            .named(&format!("menu.item.{i}"));
-        t.svg("menu_icon", icon)
-            .named(&format!("menu.item.{i}.icon"));
-        t.text("menu_text", label)
-            .named(&format!("menu.item.{i}.text"));
-        t.end();
+        let name = format!("menu.item.{i}");
+        menu_row(t, screen::account_menu_item(i), &name, Some(icon), label);
     }
+    t.end();
+    t.end();
+}
+
+fn menu_row(t: &mut Tree, id: Id, name: &str, icon: Option<&str>, label: &str) {
+    t.row()
+        .part("menu_item")
+        .align(Align::Center)
+        .id(id)
+        .focusable()
+        .named(name);
+    if let Some(icon) = icon {
+        t.svg("menu_icon", icon).named(&format!("{name}.icon"));
+    }
+    t.text("menu_text", label).named(&format!("{name}.text"));
+    t.end();
+}
+
+pub fn create_menu(t: &mut Tree) {
+    t.menu(screen::create_menu(), screen::create());
+    t.col().part("menu").named("create");
+    for (i, (label, icon, _)) in CREATE_ITEMS.iter().enumerate() {
+        let name = format!("create.item.{i}");
+        menu_row(t, screen::create_item(i), &name, Some(icon), label);
+    }
+    t.end();
+    t.end();
+}
+
+pub fn language_menu(t: &mut Tree, view: &View) {
+    t.menu(screen::language_menu(), screen::language_button());
+    t.col().part("language_menu").named("languages");
+    t.scroll(screen::language_scroll())
+        .part("language_scroll")
+        .h((view.size_dp.1 - LANGUAGE_MENU_CLEAR_DP).max(0.0));
+    t.col().part("language_rows").align(Align::Stretch);
+    for (i, language) in LANGUAGES.iter().enumerate() {
+        let name = format!("language.item.{i}");
+        menu_row(t, screen::language_item(i), &name, None, language.name);
+    }
+    t.end();
+    t.end();
     t.end();
     t.end();
 }

@@ -1,5 +1,6 @@
 use glasswork::Theme;
 use glasswork::core::SizeClass;
+use glasswork::ui::ToastView;
 use glasswork::widgets::{Align, Id, Query, Responses, Tree};
 
 use crate::account_screen::{AccountScreen, account_tab};
@@ -66,6 +67,7 @@ pub const NAV_ENTRIES: [(&str, Dest, &str); 4] = [
     ("Categories", Dest::Categories, "grid"),
 ];
 pub const FOLLOWING_ROWS: usize = 10;
+const TOAST_LINES: usize = 3;
 
 pub fn stream_grid(heading: &str) -> Id {
     Id::new("stream-grid").child(heading)
@@ -255,6 +257,8 @@ pub struct View {
     pub hovered: Id,
     pub lists: crate::relations::MyLists,
     pub clip_playing: Option<usize>,
+    pub language: &'static str,
+    pub toasts: Vec<ToastView>,
 }
 
 impl View {
@@ -280,6 +284,8 @@ impl View {
             hovered: Id::default(),
             lists: Default::default(),
             clip_playing: None,
+            language: crate::i18n::DEFAULT,
+            toasts: Vec::new(),
         }
     }
 
@@ -442,6 +448,24 @@ pub fn go_live() -> Id {
 pub fn create() -> Id {
     Id::new("header-create")
 }
+pub fn create_menu() -> Id {
+    Id::new("create-menu")
+}
+pub fn create_item(i: usize) -> Id {
+    Id::new("create-menu-item").index(i as u32)
+}
+pub fn language_button() -> Id {
+    Id::new("header-language")
+}
+pub fn language_menu() -> Id {
+    Id::new("language-menu")
+}
+pub fn language_scroll() -> Id {
+    Id::new("language-menu-scroll")
+}
+pub fn language_item(i: usize) -> Id {
+    Id::new("language-menu-item").index(i as u32)
+}
 pub fn header_profile() -> Id {
     Id::new("header-profile")
 }
@@ -583,6 +607,9 @@ pub struct Shell {
     pub search_text: String,
     pub flyout: bool,
     pub account_menu: bool,
+    pub create_menu: bool,
+    pub language_menu: bool,
+    pub language_pick: Option<&'static str>,
     pub widgets: WidgetsState,
     pub upload: UploadState,
     pub past: (String, usize),
@@ -601,6 +628,9 @@ impl Shell {
             page,
             flyout: false,
             account_menu: false,
+            create_menu: false,
+            language_menu: false,
+            language_pick: None,
             widgets: WidgetsState::default(),
             upload: UploadState::default(),
             past: (String::new(), PAST_PAGE),
@@ -676,6 +706,30 @@ impl Shell {
         if r.cancelled(account_menu()) {
             self.account_menu = false;
         }
+        if r.clicked(create()) {
+            self.create_menu = !self.create_menu;
+        }
+        if r.cancelled(create_menu()) {
+            self.create_menu = false;
+        }
+        for (i, (_, _, page)) in home::CREATE_ITEMS.iter().enumerate() {
+            if r.clicked(create_item(i)) {
+                self.page = page.clone();
+                self.create_menu = false;
+            }
+        }
+        if r.clicked(language_button()) {
+            self.language_menu = !self.language_menu;
+        }
+        if r.cancelled(language_menu()) {
+            self.language_menu = false;
+        }
+        for (i, language) in crate::i18n::LANGUAGES.iter().enumerate() {
+            if r.clicked(language_item(i)) {
+                self.language_pick = Some(language.code);
+                self.language_menu = false;
+            }
+        }
         if r.clicked(account_tab(0)) {
             self.page = Page::Account;
         }
@@ -734,8 +788,10 @@ impl Shell {
                         .map_or(Page::Account, |k| Page::Profile(k.to_hex()))
                 }
                 "Settings" => self.page = Page::Account,
+                "FAQ" => self.page = Page::Doc("faq".to_string()),
+                "Chat" => self.open_link = Some(home::CHAT_ROOM_URL.to_string()),
                 "Logout" => account.intents.push(crate::account_screen::Intent::SignOut),
-                other => tracing::info!(item = other, "account menu item has no page yet"),
+                other => tracing::error!(item = other, "account menu item has no action"),
             }
         }
     }
@@ -759,6 +815,11 @@ impl Shell {
         }
         if self.page == Page::Upload {
             self.upload.apply(r, q);
+            if pane.account.session.is_none() && !self.upload.intents.is_empty() {
+                self.upload.refuse_signed_out();
+                pane.account.notice.clear();
+                pane.account.login.show(login_screen::Step::Welcome);
+            }
         } else {
             self.upload.close();
         }
@@ -829,6 +890,15 @@ impl Shell {
         }
         if self.account_menu && view.signed_in {
             home::account_menu(t);
+        }
+        if self.create_menu && view.signed_in {
+            home::create_menu(t);
+        }
+        if self.language_menu {
+            home::language_menu(t, view);
+        }
+        if !view.toasts.is_empty() {
+            t.toasts(&view.toasts, TOAST_LINES);
         }
         if let (Page::Short(_), Some(reel)) = (&view.page, pane.reel) {
             shown_reel(view, reel, (pane.watch, pane.waiting), pane.chat).overlay(t, pane.thumbs);

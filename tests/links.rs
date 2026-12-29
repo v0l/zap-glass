@@ -56,7 +56,10 @@ fn app_on(page: Page, w: f32, h: f32) -> (App, Opened) {
     let mut app = support::app_with("app", w, h, None);
     let opened = Opened::default();
     let sink = opened.clone();
-    app.open_url = Box::new(move |url| sink.lock().unwrap().push(url.to_string()));
+    app.open_url = Box::new(move |url| {
+        sink.lock().unwrap().push(url.to_string());
+        Ok(())
+    });
     app.shell.page = page;
     frames(&mut app, &[]);
     (app, opened)

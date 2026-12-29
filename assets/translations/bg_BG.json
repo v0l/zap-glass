@@ -1,0 +1,1021 @@
+{
+  "+0zv6g": {
+    "defaultMessage": "Изображение"
+  },
+  "+AcVD+": {
+    "defaultMessage": "Без имейли, просто страхотно!"
+  },
+  "+sdKx8": {
+    "defaultMessage": "На живо сега"
+  },
+  "+vVZ/G": {
+    "defaultMessage": "Свържете"
+  },
+  "+y6JUK": {
+    "defaultMessage": "Набези"
+  },
+  "/0TOL5": {
+    "defaultMessage": "Количество"
+  },
+  "/563b0": {
+    "defaultMessage": "Баланс: {n} sats"
+  },
+  "/EvlqN": {
+    "defaultMessage": "ностър подписващо разширение"
+  },
+  "/JkXBo": {
+    "defaultMessage": "Клип от {title}"
+  },
+  "/Jp9pC": {
+    "defaultMessage": "Общо: {amount} sats"
+  },
+  "/aFYQ5": {
+    "defaultMessage": "Препращане на потоци (по избор)"
+  },
+  "/w4RM6": {
+    "defaultMessage": "IRL"
+  },
+  "01iNut": {
+    "defaultMessage": "Адресът Nostr не ви принадлежи"
+  },
+  "04lmFi": {
+    "defaultMessage": "Запази ключ"
+  },
+  "0VV/sK": {
+    "defaultMessage": "Цел"
+  },
+  "0hNxBy": {
+    "defaultMessage": "Започва"
+  },
+  "0rVLjV": {
+    "defaultMessage": "Все още няма потоци"
+  },
+  "1EYCdR": {
+    "defaultMessage": "Тагове"
+  },
+  "1LBny5": {
+    "defaultMessage": "Спряно"
+  },
+  "1q4BO/": {
+    "defaultMessage": "Не е валиден URL адрес"
+  },
+  "1qsXCO": {
+    "defaultMessage": "напр.име@wallet.com"
+  },
+  "2/2yg+": {
+    "defaultMessage": "Добави"
+  },
+  "2lVQYF": {
+    "defaultMessage": "...още"
+  },
+  "2ukA4d": {
+    "defaultMessage": "{n} часове"
+  },
+  "2wdFaB": {
+    "defaultMessage": "Край на потока"
+  },
+  "37mth/": {
+    "defaultMessage": "Зрители"
+  },
+  "3HwrQo": {
+    "defaultMessage": "Зап!"
+  },
+  "3adEeb": {
+    "defaultMessage": "{н} зрители"
+  },
+  "3df560": {
+    "defaultMessage": "Вход със частен ключ"
+  },
+  "3kbIhS": {
+    "defaultMessage": "Без заглавие"
+  },
+  "3yk8fB": {
+    "defaultMessage": "Портфейл"
+  },
+  "47FYwb": {
+    "defaultMessage": "Отказ"
+  },
+  "4RhY4O": {
+    "defaultMessage": "Примерни настройки в OBS (Apple M1 Mac)"
+  },
+  "4XfMux": {
+    "defaultMessage": "Видеоклипове"
+  },
+  "4iBdw1": {
+    "defaultMessage": "Raid"
+  },
+  "4l69eO": {
+    "defaultMessage": "Хмм, твоят лайтнинг адрес изглежда грешен"
+  },
+  "4l6vz1": {
+    "defaultMessage": "Копиране"
+  },
+  "50+/JW": {
+    "defaultMessage": "Изисква се ключ за поток"
+  },
+  "58DXVG": {
+    "defaultMessage": "За да започнете, вземете ключа за потока от платформата, към която искате да препратите."
+  },
+  "5JcXdV": {
+    "defaultMessage": "Създай Акаунт"
+  },
+  "5L4ati": {
+    "defaultMessage": "Zap from"
+  },
+  "5LXWMX": {
+    "defaultMessage": "Нова цел"
+  },
+  "5QYdPU": {
+    "defaultMessage": "Време на започване"
+  },
+  "5Wwopw": {
+    "defaultMessage": "Ценообразуване"
+  },
+  "5kx+2v": {
+    "defaultMessage": "Url адрес на сървъра"
+  },
+  "5tM0VD": {
+    "defaultMessage": "Започнат поток"
+  },
+  "5vMmmR": {
+    "defaultMessage": "Потребителските имена не са уникални в Nostr. Адресът на nostr е вашият уникален адрес, който може да бъде прочетен от човек и който е уникален за вас при регистрацията."
+  },
+  "69hmpj": {
+    "defaultMessage": "Набег от {name}"
+  },
+  "6PK5Jy": {
+    "defaultMessage": "Past Stream"
+  },
+  "6Z2pvJ": {
+    "defaultMessage": "Стрийм доставчици"
+  },
+  "6pr6hJ": {
+    "defaultMessage": "Минимално количество за текст към реч"
+  },
+  "7+bCC1": {
+    "defaultMessage": "URL адресът на потока трябва да започва с rtmp://"
+  },
+  "74PejI": {
+    "defaultMessage": "Топ зрители"
+  },
+  "79lLl+": {
+    "defaultMessage": "Музика"
+  },
+  "7UOvbT": {
+    "defaultMessage": "Офлайн"
+  },
+  "89UZph": {
+    "defaultMessage": "Конфигуриране на софтуера за стрийминг"
+  },
+  "8YT6ja": {
+    "defaultMessage": "Вмъкнете текст за изговаряне"
+  },
+  "8aAwpp": {
+    "defaultMessage": "За ръчен хостинг ви е необходим само HLS URL адресът за полето Stream URL. Би трябвало да можете да го намерите в настройките на хостинга си."
+  },
+  "8xVdjn": {
+    "defaultMessage": "Видеокодек"
+  },
+  "9WRlF4": {
+    "defaultMessage": "Изпрати"
+  },
+  "9ZoFpI": {
+    "defaultMessage": "Изтриване на файла"
+  },
+  "9a9+ww": {
+    "defaultMessage": "Заглавие"
+  },
+  "9pMqYs": {
+    "defaultMessage": "Адрес на Nostr"
+  },
+  "9rmSgv": {
+    "defaultMessage": "OBS (Open Broadcaster Software) е безплатен софтуер с отворен код за запис на видео и стрийминг на живо за Windows, Mac и Linux. Той е популярен избор сред стриймърите. Ще трябва да го инсталирате, за да заснемате видео, аудио и всичко друго, което искате да добавите към потока си. След като инсталирате и конфигурирате според предпочитанията, добавете URL адреса на потока и ключа на потока от настройките на потока в OBS, за да създадете връзка със zap.stream."
+  },
+  "A1zT+z": {
+    "defaultMessage": "Резултати от търсенето: {term}"
+  },
+  "A7K3S+": {
+    "defaultMessage": "Account Setup"
+  },
+  "ALdW69": {
+    "defaultMessage": "Бележка от {name}"
+  },
+  "ASKb16": {
+    "defaultMessage": "A description of the stream"
+  },
+  "AYIR/J": {
+    "defaultMessage": "Премахване на изображението"
+  },
+  "Atr2p4": {
+    "defaultMessage": "NSFW Съдържание"
+  },
+  "AukrPM": {
+    "defaultMessage": "Няма налични данни за зрителите"
+  },
+  "Axo/o5": {
+    "defaultMessage": "Наука и технологии"
+  },
+  "AyGauy": {
+    "defaultMessage": "Вход"
+  },
+  "BD0vyn": {
+    "defaultMessage": "{name} създаде клип"
+  },
+  "Bd1yEX": {
+    "defaultMessage": "Нова цел на потока"
+  },
+  "Bep/gA": {
+    "defaultMessage": "Частен ключ"
+  },
+  "BzQPM+": {
+    "defaultMessage": "Дестинация"
+  },
+  "C81/uG": {
+    "defaultMessage": "Изход"
+  },
+  "CTgA2G": {
+    "defaultMessage": "Създайте нов акаунт, ако все още нямате такъв."
+  },
+  "CsCUYo": {
+    "defaultMessage": "{n} sats"
+  },
+  "CsS/fy": {
+    "defaultMessage": "{estimate} остатък ({balance} sats @ {rate} sats / {unit})"
+  },
+  "D3idYv": {
+    "defaultMessage": "Настройки"
+  },
+  "DZKuuP": {
+    "defaultMessage": "Вписани сте като"
+  },
+  "DkgCAz": {
+    "defaultMessage": "Как да предавам поточно в zap.stream?"
+  },
+  "Dn82AL": {
+    "defaultMessage": "На живо"
+  },
+  "DqmiAe": {
+    "defaultMessage": "Dont have a nostr extension? Try {nos2x}, {nostore} or {alby}"
+  },
+  "E7n6zr": {
+    "defaultMessage": "Текущи разходи за поток: {amount} sats/{unit} (около {usd}/ден за {x}hr поток)"
+  },
+  "E9APoR": {
+    "defaultMessage": "Не може да се създаде URL адрес на поток"
+  },
+  "ESyhzp": {
+    "defaultMessage": "Твоят коментар за {име}"
+  },
+  "EcglP9": {
+    "defaultMessage": "Key"
+  },
+  "FAUhZf": {
+    "defaultMessage": "Какво представляват сателитите?"
+  },
+  "FIDK5Y": {
+    "defaultMessage": "Всички времена Top Zappers"
+  },
+  "FXepR9": {
+    "defaultMessage": "{m}мо {ago}",
+    "description": "Number of month(s) relative to now"
+  },
+  "FjDlus": {
+    "defaultMessage": "Винаги можете да замените вашият личен адрес по-късно."
+  },
+  "Fodi9+": {
+    "defaultMessage": "Бъди платен от зрители"
+  },
+  "G/yZLu": {
+    "defaultMessage": "Премахване"
+  },
+  "G857ni": {
+    "defaultMessage": "LNURL или фактура"
+  },
+  "GGaJMU": {
+    "defaultMessage": "Топ чатъри"
+  },
+  "GSuQPh": {
+    "defaultMessage": "Връзка към неизвестно събитие"
+  },
+  "GSye7T": {
+    "defaultMessage": "Адрес за мълнии"
+  },
+  "GcozGF": {
+    "defaultMessage": "Невалиден адрес на мълнията"
+  },
+  "Gq6x9o": {
+    "defaultMessage": "Изображение на корицата"
+  },
+  "Gvxoji": {
+    "defaultMessage": "Изисква се име"
+  },
+  "GwbTAz": {
+    "defaultMessage": "Потоци"
+  },
+  "H/bNs9": {
+    "defaultMessage": "Запаметете това и пазете в безопасност! ако изгубите този ключ, никога повече няма да имате достъп до акаунта си. Да, толкова е сериозно!"
+  },
+  "H1fdc9": {
+    "defaultMessage": "Моля, добавете миниатюра"
+  },
+  "H4hJvF": {
+    "defaultMessage": "Изберете категория"
+  },
+  "H5+NAX": {
+    "defaultMessage": "Баланс"
+  },
+  "HAlOn1": {
+    "defaultMessage": "Име"
+  },
+  "HDgXO/": {
+    "defaultMessage": "Zap.stream е платформа с отворен код, базирана на протокола nostr. Няма гигантски корпорации или гигантски фондове, които да предоставят безплатен стрийминг."
+  },
+  "HsgeUk": {
+    "defaultMessage": "Елате да проверите моя поток на zap.stream! {link}"
+  },
+  "Ht231k": {
+    "defaultMessage": "Препращане"
+  },
+  "HvUhXt": {
+    "defaultMessage": "Качване в сървърите на {n}"
+  },
+  "I1kjHI": {
+    "defaultMessage": "Поддръжка {намаление}"
+  },
+  "I2AKfn": {
+    "defaultMessage": "Гейминг"
+  },
+  "IDqXmC": {
+    "defaultMessage": "Списък на медийните сървъри"
+  },
+  "IJDKz3": {
+    "defaultMessage": "Зап количество във {валута}"
+  },
+  "INlWvJ": {
+    "defaultMessage": "Или"
+  },
+  "IPXhUW": {
+    "defaultMessage": "Обобщение на последния поток"
+  },
+  "IqcyS0": {
+    "defaultMessage": "Какво представлява разширението nostr?"
+  },
+  "J/+m9y": {
+    "defaultMessage": "Продължителност на потока {duration} mins"
+  },
+  "JCIgkj": {
+    "defaultMessage": "Потребителско име"
+  },
+  "JO0kq9": {
+    "defaultMessage": "Редактиране на информация за потока"
+  },
+  "JkLHGw": {
+    "defaultMessage": "Уебсайт"
+  },
+  "Jq3FDz": {
+    "defaultMessage": "Съдържание"
+  },
+  "K3r6DQ": {
+    "defaultMessage": "Изтрий"
+  },
+  "K7AkdL": {
+    "defaultMessage": "Показване"
+  },
+  "KH2ayq": {
+    "defaultMessage": "Качване на видеоклип"
+  },
+  "KkIL3s": {
+    "defaultMessage": "Не, аз съм под 18"
+  },
+  "KtrGU6": {
+    "defaultMessage": "Ако вече имате акаунт, можете да използвате разширение nostr, за да влезете в него. Ако вече използвате разширение на nostr, ще бъдете вписани автоматично. Ако нямате настроено разширение nostr, можете да използвате nos2x или Alby."
+  },
+  "KxfKnW": {
+    "defaultMessage": "Изтегляне на средства"
+  },
+  "LEmxc8": {
+    "defaultMessage": "Цели на Zap"
+  },
+  "LUvSJB": {
+    "defaultMessage": "Zap.stream е безплатен до 2 часа хостинг с високо качество и до 8 часа с качество \"източник\". След това имате възможност да стриймвате за 5 sats на минута или 10 sats на минута в зависимост от избраното качество. Ако не използвате zap.stream за хостинг, цената ще зависи от избрания от вас доставчик на стрийминг."
+  },
+  "Le+99Z": {
+    "defaultMessage": "Streamers плаща малка такса за покриване на текущите ни разходи. На новите стриймъри даваме кредит от {amount} sats (около {time_estimate} стрийминг), за да започнат!"
+  },
+  "Lg2ye2": {
+    "defaultMessage": "ZapStream е нов вид платформа за стрийминг, която ви позволява да печелите биткойн (sats) в момента, в който започнете да стрийминг! Зрителите могат да дават бакшиши на стриймърите по свой избор. Съветите се депозират незабавно във вашия биткойн (сатс) портфейл. zap.stream никога не докосва вашите приходи!"
+  },
+  "LknBsU": {
+    "defaultMessage": "Стрийм ключ"
+  },
+  "LxSJOb": {
+    "defaultMessage": "Отидете на таблото за управление"
+  },
+  "MTHO1W": {
+    "defaultMessage": "Начален рейд"
+  },
+  "My6HwN": {
+    "defaultMessage": "Ок, безопасно е"
+  },
+  "NTpJIm": {
+    "defaultMessage": "Активиране на запис"
+  },
+  "NnHu0L": {
+    "defaultMessage": "Моля, качете поне 1 видеоклип"
+  },
+  "Ntjkqd": {
+    "defaultMessage": "или"
+  },
+  "O2Cy6m": {
+    "defaultMessage": "Да, Аз съм на 18 или повече"
+  },
+  "O7AeYh": {
+    "defaultMessage": "Описание.."
+  },
+  "OEW7yJ": {
+    "defaultMessage": "Запове!"
+  },
+  "OKhRC6": {
+    "defaultMessage": "Сподели"
+  },
+  "ORGv1Q": {
+    "defaultMessage": "Created"
+  },
+  "OadZli": {
+    "defaultMessage": "Управление на сървъри"
+  },
+  "ObZZEz": {
+    "defaultMessage": "Все още няма клипове"
+  },
+  "OkXMLE": {
+    "defaultMessage": "Максимален аудиобитрейт"
+  },
+  "OumUwz": {
+    "defaultMessage": "{m}с {ago}",
+    "description": "Number of second(s) relative to now"
+  },
+  "Oxqtyf": {
+    "defaultMessage": "Свързахме ви със светкавичен портфейл, за да можете да получите плащане от зрителите веднага!"
+  },
+  "PDA8V2": {
+    "defaultMessage": "{m}h {ago}",
+    "description": "Number of hour(s) relative to now"
+  },
+  "PHE60k": {
+    "defaultMessage": "Оставете празно, ако не желаете да задавате цели."
+  },
+  "PUymyQ": {
+    "defaultMessage": "Елате да проверите {name} поток на zap.stream! {link}"
+  },
+  "PXAur5": {
+    "defaultMessage": "Изтегляне на"
+  },
+  "Pc+tM3": {
+    "defaultMessage": "Генериране на"
+  },
+  "Pe0ogR": {
+    "defaultMessage": "Тема"
+  },
+  "PySFxG": {
+    "defaultMessage": "Изберете файл."
+  },
+  "Q3au2v": {
+    "defaultMessage": "Относно {очаквано}"
+  },
+  "Q8Qw5B": {
+    "defaultMessage": "Описание"
+  },
+  "QNvtaq": {
+    "defaultMessage": "Споделяне в X"
+  },
+  "QRHNuF": {
+    "defaultMessage": "Какво стриймваме днес?"
+  },
+  "QRRCp0": {
+    "defaultMessage": "Стрийм ULR"
+  },
+  "QWlMq9": {
+    "defaultMessage": "Ключ за поток"
+  },
+  "QceMQZ": {
+    "defaultMessage": "Цел: {количесто}"
+  },
+  "Qe1MJu": {
+    "defaultMessage": "{име} със {количество}"
+  },
+  "Qf0ugr": {
+    "defaultMessage": "Тук имате няколко възможности - да използвате нашия собствен хостинг или свой собствен (например Cloudflare)."
+  },
+  "R72je0": {
+    "defaultMessage": "Заглавие на потока"
+  },
+  "RGYBjE": {
+    "defaultMessage": "Миниатюра"
+  },
+  "RJOmzk": {
+    "defaultMessage": "Прочетох и се съгласявам със {доставчика} и неговите {общи условия}."
+  },
+  "RS6smY": {
+    "defaultMessage": "Съобщение за рейда"
+  },
+  "RXQdxR": {
+    "defaultMessage": "Моля влезте в профила си за да може да пишете съобщения!"
+  },
+  "RrCui3": {
+    "defaultMessage": "Обобщение"
+  },
+  "RtYNX5": {
+    "defaultMessage": "Потребители на чата"
+  },
+  "S39ba6": {
+    "defaultMessage": "Какво е OBS?"
+  },
+  "SC2nJT": {
+    "defaultMessage": "Аудио кодек"
+  },
+  "TDUfVk": {
+    "defaultMessage": "Започнат"
+  },
+  "TP/cMX": {
+    "defaultMessage": "Приключено"
+  },
+  "TcDwEB": {
+    "defaultMessage": "Stream Keys"
+  },
+  "TwyMau": {
+    "defaultMessage": "Акаунт"
+  },
+  "UCDS65": {
+    "defaultMessage": "преди",
+    "description": "Relative time, ie. 1s ago"
+  },
+  "UGFYV8": {
+    "defaultMessage": "Добре дошли в zap.stream!"
+  },
+  "UJBFYK": {
+    "defaultMessage": "Добави карта"
+  },
+  "UfSot5": {
+    "defaultMessage": "Изминали Стриймове"
+  },
+  "Uo/DWG": {
+    "defaultMessage": "За твърде дълго"
+  },
+  "VA/Z1S": {
+    "defaultMessage": "Скрий"
+  },
+  "VDOpia": {
+    "defaultMessage": "Какво представляват удрянията?"
+  },
+  "VKb1MS": {
+    "defaultMessage": "Категории"
+  },
+  "W7DNWx": {
+    "defaultMessage": "Препращане на потоци"
+  },
+  "W7IRLs": {
+    "defaultMessage": "Заглавието ви е твърде кратко"
+  },
+  "W9355R": {
+    "defaultMessage": "Премахни заглушаването"
+  },
+  "WVJZ0U": {
+    "defaultMessage": "Стойност",
+    "description": "Config value column header"
+  },
+  "WcZM+B": {
+    "defaultMessage": "Списък с файлове"
+  },
+  "Wp4l7+": {
+    "defaultMessage": "Още видеоклипове"
+  },
+  "WsjXrZ": {
+    "defaultMessage": "Кликнете върху Вход"
+  },
+  "X2PZ7D": {
+    "defaultMessage": "Създаване на цел"
+  },
+  "XIvYvF": {
+    "defaultMessage": "Не успях да получа фактура"
+  },
+  "XMGfiA": {
+    "defaultMessage": "Последни клипове"
+  },
+  "XgWvGA": {
+    "defaultMessage": "Реакции"
+  },
+  "XmQZr5": {
+    "defaultMessage": "No keys"
+  },
+  "Xq2sb0": {
+    "defaultMessage": "За да стартирате на живо, копирайте и поставете URL адреса на сървъра и ключа за стрийминг по-долу в настройките на софтуера за стрийминг и натиснете \"Стартирай стрийминг\". Ние препоръчваме <a>OBS</a>."
+  },
+  "Y0DXJb": {
+    "defaultMessage": "Записване URL"
+  },
+  "YPh5Nq": {
+    "defaultMessage": "@ {курс}",
+    "description": "Showing zap amount in USD @ rate"
+  },
+  "YjhNaf": {
+    "defaultMessage": "Създаване на поток"
+  },
+  "YwzT/0": {
+    "defaultMessage": "Заглавие на клипа"
+  },
+  "YyXVHf": {
+    "defaultMessage": "Ясен проект"
+  },
+  "Z8ZOEY": {
+    "defaultMessage": "Този метод не е сигурен. Препоръчваме ви да използвате {ностърлинк}"
+  },
+  "ZXp0z1": {
+    "defaultMessage": "Характеристики"
+  },
+  "ZaNcK4": {
+    "defaultMessage": "Все още няма цели"
+  },
+  "ZcgtZo": {
+    "defaultMessage": "Съставихме списък с лесни за използване борси, които ще ви позволят да закупите малко количество биткойни (sats) и да ги прехвърлите в избрания от вас портфейл."
+  },
+  "ZmqxZs": {
+    "defaultMessage": "Можете да промените това по-късно"
+  },
+  "ZsYhvh": {
+    "defaultMessage": "Плащанията са мълниеносни плащания, които се публикуват в nostr като разписки."
+  },
+  "Zse7yG": {
+    "defaultMessage": "Цел на рейда"
+  },
+  "aB/rH0": {
+    "defaultMessage": "{m}h {ago}",
+    "description": "Number of minute(s) relative to now"
+  },
+  "acrOoz": {
+    "defaultMessage": "Продължаване"
+  },
+  "aqjZxs": {
+    "defaultMessage": "Набег!"
+  },
+  "bD/ZwY": {
+    "defaultMessage": "Редактиране на карти"
+  },
+  "bbUGS7": {
+    "defaultMessage": "Препоръчителни настройки на потока"
+  },
+  "bdH+0f": {
+    "defaultMessage": "Balance History"
+  },
+  "bfvyfs": {
+    "defaultMessage": "Анонимен"
+  },
+  "c3LlRO": {
+    "defaultMessage": "{n}KiB"
+  },
+  "cPIKU2": {
+    "defaultMessage": "Последвани"
+  },
+  "ccXLVi": {
+    "defaultMessage": "Категория"
+  },
+  "cg1VJ2": {
+    "defaultMessage": "Свързване на портфейла"
+  },
+  "cntHHJ": {
+    "defaultMessage": "Това ви позволява да препращате потока си към други платформи, за да достигнете до по-широка аудитория."
+  },
+  "cvAsEh": {
+    "defaultMessage": "Стриймнат на {дата}"
+  },
+  "cyR7Kh": {
+    "defaultMessage": "Назад"
+  },
+  "d5zWyh": {
+    "defaultMessage": "Тестов глас"
+  },
+  "dOQCL8": {
+    "defaultMessage": "Показвайте името"
+  },
+  "dVD/AR": {
+    "defaultMessage": "Топ запери"
+  },
+  "dkUMIH": {
+    "defaultMessage": "Клип от {name}"
+  },
+  "e011kf": {
+    "defaultMessage": "ЧЕСТО ЗАДАВАНИ ВЪПРОСИ",
+    "description": "Title: FAQ page"
+  },
+  "ebmhes": {
+    "defaultMessage": "Ностър добавка"
+  },
+  "f6biFA": {
+    "defaultMessage": "Ох, и ти имаш {н} безплатни сатс за стриймване от нас!💜"
+  },
+  "fBI91o": {
+    "defaultMessage": "Зап"
+  },
+  "feZ/kG": {
+    "defaultMessage": "Вход със частен ключ (несигурно)"
+  },
+  "g5pX+a": {
+    "defaultMessage": "За"
+  },
+  "gQxxlw": {
+    "defaultMessage": "Име на целта"
+  },
+  "gt65Gg": {
+    "defaultMessage": "Целите на стрийминга насърчават зрителите да подкрепят стриймърите чрез дарения."
+  },
+  "gzsn7k": {
+    "defaultMessage": "{n} съобщения"
+  },
+  "h6NRY6": {
+    "defaultMessage": "No Thanks!"
+  },
+  "h9mX2/": {
+    "defaultMessage": "Ако използвате нашия собствен хостинг zap.stream (най-евтиният и най-лесният), копирайте URL адреса на потока и ключа на потока в настройките на OBS и ще можете да започнете работа."
+  },
+  "hMzcSq": {
+    "defaultMessage": "Съобщения"
+  },
+  "heyxZL": {
+    "defaultMessage": "Активиране на текст към реч"
+  },
+  "hpl4BP": {
+    "defaultMessage": "Чат джаджа"
+  },
+  "hzSNj4": {
+    "defaultMessage": "Информационно табло"
+  },
+  "iKlloU": {
+    "defaultMessage": "Предложени сървъри"
+  },
+  "ieGrWo": {
+    "defaultMessage": "Последване"
+  },
+  "ieKb+k": {
+    "defaultMessage": "Колко струва стриймингът?"
+  },
+  "ipTKP3": {
+    "defaultMessage": "Изскачащ чат"
+  },
+  "itPgxd": {
+    "defaultMessage": "Профил"
+  },
+  "izWS4J": {
+    "defaultMessage": "Прекратете следенето"
+  },
+  "j/jueq": {
+    "defaultMessage": "Набези {name}"
+  },
+  "jDDeA0": {
+    "defaultMessage": "Заглавието ви е много дълго, моля, уверете се, че е по-малко от {n} символа."
+  },
+  "jJLRgo": {
+    "defaultMessage": "Публикувай Клип"
+  },
+  "jgOqxt": {
+    "defaultMessage": "Уиджети"
+  },
+  "jkAQj5": {
+    "defaultMessage": "Потокът завърши"
+  },
+  "jr4+vD": {
+    "defaultMessage": "Намаление"
+  },
+  "jvo0vs": {
+    "defaultMessage": "Запамети"
+  },
+  "k21gTS": {
+    "defaultMessage": "напр. за мен"
+  },
+  "kAEQyV": {
+    "defaultMessage": "ОК"
+  },
+  "kGjqZ4": {
+    "defaultMessage": "Последни къси панталони"
+  },
+  "kQAf2d": {
+    "defaultMessage": "Изберете"
+  },
+  "kc5EOy": {
+    "defaultMessage": "Потребителското име е твърде дълго"
+  },
+  "khJ51Q": {
+    "defaultMessage": "Поток на приходите"
+  },
+  "kp0NPF": {
+    "defaultMessage": "Планирано"
+  },
+  "lXbG97": {
+    "defaultMessage": "Най-много Zapped Streamers"
+  },
+  "lZpRMR": {
+    "defaultMessage": "Проверете тук дали този стрийм съдържа голота или порнографско съдържание."
+  },
+  "ljmS5P": {
+    "defaultMessage": "Крайна точка"
+  },
+  "miQKuZ": {
+    "defaultMessage": "Време на потока"
+  },
+  "mnJYBQ": {
+    "defaultMessage": "Глас"
+  },
+  "mrwfXX": {
+    "defaultMessage": "Акции"
+  },
+  "msjwph": {
+    "defaultMessage": "Интервал на ключовите кадри"
+  },
+  "n19IQE": {
+    "defaultMessage": "Препоръчителен размер: 1920x1080 (16:9)"
+  },
+  "n8k1SG": {
+    "defaultMessage": "{n}MiB"
+  },
+  "nBCvvJ": {
+    "defaultMessage": "Допълване"
+  },
+  "nOaArs": {
+    "defaultMessage": "Настройване на профила"
+  },
+  "nwA8Os": {
+    "defaultMessage": "Добавяне на карта"
+  },
+  "oHPB8Q": {
+    "defaultMessage": "Зап {име}"
+  },
+  "oZrFyI": {
+    "defaultMessage": "Стрийм тип трябва да бъде HLS"
+  },
+  "p4N05H": {
+    "defaultMessage": "Качване на"
+  },
+  "pOeEMx": {
+    "defaultMessage": "Добавяне на сървър"
+  },
+  "pxF+t0": {
+    "defaultMessage": "Популярни"
+  },
+  "q+zTWM": {
+    "defaultMessage": "<s>{person}</s> Zapped <s>{amount}</s> sats"
+  },
+  "q9ryv4": {
+    "defaultMessage": "URL адрес на изображението на корицата (по избор)"
+  },
+  "qx6bv2": {
+    "defaultMessage": "Цел на потока (по избор)"
+  },
+  "r2Jjms": {
+    "defaultMessage": "Вход"
+  },
+  "rJqhFR": {
+    "defaultMessage": "Настройка на потока"
+  },
+  "rWBFZA": {
+    "defaultMessage": "Сексуално явен материал напред!"
+  },
+  "rgsbu9": {
+    "defaultMessage": "Текущи Зрители"
+  },
+  "rleUgy": {
+    "defaultMessage": "Качване.."
+  },
+  "s+ORFl": {
+    "defaultMessage": "{m}d {ago}",
+    "description": "Number of day(s) relative to now"
+  },
+  "s5ksS7": {
+    "defaultMessage": "Линк към изображението"
+  },
+  "s7V+5p": {
+    "defaultMessage": "Потвърдете възрастта си"
+  },
+  "sInm1h": {
+    "defaultMessage": "Зап съобщение"
+  },
+  "sj6WAe": {
+    "defaultMessage": "Кликнете върху бутона \"Stream\" в горния десен ъгъл"
+  },
+  "syEQFE": {
+    "defaultMessage": "Публикувайте"
+  },
+  "tG1ST3": {
+    "defaultMessage": "Входящ Зап"
+  },
+  "tM6fNW": {
+    "defaultMessage": "Стахотно! Продължете.."
+  },
+  "tNtB9I": {
+    "defaultMessage": "Име",
+    "description": "Config name column header"
+  },
+  "tTgdmx": {
+    "defaultMessage": "{n,selectordinal,one{@ #st min} two{@ #nd min} few{@ #rd min} other{@ #th min}}"
+  },
+  "tVCC9m": {
+    "defaultMessage": "Сатите са малки единици биткойн. Изпращането на сатове в zap.stream се нарича \"zapping\" или \"zaps\"."
+  },
+  "thsiMl": {
+    "defaultMessage": "общи условия"
+  },
+  "twCRVi": {
+    "defaultMessage": "Изкуство"
+  },
+  "tzMNF3": {
+    "defaultMessage": "Състояние"
+  },
+  "u6uD94": {
+    "defaultMessage": "Създай акаунт"
+  },
+  "uYw2LD": {
+    "defaultMessage": "Стрийм"
+  },
+  "ug01Mk": {
+    "defaultMessage": "Time"
+  },
+  "uksRSi": {
+    "defaultMessage": "Последни видеоклипове"
+  },
+  "vP4dFa": {
+    "defaultMessage": "Посетете {link} , за да се сдобиете с някои сладки zap.stream стоки!"
+  },
+  "vrTOHJ": {
+    "defaultMessage": "{количество} сатс"
+  },
+  "w+2Vw7": {
+    "defaultMessage": "Къси панталони"
+  },
+  "w0Xm2F": {
+    "defaultMessage": "Започнете да пишете"
+  },
+  "w3btjR": {
+    "defaultMessage": "Хазарт"
+  },
+  "wCIL7o": {
+    "defaultMessage": "Излъчване във Ностър"
+  },
+  "wCgTu5": {
+    "defaultMessage": "Коментари"
+  },
+  "wEQDC6": {
+    "defaultMessage": "Редактирай"
+  },
+  "wMKVFz": {
+    "defaultMessage": "Избери глас..."
+  },
+  "wRGjPp": {
+    "defaultMessage": "Разширението nostr просто запазва ключовете ви, за да можете безопасно да влизате в системата, без да се налага да ги въвеждате всеки път отново. ZapStream използва разширението, за да оторизира действия от ваше име, без да вижда информацията за вашите ключове. Това има значително предимство пред необходимостта да се доверявате, че уебсайтовете обработват безопасно вашите идентификационни данни."
+  },
+  "wTwfnv": {
+    "defaultMessage": "Невалиден адрес на nostr"
+  },
+  "we4Lby": {
+    "defaultMessage": "Информация"
+  },
+  "x82IOl": {
+    "defaultMessage": "Заглуши"
+  },
+  "xhQMeQ": {
+    "defaultMessage": "Expires"
+  },
+  "xi3sgh": {
+    "defaultMessage": "Как да получа повече точки?"
+  },
+  "xmcVZ0": {
+    "defaultMessage": "Търсене"
+  },
+  "y867Vs": {
+    "defaultMessage": "Сила на звука"
+  },
+  "y8ogtp": {
+    "defaultMessage": "{m}w {ago}",
+    "description": "Number of week(s) relative to now"
+  },
+  "yLxIgl": {
+    "defaultMessage": "Клипове"
+  },
+  "yR0V+W": {
+    "defaultMessage": "За да започнете стрийминг в zap.stream, следвайте следните стъпки:"
+  },
+  "yj8NrY": {
+    "defaultMessage": "Клип"
+  },
+  "yzKwBQ": {
+    "defaultMessage": "напр. nsec1xyz"
+  },
+  "z2qCcJ": {
+    "defaultMessage": "Максимален видеобитрейт"
+  },
+  "zEYkgY": {
+    "defaultMessage": "Говори"
+  },
+  "zSYDJP": {
+    "defaultMessage": "Имам собствен хост на потока"
+  },
+  "zVDHAu": {
+    "defaultMessage": "Зап Тревога"
+  }
+}

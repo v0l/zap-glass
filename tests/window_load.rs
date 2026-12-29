@@ -488,6 +488,8 @@ fn check_data(app: &App, world: &World) {
         hovered: _,
         lists: _,
         clip_playing: _,
+        language: _,
+        toasts: _,
     } = app.view.clone();
     assert_eq!(streams.len(), 2);
     assert!(now + 60 > unix_now() && tile_w > 0.0 && size_dp.0 > 0.0);

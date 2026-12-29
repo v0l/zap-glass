@@ -101,7 +101,10 @@ fn end_stream_and_pop_out_act_on_the_current_stream() {
     let mut app = streaming(1280.0, 800.0, true);
     let opened = Arc::new(Mutex::new(Vec::new()));
     let sink = opened.clone();
-    app.open_url = Box::new(move |url| sink.lock().unwrap().push(url.to_string()));
+    app.open_url = Box::new(move |url| {
+        sink.lock().unwrap().push(url.to_string());
+        Ok(())
+    });
     click(&mut app, pop_out());
     let urls = opened.lock().unwrap().clone();
     assert!(

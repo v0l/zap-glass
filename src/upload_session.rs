@@ -80,6 +80,9 @@ impl Job {
                 Ok(Err(e)) => Sent::Failed(format!("{e:#}")),
                 Err(e) => Sent::Failed(e.to_string()),
             };
+            if let Sent::Failed(why) = &sent {
+                tracing::error!("upload to a server failed: {why}");
+            }
             self.tell(UploadNews::Finished(id, sent));
         }
     }

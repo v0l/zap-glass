@@ -48,7 +48,7 @@ const BADGES: [(&str, &[u8]); 2] = [
     ("obtainium", asset!("badges", "obtainium", "png")),
 ];
 
-const ICONS: [(&str, SvgColor, &[u8]); 54] = [
+const ICONS: [(&str, SvgColor, &[u8]); 76] = [
     ("copy", SvgColor::Mono, asset!("icons", "copy", "svg")),
     ("check", SvgColor::Mono, asset!("icons", "check", "svg")),
     (
@@ -223,6 +223,28 @@ const ICONS: [(&str, SvgColor, &[u8]); 54] = [
         asset!("icons", "clapperboard", "svg"),
     ),
     ("upload", SvgColor::Mono, asset!("icons", "upload", "svg")),
+    ("widget", SvgColor::Mono, asset!("icons", "widget", "svg")),
+    ("flag-sa", SvgColor::Own, asset!("icons", "flag-sa", "svg")),
+    ("flag-bg", SvgColor::Own, asset!("icons", "flag-bg", "svg")),
+    ("flag-bd", SvgColor::Own, asset!("icons", "flag-bd", "svg")),
+    ("flag-dk", SvgColor::Own, asset!("icons", "flag-dk", "svg")),
+    ("flag-de", SvgColor::Own, asset!("icons", "flag-de", "svg")),
+    ("flag-es", SvgColor::Own, asset!("icons", "flag-es", "svg")),
+    ("flag-ir", SvgColor::Own, asset!("icons", "flag-ir", "svg")),
+    ("flag-fi", SvgColor::Own, asset!("icons", "flag-fi", "svg")),
+    ("flag-fr", SvgColor::Own, asset!("icons", "flag-fr", "svg")),
+    ("flag-hu", SvgColor::Own, asset!("icons", "flag-hu", "svg")),
+    ("flag-it", SvgColor::Own, asset!("icons", "flag-it", "svg")),
+    ("flag-jp", SvgColor::Own, asset!("icons", "flag-jp", "svg")),
+    ("flag-kr", SvgColor::Own, asset!("icons", "flag-kr", "svg")),
+    ("flag-nl", SvgColor::Own, asset!("icons", "flag-nl", "svg")),
+    ("flag-br", SvgColor::Own, asset!("icons", "flag-br", "svg")),
+    ("flag-ru", SvgColor::Own, asset!("icons", "flag-ru", "svg")),
+    ("flag-se", SvgColor::Own, asset!("icons", "flag-se", "svg")),
+    ("flag-ke", SvgColor::Own, asset!("icons", "flag-ke", "svg")),
+    ("flag-th", SvgColor::Own, asset!("icons", "flag-th", "svg")),
+    ("flag-cn", SvgColor::Own, asset!("icons", "flag-cn", "svg")),
+    ("flag-tw", SvgColor::Own, asset!("icons", "flag-tw", "svg")),
 ];
 
 const COVERS: [(&str, &[u8]); 5] = [
@@ -248,6 +270,10 @@ pub fn load_fonts(text: &mut TextEngine) {
     for (size, face) in DISPLAY_FACES {
         text.add_optical(DISPLAY, size, face.to_vec());
     }
+    text.add_family(
+        "Noto Sans Bengali",
+        asset!("fonts", "NotoSansBengali-Regular", "ttf").to_vec(),
+    );
     text.set_default_family(BODY);
 }
 

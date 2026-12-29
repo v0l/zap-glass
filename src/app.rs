@@ -22,10 +22,11 @@ use crate::chat::{ChatLog, Scope};
 use crate::chat_net::ChatFeed;
 use crate::chat_screen::{self, ChatIntent, ChatScreen};
 use crate::clips::scroll_of;
-use crate::config::{AGE_SETTING, ConfigStore};
+use crate::config::{AGE_SETTING, ConfigStore, LANGUAGE_SETTING};
 use crate::deck::{self, Deck};
 use crate::emoji_picker;
 use crate::history;
+use crate::i18n::Translator;
 use crate::images::ImageStore;
 use crate::loader::{Loader, Need, Setup};
 use crate::login_screen::{Step, bunker_field, name_field, nsec_field};
@@ -40,6 +41,7 @@ use crate::share::{self, Share, ShareIntent};
 use crate::shorts_page::{self, Reel};
 use crate::stream_page::{self, Watch};
 use crate::talk::Subject;
+use glasswork::ui::{ToastConfig, ToastStack};
 
 pub fn scale_for(width_px: f32, height_px: f32, factor: f32) -> Scale {
     let factor = if factor.is_finite() && factor > 0.0 {
@@ -62,6 +64,8 @@ pub fn look_named(theme: &str) -> Look {
     }
 }
 
+pub type UrlOpener = Box<dyn FnMut(&str) -> anyhow::Result<()>>;
+
 pub struct App {
     pub ui: Ui,
     pub nav: NavStack<Page>,
@@ -80,7 +84,9 @@ pub struct App {
     age_saved: bool,
     pub live: crate::live_screen::LiveScreen,
     pub providers: crate::providers_page::ProvidersScreen,
-    pub open_url: Box<dyn FnMut(&str)>,
+    pub open_url: UrlOpener,
+    translator: Translator,
+    toasts: ToastStack,
     pub controller: Option<Controller>,
     pub watch: Option<Watch>,
     pub chat: ChatScreen,
@@ -129,11 +135,10 @@ impl Canned {
     }
 }
 
-fn open_in_browser(url: &str) {
-    match webbrowser::open(url) {
-        Ok(()) => tracing::info!(url, "link opened"),
-        Err(e) => tracing::warn!(url, "link not opened: {e}"),
-    }
+fn open_in_browser(url: &str) -> anyhow::Result<()> {
+    webbrowser::open(url)?;
+    tracing::info!(url, "link opened");
+    Ok(())
 }
 
 impl App {
@@ -163,6 +168,8 @@ impl App {
             live: crate::live_screen::LiveScreen::default(),
             providers: Default::default(),
             open_url: Box::new(open_in_browser),
+            translator: Translator::default(),
+            toasts: ToastStack::new(&look.theme, ToastConfig::default()),
             controller: None,
             watch: None,
             chat: ChatScreen::default(),
@@ -246,8 +253,58 @@ impl App {
         let answer = crate::config::get_effective(store.as_ref(), AGE_SETTING)?;
         self.view.grown_up = answer == "true";
         self.age_saved = self.view.grown_up;
+        let wanted = crate::config::get_effective(store.as_ref(), LANGUAGE_SETTING)?;
         self.settings = Some(store);
+        if wanted == crate::i18n::SYSTEM {
+            let system = crate::i18n::system_code();
+            let found = crate::i18n::find(&system).map_or(crate::i18n::DEFAULT, |l| l.code);
+            tracing::info!(system, chosen = found, "language from the system");
+            self.set_language(found);
+        } else {
+            self.set_language(&wanted);
+        }
         Ok(())
+    }
+
+    pub fn language(&self) -> &'static str {
+        self.translator.language.code
+    }
+
+    pub fn set_language(&mut self, code: &str) {
+        match Translator::new(code) {
+            Ok(translator) => {
+                tracing::info!(language = translator.language.code, "language set");
+                self.view.language = translator.language.code;
+                self.translator = translator;
+            }
+            Err(e) => {
+                tracing::error!("language not changed: {e:#}");
+                self.toasts
+                    .say(format!("Could not change the language: {e:#}"));
+            }
+        }
+    }
+
+    fn open_outside(&mut self, url: &str) {
+        if let Err(e) = (self.open_url)(url) {
+            tracing::error!(url, "link not opened: {e:#}");
+            self.toasts
+                .say(format!("Could not open the browser: {e:#}"));
+        }
+    }
+
+    fn pick_language(&mut self) {
+        let Some(code) = self.shell.language_pick.take() else {
+            return;
+        };
+        self.set_language(code);
+        if let Some(store) = &self.settings
+            && let Err(e) = store.set(LANGUAGE_SETTING, code)
+        {
+            tracing::error!("saving the language: {e:#}");
+            self.toasts
+                .say(format!("Could not save the language: {e:#}"));
+        }
     }
 
     fn save_age_answer(&mut self) {
@@ -444,7 +501,7 @@ impl App {
     }
 
     pub fn needs_redraw(&self) -> bool {
-        if self.ui.needs_redraw() {
+        if self.ui.needs_redraw() || !self.toasts.is_empty() {
             return true;
         }
         if self.view.grown_up && self.ui.hovered() != self.view.hovered {
@@ -847,6 +904,8 @@ impl App {
         self.view.hovered = self.ui.hovered();
         self.view.avatar = self.own_picture();
         self.view.previewing = self.preview.has_picture();
+        self.toasts.step(dt);
+        self.view.toasts = self.toasts.views();
         let was = self.view.page.clone();
         let shell = &mut self.shell;
         let view = &mut self.view;
@@ -858,6 +917,7 @@ impl App {
         let chat = &self.chat;
         let share = &self.share;
         let reel = self.reel.as_ref();
+        let translator = &self.translator;
         let waiting = self.spare.as_ref().map(|d| &d.watch);
         let mut build = |t: &mut Tree, r: &Responses, q: &Query| {
             let mut pane = Pane {
@@ -871,7 +931,8 @@ impl App {
                 reel,
                 waiting,
             };
-            shell.build(t, (r, q), class, view, &mut pane)
+            shell.build(t, (r, q), class, view, &mut pane);
+            translator.apply(t);
         };
         let info = self.ui.frame(&mut self.nav, events, dt, meas, &mut build);
         self.save_age_answer();
@@ -884,8 +945,9 @@ impl App {
         if let Some(page) = self.live.goto.take() {
             self.open(page);
         }
+        self.pick_language();
         if let Some(link) = self.shell.open_link.take() {
-            (self.open_url)(&link);
+            self.open_outside(&link);
         }
         if self.shell.page == Page::Live {
             if was != Page::Live {
@@ -895,7 +957,7 @@ impl App {
             self.live.tick(dt);
         }
         if let Some(link) = self.live.open_link.take() {
-            (self.open_url)(&link);
+            self.open_outside(&link);
         }
         if let Some(event) = self.live.open_stream.take()
             && let Some(stream) = Stream::from_event(&event)
@@ -2045,6 +2107,9 @@ pub enum StillView {
     Clips,
     Menu,
     AccountMenu,
+    CreateMenu,
+    LanguageMenu,
+    Language(&'static str),
     Servers,
     Live(crate::live_screen::Step),
     Streaming { manual: bool },
@@ -2089,6 +2154,18 @@ impl App {
         }
         if view == StillView::AccountMenu {
             self.shell.account_menu = true;
+            return;
+        }
+        if view == StillView::CreateMenu {
+            self.shell.create_menu = true;
+            return;
+        }
+        if view == StillView::LanguageMenu {
+            self.shell.language_menu = true;
+            return;
+        }
+        if let StillView::Language(code) = view {
+            self.set_language(code);
             return;
         }
         if view == StillView::Servers {

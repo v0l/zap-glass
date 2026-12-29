@@ -37,7 +37,8 @@ pub fn parts(c: Accent) -> Vec<(&'static str, PartStyle)> {
         ("logo", part().width(30.0).height(20.9).color(c.primary)),
         ("wordmark", wordmark),
         ("wordmark_dot", wordmark.color(c.primary)),
-        ("language", gap_x(8.0)),
+        ("language", gap_x(8.0).hit(44.0).radius(4.0)),
+        ("language:focus", focus_ring()),
         ("flag", square(24.0).radius(12.0)),
         (
             "language_text",
@@ -101,6 +102,16 @@ pub fn parts(c: Accent) -> Vec<(&'static str, PartStyle)> {
                 .radius(12.0)
                 .fill(LAYER_2),
         ),
+        (
+            "language_menu",
+            bordered()
+                .width(308.0)
+                .pad([12.0, 0.0, 12.0, 0.0])
+                .radius(12.0)
+                .fill(LAYER_2),
+        ),
+        ("language_scroll", part()),
+        ("language_rows", part()),
         (
             "menu_item",
             gap_x(16.0).hit(44.0).pad([12.0, 24.0, 12.0, 24.0]),

@@ -204,6 +204,13 @@ impl UploadState {
         self.files = false;
     }
 
+    pub fn refuse_signed_out(&mut self) {
+        tracing::info!(intents = self.intents.len(), "sign in to upload");
+        self.intents.clear();
+        self.files = false;
+        self.publishing = false;
+    }
+
     pub fn receive(&mut self, draft: u32, news: UploadNews) {
         match news {
             UploadNews::Servers(list) => {
@@ -265,11 +272,17 @@ impl UploadState {
         if r.clicked(thumbnail()) {
             self.intents.push(UploadIntent::Thumb);
         }
-        if r.clicked(generate())
-            && let Some(source) = self.video_url()
-        {
-            let source = source.to_string();
-            self.intents.push(UploadIntent::Generate { source });
+        if r.clicked(generate()) {
+            match self.video_url().map(str::to_string) {
+                Some(source) => {
+                    self.error.clear();
+                    self.intents.push(UploadIntent::Generate { source });
+                }
+                None => {
+                    tracing::warn!("no video to make a thumbnail from");
+                    self.error = "Please upload at least 1 video".to_string();
+                }
+            }
         }
         if r.clicked(publish_button()) && !self.publishing {
             self.publishing = true;

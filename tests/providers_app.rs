@@ -125,7 +125,10 @@ fn a_store_code_and_a_store_badge_open_the_store_link() {
     let mut app = support::app_with("app", 1280.0, 800.0, None);
     let opened = Arc::new(Mutex::new(Vec::new()));
     let sink = opened.clone();
-    app.open_url = Box::new(move |url| sink.lock().unwrap().push(url.to_string()));
+    app.open_url = Box::new(move |url| {
+        sink.lock().unwrap().push(url.to_string());
+        Ok(())
+    });
     step(&mut app, &[]);
     for (i, store) in STORES.iter().enumerate() {
         for id in [store_plate(i), store_badge(i)] {

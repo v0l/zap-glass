@@ -44,6 +44,8 @@ impl App {
         self.ui.text.typing()
             || self.shell.flyout
             || self.shell.account_menu
+            || self.shell.create_menu
+            || self.shell.language_menu
             || self.account.login.open
             || self.chat.zap.open
             || self.share.menu

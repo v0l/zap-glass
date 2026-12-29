@@ -11,6 +11,7 @@ const META: TableDefinition<&str, &str> = TableDefinition::new("meta");
 const VERSION_KEY: &str = "schema";
 const SEEDED_KEY: &str = "seeded";
 pub const AGE_SETTING: &str = "ui.content_warning_accepted";
+pub const LANGUAGE_SETTING: &str = "ui.language";
 
 pub struct Setting {
     pub key: &'static str,
@@ -65,8 +66,8 @@ pub const SETTINGS_LIST: [Setting; 13] = [
     },
     Setting {
         key: "ui.language",
-        default: "en",
-        help: "interface language code",
+        default: "auto",
+        help: "auto (the system language) or a code such as de-DE",
     },
     Setting {
         key: "ui.theme",
@@ -124,8 +125,10 @@ pub fn validate(key: &str, value: &str) -> Result<()> {
             Ok(v) if v > 0 => Ok(()),
             _ => bail!("live.api_timeout_secs must be a whole number above zero, not {value:?}"),
         },
-        "ui.language" if !value.is_empty() => Ok(()),
-        "ui.language" => bail!("ui.language must not be empty"),
+        "ui.language" if value == crate::i18n::SYSTEM || crate::i18n::find(value).is_some() => {
+            Ok(())
+        }
+        "ui.language" => bail!("ui.language must be auto or a translated language, not {value:?}"),
         "ui.scale" if value == "auto" => Ok(()),
         "ui.scale" => match value.parse::<f32>() {
             Ok(v) if v.is_finite() && v > 0.0 => Ok(()),

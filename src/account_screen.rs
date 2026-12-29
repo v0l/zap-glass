@@ -218,8 +218,13 @@ impl AccountScreen {
             }
         }
         let wallet = q.field_text(wallet_field()).trim();
-        if (r.clicked(wallet_connect()) || r.activated(wallet_field())) && !wallet.is_empty() {
-            self.intents.push(Intent::Wallet(wallet.to_string()));
+        if r.clicked(wallet_connect()) || r.activated(wallet_field()) {
+            if wallet.is_empty() {
+                tracing::warn!("no wallet connection string to connect");
+                self.notice = "Paste a wallet connection string first".to_string();
+            } else {
+                self.intents.push(Intent::Wallet(wallet.to_string()));
+            }
         }
         if r.clicked(wallet_remove()) {
             self.intents.push(Intent::RemoveWallet);

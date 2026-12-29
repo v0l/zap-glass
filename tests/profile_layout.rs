@@ -93,7 +93,10 @@ fn the_clips_tab_lists_twelve_clips_and_a_click_plays_one_in_place() {
         assert_eq!(app.view.social.clips_of(PUBKEY).count(), 12);
         let opened = std::rc::Rc::new(std::cell::RefCell::new(Vec::new()));
         let seen = opened.clone();
-        app.open_url = Box::new(move |u| seen.borrow_mut().push(u.to_string()));
+        app.open_url = Box::new(move |u| {
+            seen.borrow_mut().push(u.to_string());
+            Ok(())
+        });
         app.shell.profile_tab = (PUBKEY.to_string(), 2);
         frames(&mut app, &[]);
         let card = rect(&app, profile_page::clip_card(0));
