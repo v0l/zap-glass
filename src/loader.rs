@@ -8,7 +8,7 @@ use nostr_sdk::prelude::*;
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
 
 use crate::browse::{
-    FOLLOW_LIST_KIND, SHORT_KINDS, Social, TOP_STREAMERS, VIDEO_KINDS, WEB_APP_VIDEO_LIMIT,
+    CLIP_KIND, FOLLOW_LIST_KIND, PROFILE_CLIPS, SHORT_KINDS, Social, TOP_STREAMERS, VIDEO_KINDS, WEB_APP_VIDEO_LIMIT,
     ZAP_WINDOW_SECS, event_key,
 };
 use crate::chat_net::{profile_filter, received_zaps_filter, talk_filter, zap_receipt_filter};
@@ -173,6 +173,14 @@ impl Snapshot {
     pub fn all_failed(&self, need: &Need) -> bool {
         self.progress(need)
             .is_some_and(|p| p.pending.is_empty() && p.done.is_empty() && !p.failed.is_empty())
+    }
+
+    pub fn featured_settling(&self) -> bool {
+        !self.families.contains_key(&Family::Live)
+            || [Family::Live, Family::Zaps]
+                .iter()
+                .filter_map(|f| self.families.get(f))
+                .any(|p| !p.pending.is_empty())
     }
 
     pub fn settled(&self, need: &Need) -> bool {
@@ -612,6 +620,7 @@ impl Hub {
         if self.idle(Family::People) {
             let mut wanted: BTreeSet<String> = streams.iter().map(|s| s.host.clone()).collect();
             wanted.extend(social.videos.iter().map(|v| v.host.clone()));
+            wanted.extend(social.clips.iter().map(|c| c.by.clone()));
             wanted.extend(social.talk.authors().map(str::to_string));
             for p in &social.providers {
                 wanted.insert(p.pubkey.clone());
@@ -699,6 +708,10 @@ fn profile_query(key: PublicKey) -> Query {
             .kinds(VIDEO_KINDS.map(Kind::Custom))
             .author(key),
         profile_filter(vec![key]),
+        Filter::new()
+            .kind(Kind::Custom(CLIP_KIND))
+            .pubkey(key)
+            .limit(PROFILE_CLIPS),
     ])
 }
 

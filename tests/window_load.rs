@@ -8,6 +8,7 @@ use std::time::{Duration, Instant};
 
 use common::{LocalRelay, loopback_only};
 use glass_bench::Renderer;
+use glass_bench::core::input::{Button, Event as Input, Point};
 use nostr::event::{Event, EventBuilder, FinalizeEvent, IntoEventBuilder, Kind, Tag};
 use nostr::key::Keys;
 use nostr::nips::nip57::ZapRequestData;
@@ -16,6 +17,7 @@ use zap_glass::app::{App, STILL_SETTLE_FRAMES, StillView};
 use zap_glass::auth::Auth;
 use zap_glass::browse::Social;
 use zap_glass::loader::{Need, Setup, unix_now};
+use zap_glass::relations;
 use zap_glass::screen::{self, PAGE_NAMES, Page, ThumbSource, View};
 use zap_glass::session::Controller;
 use zap_glass::vault::MemoryStore;
@@ -256,6 +258,24 @@ impl Window {
         self.r.render(&p).unwrap();
     }
 
+    fn tap(&mut self, id: glass_bench::widgets::Id) {
+        let ui = &self.app.ui;
+        let node = ui.tree.find(id).expect("control shown") as usize;
+        let (x, y) = ui.tree.nodes[node].rect.center();
+        let button = |down| Input::PointerButton {
+            button: Button::Left,
+            down,
+        };
+        for e in [
+            Input::PointerMoved(Point { x, y }),
+            button(true),
+            button(false),
+        ] {
+            self.app.drive(&[e], 1.0 / 60.0, &mut self.r);
+            self.frame();
+        }
+    }
+
     fn until(&mut self, what: &str, cond: impl Fn(&App) -> bool) {
         let end = Instant::now() + DEADLINE;
         loop {
@@ -460,10 +480,13 @@ fn check_data(app: &App, world: &World) {
         social,
         theme: _,
         previewing: _,
+        settling: _,
         avatar: _,
         signed_in: _,
         grown_up: _,
         hovered: _,
+        lists: _,
+        clip_playing: _,
     } = app.view.clone();
     assert_eq!(streams.len(), 2);
     assert!(now + 60 > unix_now() && tile_w > 0.0 && size_dp.0 > 0.0);
@@ -474,6 +497,7 @@ fn check_data(app: &App, world: &World) {
         follows,
         signed_in,
         videos,
+        clips,
         talk: _,
         viewer: _,
         providers,
@@ -486,6 +510,7 @@ fn check_data(app: &App, world: &World) {
     assert_eq!(people[&host].name, "Hosty");
     assert_eq!(follows.into_iter().collect::<Vec<_>>(), [host]);
     assert!(signed_in);
+    assert!(clips.is_empty());
     assert_eq!(videos.len(), 2);
     assert_eq!(providers.len(), 1);
     assert_eq!(providers[0].recommendations.len(), 1);
@@ -503,6 +528,34 @@ fn relay_with(offset: u16, events: &[Event]) -> (LocalRelay, tempfile::NamedTemp
         .unwrap();
     }
     (LocalRelay::start_with(offset, Some(f.path())), f)
+}
+
+#[test]
+fn a_click_on_follow_publishes_the_list_and_the_button_turns_to_unfollow() {
+    need("nak");
+    let other = Keys::generate();
+    let me = Keys::generate();
+    let (relay, _file) = relay_with(41, &[]);
+    let page = Page::Profile(other.public_key().to_hex());
+    let mut win = Window::open(vec![relay.url.clone()], Some(&me), (1280, 800));
+    win.app.open(page);
+    win.until("follow button", |a| {
+        a.view.social.viewer.is_some() && shown(a, relations::follow())
+    });
+    win.tap(relations::follow());
+    win.until("new list prompt", |a| shown(a, relations::list_create()));
+    win.tap(relations::list_create());
+    let target = other.public_key().to_hex();
+    win.until("followed", |a| {
+        a.view.lists.following(&target, &a.view.social.follows)
+            && a.view.social.follows.contains(&target)
+    });
+    win.tap(relations::mute());
+    win.until("new mute list prompt", |a| {
+        shown(a, relations::list_create())
+    });
+    win.tap(relations::list_create());
+    win.until("muted in chat", |a| a.chat.log.is_muted(&target));
 }
 
 fn every_page(offset: u16, size: (u32, u32)) {

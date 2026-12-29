@@ -103,9 +103,9 @@ fn pictures(app: &mut App) -> Vec<String> {
         .ops
         .iter()
         .filter_map(|op| match op {
-            DrawOp::Picture { s, .. } => Some(
-                app.ui.ops_text[s.0 as usize..(s.0 + s.1) as usize].to_string(),
-            ),
+            DrawOp::Picture { s, .. } => {
+                Some(app.ui.ops_text[s.0 as usize..(s.0 + s.1) as usize].to_string())
+            }
             _ => None,
         })
         .filter(|s| s.contains("example.invalid"))
@@ -146,7 +146,10 @@ fn every_page_of_tiles_blurs_content_with_a_warning() {
         Page::parse("videos", None),
         Page::parse("shorts", None),
         Page::parse("profile", Some(HOST)),
-        Page::parse("video", Some(&Social::from_events(&events(), NOW, None).videos[0].key)),
+        Page::parse(
+            "video",
+            Some(&Social::from_events(&events(), NOW, None).videos[0].key),
+        ),
     ];
     for page in pages {
         let page = page.expect("page");
@@ -163,7 +166,10 @@ fn every_page_of_tiles_blurs_content_with_a_warning() {
                 "{page:?} at {size:?}: {shown:?}"
             );
             if size.0 > 1000.0 || !matches!(page, Page::Video(_)) {
-                assert!(!tiles.is_empty(), "{page:?} at {size:?} shows no tile: {shown:?}");
+                assert!(
+                    !tiles.is_empty(),
+                    "{page:?} at {size:?} shows no tile: {shown:?}"
+                );
             }
         }
     }

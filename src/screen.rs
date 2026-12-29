@@ -246,10 +246,13 @@ pub struct View {
     pub social: Social,
     pub theme: Theme,
     pub previewing: bool,
+    pub settling: bool,
     pub avatar: Option<String>,
     pub signed_in: bool,
     pub grown_up: bool,
     pub hovered: Id,
+    pub lists: crate::relations::MyLists,
+    pub clip_playing: Option<usize>,
 }
 
 impl View {
@@ -267,10 +270,13 @@ impl View {
             social: Social::default(),
             theme: Theme::cinema(),
             previewing: false,
+            settling: false,
             avatar: None,
             signed_in: false,
             grown_up: false,
             hovered: Id::default(),
+            lists: Default::default(),
+            clip_playing: None,
         }
     }
 
@@ -815,6 +821,9 @@ impl Shell {
             (&view.page, pane.share)
         {
             share.build(t);
+        }
+        if matches!(view.page, Page::Profile(_)) {
+            crate::relations::dialog(t, &view.lists);
         }
         if view.page == Page::Upload {
             crate::upload_page::dialog(t, &self.upload);

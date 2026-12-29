@@ -4,11 +4,12 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use anyhow::{Context, Result, bail};
-use clap::Subcommand;
+use clap::{Args, Subcommand};
 use nostr::key::PublicKey;
 use serde_json::json;
 
 use crate::auth::Auth;
+use crate::lists::{self, ListChange, ListResult};
 use crate::signer::Signer;
 use crate::{media, profile_check};
 
@@ -37,6 +38,23 @@ pub enum ProfileCommand {
         about = "Read a nostr+walletconnect URI from standard input, call get_info and store it"
     )]
     Wallet,
+    #[command(about = "Add a person to your follow list and publish it")]
+    Follow(ListArgs),
+    #[command(about = "Remove a person from your follow list and publish it")]
+    Unfollow(ListArgs),
+    #[command(about = "Add a person to your encrypted mute list and publish it")]
+    Mute(ListArgs),
+    #[command(about = "Remove a person from your mute list and publish it")]
+    Unmute(ListArgs),
+}
+
+#[derive(Args, Debug)]
+pub struct ListArgs {
+    npub: String,
+    #[arg(long, help = "Start a new list when your relays have none")]
+    create: bool,
+    #[arg(long)]
+    json: bool,
 }
 
 pub struct ProfileContext<'a> {
@@ -121,6 +139,43 @@ pub fn run_profile(
             rt.block_on(ctx.auth.connect_wallet(&text, ctx.timeout))?;
             writeln!(out, "Wallet connected")?;
         }
+        ProfileCommand::Follow(a) => change(&rt, ctx, a, lists::FOLLOWS, true, out)?,
+        ProfileCommand::Unfollow(a) => change(&rt, ctx, a, lists::FOLLOWS, false, out)?,
+        ProfileCommand::Mute(a) => change(&rt, ctx, a, lists::MUTES, true, out)?,
+        ProfileCommand::Unmute(a) => change(&rt, ctx, a, lists::MUTES, false, out)?,
+    }
+    Ok(())
+}
+
+fn change(
+    rt: &tokio::runtime::Runtime,
+    ctx: &ProfileContext,
+    args: &ListArgs,
+    kind: u16,
+    present: bool,
+    out: &mut dyn Write,
+) -> Result<()> {
+    let target = PublicKey::parse(&args.npub).context("not a public key")?;
+    let signer = ctx.auth.signer(ctx.timeout)?;
+    let change = ListChange {
+        kind,
+        target: target.to_hex(),
+        present,
+        create_if_missing: args.create,
+        fallback: Vec::new(),
+    };
+    match rt.block_on(lists::publish(signer.as_ref(), ctx.relays, ctx.wait, &change))? {
+        ListResult::Published { event, entries } => {
+            let id = event.id.to_hex();
+            if args.json {
+                let value = json!({ "kind": kind, "event": id, "entries": entries.len() });
+                writeln!(out, "{value}")?;
+            } else {
+                writeln!(out, "published kind {kind} {id}, {} entries", entries.len())?;
+            }
+        }
+        ListResult::NoList => bail!("no list found on your relays, pass --create to start one"),
+        ListResult::Unreadable => bail!("your list could not be read, nothing was changed"),
     }
     Ok(())
 }

@@ -176,7 +176,6 @@ pub fn parts(c: Accent) -> Vec<(&'static str, PartStyle)> {
             "stream_track_ahead",
             part().height(4.0).radius(2.0).fill(WHITE_20),
         ),
-
         ("stream_volume", part().width(100.0).hit(44.0)),
         (
             "stream_menu",

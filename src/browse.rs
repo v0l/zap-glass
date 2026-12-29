@@ -267,6 +267,39 @@ pub fn video_from(e: &RawEvent) -> Option<Video> {
 
 pub const FOLLOW_LIST_KIND: u16 = 3;
 
+pub const CLIP_KIND: u16 = 1313;
+pub const PROFILE_CLIPS: usize = 12;
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Clip {
+    pub id: String,
+    pub host: String,
+    pub by: String,
+    pub url: String,
+    pub title: String,
+    pub created_at: u64,
+}
+
+fn clips_from(events: &[RawEvent]) -> Vec<Clip> {
+    let mut seen = BTreeSet::new();
+    let mut out: Vec<Clip> = events
+        .iter()
+        .filter(|e| e.kind == CLIP_KIND && seen.insert(e.id.as_str()))
+        .filter_map(|e| {
+            Some(Clip {
+                id: e.id.clone(),
+                host: tagged(e, "p")?.to_string(),
+                by: e.pubkey.clone(),
+                url: https(tagged(e, "r")?)?,
+                title: tagged(e, "title").unwrap_or_default().to_string(),
+                created_at: e.created_at,
+            })
+        })
+        .collect();
+    out.sort_by(|a, b| b.created_at.cmp(&a.created_at).then(a.id.cmp(&b.id)));
+    out
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Social {
     pub zaps: Zaps,
@@ -275,6 +308,7 @@ pub struct Social {
     pub signed_in: bool,
     pub viewer: Option<String>,
     pub videos: Vec<Video>,
+    pub clips: Vec<Clip>,
     pub talk: Talk,
     pub providers: Vec<crate::model::Provider>,
 }
@@ -292,6 +326,7 @@ impl Social {
             viewer: viewer.map(str::to_string),
             talk: Talk::from_events(events),
             videos: videos_from(events),
+            clips: clips_from(events),
         }
     }
 
@@ -304,6 +339,13 @@ impl Social {
 
     pub fn picture(&self, pubkey: &str) -> Option<&str> {
         self.people.get(pubkey)?.picture.as_deref()
+    }
+
+    pub fn clips_of<'a>(&'a self, host: &'a str) -> impl Iterator<Item = &'a Clip> {
+        self.clips
+            .iter()
+            .filter(move |c| c.host == host)
+            .take(PROFILE_CLIPS)
     }
 }
 
