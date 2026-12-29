@@ -841,6 +841,10 @@ impl Shell {
                     for id in crate::stream_page::owner_links() {
                         thumbs.push(Thumb::link(id, Page::Profile(s.host.clone())));
                     }
+                    for (i, tag) in crate::stream_page::chip_tags(s).enumerate() {
+                        let id = crate::stream_page::tag_chip(i);
+                        thumbs.push(Thumb::link(id, Page::Tag(tag.clone())));
+                    }
                 }
                 None if view.loading => crate::stream_page::loading(t, view, rail),
                 None => not_found(t, view),
