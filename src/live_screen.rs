@@ -935,6 +935,18 @@ impl LiveScreen {
             t.end();
             return;
         }
+        if let Some(watch) = around.watch.filter(|w| w.full_screen) {
+            let stage = crate::stream_page::Stage {
+                height: None,
+                rounded: false,
+                title: None,
+                poster: None,
+                timeline: crate::stream_page::Timeline::Live,
+            };
+            crate::stream_page::player(t, &stage, watch);
+            t.end();
+            return;
+        }
         if intro {
             t.scroll(page_scroll()).expand();
             self.wizard(t, class);

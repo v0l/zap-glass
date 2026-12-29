@@ -62,7 +62,10 @@ impl App {
 
     pub(crate) fn take_player_keys(&mut self, events: Vec<Event>) -> Vec<Event> {
         let live = matches!(self.shell.page, Page::Stream(_));
-        let watching = live || self.shell.page.clip().is_some();
+        let watching = live
+            || self.shell.page.clip().is_some()
+            || (self.shell.page == Page::Live && self.watch.is_some());
+        let live = live || self.shell.page == Page::Live;
         if !watching || self.covered_clip() || self.sheet_open() {
             return events;
         }
@@ -112,9 +115,9 @@ impl App {
                             self.toggle_muted();
                         }
                     }
-                    KeyName::Char('f') if !reel => {
+                    KeyName::Char('f') => {
                         if pressed && let Some(w) = self.watch.as_mut() {
-                            w.theatre = !w.theatre;
+                            w.full_screen = !w.full_screen;
                         }
                     }
                     KeyName::Left | KeyName::Char('j') if !reel && within => {
@@ -201,7 +204,7 @@ impl App {
                 self.view.subscribed(true)
             };
             let reel = Reel::starting(&shown, key);
-            let pitch = shorts_page::room(&self.view, false).pitch;
+            let pitch = shorts_page::room(&self.view, false, false).pitch;
             self.ui
                 .start_scroll(shorts_page::reel(), reel.at as f32 * pitch);
             self.reel = Some(reel);
@@ -233,6 +236,7 @@ impl App {
     }
 
     fn swap_decks(&mut self, key: &str) {
+        let full_screen = self.watch.as_ref().is_some_and(|w| w.full_screen);
         let left = self.watch.take().zip(self.player.take());
         let mut watch = Watch::new(key);
         let ready = self.spare.take().is_some_and(|d| {
@@ -262,6 +266,7 @@ impl App {
             deck::set_playing(&mut watch, self.player.as_mut(), true);
             tracing::info!(frames = watch.state.frames, "short was ready");
         }
+        watch.full_screen = full_screen;
         self.watch = Some(watch);
     }
 
@@ -361,7 +366,7 @@ impl App {
         let r = &self.ui.responses;
         let hit = |id: Id| r.acted(id);
         let surface = hit(shorts_page::surface(0)) || hit(shorts_page::surface(1));
-        let wide = hit(stream_page::wide());
+        let doubled = [0, 1].map(|k| r.double_clicked(shorts_page::surface(k)));
         let turns = [false, true].map(|down| hit(shorts_page::turn(down)));
         let leave = hit(shorts_page::back());
         let like = hit(shorts_page::like());
@@ -386,7 +391,7 @@ impl App {
             self.toggle_playing();
         }
         if let Some(w) = self.watch.as_mut() {
-            w.wide ^= wide;
+            w.full_screen ^= doubled.contains(&true) && !w.touched;
         }
         if turns[0] || turns[1] {
             self.turn(if turns[1] { 1 } else { -1 }, true);

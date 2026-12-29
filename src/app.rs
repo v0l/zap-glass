@@ -66,6 +66,7 @@ pub struct App {
     pub ui: Ui,
     pub nav: NavStack<Page>,
     leave: bool,
+    full_screen_asked: bool,
     pointer: Option<glasswork::core::input::Point>,
     artwork: Artwork,
     preview: Preview,
@@ -148,6 +149,7 @@ impl App {
             ui: Ui::new(look, scale),
             nav: history::start(&page),
             leave: false,
+            full_screen_asked: false,
             pointer: None,
             artwork: Artwork::default(),
             preview: Preview::default(),
@@ -418,6 +420,31 @@ impl App {
         self.ui.offset(scroll_of(&self.shell.page))
     }
 
+    fn full_screen(&self) -> bool {
+        self.watch.as_ref().is_some_and(|w| w.full_screen)
+    }
+
+    pub fn take_fullscreen(&mut self) -> Option<bool> {
+        let want = self.full_screen();
+        if want == self.full_screen_asked {
+            return None;
+        }
+        self.full_screen_asked = want;
+        tracing::info!(full_screen = want, "asking the window");
+        Some(want)
+    }
+
+    pub fn fullscreen_changed(&mut self, on: bool) {
+        if on || !self.full_screen_asked {
+            return;
+        }
+        tracing::info!("the system left full screen");
+        self.full_screen_asked = false;
+        if let Some(w) = self.watch.as_mut() {
+            w.full_screen = false;
+        }
+    }
+
     pub fn take_leave(&mut self) -> bool {
         std::mem::take(&mut self.leave)
     }
@@ -546,9 +573,9 @@ impl App {
             || (self.shell.page == Page::Live && self.live.covered());
         let picker = matches!(self.shell.page, Page::Stream(_)) && self.chat.picker.is_some();
         let step = self.shell.page == Page::Live && self.live.step.previous() != self.live.step;
-        let theatre = self.watch.as_ref().is_some_and(|w| w.theatre);
+        let full_screen = self.watch.as_ref().is_some_and(|w| w.full_screen);
         let talk = self.talk_beside();
-        if covered || !(picker || step || theatre || talk) {
+        if covered || !(picker || step || full_screen || talk) {
             return events;
         }
         let back = |e: &Event| {
@@ -566,8 +593,8 @@ impl App {
         {
             if picker {
                 self.chat.picker = None;
-            } else if let Some(w) = self.watch.as_mut().filter(|w| w.theatre) {
-                w.theatre = false;
+            } else if let Some(w) = self.watch.as_mut().filter(|w| w.full_screen) {
+                w.full_screen = false;
             } else if let Some(reel) = self.reel.as_mut().filter(|r| r.comments) {
                 reel.comments = false;
             } else {
@@ -1479,7 +1506,9 @@ impl App {
         let r = &self.ui.responses;
         let picture =
             r.acted(stream_page::surface()) && !self.watch.as_ref().is_some_and(|w| w.touched);
-        let theatre = r.clicked(stream_page::theatre());
+        let full_screen = r.clicked(stream_page::fullscreen())
+            || (r.double_clicked(stream_page::surface())
+                && !self.watch.as_ref().is_some_and(|w| w.touched));
         let menu = r.clicked(stream_page::quality());
         let summary = r.clicked(stream_page::about());
         let listed = self
@@ -1510,7 +1539,7 @@ impl App {
             }
         }
         if let Some(w) = self.watch.as_mut() {
-            w.theatre ^= theatre;
+            w.full_screen ^= full_screen;
             w.summary_open ^= summary;
             w.qualities_open = (w.qualities_open ^ menu) && chosen.is_none();
         }
@@ -1643,13 +1672,15 @@ impl App {
     }
 
     fn video_radius(&self) -> f32 {
-        let theatre = self.watch.as_ref().is_some_and(|w| w.theatre);
+        if self.full_screen() {
+            return 0.0;
+        }
         let part = match &self.shell.page {
             Page::Short(_) if shorts_page::is_phone(self.view.size_dp.0) => "reel_stage_phone",
             Page::Short(_) => "reel_stage",
             Page::Video(_) => return 0.0,
             Page::Live => "stream_player",
-            _ if theatre || !crate::home::has_side(self.view.size_dp.0) => return 0.0,
+            _ if !crate::home::has_side(self.view.size_dp.0) => return 0.0,
             _ => "stream_player",
         };
         let part = self.ui.look.theme.parts.get(part);

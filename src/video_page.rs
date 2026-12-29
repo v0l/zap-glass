@@ -16,7 +16,6 @@ const GAP_DP: f32 = 8.0;
 const ASIDE_DP: f32 = 450.0;
 const TALLEST_DVH: f32 = 0.8;
 const UNKNOWN_ASPECT: f32 = 10.0 / 16.0;
-const WIDE_INFO_DVW: f32 = 0.4;
 const MORE: usize = 10;
 
 pub fn scroll() -> Id {
@@ -64,9 +63,9 @@ pub fn build(
         rounded: false,
         title: None,
         poster: video.image.as_deref(),
-        timeline: Timeline::Clip { sizes: desk },
+        timeline: Timeline::Clip,
     };
-    if w.theatre {
+    if w.full_screen {
         t.col().expand().align(Align::Stretch);
         stream_page::player(t, &stage(None), w);
         t.end();
@@ -80,17 +79,6 @@ pub fn build(
         stream_page::player(t, &stage(Some(tall(room))), w);
         info(t, view, video, w, chat, thumbs, None);
         aside(t, view, video, None, thumbs);
-        t.end();
-    } else if w.wide {
-        t.col().part("clip_page").align(Align::Stretch);
-        stream_page::player(t, &stage(Some(tall(room - PAD_DP * 2.0))), w);
-        t.row().align(Align::Start);
-        t.row().flex(1.0).justify(Justify::Center);
-        let width = view.size_dp.0 * WIDE_INFO_DVW;
-        info(t, view, video, w, chat, thumbs, Some(width));
-        t.end();
-        aside(t, view, video, Some(ASIDE_DP), thumbs);
-        t.end();
         t.end();
     } else {
         let page = room.min(PAGE_DP);

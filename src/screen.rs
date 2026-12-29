@@ -809,16 +809,17 @@ impl Shell {
             .align(Align::Stretch);
         let watching = matches!(&view.page, Page::Stream(id)
             if view.loading || view.streams.iter().any(|s| &s.id == id));
+        let full_screen = pane.watch.is_some_and(|w| w.full_screen);
         let filled = match &view.page {
             Page::Short(_) => crate::shorts_page::is_phone(view.size_dp.0),
-            Page::Video(_) => pane.watch.is_some_and(|w| w.theatre),
+            Page::Video(_) => false,
             _ => watching,
         };
-        if desk || !filled {
+        if !full_screen && (desk || !filled) {
             home::header(t, view);
         }
         t.row().expand().align(Align::Stretch);
-        if desk {
+        if desk && !full_screen {
             home::side(t, view, pane.thumbs);
         }
         self.main(t, input, class, view, pane);

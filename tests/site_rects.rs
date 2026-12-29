@@ -535,6 +535,7 @@ fn videos_and_shorts_pages_match_the_site() {
 }
 
 const VIDEO_PAGE: &str = "video:Lightning node setup";
+const SITE_WIDE_BUTTON_DP: f64 = 24.0;
 
 #[test]
 fn video_page_matches_the_site() {
@@ -549,7 +550,14 @@ fn video_page_matches_the_site() {
             if height == f64::from(SIZES[0].1) {
                 *boxes = serde_json::json!({});
             }
-            without_controls(boxes, &[6]);
+            let site_has_wide = boxes.get("player.control.8").is_some();
+            without_controls(boxes, &[6, 8]);
+            for (i, at) in [(2, 2), (3, 0), (4, 0), (5, 0), (7, 0)] {
+                let side = boxes.pointer_mut(&format!("/player.control.{i}/rect/{at}"));
+                if let Some(side) = side.filter(|_| site_has_wide) {
+                    *side = (side.as_f64().unwrap() + SITE_WIDE_BUTTON_DP).into();
+                }
+            }
         },
     );
 }

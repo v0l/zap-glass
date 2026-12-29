@@ -150,9 +150,9 @@ pub fn is_phone(width: f32) -> bool {
     width < SM_DP
 }
 
-pub fn room(view: &View, comments: bool) -> Room {
+pub fn room(view: &View, comments: bool, full_screen: bool) -> Room {
     let (w, h) = view.size_dp;
-    if is_phone(w) {
+    if full_screen || is_phone(w) {
         return Room {
             phone: true,
             video: (w, h),
@@ -188,12 +188,16 @@ pub struct Shown<'a> {
 }
 
 impl Shown<'_> {
+    fn full_screen(&self) -> bool {
+        self.watch.is_some_and(|w| w.full_screen)
+    }
+
     fn video(&self, i: usize) -> Option<&Video> {
         self.view.video(self.reel.keys.get(i)?)
     }
 
     pub fn build(&self, t: &mut Tree, thumbs: &mut Vec<Thumb>) {
-        let room = room(self.view, self.reel.comments);
+        let room = room(self.view, self.reel.comments, self.full_screen());
         let window = self.reel.window();
         t.row().expand().align(Align::Stretch);
         t.scroll(reel()).expand().paged(room.pitch);
@@ -222,7 +226,7 @@ impl Shown<'_> {
     }
 
     pub fn overlay(&self, t: &mut Tree, thumbs: &mut Vec<Thumb>) {
-        let room = room(self.view, self.reel.comments);
+        let room = room(self.view, self.reel.comments, self.full_screen());
         if !self.reel.comments || room.panel.is_some() {
             return;
         }
@@ -465,6 +469,13 @@ impl Shown<'_> {
         let muted = self.watch.is_some_and(|w| w.state.muted);
         let icon = if muted { "volume-off" } else { "volume-high" };
         t.icon_button("reel_button", stream_page::mute(), "reel.mute", icon);
+        let icon = if self.watch.is_some_and(|w| w.full_screen) {
+            "fullscreen-exit"
+        } else {
+            "fullscreen"
+        };
+        let full = stream_page::fullscreen();
+        t.icon_button("reel_button", full, "reel.fullscreen", icon);
         t.end();
     }
 

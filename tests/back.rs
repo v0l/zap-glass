@@ -152,9 +152,9 @@ fn back_closes_the_dialog_picker_and_full_window_first() {
     assert_eq!(app.page(), &stream());
     app.open(stream());
     frames(&mut app, &[]);
-    app.watch.as_mut().unwrap().theatre = true;
+    app.watch.as_mut().unwrap().full_screen = true;
     back(&mut app);
-    assert!(!app.watch.as_ref().unwrap().theatre);
+    assert!(!app.watch.as_ref().unwrap().full_screen);
     assert_eq!(app.page(), &stream());
 }
 
