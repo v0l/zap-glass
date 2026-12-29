@@ -515,7 +515,7 @@ fn check_data(app: &App, world: &World) {
     assert!(videos.iter().all(|v| people.contains_key(&v.host)));
 }
 
-fn relay_with(offset: u16, events: &[Event]) -> (LocalRelay, tempfile::NamedTempFile) {
+fn relay_with(events: &[Event]) -> (LocalRelay, tempfile::NamedTempFile) {
     let mut f = tempfile::NamedTempFile::new().unwrap();
     for e in events {
         writeln!(
@@ -525,7 +525,7 @@ fn relay_with(offset: u16, events: &[Event]) -> (LocalRelay, tempfile::NamedTemp
         )
         .unwrap();
     }
-    (LocalRelay::start_with(offset, Some(f.path())), f)
+    (LocalRelay::start(Some(f.path())), f)
 }
 
 #[test]
@@ -533,7 +533,7 @@ fn a_click_on_follow_publishes_the_list_and_the_button_turns_to_unfollow() {
     need("nak");
     let other = Keys::generate();
     let me = Keys::generate();
-    let (relay, _file) = relay_with(41, &[]);
+    let (relay, _file) = relay_with(&[]);
     let page = Page::Profile(other.public_key().to_hex());
     let mut win = Window::open(vec![relay.url.clone()], Some(&me), (1280, 800));
     win.app.open(page);
@@ -556,12 +556,12 @@ fn a_click_on_follow_publishes_the_list_and_the_button_turns_to_unfollow() {
     win.until("muted in chat", |a| a.chat.log.is_muted(&target));
 }
 
-fn every_page(offset: u16, size: (u32, u32)) {
+fn every_page(size: (u32, u32)) {
     need("nak");
     let dir = tempfile::tempdir().unwrap();
     let server = image_server(dir.path());
     let world = world(&server.base);
-    let (relay, _file) = relay_with(offset, &world.events);
+    let (relay, _file) = relay_with(&world.events);
     let mut win = Window::open(vec![relay.url.clone()], Some(&world.viewer), size);
     win.until("home", |a| loaded(a) && cards(a) > 0);
     assert!(
@@ -590,19 +590,19 @@ fn every_page(offset: u16, size: (u32, u32)) {
 
 #[test]
 fn the_window_shows_relay_data_on_every_page_at_desktop_width() {
-    every_page(21, WIDE);
+    every_page(WIDE);
 }
 
 #[test]
 fn the_window_shows_relay_data_on_every_page_at_phone_width() {
-    every_page(22, NARROW);
+    every_page(NARROW);
 }
 
 #[test]
 fn a_stream_update_keeps_the_open_stream_and_changes_its_card() {
     need("nak");
     let world = world("http://127.0.0.1:1");
-    let (relay, _file) = relay_with(23, &world.events);
+    let (relay, _file) = relay_with(&world.events);
     let mut win = Window::open(vec![relay.url.clone()], None, WIDE);
     win.until("home", |a| loaded(a) && cards(a) > 0);
     let host = world.host.public_key().to_hex();
@@ -655,7 +655,7 @@ fn a_stream_update_keeps_the_open_stream_and_changes_its_card() {
 #[test]
 fn an_empty_relay_ends_in_the_empty_state() {
     need("nak");
-    let relay = LocalRelay::start_with(24, None);
+    let relay = LocalRelay::start(None);
     let mut win = Window::open(vec![relay.url.clone()], None, NARROW);
     assert!(win.app.view.loading);
     win.until("empty home", loaded);
@@ -674,7 +674,7 @@ fn lines(app: &App) -> Vec<String> {
 #[test]
 fn a_partly_failed_load_shows_no_relay_error() {
     need("nak");
-    let relay = LocalRelay::start_with(25, None);
+    let relay = LocalRelay::start(None);
     let dead = "ws://127.0.0.1:1".to_string();
     let mut win = Window::open(vec![relay.url.clone(), dead.clone()], None, NARROW);
     let id = Keys::generate().public_key().to_hex();

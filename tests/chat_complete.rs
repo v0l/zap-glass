@@ -19,7 +19,7 @@ use common::need;
 #[test]
 fn the_chat_command_prints_what_a_typed_prefix_would_offer() {
     need("nak");
-    let relay = common::LocalRelay::start_with(83, None);
+    let relay = common::LocalRelay::start(None);
     common::loopback_only(std::slice::from_ref(&relay.url));
     let host = Keys::generate();
     let coordinate = format!("30311:{}:x", host.public_key().to_hex());

@@ -1,4 +1,3 @@
-use std::process::{Child, Command, Stdio};
 use std::time::{Duration, Instant};
 
 use nostr::key::{Keys, PublicKey};
@@ -24,56 +23,24 @@ use zap_glass::vault::MemoryStore;
 
 mod common;
 
+use common::LocalRelay;
 use common::loopback_only;
 use common::need;
 
-struct LocalRelay {
-    child: Child,
-    url: String,
+#[test]
+fn two_relays_started_side_by_side_get_their_own_ports() {
+    need("nak");
+    let a = LocalRelay::start(None);
+    let b = LocalRelay::start(None);
+    assert_ne!(a.url, b.url);
 }
 
-impl LocalRelay {
-    fn start(offset: u16) -> LocalRelay {
-        let port = 20100 + offset + (std::process::id() % 300) as u16;
-        let url = format!("ws://127.0.0.1:{port}");
-        let child = Command::new("nak")
-            .args([
-                "serve",
-                "--hostname",
-                "127.0.0.1",
-                "--port",
-                &port.to_string(),
-                "-qq",
-            ])
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .spawn()
-            .unwrap();
-        let until = Instant::now() + Duration::from_secs(10);
-        while std::net::TcpStream::connect(("127.0.0.1", port)).is_err() {
-            assert!(Instant::now() < until, "local relay did not start");
-            std::thread::sleep(Duration::from_millis(50));
-        }
-        LocalRelay { child, url }
-    }
-
-    fn count(&self, kind: u16, author: &str) -> usize {
-        let out = Command::new("nak")
-            .args(["req", "-k", &kind.to_string(), "-a", author, &self.url])
-            .output()
-            .unwrap();
-        String::from_utf8_lossy(&out.stdout)
-            .lines()
-            .filter(|l| l.starts_with('{'))
-            .count()
-    }
-}
-
-impl Drop for LocalRelay {
-    fn drop(&mut self) {
-        let _ = self.child.kill();
-        let _ = self.child.wait();
-    }
+#[test]
+fn a_relay_on_a_taken_port_is_not_mistaken_for_the_one_holding_it() {
+    need("nak");
+    let holder = LocalRelay::start(None);
+    let port = url::Url::parse(&holder.url).unwrap().port().unwrap();
+    assert!(LocalRelay::try_start(port, None).is_none());
 }
 
 #[test]
@@ -101,7 +68,7 @@ fn the_relay_setting_rejects_garbage() {
 #[test]
 fn profile_then_edit_then_follows_round_trip_through_a_local_relay() {
     need("nak");
-    let relay = LocalRelay::start(0);
+    let relay = LocalRelay::start(None);
     let urls = vec![relay.url.clone()];
     loopback_only(&urls);
     let rt = tokio::runtime::Builder::new_multi_thread()
@@ -178,7 +145,7 @@ fn profile_then_edit_then_follows_round_trip_through_a_local_relay() {
 #[test]
 fn the_qr_flow_logs_in_when_a_signer_connects_and_is_cancelled_on_leaving() {
     need("nak");
-    let relay = LocalRelay::start(400);
+    let relay = LocalRelay::start(None);
     let urls = vec![relay.url.clone()];
     loopback_only(&urls);
     let controller = Controller::new(

@@ -199,7 +199,7 @@ fn a_private_key_signs_in_and_closes_the_dialog() {
 
 #[test]
 fn creating_an_account_signs_out_again_when_closed_before_finishing() {
-    let relay = common::LocalRelay::start_with(92, None);
+    let relay = common::LocalRelay::start(None);
     let mut app = with_controller(&relay.url);
     tap(&mut app, login_button());
     tap(&mut app, login_screen::create_account());

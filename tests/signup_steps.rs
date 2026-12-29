@@ -116,7 +116,7 @@ fn at_wallet_step(relay: &str, w: f32, h: f32) -> App {
 
 #[test]
 fn sign_up_offers_an_address_publishes_it_and_finishes_only_once_the_key_is_saved() {
-    let relay = common::LocalRelay::start_with(93, None);
+    let relay = common::LocalRelay::start(None);
     let address = lnurl_server();
     for (w, h) in [(390.0, 844.0), (1280.0, 800.0)] {
         let mut app = at_wallet_step(&relay.url, w, h);

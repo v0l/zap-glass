@@ -334,21 +334,8 @@ fn login_status_logout_through_a_private_secret_service() {
 #[test]
 fn nip46_login_against_a_local_nak_bunker_signs_an_event() {
     need("nak");
-    let port = 19500 + (std::process::id() % 400) as u16;
-    let relay_url = format!("ws://127.0.0.1:{port}");
-    let mut relay = Command::new("nak")
-        .args([
-            "serve",
-            "--hostname",
-            "127.0.0.1",
-            "--port",
-            &port.to_string(),
-        ])
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .spawn()
-        .unwrap();
-    std::thread::sleep(Duration::from_millis(800));
+    let relay = common::LocalRelay::start(None);
+    let relay_url = relay.url.clone();
     let signer_keys = Keys::generate();
     let user_hex = signer_keys.secret_key().to_secret_hex();
     let mut bunker = Command::new("sh")
@@ -390,9 +377,7 @@ fn nip46_login_against_a_local_nak_bunker_signs_an_event() {
         });
     });
     let _ = bunker.kill();
-    let _ = relay.kill();
     let _ = bunker.wait();
-    let _ = relay.wait();
     result.unwrap();
 }
 

@@ -78,8 +78,8 @@ fn named(app: &App, name: &str) -> bool {
 
 #[test]
 fn follow_publishes_the_list_and_the_button_goes_away() {
-    for (i, size) in SIZES.into_iter().enumerate() {
-        let relay = common::LocalRelay::start_with(120 + i as u16, None);
+    for size in SIZES {
+        let relay = common::LocalRelay::start(None);
         let auth = Auth::new(Box::new(MemoryStore::default()));
         let keys = nostr::key::Keys::generate();
         auth.login_local(&keys).unwrap();

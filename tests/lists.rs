@@ -81,7 +81,7 @@ async fn private_entries_that_cannot_be_read_are_left_alone() {
 #[test]
 fn follow_and_mute_round_trip_through_a_local_relay() {
     need("nak");
-    let relay = LocalRelay::start_with(3, None);
+    let relay = LocalRelay::start(None);
     let urls = vec![relay.url.clone()];
     loopback_only(&urls);
     let rt = tokio::runtime::Runtime::new().unwrap();

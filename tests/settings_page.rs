@@ -298,7 +298,7 @@ fn a_chosen_picture_goes_to_the_listed_server_and_becomes_the_picture() {
         .tag(Tag::parse(["server", server.as_str()]).unwrap())
         .finalize(&keys)
         .unwrap();
-    let relay = common::LocalRelay::start_with(91, None);
+    let relay = common::LocalRelay::start(None);
     tokio::runtime::Runtime::new().unwrap().block_on(async {
         let pool = Relays::connect(std::slice::from_ref(&relay.url), Duration::from_secs(5))
             .await
@@ -396,7 +396,7 @@ fn a_wallet_that_does_not_answer_is_not_stored() {
 
 #[test]
 fn a_wallet_is_connected_and_removed_from_the_wallet_panel() {
-    let relay = common::LocalRelay::start_with(90, None);
+    let relay = common::LocalRelay::start(None);
     let (_wallet, uri) = fake_wallet(relay.url.clone());
     let (c, _) = controller(None);
     let mut app = settings(Page::Account);
