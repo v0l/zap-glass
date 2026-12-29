@@ -1200,18 +1200,13 @@ impl App {
             return;
         }
         let viewer = self.controller.as_ref().and_then(|c| c.viewer_hex());
-        let connect_wait = self
-            .controller
-            .as_ref()
-            .map(|c| c.relay_wait())
-            .unwrap_or_default();
         let scope = Scope::of(&s);
         self.chat = ChatScreen {
             log: ChatLog::new(scope.clone()),
             stream: Some(id),
             ..ChatScreen::default()
         };
-        match ChatFeed::start(relays, scope, viewer, connect_wait) {
+        match ChatFeed::start(relays, scope, viewer) {
             Ok(f) => {
                 if let Some(w) = &self.wake {
                     f.set_wake(w.clone());
