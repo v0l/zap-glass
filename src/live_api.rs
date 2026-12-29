@@ -13,7 +13,7 @@ use crate::signer::Signer;
 
 pub const API_PREFIX: &str = "/api/v1";
 pub const TWITCH_INGESTS_URL: &str = "https://ingest.twitch.tv/ingests";
-const TWITCH_REGION: &str = "europe:";
+const TWITCH_REGION: &str = "europe";
 
 #[derive(Clone, Default, serde::Deserialize)]
 pub struct KeyItem {

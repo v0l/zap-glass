@@ -221,7 +221,7 @@ fn each_platform_builds_its_destination_and_checks_the_input() {
     }
     assert!(forward_intent(SERVICES[5], "name", "rtmp://host.example").is_err());
     let list = r#"{"ingests":[{"name":"US: a","availability":1.0,"url_template":"no"},
-        {"name":"Europe: b","availability":1.0,"url_template":"rtmp://b/{stream_key}"}]}"#;
+        {"name":"Europe (Ireland)","availability":1.0,"url_template":"rtmp://b/{stream_key}"}]}"#;
     assert_eq!(pick_ingest(list, 5).unwrap(), "rtmp://b/{stream_key}");
     assert!(pick_ingest("{}", 0).is_err());
 }
