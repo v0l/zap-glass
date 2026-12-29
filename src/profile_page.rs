@@ -673,7 +673,10 @@ impl Profile<'_> {
                 .flex(1.0);
             if !anon {
                 t.row().named(&format!("picture.{}", i + 1));
-                t.picture("profile_supporter_picture", Some(&self.view.social.face(who)))
+                t.picture(
+                    "profile_supporter_picture",
+                    Some(&self.view.social.face(who)),
+                )
                     .size(SUPPORTER_PICTURE_DP, SUPPORTER_PICTURE_DP)
                     .named(&format!("{name}.picture"));
                 t.end();
