@@ -6,7 +6,7 @@ use glasswork::widgets::{Align, Id, Query, Responses, Space, Tree};
 
 use crate::account_screen::{CopyField, copy_field, end_panel, panel};
 use crate::dashboard_live::{Around, end_stream, open_raid};
-use crate::dashboard_settings::{Outside, Tab};
+use crate::dashboard_settings::{Outside, Tab, start_time};
 use crate::dialog::{self, Frame, Kind};
 use crate::home::{self, SM_DP, compact_buttons};
 use crate::live_screen::*;
@@ -29,6 +29,10 @@ pub enum Modal {
     Raid,
     Withdraw,
     Transactions,
+}
+
+pub fn stream_choice(i: usize) -> Id {
+    Id::new("live-stream").index(i as u32)
 }
 
 pub fn edit_info() -> Id {
@@ -143,6 +147,7 @@ impl LiveScreen {
             page.expand();
         }
         self.header(t, small);
+        self.stream_choices(t);
         if self.status == Status::Live && self.current.is_some() {
             self.live_view(t, a, around);
             self.notice_line(t);
@@ -183,6 +188,40 @@ impl LiveScreen {
             t.end();
         }
         self.notice_line(t);
+        t.end();
+    }
+
+    fn stream_choices(&self, t: &mut Tree) {
+        if self.live_streams.len() < 2 {
+            return;
+        }
+        let shown = self.current.as_ref().map(|c| &c.coordinate);
+        t.grid(1).gaps(8.0, 8.0).named("live.streams");
+        for (i, c) in self.live_streams.iter().enumerate() {
+            let on = shown == Some(&c.coordinate);
+            t.col()
+                .part(if on {
+                    "live_quality_on"
+                } else {
+                    "live_quality"
+                })
+                .id(stream_choice(i))
+                .focusable()
+                .selected(on)
+                .named(&format!("live.streams.{i}"));
+            let title = match c.stream.title.as_str() {
+                "" => "Untitled stream",
+                title => title,
+            };
+            t.text("live_quality_name", title);
+            let started = i64::try_from(c.stream.starts)
+                .ok()
+                .filter(|s| *s > 0)
+                .and_then(start_time)
+                .map_or_else(|| "No start time".to_string(), |at| format!("Started {at}"));
+            t.text("live_quality_rate", &started);
+            t.end();
+        }
         t.end();
     }
 

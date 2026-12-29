@@ -6,7 +6,7 @@ use crate::account_screen::{end_panel, panel, panel_head, panel_with};
 use crate::chat::{ChatLog, Zap, picture_of};
 use crate::chat_screen::{ChatScreen, paragraphs};
 use crate::home;
-use crate::live_dashboard::{Modal, TWO_COLUMN_DP, action};
+use crate::live_dashboard::{Modal, TWO_COLUMN_DP, action, stream_choice};
 use crate::live_screen::{AccountView, LiveIntent, LiveScreen};
 use crate::live_stream::Current;
 use crate::model::{Status, Stream};
@@ -113,6 +113,15 @@ impl LiveScreen {
     }
 
     pub(crate) fn apply_live(&mut self, r: &Responses, q: &Query, around: &Around) {
+        let chosen = self
+            .live_streams
+            .iter()
+            .enumerate()
+            .find(|(i, _)| r.clicked(stream_choice(*i)))
+            .map(|(_, c)| c.clone());
+        if chosen.is_some() {
+            self.show_stream(chosen);
+        }
         let Some(current) = self.current.clone() else {
             return;
         };

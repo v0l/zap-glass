@@ -9,7 +9,7 @@ use zap_stream_api_common::{AccountInfo, PatchEvent};
 use crate::dashboard_live::Around;
 use crate::dashboard_settings::{SettingsIntent, SettingsState, forward_intent};
 use crate::live_dashboard::Modal;
-use crate::live_stream::{Current, current_of};
+use crate::live_stream::{Current, StreamState, current_of};
 use crate::model::{CATEGORIES, LIVE_EVENT_KIND, RawEvent, Status};
 
 pub const FORM_MAX_DP: f32 = 560.0;
@@ -511,6 +511,7 @@ pub struct LiveScreen {
     pub status: Status,
     pub current: Option<Current>,
     pub peak: u64,
+    pub live_streams: Vec<Current>,
     pub wallet: Wallet,
     pub intents: Vec<LiveIntent>,
     pub fill: Vec<(Id, String)>,
@@ -541,6 +542,7 @@ impl Default for LiveScreen {
             notice: String::new(),
             status: Status::Unknown,
             current: None,
+            live_streams: Vec::new(),
             peak: 0,
             wallet: Wallet::default(),
             intents: Vec::new(),
@@ -673,6 +675,18 @@ impl LiveScreen {
         self.go(step);
     }
 
+    pub fn show_state(&mut self, state: StreamState) {
+        let chosen = self.current.as_ref().and_then(|shown| {
+            state
+                .live
+                .iter()
+                .find(|c| c.coordinate == shown.coordinate)
+                .cloned()
+        });
+        self.live_streams = state.live;
+        self.show_stream(chosen.or(state.current));
+    }
+
     pub fn show_stream(&mut self, current: Option<Current>) {
         let coordinate = |c: &Option<Current>| c.as_ref().map(|c| c.coordinate.clone());
         if coordinate(&self.current) != coordinate(&current) {
@@ -687,6 +701,19 @@ impl LiveScreen {
                 .and_then(|c| c.stream.watching)
                 .unwrap_or(0),
         );
+        if let Some(c) = &current {
+            let at = self
+                .live_streams
+                .iter()
+                .position(|l| l.coordinate == c.coordinate);
+            match at {
+                Some(i) if c.stream.status == Status::Live => self.live_streams[i] = c.clone(),
+                Some(i) => {
+                    self.live_streams.remove(i);
+                }
+                None => {}
+            }
+        }
         self.current = current;
     }
 
