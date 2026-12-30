@@ -851,8 +851,14 @@ impl App {
             .iter()
             .map(|s| ((s.author.as_str(), s.d.as_str()), s.id.as_str()))
             .collect();
+        let opened = match &self.shell.page {
+            Page::Stream(id) | Page::Summary(id) | Page::Popout(id) => Some(id.as_str()),
+            _ => None,
+        };
         for s in &mut streams {
-            if let Some(id) = held.get(&(s.author.as_str(), s.d.as_str())) {
+            if opened != Some(s.id.as_str())
+                && let Some(id) = held.get(&(s.author.as_str(), s.d.as_str()))
+            {
                 s.id = id.to_string();
             }
         }

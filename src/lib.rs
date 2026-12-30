@@ -337,6 +337,7 @@ fn dispatch(cli: Cli) -> Result<()> {
                         search_relays: list("account.search_relays")?,
                         provider_relays: list("account.provider_relays")?,
                         wait,
+                        cache: event_cache::EventCache::none(),
                     },
                     images: paths.images(),
                     width,

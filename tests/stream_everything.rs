@@ -564,6 +564,30 @@ fn every_screen_shows_what_it_held_before_when_no_relay_answers() {
 }
 
 #[test]
+fn a_link_to_the_newest_version_opens_when_an_older_held_version_came_first() {
+    let w = world();
+    let newest = w.events.iter().find(|e| e.kind.as_u16() == 30311).unwrap();
+    let shown = zap_glass::model::streams_from(&[zap_glass::fetch::raw(newest)]);
+    let mut older = shown.clone();
+    older[0].id = "0".repeat(64);
+    let wanted = newest.id.to_hex();
+    let mut app = zap_glass::app::App::with_view(
+        zap_glass::app::look_named("zap_stream"),
+        zap_glass::app::scale_for(1280.0, 800.0, 1.0),
+        zap_glass::screen::Page::Stream(wanted.clone()),
+        Vec::new(),
+        unix_now(),
+    );
+    app.set_streams(older);
+    app.set_streams(shown.clone());
+    assert_eq!(app.view.streams[0].id, wanted);
+    let mut later = shown;
+    later[0].id = "1".repeat(64);
+    app.set_streams(later);
+    assert_eq!(app.view.streams[0].id, wanted, "an update closed the page");
+}
+
+#[test]
 fn a_relay_slower_than_the_timeout_still_fills_names_in_when_they_come() {
     zap_glass::tls::init_crypto();
     let w = world();
