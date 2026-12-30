@@ -8,7 +8,7 @@ mod playback {
 
     use glasswork::Rect;
     use glasswork::render::{Gpu, SCENE_FORMAT, VideoLayer};
-    use lumina_video_core::audio_only::{AudioOnly, set_null_audio};
+    use lumina_video_core::audio_only::set_null_audio;
     use lumina_video_core::capabilities::note_opened;
     use lumina_video_core::gpu_video::{ColorParams, VideoRenderer, VideoTexture};
     use lumina_video_core::hls_open::{live_target_duration_secs, stall_bound};
@@ -112,11 +112,11 @@ mod playback {
         gpu: Arc<Gpu>,
         shared: Arc<Mutex<Shared>>,
         core: Option<CorePlayer>,
-        audio: Option<AudioOnly>,
         url: String,
         host: String,
         opening: bool,
         video: bool,
+        heard: Duration,
         paused: bool,
         ended: bool,
         started: Instant,
@@ -158,11 +158,11 @@ mod playback {
                     fill: false,
                 })),
                 core: None,
-                audio: None,
                 url: String::new(),
                 host: String::new(),
                 opening: false,
                 video: true,
+                heard: Duration::ZERO,
                 paused: false,
                 ended: false,
                 started: Instant::now(),
@@ -258,15 +258,9 @@ mod playback {
 
         pub fn close(&mut self) {
             let core = self.core.take();
-            let audio = self.audio.take();
-            if core.is_some() || audio.is_some() {
+            if let Some(mut c) = core {
                 tracing::info!(host = %self.host, frames = self.frames, "player closed");
-                std::thread::spawn(move || {
-                    if let Some(mut c) = core {
-                        c.stop_and_join_threads();
-                    }
-                    drop(audio);
-                });
+                std::thread::spawn(move || c.stop_and_join_threads());
             }
             if let Ok(mut s) = self.shared.lock() {
                 s.texture = None;
@@ -291,6 +285,7 @@ mod playback {
             self.seeking = None;
             self.frames = 0;
             self.video = true;
+            self.heard = Duration::ZERO;
             self.paused = false;
             self.ended = false;
             self.started = Instant::now();
@@ -357,10 +352,6 @@ mod playback {
                             c.set_volume(volume);
                             c.set_muted(muted);
                         }
-                        if let Some(a) = &self.audio {
-                            a.handle().set_volume(volume);
-                            a.handle().set_muted(muted);
-                        }
                     }
                 }
             }
@@ -375,11 +366,6 @@ mod playback {
                     c.play();
                 }
             }
-            if let Some(a) = self.audio.as_mut()
-                && a.is_paused() != paused
-            {
-                a.toggle_pause();
-            }
             if !paused {
                 self.last_progress = Instant::now();
             }
@@ -389,21 +375,8 @@ mod playback {
             self.opening
                 || self.probe.is_some()
                 || self.seeking.is_some()
-                || (self.core.is_some() && self.frames == 0)
-                || (!self.paused && (self.core.is_some() || self.audio.is_some()))
-        }
-
-        fn start_audio_only(&mut self) -> bool {
-            match AudioOnly::open(&self.url, self.volume, self.muted) {
-                Ok(audio) => {
-                    self.audio = Some(audio);
-                    true
-                }
-                Err(reason) => {
-                    tracing::error!(host = %self.host, %reason, "audio only open failed");
-                    false
-                }
-            }
+                || (self.core.is_some() && self.video && self.frames == 0)
+                || (!self.paused && self.core.is_some())
         }
 
         pub fn tick(&mut self) -> Vec<Event> {
@@ -424,10 +397,6 @@ mod playback {
             }
             if self.opening {
                 self.finish_open(&mut out);
-                return out;
-            }
-            if self.audio.is_some() {
-                self.tick_audio(&mut out);
                 return out;
             }
             self.tick_video(&mut out);
@@ -453,17 +422,6 @@ mod playback {
             }
             self.opening = false;
             if let VideoState::Error(e) = core.state().clone() {
-                let no_video = e.to_string().contains("No video stream");
-                if no_video && self.start_audio_only() {
-                    self.core = None;
-                    self.video = false;
-                    tracing::info!(host = %self.host, "no video stream, audio only");
-                    out.push(Event::Opened {
-                        video: false,
-                        qualities: Vec::new(),
-                    });
-                    return;
-                }
                 tracing::error!(host = %self.host, reason = %e, "stream open failed");
                 out.push(Event::Failed(crate::play::strip_query(&e.to_string())));
                 return;
@@ -487,26 +445,12 @@ mod playback {
                 "stream opened"
             );
             self.last_progress = Instant::now();
+            self.video = !core.is_pictureless();
+            let video = self.video;
             out.push(Event::Opened {
-                video: true,
-                qualities: self.ladder(),
+                video,
+                qualities: if video { self.ladder() } else { Vec::new() },
             });
-        }
-
-        fn tick_audio(&mut self, out: &mut Vec<Event>) {
-            let Some(a) = &self.audio else { return };
-            let status = a.handle().status();
-            if let Some(e) = status.error {
-                out.push(Event::Failed(crate::play::strip_query(&e)));
-                return;
-            }
-            if status.codec.is_some() {
-                self.last_progress = Instant::now();
-                out.push(Event::Frame);
-            }
-            if status.ended || a.is_finished() {
-                out.push(Event::EndOfStream);
-            }
         }
 
         fn tick_video(&mut self, out: &mut Vec<Event>) {
@@ -548,6 +492,12 @@ mod playback {
                         return;
                     }
                 }
+            }
+            if core.is_pictureless() && core.position() != self.heard {
+                self.heard = core.position();
+                self.last_progress = Instant::now();
+                self.seeking = None;
+                out.push(Event::Frame);
             }
             if self.seeking.is_none() {
                 out.push(Event::Position {

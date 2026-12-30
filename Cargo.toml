@@ -2,7 +2,7 @@
 name = "zap-glass"
 description = "A zap.stream client built from glasswork parts"
 edition = "2024"
-version = "0.1.0"
+version = "0.2.0"
 license = "MIT"
 rust-version = "1.100"
 build = "build.rs"
@@ -44,8 +44,8 @@ default = []
 hwmedia = ["lumina-video-core/hwmedia"]
 
 [dependencies]
-glasswork = { git = "https://github.com/v0l/glasswork", rev = "e7db8a40c56d7befc470f74fedaed75cdefd7797", features = ["bundled-fonts", "color-emoji", "kit", "winit", "check"] }
-glasswork_svg = { git = "https://github.com/v0l/glasswork", rev = "e7db8a40c56d7befc470f74fedaed75cdefd7797" }
+glasswork = { git = "https://github.com/v0l/glasswork", rev = "1f5f4c4cd8e71b229a56642a78c8d4bb4b749e1e", features = ["bundled-fonts", "color-emoji", "kit", "winit", "check"] }
+glasswork_svg = { git = "https://github.com/v0l/glasswork", rev = "1f5f4c4cd8e71b229a56642a78c8d4bb4b749e1e" }
 wgpu = { version = "30", default-features = false, features = ["std", "parking_lot", "wgsl", "vulkan", "metal", "dx12"] }
 winit = { version = "0.30", default-features = false, features = ["rwh_06", "x11", "wayland", "wayland-dlopen"] }
 pollster = "0.4"
@@ -94,16 +94,16 @@ arboard = { version = "3", default-features = false, features = ["wayland-data-c
 rfd = { version = "0.15", default-features = false, features = ["xdg-portal", "tokio"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
-lumina-video-core = { git = "https://github.com/v0l/lumina-video.git", rev = "fce941d6893cb716e425e8aa573425eb0eddf731", default-features = false, features = ["ffmpeg", "device-audio", "hwmedia"] }
+lumina-video-core = { git = "https://github.com/v0l/lumina-video.git", rev = "b107c7a181780ec8d4fc652759fde2abd49c9d59", default-features = false, features = ["ffmpeg", "device-audio", "hwmedia"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
-lumina-video-core = { git = "https://github.com/v0l/lumina-video.git", rev = "fce941d6893cb716e425e8aa573425eb0eddf731", default-features = false, features = ["ffmpeg", "device-audio", "hwmedia"] }
+lumina-video-core = { git = "https://github.com/v0l/lumina-video.git", rev = "b107c7a181780ec8d4fc652759fde2abd49c9d59", default-features = false, features = ["ffmpeg", "device-audio", "hwmedia"] }
 
 [target.'cfg(target_os = "windows")'.dependencies]
-lumina-video-core = { git = "https://github.com/v0l/lumina-video.git", rev = "fce941d6893cb716e425e8aa573425eb0eddf731", default-features = false, features = ["ffmpeg", "device-audio", "windows-native-video"] }
+lumina-video-core = { git = "https://github.com/v0l/lumina-video.git", rev = "b107c7a181780ec8d4fc652759fde2abd49c9d59", default-features = false, features = ["ffmpeg", "device-audio", "windows-native-video"] }
 
 [target.'cfg(target_os = "ios")'.dependencies]
-lumina-video-core = { git = "https://github.com/v0l/lumina-video.git", rev = "fce941d6893cb716e425e8aa573425eb0eddf731", default-features = false }
+lumina-video-core = { git = "https://github.com/v0l/lumina-video.git", rev = "b107c7a181780ec8d4fc652759fde2abd49c9d59", default-features = false }
 keyring-core = "1"
 apple-native-keyring-store = { version = "1", default-features = false, features = ["protected"] }
 robius-file-picker = "0.3"
@@ -118,7 +118,7 @@ winit = { version = "0.30", default-features = false, features = ["rwh_06", "and
 android-activity = { version = "0.6", features = ["native-activity"] }
 tracing-android = "0.2"
 ndk-context = "0.1"
-lumina-video-core = { git = "https://github.com/v0l/lumina-video.git", rev = "fce941d6893cb716e425e8aa573425eb0eddf731", default-features = false, features = ["device-audio"] }
+lumina-video-core = { git = "https://github.com/v0l/lumina-video.git", rev = "b107c7a181780ec8d4fc652759fde2abd49c9d59", default-features = false, features = ["device-audio"] }
 jni = "0.22"
 
 [dev-dependencies]

@@ -13,7 +13,7 @@ Packages are on the [releases page](https://github.com/v0l/zap-glass/releases), 
 | Other Linux | unpack the `.tar.gz` and run `./zap-glass` |
 | Windows x86_64 | run the `.msi`, or unpack the `.zip`. It is not signed, so SmartScreen asks first |
 | macOS 15, Apple silicon | open the `.dmg` and drag the app to Applications. It is not notarised: allow it in System Settings, Privacy and Security |
-| Android 8 or later, arm64 | install the `.apk`. No video playback yet |
+| Android 8 or later, arm64 | install the `.apk` |
 
 There is no iOS package. The Linux and macOS packages carry their own LGPL FFmpeg; its licence and source are in the package.
 
@@ -62,7 +62,7 @@ Build the APK for the emulator (use the default `arm64-v8a` for a phone):
 ABI=x86_64 packaging/android/build.sh
 ```
 
-It needs JDK 17 or later, the NDK, and the API 36 platform and build tools from `ANDROID_HOME`. It runs cargo-ndk and then Gradle (lumina-video's wrapper and ExoPlayer bridge), signs with the debug key and writes `out/android/zap-glass.apk`; `RELEASE=1 KEYSTORE=... KEYSTORE_PASS=...` signs a release. Run it on an API 34 emulator without a window:
+It needs JDK 17 or later, the NDK, and the API 35 and 36 platforms and build tools from `ANDROID_HOME`. It runs cargo-ndk and then Gradle (lumina-video's wrapper and ExoPlayer bridge), signs with the debug key and writes `out/android/zap-glass.apk`; `RELEASE=1 KEYSTORE=... KEYSTORE_PASS=...` signs a release. Run it on an API 34 emulator without a window:
 
 ```sh
 emulator -avd <name> -no-window -no-audio -gpu swiftshader_indirect -no-snapshot -read-only -port 5570 &
