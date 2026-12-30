@@ -10,6 +10,7 @@ use crate::auth::{Auth, parse_secret_key};
 use crate::cli::LiveCommand;
 use crate::dashboard_editor::{self as editor, Draft, StreamStatus};
 use crate::dashboard_wallet::HistoryRow;
+use crate::event_cache::EventCache;
 use crate::live_api::{LiveApi, shown_key};
 use crate::live_screen::{AccountView, InfoForm, split_tags};
 use crate::loader::unix_now;
@@ -149,7 +150,7 @@ async fn publish(
             draft.image = editor::upload_cover(
                 signer.clone(),
                 ctx.relays,
-                ctx.wait,
+                (ctx.wait, &EventCache::none()),
                 args.server.as_deref(),
                 data,
                 ctx.timeout,
@@ -366,7 +367,8 @@ pub fn run_live(
                 crate::dashboard_cli::run(d, &api, &*signer, &stdin.secret, out).await
             }
             LiveCommand::Goals { json, .. } => {
-                let goals = editor::goals(&*signer, ctx.relays, ctx.wait).await?;
+                let none = EventCache::none();
+                let goals = editor::goals(&*signer, ctx.relays, ctx.wait, &none, |_| {}).await?;
                 if *json {
                     let list: Vec<_> = goals
                         .iter()

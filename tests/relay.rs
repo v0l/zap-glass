@@ -13,7 +13,7 @@ impl NostrConnectSignerActions for ApproveAll {
         true
     }
 }
-use zap_glass::account::{Profile, Relays, follows_of, sign_follows, sign_profile};
+use zap_glass::account::{Profile, follows_of, newest_everywhere, sign_follows, sign_profile};
 use zap_glass::account_screen::AccountScreen;
 use zap_glass::auth::Auth;
 use zap_glass::config::{SETTINGS_LIST, parse_relays, validate};
@@ -81,7 +81,11 @@ fn profile_then_edit_then_follows_round_trip_through_a_local_relay() {
         let who = signer.public_key().await.unwrap();
         let author = who.to_hex();
 
-        let writer = Relays::connect(&urls, wait).await.unwrap();
+        let accepted = async |event: &nostr::event::Event| {
+            let sent = zap_glass::chat_net::publish(&urls, event, wait).await;
+            sent.unwrap().iter().filter(|p| p.ok).count()
+        };
+        let newest = async |kind| newest_everywhere(&who, kind, &urls, wait).await.unwrap();
         let first = sign_profile(
             &signer,
             &nostr::nips::nip01::Metadata::new(),
@@ -92,11 +96,10 @@ fn profile_then_edit_then_follows_round_trip_through_a_local_relay() {
         )
         .await
         .unwrap();
-        assert_eq!(writer.publish(&first).await.unwrap(), 1);
+        assert_eq!(accepted(&first).await, 1);
         println!("kind 0 first id {}", first.id.to_hex());
 
-        let reader = Relays::connect(&urls, wait).await.unwrap();
-        let seen = reader.profile_event(&who).await.unwrap().unwrap();
+        let seen = newest(nostr::event::Kind::Metadata).await.unwrap();
         assert_eq!(seen.id, first.id);
         assert_eq!(Profile::from_event(&seen).unwrap().display_name, "First");
 
@@ -113,9 +116,9 @@ fn profile_then_edit_then_follows_round_trip_through_a_local_relay() {
         )
         .await
         .unwrap();
-        assert_eq!(writer.publish(&second).await.unwrap(), 1);
+        assert_eq!(accepted(&second).await, 1);
         println!("kind 0 second id {}", second.id.to_hex());
-        let reread = reader.profile_event(&who).await.unwrap().unwrap();
+        let reread = newest(nostr::event::Kind::Metadata).await.unwrap();
         assert_eq!(reread.id, second.id);
         let p = Profile::from_event(&reread).unwrap();
         assert_eq!(
@@ -125,14 +128,11 @@ fn profile_then_edit_then_follows_round_trip_through_a_local_relay() {
 
         let friends = [Keys::generate().public_key(), Keys::generate().public_key()];
         let list = sign_follows(&signer, &friends).await.unwrap();
-        assert_eq!(writer.publish(&list).await.unwrap(), 1);
+        assert_eq!(accepted(&list).await, 1);
         println!("kind 3 id {}", list.id.to_hex());
-        let got = reader.follows_event(&who).await.unwrap().unwrap();
+        let got = newest(nostr::event::Kind::ContactList).await.unwrap();
         assert_eq!(got.id, list.id);
         assert_eq!(follows_of(&got), friends.to_vec());
-
-        writer.shutdown().await;
-        reader.shutdown().await;
 
         let kind0 = relay.count(0, &author);
         let kind3 = relay.count(3, &author);

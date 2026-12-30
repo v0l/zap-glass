@@ -1,22 +1,27 @@
 use std::collections::BTreeSet;
+use std::sync::Arc;
 use std::sync::mpsc::{Receiver, channel};
 use std::time::{Duration, Instant};
 
 use anyhow::{Result, anyhow};
+use futures::StreamExt;
 use futures::stream::FuturesUnordered;
-use futures::{FutureExt, StreamExt};
 use nostr_sdk::prelude::*;
 use serde::Serialize;
+use tokio::sync::mpsc::unbounded_channel;
 use tokio::task::JoinHandle;
 
 use crate::chat::{
     CHAT_KIND, EMOJI_LIST_KIND, GOAL_KIND, MUTE_KIND, PACK_KIND, REACTION_KIND, Scope,
     ZAP_RECEIPT_KIND,
 };
+use crate::event_cache::EventCache;
+use crate::feed::{Ask, Feed, Growth, Plan, Word, chunked, each};
 use crate::fetch::{Nip11Limits, fetch_limits, raw};
 use crate::model::RawEvent;
 
 pub const WEB_APP_CHAT_LIMIT: usize = 200;
+const CHAT_SLOT: &str = "chat";
 
 fn tag(letter: char) -> SingleLetterTag {
     SingleLetterTag::from_char(letter).expect("a lowercase ascii letter")
@@ -116,7 +121,13 @@ pub struct ChatFeed {
 }
 
 impl ChatFeed {
-    pub fn start(relays: Vec<String>, scope: Scope, viewer: Option<String>) -> Result<ChatFeed> {
+    pub fn start(
+        relays: Vec<String>,
+        scope: Scope,
+        viewer: Option<String>,
+        wait: Duration,
+        cache: EventCache,
+    ) -> Result<ChatFeed> {
         let rt = tokio::runtime::Builder::new_multi_thread()
             .worker_threads(2)
             .enable_all()
@@ -126,7 +137,7 @@ impl ChatFeed {
         let hook = wake.clone();
         let task = rt.spawn(async move {
             let out = crate::wake::Outbox::new(tx, hook);
-            if let Err(e) = follow(relays, scope, viewer, out, None).await {
+            if let Err(e) = follow(relays, scope, viewer, (wait, cache), out, None).await {
                 tracing::error!("chat feed: {e:#}");
             }
         });
@@ -167,28 +178,29 @@ pub async fn follow(
     relays: Vec<String>,
     scope: Scope,
     viewer: Option<String>,
+    (wait, cache): (Duration, EventCache),
     tx: crate::wake::Outbox<RawEvent>,
     stop_after: Option<Duration>,
 ) -> Result<ReadReport> {
     let started = Instant::now();
-    let client = Client::default();
-    for r in &relays {
-        client
-            .add_relay(r.as_str())
-            .await
-            .map_err(|e| anyhow!("relay {r}: {e}"))?;
-    }
-    let mut notifications = client.notifications();
-    client.connect().await;
+    let (news_tx, mut news_rx) = unbounded_channel();
+    let mut feed = Feed::new(wait, cache, move |news| {
+        let _ = news_tx.send(news);
+    });
     let first = filters(&scope, viewer.as_deref())?;
     let described: Vec<String> = first.iter().map(|f| f.as_json()).collect();
-    for f in &first {
-        client
-            .subscribe(f.clone())
-            .await
-            .map_err(|e| anyhow!("subscribe: {e}"))?;
-    }
+    let ask = |slot: &str, items: Vec<String>, plan: Plan, growth: Growth| Ask {
+        slot: slot.to_string(),
+        generation: 0,
+        items,
+        plan,
+        growth,
+    };
     tracing::info!(relays = relays.len(), filters = first.len(), coordinate = %scope.coordinate, "chat subscribed");
+    feed.ask(
+        &relays,
+        ask(CHAT_SLOT, Vec::new(), each(first), Growth::Replaces),
+    );
     let mut timing = Timing {
         subscribed_ms: millis(started),
         first_message_ms: None,
@@ -197,94 +209,77 @@ pub async fn follow(
             .map(|r| (r.clone(), RelayTiming::default()))
             .collect(),
     };
-    let mut seen: BTreeSet<String> = BTreeSet::new();
-    let mut requested_authors: BTreeSet<String> = BTreeSet::new();
-    let mut new_messages: Vec<String> = Vec::new();
-    let mut new_authors: Vec<PublicKey> = Vec::new();
+    let mut seen: BTreeSet<EventId> = BTreeSet::new();
+    let mut asked: BTreeSet<String> = BTreeSet::new();
+    let mut authors: Vec<String> = Vec::new();
     for key in std::iter::once(&scope.host).chain(viewer.as_ref()) {
         if let Ok(pk) = PublicKey::parse(key)
-            && requested_authors.insert(pk.to_hex())
+            && asked.insert(pk.to_hex())
         {
-            new_authors.push(pk);
+            authors.push(pk.to_hex());
         }
     }
+    let mut messages: Vec<String> = Vec::new();
     let deadline = stop_after.map(|d| started + d);
     loop {
-        if !new_messages.is_empty() || !new_authors.is_empty() {
-            if !new_messages.is_empty() {
-                let ids = std::mem::take(&mut new_messages);
-                let _ = client.subscribe(reaction_filter(&ids)).await;
-            }
-            if !new_authors.is_empty() {
-                let authors = std::mem::take(&mut new_authors);
-                let _ = client.subscribe(profile_filter(authors)).await;
-            }
+        if !messages.is_empty() {
+            let items = std::mem::take(&mut messages);
+            let plan: Plan =
+                Arc::new(|items, limits| chunked(items, limits, |c| reaction_filter(&c)));
+            feed.ask(
+                &relays,
+                ask("reactions", items, plan, Growth::AddsAndFollows),
+            );
+        }
+        if !authors.is_empty() {
+            let items = std::mem::take(&mut authors);
+            feed.ask(
+                &relays,
+                ask("names", items, crate::hub::people_plan(), Growth::Adds),
+            );
         }
         let next = match deadline {
-            Some(d) => {
-                let Some(wait) = d.checked_duration_since(Instant::now()) else {
-                    break;
-                };
-                match tokio::time::timeout(wait, notifications.next()).await {
-                    Ok(n) => n,
-                    Err(_) => break,
-                }
-            }
-            None => notifications.next().await,
+            Some(d) => tokio::time::timeout_at(d.into(), news_rx.recv())
+                .await
+                .unwrap_or_default(),
+            None => news_rx.recv().await,
         };
-        let Some(first_note) = next else { break };
-        let mut burst = vec![first_note];
-        while let Some(Some(more)) = notifications.next().now_or_never() {
-            burst.push(more);
-        }
-        for n in burst {
-            let (relay_url, event) = match n {
-                ClientNotification::Event {
-                    relay_url, event, ..
-                } => (relay_url, event),
-                ClientNotification::Message { relay_url, message } => {
-                    if matches!(*message, RelayMessage::EndOfStoredEvents(_)) {
-                        let relay = timing.relay(&relay_url);
-                        if relay.eose_ms.is_none() {
-                            relay.eose_ms = Some(millis(started));
-                            tracing::info!(relay = %relay_url, millis = millis(started), "chat eose");
+        let Some(mut news) = next else { break };
+        loop {
+            if let Word::Event(e) = &news.word {
+                timing.heard(&news.relay, started);
+                if seen.insert(e.id) {
+                    if e.kind.as_u16() == CHAT_KIND {
+                        if timing.first_message_ms.is_none() {
+                            timing.first_message_ms = Some(millis(started));
+                            tracing::info!(relay = %news.relay, millis = millis(started), "chat first message");
+                        }
+                        messages.push(e.id.to_hex());
+                        if asked.insert(e.pubkey.to_hex()) {
+                            authors.push(e.pubkey.to_hex());
                         }
                     }
-                    continue;
+                    let event = raw(e);
+                    if e.kind.as_u16() == ZAP_RECEIPT_KIND
+                        && let Some(sender) = crate::chat::parse_zap(&event).and_then(|z| z.sender)
+                        && PublicKey::parse(&sender).is_ok()
+                        && asked.insert(sender.clone())
+                    {
+                        authors.push(sender);
+                    }
+                    if tx.send(event).is_err() {
+                        return Ok(report(started, timing, described));
+                    }
                 }
-                _ => continue,
-            };
-            let relay = timing.relay(&relay_url);
-            relay.events += 1;
-            relay.first_event_ms.get_or_insert(millis(started));
-            let e: Event = *event;
-            if !seen.insert(e.id.to_hex()) {
-                continue;
+            } else if matches!(news.word, Word::Stored) && news.slot == CHAT_SLOT {
+                timing.ended(&news.relay, started);
             }
-            if e.kind.as_u16() == CHAT_KIND {
-                if timing.first_message_ms.is_none() {
-                    timing.first_message_ms = Some(millis(started));
-                    tracing::info!(relay = %relay_url, millis = millis(started), "chat first message");
-                }
-                new_messages.push(e.id.to_hex());
-                if requested_authors.insert(e.pubkey.to_hex()) {
-                    new_authors.push(e.pubkey);
-                }
-            }
-            if e.kind.as_u16() == ZAP_RECEIPT_KIND
-                && let Some(sender) = crate::chat::parse_zap(&raw(&e)).and_then(|z| z.sender)
-                && let Ok(pk) = PublicKey::parse(&sender)
-                && requested_authors.insert(sender)
-            {
-                new_authors.push(pk);
-            }
-            if tx.send(raw(&e)).is_err() {
-                client.shutdown().await;
-                return Ok(report(started, timing, described));
+            match news_rx.try_recv() {
+                Ok(more) => news = more,
+                Err(_) => break,
             }
         }
     }
-    client.shutdown().await;
     let report = report(started, timing, described);
     tracing::info!(
         seconds = report.seconds,
@@ -312,15 +307,20 @@ struct Timing {
 }
 
 impl Timing {
-    fn relay(&mut self, url: &RelayUrl) -> &mut RelayTiming {
-        let url = url.to_string();
-        let key = self
-            .relays
-            .keys()
-            .find(|k| k.trim_end_matches('/') == url.trim_end_matches('/'))
-            .cloned()
-            .unwrap_or(url);
-        self.relays.entry(key).or_default()
+    fn heard(&mut self, relay: &str, started: Instant) {
+        if let Some(t) = self.relays.get_mut(relay) {
+            t.events += 1;
+            t.first_event_ms.get_or_insert(millis(started));
+        }
+    }
+
+    fn ended(&mut self, relay: &str, started: Instant) {
+        if let Some(t) = self.relays.get_mut(relay)
+            && t.eose_ms.is_none()
+        {
+            t.eose_ms = Some(millis(started));
+            tracing::info!(relay, millis = millis(started), "chat eose");
+        }
     }
 }
 
@@ -351,12 +351,14 @@ pub async fn read_for(
     seconds: f64,
 ) -> Result<(Vec<RawEvent>, ReadReport)> {
     let (tx, rx) = channel();
+    let time = Duration::from_secs_f64(seconds);
     let report = follow(
         relays,
         scope,
         viewer,
+        (time, EventCache::none()),
         crate::wake::Outbox::new(tx, crate::wake::WakeSlot::new()),
-        Some(Duration::from_secs_f64(seconds)),
+        Some(time),
     )
     .await?;
     Ok((rx.try_iter().collect(), report))

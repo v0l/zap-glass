@@ -71,6 +71,7 @@ pub struct MyLists {
     pub follows: Option<BTreeSet<String>>,
     pub mutes: BTreeSet<String>,
     pub busy: BTreeSet<u16>,
+    changed: BTreeSet<u16>,
     pub problem: Option<Problem>,
 }
 
@@ -155,10 +156,12 @@ impl MyLists {
     pub fn take(&mut self, reply: Reply) {
         match reply {
             Reply::Read { viewer, held } if self.viewer.as_ref() == Some(&viewer) => {
-                if held.follows.is_some() {
+                if held.follows.is_some() && !self.changed.contains(&FOLLOWS) {
                     self.follows = held.follows;
                 }
-                if let Some(mutes) = held.mutes {
+                if let Some(mutes) = held.mutes
+                    && !self.changed.contains(&MUTES)
+                {
                     self.mutes = mutes;
                 }
             }
@@ -170,6 +173,7 @@ impl MyLists {
                 self.busy.remove(&change.kind);
                 match result {
                     Ok(ListResult::Published { entries, .. }) => {
+                        self.changed.insert(change.kind);
                         if change.kind == FOLLOWS {
                             self.follows = Some(entries);
                         } else {

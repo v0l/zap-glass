@@ -10,6 +10,7 @@ use zap_glass::auth::Auth;
 use zap_glass::chat::{ChatLog, Delivery, Scope};
 use zap_glass::chat_net::{ChatFeed, publish_each};
 use zap_glass::chat_screen::{ChatIntent, ChatScreen};
+use zap_glass::event_cache::EventCache;
 use zap_glass::session::{ChatContext, Controller};
 use zap_glass::vault::MemoryStore;
 
@@ -43,7 +44,9 @@ fn chat_shows_the_first_relays_messages_while_another_relay_hangs() {
     let scope = Scope::parse(&coordinate, None).unwrap();
 
     let started = Instant::now();
-    let feed = ChatFeed::start(vec![silent_relay(), relay.url.clone()], scope, None).unwrap();
+    let relays = vec![silent_relay(), relay.url.clone()];
+    let wait = Duration::from_secs(10);
+    let feed = ChatFeed::start(relays, scope, None, wait, EventCache::none()).unwrap();
     while !feed.drain().iter().any(|e| e.kind == 1311) {
         assert!(
             started.elapsed() < PROMPT,

@@ -44,6 +44,15 @@ pub enum UploadCommand {
     },
 }
 
+async fn held_servers(
+    signer: &dyn Signer,
+    relays: &[String],
+    wait: std::time::Duration,
+) -> Result<Vec<String>> {
+    let none = crate::event_cache::EventCache::none();
+    publish::read_servers(signer, relays, wait, &none, |_| {}).await
+}
+
 pub fn run_upload(action: &UploadCommand, ctx: &ProfileContext, out: &mut dyn Write) -> Result<()> {
     let rt = tokio::runtime::Builder::new_multi_thread()
         .enable_all()
@@ -69,7 +78,7 @@ pub fn run_upload(action: &UploadCommand, ctx: &ProfileContext, out: &mut dyn Wr
                 None => ("thumb.jpg".to_string(), video_file::poster(&source)?),
             };
             let servers = if server.is_empty() {
-                rt.block_on(publish::read_servers(&*signer, ctx.relays, ctx.wait))?
+                rt.block_on(held_servers(&*signer, ctx.relays, ctx.wait))?
             } else {
                 server.clone()
             };
@@ -157,9 +166,7 @@ pub fn run_upload(action: &UploadCommand, ctx: &ProfileContext, out: &mut dyn Wr
                 (None, Some(url)) => rt.block_on(publish::change_server(
                     &*signer, ctx.relays, url, false, ctx.wait,
                 ))?,
-                (None, None) => {
-                    rt.block_on(publish::read_servers(&*signer, ctx.relays, ctx.wait))?
-                }
+                (None, None) => rt.block_on(held_servers(&*signer, ctx.relays, ctx.wait))?,
             };
             if *json {
                 writeln!(out, "{}", json!({ "servers": servers }))?;
@@ -170,7 +177,7 @@ pub fn run_upload(action: &UploadCommand, ctx: &ProfileContext, out: &mut dyn Wr
             }
         }
         UploadCommand::Files { json } => {
-            let servers = rt.block_on(publish::read_servers(&*signer, ctx.relays, ctx.wait))?;
+            let servers = rt.block_on(held_servers(&*signer, ctx.relays, ctx.wait))?;
             let mut files = Vec::new();
             for server in &servers {
                 files.extend(rt.block_on(media::list_blobs(

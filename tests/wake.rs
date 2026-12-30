@@ -135,6 +135,7 @@ fn a_loader_snapshot_wakes_the_window() {
         search_relays: Vec::new(),
         provider_relays: Vec::new(),
         wait: Duration::from_millis(200),
+        cache: Default::default(),
     })
     .unwrap();
     let (n, wake) = counter();

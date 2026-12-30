@@ -14,7 +14,7 @@ use nostr::key::Keys;
 use nostr::nips::nip19::ToBech32;
 use nostr::nips::nip47::Nip47Ciphers;
 use nostr_sdk::client::{Client, ClientNotification};
-use zap_glass::account::{Profile, Relays};
+use zap_glass::account::Profile;
 use zap_glass::account_screen::{
     Intent, SessionView, accent_dot, account_tab, copy_public, copy_secret, edit_picture,
     profile_field, save_profile, wallet_connect, wallet_field, wallet_remove,
@@ -304,11 +304,9 @@ fn a_chosen_picture_goes_to_the_listed_server_and_becomes_the_picture() {
         .unwrap();
     let relay = common::LocalRelay::start(None);
     tokio::runtime::Runtime::new().unwrap().block_on(async {
-        let pool = Relays::connect(std::slice::from_ref(&relay.url), Duration::from_secs(5))
-            .await
-            .unwrap();
-        assert_eq!(pool.publish(&list).await.unwrap(), 1);
-        pool.shutdown().await;
+        let urls = [relay.url.clone()];
+        let sent = zap_glass::chat_net::publish(&urls, &list, Duration::from_secs(5)).await;
+        assert!(sent.unwrap()[0].ok);
     });
     let mut png = std::io::Cursor::new(Vec::new());
     image::DynamicImage::new_rgb8(8, 8)

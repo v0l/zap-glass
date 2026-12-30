@@ -1158,7 +1158,12 @@ pub fn run_events(req: EventsRequest) -> Result<()> {
                 "nip11 limits: max_limit={:?} default_limit={:?}",
                 r.limits.max_limit, r.limits.default_limit
             );
-            println!("read: {} events in {} ms", r.count, r.millis);
+            println!(
+                "read: {} events in {} ms, first after {}",
+                r.count,
+                r.millis,
+                r.first_ms.map_or("-".to_string(), |ms| format!("{ms} ms"))
+            );
             if let Some(e) = &r.error {
                 println!("error: {e}");
             }

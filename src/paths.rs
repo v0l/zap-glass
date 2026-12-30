@@ -41,6 +41,10 @@ impl Paths {
         self.cache.join("images")
     }
 
+    pub fn events(&self) -> PathBuf {
+        self.cache.join("events.sqlite")
+    }
+
     pub fn logs(&self) -> PathBuf {
         self.data.join("logs")
     }

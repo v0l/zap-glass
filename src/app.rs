@@ -110,6 +110,7 @@ pub struct App {
     pub(crate) decodes: Vec<&'static str>,
     pub loader: Option<Loader>,
     image_cache: Option<(std::path::PathBuf, std::time::Duration)>,
+    sources: (std::time::Duration, crate::event_cache::EventCache),
     player_failed: bool,
     gpu: Option<Weak<Gpu>>,
     pub canned: Option<Canned>,
@@ -198,6 +199,7 @@ impl App {
             decodes: crate::lumina::decodes(),
             loader: None,
             image_cache: None,
+            sources: Default::default(),
             player_failed: false,
             gpu: None,
             canned: None,
@@ -808,6 +810,7 @@ impl App {
 
     pub fn load(&mut self, setup: Setup, image_cache: std::path::PathBuf) -> Result<()> {
         self.image_cache = Some((image_cache, setup.wait));
+        self.sources = (setup.wait, setup.cache.clone());
         let loader = Loader::start(setup)?;
         if let Some(w) = &self.wake {
             loader.set_wake(w.clone());
@@ -1395,7 +1398,8 @@ impl App {
             stream: Some(id),
             ..ChatScreen::default()
         };
-        match ChatFeed::start(relays, scope, viewer) {
+        let (wait, cache) = self.sources.clone();
+        match ChatFeed::start(relays, scope, viewer, wait, cache) {
             Ok(f) => {
                 if let Some(w) = &self.wake {
                     f.set_wake(w.clone());

@@ -41,6 +41,7 @@ fn a_video_opened_by_link_also_brings_videos_from_other_channels() {
         search_relays: urls,
         provider_relays: Vec::new(),
         wait: Duration::from_secs(10),
+        cache: Default::default(),
     })
     .unwrap();
     let need_video = Need::Video(watched.id.clone());
@@ -92,16 +93,7 @@ fn the_relay_cap_of_500_is_the_relay_query_limit_and_the_count_is_exact() {
         zap_glass::fetch::fetch_all_at(&refs, None, None, None, Duration::from_secs(10), newest)
             .unwrap();
     assert_eq!(reports[0].limits.max_limit, None);
-    let rt = tokio::runtime::Runtime::new().unwrap();
-    let counted = rt
-        .block_on(zap_glass::fetch::count_one(
-            &relay.url,
-            zap_glass::fetch::live_filter(None, None, 0, None),
-            Duration::from_secs(10),
-        ))
-        .unwrap();
-    assert_eq!(counted, events.len());
-    assert_eq!(counted, 956);
+    assert_eq!(events.len(), 956);
     assert_eq!(read.len(), 500);
 }
 
@@ -136,7 +128,10 @@ fn search_sends_the_filter_to_a_local_relay() {
     let relay = LocalRelay::start(Some(jsonl.path()));
     let urls = vec![relay.url.clone()];
     loopback_only(&urls);
-    let found = zap_glass::fetch::search_all(&urls, "a", Duration::from_secs(10)).unwrap();
+    let filters = vec![zap_glass::fetch::search_filter("a")];
+    let rt = tokio::runtime::Runtime::new().unwrap();
+    let wait = Duration::from_secs(10);
+    let found = rt.block_on(zap_glass::fetch::read_filters(&urls, filters, wait));
     assert!(found.len() <= zap_glass::fetch::SEARCH_LIMIT);
     assert!(found.iter().all(|e| e.kind == LIVE_EVENT_KIND));
 }
@@ -195,6 +190,7 @@ fn a_category_page_ranks_streamers_by_every_zap_it_ever_got() {
         search_relays: urls,
         provider_relays: Vec::new(),
         wait: Duration::from_secs(10),
+        cache: Default::default(),
     })
     .unwrap();
     let wanted = Need::of(&Page::Category("gaming".into()));

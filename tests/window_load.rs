@@ -236,6 +236,7 @@ impl Window {
                 search_relays: relays,
                 provider_relays: Vec::new(),
                 wait: WAIT,
+                cache: Default::default(),
             }),
             image_cache: cache.path().to_path_buf(),
             page: None,

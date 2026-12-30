@@ -1,9 +1,12 @@
+use std::collections::BTreeMap;
+use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
-use anyhow::{Context, Result};
+use anyhow::Result;
 use nostr_sdk::prelude::*;
 use serde::Serialize;
 
+use crate::event_cache::EventCache;
 use crate::model::{FEED_WINDOW_SECS, LIVE_EVENT_KIND, RawEvent};
 
 pub const SEARCH_KINDS: [u16; 2] = [LIVE_EVENT_KIND, 21];
@@ -15,6 +18,13 @@ pub struct Nip11Limits {
     pub default_limit: Option<u64>,
     pub max_content_length: Option<u64>,
     pub max_message_length: Option<u64>,
+    pub max_subscriptions: Option<u64>,
+}
+
+static LIMITS: Mutex<BTreeMap<String, Nip11Limits>> = Mutex::new(BTreeMap::new());
+
+pub fn known_limits(relay: &str) -> Option<Nip11Limits> {
+    LIMITS.lock().ok()?.get(relay).cloned()
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -24,6 +34,7 @@ pub struct FetchReport {
     pub requested_limit: Option<u64>,
     pub limits: Nip11Limits,
     pub count: usize,
+    pub first_ms: Option<u64>,
     pub millis: u128,
     pub error: Option<String>,
 }
@@ -42,6 +53,7 @@ pub fn parse_limits(body: &str) -> Nip11Limits {
         default_limit: l["default_limit"].as_u64(),
         max_content_length: l["max_content_length"].as_u64(),
         max_message_length: l["max_message_length"].as_u64(),
+        max_subscriptions: l["max_subscriptions"].as_u64(),
     }
 }
 
@@ -65,6 +77,9 @@ pub fn fetch_limits(relay: &str, timeout: Duration) -> Nip11Limits {
                 ms = started.elapsed().as_millis() as u64,
                 "nip11"
             );
+            if let Ok(mut known) = LIMITS.lock() {
+                known.insert(relay.to_string(), l.clone());
+            }
             l
         }
         Err(e) => {
@@ -150,17 +165,23 @@ pub async fn fetch_one(
     };
     let since = now.saturating_sub(FEED_WINDOW_SECS);
     let filter_text = describe_filter(tag, search, since, requested);
-    let result = run_fetch(relay, live_filter(tag, search, since, requested), timeout).await;
-    let (events, error) = match result {
-        Ok(v) => (v, None),
-        Err(e) => (Vec::new(), Some(format!("{e:#}"))),
-    };
+    let filter = live_filter(tag, search, since, requested);
+    let relays = [relay.to_string()];
+    let mut reading = crate::feed::read(&relays, vec![filter], timeout, &EventCache::none());
+    let mut events = Vec::new();
+    let mut first_ms = None;
+    while let Some(e) = reading.next().await {
+        first_ms.get_or_insert(started.elapsed().as_millis() as u64);
+        events.push(raw(&e));
+    }
+    let error = reading.failure(relay);
     let report = FetchReport {
         relay: relay.to_string(),
         filter: filter_text,
         requested_limit: requested,
         limits,
         count: events.len(),
+        first_ms,
         millis: started.elapsed().as_millis(),
         error,
     };
@@ -189,35 +210,9 @@ pub async fn read_filters(
     filters: Vec<Filter>,
     wait: Duration,
 ) -> Vec<RawEvent> {
-    let asks = relays.iter().flat_map(|relay| {
-        filters
-            .iter()
-            .map(move |f| run_fetch(relay, f.clone(), wait))
-    });
-    let mut found = Vec::new();
-    for answer in futures::future::join_all(asks).await {
-        match answer {
-            Ok(events) => found.extend(events),
-            Err(e) => tracing::warn!("{e:#}"),
-        }
-    }
-    found
-}
-
-async fn run_fetch(relay: &str, filter: Filter, timeout: Duration) -> Result<Vec<RawEvent>> {
-    let client = Client::default();
-    client
-        .add_relay(relay)
-        .await
-        .with_context(|| format!("add relay {relay}"))?;
-    client.connect().and_wait(timeout).await;
-    let events = client
-        .fetch_events(ReqTarget::single(relay, [filter]))
-        .timeout(timeout)
-        .await
-        .with_context(|| format!("fetch from {relay}"))?;
-    client.shutdown().await;
-    Ok(events.iter().map(raw).collect())
+    let reading = crate::feed::read(relays, filters, wait, &EventCache::none());
+    let answer = reading.until_every_relay_ends().await;
+    answer.events.iter().map(raw).collect()
 }
 
 pub fn search_filter(term: &str) -> Filter {
@@ -225,52 +220,6 @@ pub fn search_filter(term: &str) -> Filter {
         .kinds(SEARCH_KINDS.map(Kind::Custom))
         .search(term)
         .limit(SEARCH_LIMIT)
-}
-
-pub async fn search_one(relay: &str, term: &str, timeout: Duration) -> Result<Vec<RawEvent>> {
-    run_fetch(relay, search_filter(term), timeout).await
-}
-
-pub fn search_all(relays: &[String], term: &str, timeout: Duration) -> Result<Vec<RawEvent>> {
-    let rt = tokio::runtime::Builder::new_multi_thread()
-        .worker_threads(2)
-        .enable_all()
-        .build()?;
-    let results = rt.block_on(futures::future::join_all(
-        relays.iter().map(|r| search_one(r, term, timeout)),
-    ));
-    let mut seen = std::collections::BTreeSet::new();
-    let mut all = Vec::new();
-    for (relay, result) in relays.iter().zip(results) {
-        match result {
-            Ok(events) => {
-                tracing::info!(relay, term, count = events.len(), "search");
-                for e in events {
-                    if seen.insert(e.id.clone()) {
-                        all.push(e);
-                    }
-                }
-            }
-            Err(e) => tracing::error!(relay, term, error = %format!("{e:#}"), "search failed"),
-        }
-    }
-    Ok(all)
-}
-
-pub async fn count_one(relay: &str, filter: Filter, timeout: Duration) -> Result<usize> {
-    let client = Client::default();
-    client
-        .add_relay(relay)
-        .await
-        .with_context(|| format!("add relay {relay}"))?;
-    client.connect().and_wait(timeout).await;
-    let relay_handle = client
-        .relay(relay)
-        .await?
-        .ok_or_else(|| anyhow::anyhow!("relay {relay} is not in the pool"))?;
-    let n = relay_handle.count_events(filter, timeout).await?;
-    client.shutdown().await;
-    Ok(n)
 }
 
 pub fn fetch_all(

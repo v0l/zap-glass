@@ -1,12 +1,12 @@
 use std::time::Duration;
 
-use anyhow::{Context, Result, anyhow};
+use anyhow::{Context, Result, bail};
 use nostr::event::{Event, EventBuilder, FinalizeUnsignedEvent, Kind, Tag};
 use nostr::filter::Filter;
 use nostr::key::PublicKey;
 use nostr::nips::nip01::Metadata;
-use nostr_sdk::client::Client;
 
+use crate::event_cache::EventCache;
 use crate::signer::Signer;
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -83,91 +83,20 @@ pub async fn sign_follows(signer: &dyn Signer, follows: &[PublicKey]) -> Result<
     signer.sign_event(unsigned).await
 }
 
-pub struct Relays {
-    client: Client,
-    wait: Duration,
+pub fn newest_of(who: &PublicKey, kind: Kind) -> Vec<Filter> {
+    vec![Filter::new().author(*who).kind(kind).limit(1)]
 }
 
-impl Relays {
-    pub async fn connect(urls: &[String], wait: Duration) -> Result<Relays> {
-        let client = Client::default();
-        for u in urls {
-            client
-                .add_relay(u.as_str())
-                .await
-                .map_err(|e| anyhow!("relay {u}: {e}"))?;
-        }
-        client.connect().and_wait(wait).await;
-        for (url, relay) in client.relays().await {
-            let status = relay.status();
-            if status.is_connected() {
-                tracing::info!(host = %url.host().map(|h| h.to_string()).unwrap_or_default(), "relay connected");
-            } else {
-                tracing::warn!(
-                    host = %url.host().map(|h| h.to_string()).unwrap_or_default(),
-                    status = ?status,
-                    provider = crate::tls::provider_name(),
-                    tls_provider_installed = crate::tls::installed(),
-                    "relay not connected"
-                );
-            }
-        }
-        Ok(Relays { client, wait })
+pub async fn newest_everywhere(
+    who: &PublicKey,
+    kind: Kind,
+    relays: &[String],
+    wait: Duration,
+) -> Result<Option<Event>> {
+    let reading = crate::feed::read(relays, newest_of(who, kind), wait, &EventCache::none());
+    let answer = reading.until_every_relay_ends().await;
+    if !answer.answered {
+        bail!("no relay answered: {:?}", answer.failed);
     }
-
-    pub async fn any_connected(&self) -> bool {
-        let relays = self.client.relays().await;
-        relays.values().any(|r| r.status().is_connected())
-    }
-
-    pub async fn all_connected(&self) -> bool {
-        let relays = self.client.relays().await;
-        !relays.is_empty() && relays.values().all(|r| r.status().is_connected())
-    }
-
-    async fn latest(&self, who: &PublicKey, kind: Kind) -> Result<Option<Event>> {
-        let filter = Filter::new().author(*who).kind(kind).limit(1);
-        let events = self
-            .client
-            .fetch_events(filter)
-            .timeout(self.wait)
-            .await
-            .map_err(|e| anyhow!("fetch: {e}"))?;
-        Ok(events.into_iter().max_by_key(|e| e.created_at))
-    }
-
-    pub async fn events(&self, filter: Filter) -> Result<Vec<Event>> {
-        let events = self
-            .client
-            .fetch_events(filter)
-            .timeout(self.wait)
-            .await
-            .map_err(|e| anyhow!("fetch: {e}"))?;
-        Ok(events.into_iter().collect())
-    }
-
-    pub async fn profile_event(&self, who: &PublicKey) -> Result<Option<Event>> {
-        self.latest(who, Kind::Metadata).await
-    }
-
-    pub async fn follows_event(&self, who: &PublicKey) -> Result<Option<Event>> {
-        self.latest(who, Kind::ContactList).await
-    }
-
-    pub async fn media_servers_event(&self, who: &PublicKey) -> Result<Option<Event>> {
-        self.latest(who, Kind::BlossomServerList).await
-    }
-
-    pub async fn publish(&self, event: &Event) -> Result<usize> {
-        let out = self
-            .client
-            .send_event(event)
-            .await
-            .map_err(|e| anyhow!("publish: {e}"))?;
-        Ok(out.success.len())
-    }
-
-    pub async fn shutdown(&self) {
-        self.client.shutdown().await;
-    }
+    Ok(answer.events.into_iter().max_by_key(|e| e.created_at))
 }

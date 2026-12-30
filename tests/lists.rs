@@ -4,8 +4,9 @@ use std::time::Duration;
 
 use common::{LocalRelay, loopback_only, need};
 use nostr::key::{Keys, PublicKey};
-use zap_glass::account::Relays;
-use zap_glass::lists::{FOLLOWS, ListChange, ListResult, MUTES, build, publish, read};
+use zap_glass::account::newest_everywhere;
+use zap_glass::event_cache::EventCache;
+use zap_glass::lists::{FOLLOWS, Held, ListChange, ListResult, MUTES, build, publish, read};
 use zap_glass::signer::{FakeSigner, Signer};
 
 fn change(kind: u16, who: &PublicKey, present: bool, create: bool) -> ListChange {
@@ -94,13 +95,21 @@ fn follow_and_mute_round_trip_through_a_local_relay() {
             let out = publish(&signer, &urls, wait, &change(kind, &who, true, true)).await;
             published(out.unwrap());
         }
-        let held = read(&signer, &urls, wait).await.unwrap();
+        let mut held = Held::default();
+        let none = EventCache::none();
+        read(&signer, &urls, wait, &none, |h| {
+            held.follows = h.follows.or(held.follows.take());
+            held.mutes = h.mutes.or(held.mutes.take());
+        })
+        .await
+        .unwrap();
         assert!(held.follows.unwrap().contains(&who.to_hex()));
         assert!(held.mutes.unwrap().contains(&who.to_hex()));
         let out = publish(&signer, &urls, wait, &change(FOLLOWS, &who, false, false)).await;
         assert_eq!(published(out.unwrap()).1, 0);
-        let relays = Relays::connect(&urls, wait).await.unwrap();
-        let latest = relays.follows_event(&me).await.unwrap().unwrap();
+        let kind = nostr::event::Kind::ContactList;
+        let latest = newest_everywhere(&me, kind, &urls, wait).await;
+        let latest = latest.unwrap().unwrap();
         assert_eq!(latest.tags.len(), 0);
     });
 }

@@ -5,8 +5,9 @@ use std::time::Duration;
 use anyhow::{Context, Result, anyhow, bail};
 use nostr::event::{Event, EventBuilder, FinalizeUnsignedEvent, Kind, Tag};
 
-use crate::account::Relays;
+use crate::account;
 use crate::browse::{SHORT_KINDS, VIDEO_KINDS};
+use crate::event_cache::EventCache;
 use crate::lists::{self, ListChange, ListResult};
 use crate::media;
 use crate::signer::Signer;
@@ -235,12 +236,17 @@ pub async fn read_servers(
     signer: &dyn Signer,
     relays: &[String],
     wait: Duration,
+    cache: &EventCache,
+    mut each: impl FnMut(Vec<String>),
 ) -> Result<Vec<String>> {
     let who = signer.public_key().await?;
-    let pool = Relays::connect(relays, wait).await?;
-    let held = pool.media_servers_event(&who).await;
-    pool.shutdown().await;
-    let held = held?;
+    let filters = account::newest_of(&who, nostr::event::Kind::BlossomServerList);
+    let mut reading = crate::feed::read(relays, filters, wait, cache);
+    let mut held = None;
+    while let Some(e) = reading.newer().await {
+        each(media::server_list(Some(&e)));
+        held = Some(e);
+    }
     let servers = media::server_list(held.as_ref());
     tracing::info!(
         servers = servers.len(),
@@ -248,6 +254,18 @@ pub async fn read_servers(
         "media server list read"
     );
     Ok(servers)
+}
+
+pub async fn first_servers(
+    signer: &dyn Signer,
+    relays: &[String],
+    wait: Duration,
+    cache: &EventCache,
+) -> Result<Vec<String>> {
+    let who = signer.public_key().await?;
+    let filters = account::newest_of(&who, nostr::event::Kind::BlossomServerList);
+    let held = crate::feed::read(relays, filters, wait, cache).next().await;
+    Ok(media::server_list(held.as_ref()))
 }
 
 pub async fn change_server(

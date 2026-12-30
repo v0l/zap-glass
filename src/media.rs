@@ -218,6 +218,7 @@ pub async fn list_blobs(
 pub async fn upload_picture(
     signer: Arc<dyn Signer>,
     relays: &[String],
+    cache: &crate::event_cache::EventCache,
     server: Option<&str>,
     data: Vec<u8>,
     wait: Duration,
@@ -228,9 +229,8 @@ pub async fn upload_picture(
         Some(s) => s.to_string(),
         None => {
             let who = signer.public_key().await?;
-            let pool = crate::account::Relays::connect(relays, wait).await?;
-            let list = pool.media_servers_event(&who).await?;
-            pool.shutdown().await;
+            let filters = crate::account::newest_of(&who, nostr::event::Kind::BlossomServerList);
+            let list = crate::feed::read(relays, filters, wait, cache).next().await;
             first_server(list.as_ref())
         }
     };

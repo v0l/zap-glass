@@ -1,3 +1,4 @@
+use std::collections::BTreeMap;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
@@ -11,11 +12,13 @@ use glasswork::widgets::{Align, Id, Query, Responses, Tree};
 use nostr::event::{Event, EventBuilder, FinalizeUnsignedEvent, Kind, Tag};
 use nostr::filter::{Filter, SingleLetterTag};
 use nostr::key::PublicKey;
+use nostr::types::Timestamp;
 use serde_json::Value;
 use zap_stream_api_common::PatchEvent;
 
-use crate::account::Relays;
 use crate::dialog::{self, Kind as DialogKind, Modal as Shell};
+use crate::event_cache::EventCache;
+use crate::feed;
 use crate::home::SM_DP;
 use crate::live_api::{LiveApi, spec};
 use crate::live_dashboard::{Modal, modal_close, modal_dialog, site_check};
@@ -342,11 +345,10 @@ pub fn usd_to_sats(usd: f64, ask: f64) -> u64 {
     (usd / ask * SATS_PER_BTC).round() as u64
 }
 
-async fn events(relays: &[String], wait: Duration, filter: Filter) -> Result<Vec<Event>> {
-    let pool = Relays::connect(relays, wait).await?;
-    let found = pool.events(filter).await;
-    pool.shutdown().await;
-    found
+async fn newest_everywhere(relays: &[String], wait: Duration, filter: Filter) -> Option<Event> {
+    let reading = feed::read(relays, vec![filter], wait, &EventCache::none());
+    let answer = reading.until_every_relay_ends().await;
+    answer.events.into_iter().max_by_key(|e| e.created_at)
 }
 
 pub(crate) async fn send(
@@ -395,16 +397,28 @@ pub async fn goals(
     signer: &dyn Signer,
     relays: &[String],
     wait: Duration,
+    cache: &EventCache,
+    mut each: impl FnMut(Vec<(String, String)>),
 ) -> Result<Vec<(String, String)>> {
     let who = signer.public_key().await?;
     let filter = Filter::new().kind(Kind::Custom(GOAL_KIND)).author(who);
-    let mut found = events(relays, wait, filter).await?;
-    found.sort_by_key(|e| std::cmp::Reverse(e.created_at));
+    let mut reading = feed::read(relays, vec![filter], wait, cache);
+    let mut found: BTreeMap<(std::cmp::Reverse<Timestamp>, String), String> = BTreeMap::new();
+    let listed = |found: &BTreeMap<_, String>| {
+        found
+            .iter()
+            .map(|((_, id), name): (&(_, String), &String)| (id.clone(), name.clone()))
+            .collect::<Vec<_>>()
+    };
+    while let Some(e) = reading.next().await {
+        found.insert(
+            (std::cmp::Reverse(e.created_at), e.id.to_hex()),
+            e.content.clone(),
+        );
+        each(listed(&found));
+    }
     tracing::info!(goals = found.len(), "goals read");
-    Ok(found
-        .into_iter()
-        .map(|e| (e.id.to_hex(), e.content))
-        .collect())
+    Ok(listed(&found))
 }
 
 pub async fn own_stream(
@@ -418,11 +432,9 @@ pub async fn own_stream(
         .kind(Kind::Custom(LIVE_EVENT_KIND))
         .author(who)
         .identifier(d);
-    events(relays, wait, filter)
-        .await?
-        .iter()
-        .max_by_key(|e| e.created_at)
-        .map(crate::fetch::raw)
+    newest_everywhere(relays, wait, filter)
+        .await
+        .map(|e| crate::fetch::raw(&e))
         .with_context(|| format!("no stream of yours with d tag {d} on the relays"))
 }
 
@@ -432,19 +444,21 @@ pub async fn btc_usd(relays: &[String], wait: Duration) -> Result<f64> {
         .author(PublicKey::parse(RATE_AUTHOR)?)
         .custom_tag(SingleLetterTag::from_char('d').unwrap(), RATE_SYMBOL)
         .limit(1);
-    let found = events(relays, wait, filter).await?;
-    found
-        .iter()
-        .max_by_key(|e| e.created_at)
-        .and_then(|e| {
-            e.tags.iter().find_map(|t| {
-                let t = t.as_slice();
-                (t.len() > 2 && t[0] == "d" && t[1] == RATE_SYMBOL)
-                    .then(|| t[2].parse().ok())
-                    .flatten()
-            })
+    let mut reading = feed::read(relays, vec![filter], wait, &EventCache::none());
+    let price = |e: Event| {
+        e.tags.iter().find_map(|t| {
+            let t = t.as_slice();
+            (t.len() > 2 && t[0] == "d" && t[1] == RATE_SYMBOL)
+                .then(|| t[2].parse().ok())
+                .flatten()
         })
-        .context("no BTC price found on your relays, enter the amount in sats")
+    };
+    while let Some(e) = reading.next().await {
+        if let Some(usd) = price(e) {
+            return Ok(usd);
+        }
+    }
+    bail!("no BTC price found on your relays, enter the amount in sats")
 }
 
 pub async fn make_goal(
@@ -519,7 +533,7 @@ pub async fn game(api: &LiveApi, signer: &dyn Signer, id: &str) -> Result<Game> 
 pub async fn upload_cover(
     signer: Arc<dyn Signer>,
     relays: &[String],
-    wait: Duration,
+    (wait, cache): (Duration, &EventCache),
     server: Option<&str>,
     data: Vec<u8>,
     deadline: Duration,
@@ -529,7 +543,7 @@ pub async fn upload_cover(
     }
     let server = match server {
         Some(s) => s.to_string(),
-        None => crate::publish::read_servers(&*signer, relays, wait)
+        None => crate::publish::first_servers(&*signer, relays, wait, cache)
             .await?
             .into_iter()
             .next()

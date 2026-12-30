@@ -1,7 +1,8 @@
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use zap_glass::account::Relays;
+use zap_glass::event_cache::EventCache;
+use zap_glass::feed::read;
 
 fn record_panics() -> Arc<Mutex<Vec<String>>> {
     let seen = Arc::new(Mutex::new(Vec::new()));
@@ -26,10 +27,11 @@ fn relays_connect_does_not_panic_building_the_tls_client() {
                 held.push(stream);
             }
         });
-        let pool = Relays::connect(&[format!("wss://127.0.0.1:{port}")], Duration::from_secs(2))
-            .await
-            .unwrap();
-        pool.shutdown().await;
+        let urls = [format!("wss://127.0.0.1:{port}")];
+        let none = EventCache::none();
+        let mut reading = read(&urls, Vec::new(), Duration::from_secs(2), &none);
+        assert!(reading.next().await.is_none());
+        assert!(reading.failure(&urls[0]).is_some());
     });
     let panics = seen.lock().unwrap().clone();
     let _ = std::panic::take_hook();
@@ -51,9 +53,9 @@ fn real_relays_connect() {
         .iter()
         .map(|s| s.to_string())
         .collect();
-        let pool = Relays::connect(&urls, Duration::from_secs(15))
-            .await
-            .unwrap();
-        pool.shutdown().await;
+        let filter = nostr::filter::Filter::new().limit(1);
+        let none = EventCache::none();
+        let mut reading = read(&urls, vec![filter], Duration::from_secs(15), &none);
+        assert!(reading.next().await.is_some());
     });
 }

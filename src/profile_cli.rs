@@ -122,6 +122,7 @@ pub fn run_profile(
             let url = rt.block_on(media::upload_picture(
                 signer,
                 ctx.relays,
+                &crate::event_cache::EventCache::none(),
                 server.as_deref(),
                 data,
                 ctx.wait,

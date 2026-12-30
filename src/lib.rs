@@ -29,10 +29,13 @@ pub mod device_cli;
 pub mod dialog;
 pub mod download_page;
 pub mod emoji_picker;
+pub mod event_cache;
+pub mod feed;
 pub mod fetch;
 pub mod gpu;
 pub mod history;
 pub mod home;
+mod hub;
 pub mod i18n;
 pub mod images;
 #[cfg(target_os = "ios")]
@@ -386,6 +389,7 @@ fn dispatch(cli: Cli) -> Result<()> {
                     search_relays,
                     provider_relays,
                     wait,
+                    cache: event_cache::EventCache::none(),
                 },
                 &page,
                 viewer.as_deref(),
@@ -799,6 +803,10 @@ pub fn run_gui(
     let secs: u64 = values["auth.signer_timeout_secs"].parse()?;
     let relay_secs: u64 = values["account.relay_timeout_secs"].parse()?;
     let relays = config::parse_relays(&values["account.relays"])?;
+    let cache = event_cache::EventCache::open(&paths.events()).unwrap_or_else(|e| {
+        tracing::error!("event cache: {e:#}");
+        event_cache::EventCache::none()
+    });
     let loader = loader::Setup {
         relays: relays.clone(),
         search_relays: config::parse_relay_list(
@@ -810,13 +818,15 @@ pub fn run_gui(
             &values["account.provider_relays"],
         )?,
         wait: std::time::Duration::from_secs(relay_secs),
+        cache: cache.clone(),
     };
-    let controller = session::Controller::new(
+    let mut controller = session::Controller::new(
         auth::Auth::new(vault::platform_store()),
         std::time::Duration::from_secs(secs),
         std::time::Duration::from_secs(relay_secs),
         relays,
     )?;
+    controller.use_cache(cache);
     controller.configure_live(
         &config::parse_api_url(&values["live.api_url"])?,
         std::time::Duration::from_secs(values["live.api_timeout_secs"].parse()?),

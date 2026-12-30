@@ -7,7 +7,8 @@ use nostr::filter::Filter;
 use nostr::key::PublicKey;
 use nostr::types::{RelayUrl, Timestamp};
 
-use crate::account::Relays;
+use crate::event_cache::EventCache;
+use crate::feed;
 use crate::media;
 use crate::signer::Signer;
 
@@ -187,35 +188,20 @@ pub async fn build(
     })
 }
 
-async fn latest(relays: &Relays, who: PublicKey, kind: u16) -> Result<Option<Event>> {
-    let filter = Filter::new().author(who).kind(Kind::Custom(kind)).limit(1);
-    let found = relays.events(filter).await?;
-    Ok(found
-        .into_iter()
-        .filter(|e| e.pubkey == who && e.kind.as_u16() == kind)
-        .max_by_key(|e| e.created_at))
+fn own_lists(me: PublicKey, kinds: &[u16]) -> Vec<Filter> {
+    kinds
+        .iter()
+        .map(|k| Filter::new().author(me).kind(Kind::Custom(*k)).limit(1))
+        .collect()
 }
 
-async fn open(me: PublicKey, urls: &[String], wait: Duration) -> Result<Option<Relays>> {
-    let first = Relays::connect(urls, wait).await?;
-    if !first.any_connected().await {
-        first.shutdown().await;
-        return Ok(None);
-    }
-    let mut all = urls.to_vec();
-    if let Some(list) = latest(&first, me, RELAY_LIST).await? {
-        for t in tags_of(&list) {
-            let writes = t.len() > 1 && t[0] == "r" && t.get(2).is_none_or(|m| m == "write");
-            if writes && !all.contains(&t[1]) && RelayUrl::parse(&t[1]).is_ok() {
-                all.push(t[1].clone());
-            }
-        }
-    }
-    if all.len() == urls.len() {
-        return Ok(Some(first));
-    }
-    first.shutdown().await;
-    Ok(Some(Relays::connect(&all, wait).await?))
+fn write_relays(list: &Event) -> Vec<String> {
+    tags_of(list)
+        .into_iter()
+        .filter(|t| t.len() > 1 && t[0] == "r" && t.get(2).is_none_or(|m| m == "write"))
+        .map(|t| t[1].clone())
+        .filter(|url| RelayUrl::parse(url).is_ok())
+        .collect()
 }
 
 pub async fn publish(
@@ -225,25 +211,30 @@ pub async fn publish(
     change: &ListChange,
 ) -> Result<ListResult> {
     let me = signer.public_key().await?;
-    let Some(relays) = open(me, urls, wait).await? else {
+    let mut all = urls.to_vec();
+    let filters = own_lists(me, &[change.kind, RELAY_LIST]);
+    let mut reading = feed::read(urls, filters, wait, &EventCache::none());
+    let mut found: Option<Event> = None;
+    while let Some(e) = reading.newer().await {
+        if e.kind.as_u16() == RELAY_LIST {
+            for url in write_relays(&e) {
+                if !all.contains(&url) {
+                    reading.also(&url);
+                    all.push(url);
+                }
+            }
+        } else {
+            found = Some(e);
+        }
+    }
+    if !reading.answered() {
         return Ok(ListResult::Unreadable);
-    };
-    let out = send(signer, &relays, me, change).await;
-    relays.shutdown().await;
-    out
-}
-
-async fn send(
-    signer: &dyn Signer,
-    relays: &Relays,
-    me: PublicKey,
-    change: &ListChange,
-) -> Result<ListResult> {
-    let found = latest(relays, me, change.kind).await?;
+    }
     let now = Timestamp::now().as_secs();
     let out: ListResult = build(signer, found.as_ref(), change, now).await?;
     if let ListResult::Published { event, entries } = &out {
-        let accepted = relays.publish(event).await?;
+        let sent = crate::chat_net::publish(&all, event, wait).await?;
+        let accepted = sent.iter().filter(|p| p.ok).count();
         if accepted == 0 {
             return Err(anyhow!("no relay accepted the list"));
         }
@@ -264,17 +255,32 @@ pub struct Held {
     pub mutes: Option<BTreeSet<String>>,
 }
 
-pub async fn read(signer: &dyn Signer, urls: &[String], wait: Duration) -> Result<Held> {
+pub async fn read(
+    signer: &dyn Signer,
+    urls: &[String],
+    wait: Duration,
+    cache: &EventCache,
+    mut each: impl FnMut(Held),
+) -> Result<()> {
     let me = signer.public_key().await?;
-    let mut held = Held::default();
-    let Some(relays) = open(me, urls, wait).await? else {
-        return Ok(held);
-    };
-    for (kind, slot) in [(FOLLOWS, &mut held.follows), (MUTES, &mut held.mutes)] {
-        if let Some(e) = latest(&relays, me, kind).await? {
-            *slot = entries(signer, &me, &e).await;
+    let filters = own_lists(me, &[FOLLOWS, MUTES, RELAY_LIST]);
+    let mut reading = feed::read(urls, filters, wait, cache);
+    while let Some(e) = reading.newer().await {
+        match e.kind.as_u16() {
+            RELAY_LIST => {
+                for url in write_relays(&e) {
+                    reading.also(&url);
+                }
+            }
+            FOLLOWS => each(Held {
+                follows: entries(signer, &me, &e).await,
+                mutes: None,
+            }),
+            _ => each(Held {
+                follows: None,
+                mutes: entries(signer, &me, &e).await,
+            }),
         }
     }
-    relays.shutdown().await;
-    Ok(held)
+    Ok(())
 }

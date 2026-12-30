@@ -147,6 +147,7 @@ fn a_published_follow_list_stays_in_the_loader_snapshot() {
         search_relays: Vec::new(),
         provider_relays: Vec::new(),
         wait: Duration::from_millis(200),
+        cache: Default::default(),
     })
     .unwrap();
     loader.set_viewer(Some(viewer));

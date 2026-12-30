@@ -4,15 +4,16 @@ use std::sync::mpsc::{Receiver, channel};
 use std::time::Duration;
 
 use anyhow::{Context, Result};
-use nostr::event::FinalizeUnsignedEvent;
+use nostr::event::{FinalizeUnsignedEvent, Kind};
 use nostr::key::PublicKey;
 use nostr::nips::nip01::Metadata;
 use tokio::task::JoinHandle;
 
-use crate::account::{self, Profile, Relays};
+use crate::account::{self, Profile};
 use crate::account_screen::{AccountScreen, Field, Intent, SessionView, copy_secret};
 use crate::auth::{Auth, parse_secret_key};
 use crate::chat::Delivery;
+use crate::event_cache::EventCache;
 use crate::picker::{PicturePicker, PlatformPicker};
 use crate::profile_check::{self, FieldError};
 use glasswork::widgets::Id;
@@ -64,6 +65,7 @@ pub struct Controller {
     pub(crate) timeout: Duration,
     pub(crate) relay_wait: Duration,
     pub(crate) relays: Vec<String>,
+    pub(crate) cache: EventCache,
     pub(crate) live: Mutex<Option<crate::live_session::LiveLink>>,
     qr: Mutex<Option<JoinHandle<()>>>,
     checks: [Mutex<Option<JoinHandle<()>>>; 2],
@@ -101,6 +103,7 @@ impl Controller {
             timeout,
             relay_wait,
             relays,
+            cache: EventCache::none(),
             live: Mutex::new(None),
             qr: Mutex::new(None),
             checks: [Mutex::new(None), Mutex::new(None)],
@@ -115,6 +118,10 @@ impl Controller {
             list_tx: crate::wake::Outbox::new(list_tx, wake),
             list_rx,
         })
+    }
+
+    pub fn use_cache(&mut self, cache: EventCache) {
+        self.cache = cache;
     }
 
     pub fn set_wake(&self, wake: crate::wake::Wake) {
@@ -390,13 +397,17 @@ impl Controller {
 
     pub fn read_lists(&self, viewer: String) {
         let signer = self.signer();
+        let cache = self.cache.clone();
         let (relays, wait, tx) = (self.relays.clone(), self.relay_wait, self.list_tx.clone());
         self.rt.spawn(async move {
-            let read = async { crate::lists::read(signer?.as_ref(), &relays, wait).await };
+            let shown = |held| {
+                let viewer = viewer.clone();
+                let _ = tx.send(crate::relations::Reply::Read { viewer, held });
+            };
+            let read =
+                async { crate::lists::read(signer?.as_ref(), &relays, wait, &cache, shown).await };
             match read.await {
-                Ok(held) => {
-                    let _ = tx.send(crate::relations::Reply::Read { viewer, held });
-                }
+                Ok(()) => {}
                 Err(e) => tracing::warn!("own lists not read: {e:#}"),
             }
         });
@@ -493,6 +504,7 @@ impl Controller {
                 let signer = self.signer();
                 let relays = self.relays.clone();
                 let wait = self.relay_wait;
+                let cache = self.cache.clone();
                 let picking = self.picker.pick();
                 self.rt.spawn(async move {
                     let out: Result<Option<String>> = async {
@@ -500,9 +512,11 @@ impl Controller {
                             return Ok(None);
                         };
                         let signer = Arc::from(signer?);
-                        crate::media::upload_picture(signer, &relays, None, data, wait, timeout)
-                            .await
-                            .map(Some)
+                        crate::media::upload_picture(
+                            signer, &relays, &cache, None, data, wait, timeout,
+                        )
+                        .await
+                        .map(Some)
                     }
                     .await;
                     match out {
@@ -529,12 +543,12 @@ impl Controller {
                 let signer = self.signer();
                 let relays = self.relays.clone();
                 let wait = self.relay_wait;
+                let cache = self.cache.clone();
                 self.rt.spawn(async move {
-                    let out = match signer {
-                        Ok(s) => load(&*s, &relays, wait).await,
-                        Err(e) => Err(e),
-                    };
-                    let _ = tx.send(notice_or(out));
+                    let asked = async { load(&*signer?, &relays, wait, &cache, &tx).await };
+                    if let Err(e) = asked.await {
+                        let _ = tx.send(notice_or(Err(e)));
+                    }
                 });
             }
             Intent::SignupProfile(profile) => {
@@ -812,14 +826,25 @@ fn notice_or(r: Result<Outcome>) -> Outcome {
     }
 }
 
-async fn load(signer: &dyn Signer, relays: &[String], wait: Duration) -> Result<Outcome> {
+async fn load(
+    signer: &dyn Signer,
+    relays: &[String],
+    wait: Duration,
+    cache: &EventCache,
+    tx: &crate::wake::Outbox<Outcome>,
+) -> Result<()> {
     let who = signer.public_key().await?;
-    let pool = Relays::connect(relays, wait).await?;
-    let profile = match pool.profile_event(&who).await? {
-        Some(e) => Profile::from_event(&e)?,
-        None => Profile::default(),
-    };
-    Ok(Outcome::Profile(profile))
+    let filters = account::newest_of(&who, Kind::Metadata);
+    let mut reading = crate::feed::read(relays, filters, wait, cache);
+    let mut found = false;
+    while let Some(e) = reading.newer().await {
+        found = true;
+        let _ = tx.send(notice_or(Profile::from_event(&e).map(Outcome::Profile)));
+    }
+    if !found {
+        let _ = tx.send(Outcome::Profile(Profile::default()));
+    }
+    Ok(())
 }
 
 async fn save(
@@ -829,14 +854,14 @@ async fn save(
     wait: Duration,
 ) -> Result<Outcome> {
     let who: PublicKey = signer.public_key().await?;
-    let pool = Relays::connect(relays, wait).await?;
-    let base = match pool.profile_event(&who).await? {
+    let held = account::newest_everywhere(&who, Kind::Metadata, relays, wait).await?;
+    let base = match held {
         Some(e) => Metadata::from_json(&e.content).unwrap_or_default(),
         None => Metadata::default(),
     };
     let event = account::sign_profile(signer, &base, profile).await?;
-    let accepted = pool.publish(&event).await?;
-    pool.shutdown().await;
+    let sent = crate::chat_net::publish(relays, &event, wait).await?;
+    let accepted = sent.iter().filter(|p| p.ok).count();
     if accepted == 0 {
         anyhow::bail!("no relay accepted the profile");
     }

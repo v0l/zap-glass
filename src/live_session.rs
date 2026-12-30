@@ -11,11 +11,13 @@ use nostr::filter::{Filter, SingleLetterTag};
 use nostr::key::PublicKey;
 use zap_stream_api_common::{ForwardRequest, PatchAccount};
 
-use crate::account::{Profile, Relays};
+use crate::account::Profile;
 use crate::chat_screen::ZapState;
 use crate::dashboard_editor::{self as editor, EditorIntent, EditorNews, Mode};
 use crate::dashboard_settings::{SettingsOutcome, run_settings};
 use crate::dashboard_wallet::{HistoryRow, PANEL_ROWS, RowWhat};
+use crate::event_cache::EventCache;
+use crate::feed;
 use crate::live_api::LiveApi;
 use crate::live_dashboard::Modal;
 use crate::live_screen::{AccountView, LiveIntent, LiveScreen};
@@ -40,7 +42,7 @@ pub enum LiveOutcome {
     Withdrawn,
     WithdrawFailed(String),
     Goal(String),
-    Stream(Box<StreamState>),
+    Stream(std::time::Instant, Box<StreamState>),
     Settings(SettingsOutcome),
     Editor(EditorNews),
 }
@@ -140,6 +142,7 @@ impl Controller {
         let signer = self.signer();
         let relays = self.relays.clone();
         let wait = self.relay_wait;
+        let cache = self.cache.clone();
         let timeout = self.timeout;
         let nwc = self.auth.nwc().ok().flatten();
         self.rt.spawn(async move {
@@ -160,7 +163,7 @@ impl Controller {
                 LiveIntent::Withdraw { destination, sats } => {
                     withdraw(&api, &*signer, destination, sats, timeout).await
                 }
-                other => run_intent(&api, &*signer, &relays, wait, &tx, other).await,
+                other => run_intent(&api, &*signer, &relays, (wait, &cache), &tx, other).await,
             };
             for o in out.unwrap_or_else(|e| {
                 tracing::error!("{e:#}");
@@ -178,6 +181,7 @@ impl Controller {
         let signer = self.signer();
         let relays = self.relays.clone();
         let (wait, timeout) = (self.relay_wait, self.timeout);
+        let cache = self.cache.clone();
         let picking = matches!(intent, EditorIntent::Upload).then(|| self.picker.clone().pick());
         let ticket = searches.load(Ordering::SeqCst);
         self.rt.spawn(async move {
@@ -193,10 +197,12 @@ impl Controller {
                 }
             };
             match intent {
-                EditorIntent::Goals => match editor::goals(&*signer, &relays, wait).await {
-                    Ok(goals) => news(EditorNews::Goals(goals)),
-                    Err(e) => tracing::warn!("goals: {e:#}"),
-                },
+                EditorIntent::Goals => {
+                    let shown = |goals| news(EditorNews::Goals(goals));
+                    if let Err(e) = editor::goals(&*signer, &relays, wait, &cache, shown).await {
+                        tracing::warn!("goals: {e:#}");
+                    }
+                }
                 EditorIntent::Game(id) => match editor::game(&api, &*signer, &id).await {
                     Ok(game) => news(EditorNews::Game(game)),
                     Err(e) => tracing::warn!("category: {e:#}"),
@@ -222,8 +228,15 @@ impl Controller {
                         let Some(data) = picked else {
                             return Ok(String::new());
                         };
-                        editor::upload_cover(signer.clone(), &relays, wait, None, data, timeout)
-                            .await
+                        editor::upload_cover(
+                            signer.clone(),
+                            &relays,
+                            (wait, &cache),
+                            None,
+                            data,
+                            timeout,
+                        )
+                        .await
                     };
                     let out: Result<String> = sent.await;
                     match out {
@@ -251,9 +264,15 @@ impl Controller {
                                 let id = provider_id.as_deref();
                                 editor::patch_stream(&api, &*signer, &draft, id).await?;
                                 news(EditorNews::Saved);
-                                for o in
-                                    refreshed(&api, &*signer, &relays, wait, &tx, Some("Saved"))
-                                        .await?
+                                for o in refreshed(
+                                    &api,
+                                    &*signer,
+                                    &relays,
+                                    (wait, &cache),
+                                    &tx,
+                                    Some("Saved"),
+                                )
+                                .await?
                                 {
                                     let _ = tx.send(o);
                                 }
@@ -371,7 +390,12 @@ impl Controller {
                     screen.queue_fill();
                     self.live_handle(LiveIntent::Save(screen.form.clone()));
                 }
-                LiveOutcome::Stream(state) => screen.show_state(*state),
+                LiveOutcome::Stream(asked, state) => {
+                    if screen.state_asked.is_none_or(|at| at <= asked) {
+                        screen.state_asked = Some(asked);
+                        screen.show_state(*state);
+                    }
+                }
                 LiveOutcome::Settings(o) => screen.settings_outcome(o),
                 LiveOutcome::Editor(news) => screen.editor_news(news),
             }
@@ -383,7 +407,7 @@ async fn refreshed(
     api: &LiveApi,
     signer: &dyn crate::signer::Signer,
     relays: &[String],
-    wait: Duration,
+    (wait, cache): (Duration, &EventCache),
     tx: &crate::wake::Outbox<LiveOutcome>,
     notice: Option<&str>,
 ) -> Result<Vec<LiveOutcome>> {
@@ -397,24 +421,29 @@ async fn refreshed(
     let ms = started.elapsed().as_millis() as u64;
     tracing::info!(ms, "live account delivered");
     let _ = tx.send(LiveOutcome::CanWithdraw(api.supports_withdraw().await));
-    if let Err(e) = history(api, signer, relays, wait, tx, PANEL_ROWS).await {
+    let shown = |state| {
+        let _ = tx.send(LiveOutcome::Stream(started, Box::new(state)));
+    };
+    let (rows, state) = tokio::join!(
+        history(api, signer, relays, (wait, cache), tx, PANEL_ROWS),
+        follow_own_stream(signer, relays, (wait, cache), shown),
+    );
+    if let Err(e) = rows {
         tracing::warn!("history: {e:#}");
     }
-    let mut out = Vec::new();
-    match own_stream(signer, relays, wait).await {
-        Ok(state) => out.push(LiveOutcome::Stream(Box::new(state))),
-        Err(e) => tracing::warn!("{e:#}"),
+    if let Err(e) = state {
+        tracing::warn!("own stream: {e:#}");
     }
     let ms = started.elapsed().as_millis() as u64;
     tracing::info!(ms, "live stream state loaded");
-    Ok(out)
+    Ok(Vec::new())
 }
 
 async fn history(
     api: &LiveApi,
     signer: &dyn crate::signer::Signer,
     relays: &[String],
-    wait: Duration,
+    (wait, cache): (Duration, &EventCache),
     tx: &crate::wake::Outbox<LiveOutcome>,
     limit: u32,
 ) -> Result<()> {
@@ -428,30 +457,20 @@ async fn history(
         })
         .collect();
     let _ = tx.send(LiveOutcome::History(limit, rows));
-    if !senders.is_empty() {
-        let _ = tx.send(LiveOutcome::Names(names(senders, relays, wait).await?));
+    if senders.is_empty() {
+        return Ok(());
+    }
+    let filter = Filter::new().kind(Kind::Metadata).authors(senders);
+    let mut reading = feed::read(relays, vec![filter], wait, cache);
+    while let Some(e) = reading.newer().await {
+        if let Ok(profile) = Profile::from_event(&e)
+            && !profile.name.is_empty()
+        {
+            let named = [(e.pubkey.to_hex(), profile.name)].into();
+            let _ = tx.send(LiveOutcome::Names(named));
+        }
     }
     Ok(())
-}
-
-async fn names(
-    who: Vec<PublicKey>,
-    relays: &[String],
-    wait: Duration,
-) -> Result<HashMap<String, String>> {
-    let pool = Relays::connect(relays, wait).await?;
-    let mut events = pool
-        .events(Filter::new().kind(Kind::Metadata).authors(who))
-        .await?;
-    pool.shutdown().await;
-    events.sort_by_key(|e| e.created_at);
-    Ok(events
-        .iter()
-        .filter_map(|e| {
-            let name = Profile::from_event(e).ok()?.name;
-            (!name.is_empty()).then(|| (e.pubkey.to_hex(), name))
-        })
-        .collect())
 }
 
 async fn topup(
@@ -503,13 +522,13 @@ async fn withdraw(
     })))
 }
 
-async fn stream_events(
+async fn follow_own_stream(
     signer: &dyn crate::signer::Signer,
     relays: &[String],
-    wait: Duration,
-) -> Result<Vec<RawEvent>> {
+    (wait, cache): (Duration, &EventCache),
+    mut each: impl FnMut(StreamState),
+) -> Result<StreamState> {
     let who = signer.public_key().await?;
-    let pool = Relays::connect(relays, wait).await?;
     let filter = Filter::new()
         .kind(Kind::Custom(LIVE_EVENT_KIND))
         .custom_tag(SingleLetterTag::from_char('p').unwrap(), who.to_hex())
@@ -518,10 +537,17 @@ async fn stream_events(
         .kind(Kind::Custom(LIVE_EVENT_KIND))
         .author(who)
         .limit(20);
-    let mut events = pool.events(filter).await?;
-    events.extend(pool.events(own).await?);
-    pool.shutdown().await;
-    Ok(events.iter().map(crate::fetch::raw).collect())
+    let who = who.to_hex();
+    let mut reading = feed::read(relays, vec![filter, own], wait, cache);
+    let mut events: Vec<RawEvent> = Vec::new();
+    while let Some(e) = reading.newer().await {
+        events.push(crate::fetch::raw(&e));
+        each(stream_state(&events, &who));
+    }
+    if events.is_empty() {
+        each(stream_state(&events, &who));
+    }
+    Ok(stream_state(&events, &who))
 }
 
 pub async fn own_stream(
@@ -529,9 +555,7 @@ pub async fn own_stream(
     relays: &[String],
     wait: Duration,
 ) -> Result<StreamState> {
-    let events = stream_events(signer, relays, wait).await?;
-    let who = signer.public_key().await?.to_hex();
-    Ok(stream_state(&events, &who))
+    follow_own_stream(signer, relays, (wait, &EventCache::none()), |_| {}).await
 }
 
 async fn publish(
@@ -594,15 +618,15 @@ async fn run_intent(
     api: &LiveApi,
     signer: &dyn crate::signer::Signer,
     relays: &[String],
-    wait: Duration,
+    (wait, cache): (Duration, &EventCache),
     tx: &crate::wake::Outbox<LiveOutcome>,
     intent: LiveIntent,
 ) -> Result<Vec<LiveOutcome>> {
     match intent {
-        LiveIntent::Refresh => refreshed(api, signer, relays, wait, tx, None).await,
+        LiveIntent::Refresh => refreshed(api, signer, relays, (wait, cache), tx, None).await,
         LiveIntent::Save(form) => {
             api.set_event(signer, &form.to_patch()).await?;
-            refreshed(api, signer, relays, wait, tx, Some("Saved")).await
+            refreshed(api, signer, relays, (wait, cache), tx, Some("Saved")).await
         }
         LiveIntent::AcceptTos => {
             api.patch_account(
@@ -614,10 +638,10 @@ async fn run_intent(
                 },
             )
             .await?;
-            refreshed(api, signer, relays, wait, tx, None).await
+            refreshed(api, signer, relays, (wait, cache), tx, None).await
         }
         LiveIntent::History(limit) => {
-            history(api, signer, relays, wait, tx, limit).await?;
+            history(api, signer, relays, (wait, cache), tx, limit).await?;
             Ok(Vec::new())
         }
         LiveIntent::Topup(_) | LiveIntent::Withdraw { .. } => Ok(Vec::new()),
@@ -625,18 +649,18 @@ async fn run_intent(
             api.create_forward(signer, &ForwardRequest { name, target })
                 .await?;
             let _ = tx.send(LiveOutcome::Settings(SettingsOutcome::ForwardAdded));
-            refreshed(api, signer, relays, wait, tx, None).await
+            refreshed(api, signer, relays, (wait, cache), tx, None).await
         }
         LiveIntent::RemoveForward(id) => {
             api.delete_forward(signer, id).await?;
-            refreshed(api, signer, relays, wait, tx, None).await
+            refreshed(api, signer, relays, (wait, cache), tx, None).await
         }
         LiveIntent::Settings(intent) => {
             let send = |o| {
                 let _ = tx.send(LiveOutcome::Settings(o));
             };
             if run_settings(api, signer, intent, send).await? {
-                refreshed(api, signer, relays, wait, tx, None).await
+                refreshed(api, signer, relays, (wait, cache), tx, None).await
             } else {
                 Ok(Vec::new())
             }
@@ -656,7 +680,7 @@ async fn run_intent(
         }
         LiveIntent::End(event) => {
             end_stream(signer, relays, wait, &event).await?;
-            refreshed(api, signer, relays, wait, tx, None).await
+            refreshed(api, signer, relays, (wait, cache), tx, None).await
         }
         LiveIntent::Copy(_) | LiveIntent::Editor(_) => Ok(Vec::new()),
     }

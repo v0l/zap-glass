@@ -181,6 +181,7 @@ impl Controller {
         let uploads = screen.uploads();
         let relays = self.relays.clone();
         let (wait, timeout) = (self.relay_wait, self.timeout);
+        let cache = self.cache.clone();
         let picker = self.picker.clone();
         let picking_video = matches!(intent, UploadIntent::Video).then(|| picker.pick_video());
         let picking_picture = matches!(intent, UploadIntent::Thumb).then(|| picker.pick());
@@ -193,12 +194,16 @@ impl Controller {
                         | UploadIntent::Publish { .. }
                 );
                 if sends && job.servers.is_empty() {
-                    job.servers = publish::read_servers(&*job.signer, &relays, wait).await?;
+                    job.servers =
+                        publish::first_servers(&*job.signer, &relays, wait, &cache).await?;
                     job.tell(UploadNews::Servers(job.servers.clone()));
                 }
                 match intent {
                     UploadIntent::Servers => {
-                        let list = publish::read_servers(&*job.signer, &relays, wait).await?;
+                        let shown = |list| job.tell(UploadNews::Servers(list));
+                        let list =
+                            publish::read_servers(&*job.signer, &relays, wait, &cache, shown)
+                                .await?;
                         job.tell(UploadNews::Servers(list));
                     }
                     UploadIntent::Change { server, present } => {
