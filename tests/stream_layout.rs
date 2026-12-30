@@ -100,10 +100,10 @@ fn the_quality_list_closes_on_escape_and_on_a_click_outside() {
         }
     };
     for (w, h, _) in SIZES {
-        for theatre in [false, true] {
+        for full_screen in [false, true] {
             let mut app = app_at(w, h);
             let watch = app.watch.as_mut().unwrap();
-            watch.theatre = theatre;
+            watch.full_screen = full_screen;
             watch.state.qualities = vec![Quality {
                 index: 7,
                 height: Some(720),
@@ -114,29 +114,29 @@ fn the_quality_list_closes_on_escape_and_on_a_click_outside() {
             let open = |app: &App| app.watch.as_ref().unwrap().qualities_open;
 
             tap(&mut app, quality());
-            assert!(open(&app), "{w} {theatre}");
+            assert!(open(&app), "{w} {full_screen}");
             let (list, button) = (rect(&app, quality_option(1)), rect(&app, quality()));
             assert!(list.bottom() <= button.y, "{w} {list:?} {button:?}");
             assert!(list.right() <= w, "{w} {list:?}");
             let menu = rect(&app, quality_list());
             click(&mut app, menu.x + 1.0, menu.y + 1.0);
-            assert!(open(&app), "inside the list {w} {theatre}");
+            assert!(open(&app), "inside the list {w} {full_screen}");
             escape(&mut app);
-            assert!(!open(&app), "escape {w} {theatre}");
+            assert!(!open(&app), "escape {w} {full_screen}");
             assert_eq!(app.shell.page, page, "{w}");
-            assert_eq!(app.watch.as_ref().unwrap().theatre, theatre, "{w}");
+            assert_eq!(app.watch.as_ref().unwrap().full_screen, full_screen, "{w}");
 
             for at in [(w / 2.0, 2.0), (2.0, h - 2.0)] {
                 tap(&mut app, quality());
-                assert!(open(&app), "{w} {theatre}");
+                assert!(open(&app), "{w} {full_screen}");
                 click(&mut app, at.0, at.1);
-                assert!(!open(&app), "outside {at:?} {w} {theatre}");
+                assert!(!open(&app), "outside {at:?} {w} {full_screen}");
                 assert_eq!(app.shell.page, page, "{w}");
             }
 
             tap(&mut app, quality());
             tap(&mut app, quality());
-            assert!(!open(&app), "button again {w} {theatre}");
+            assert!(!open(&app), "button again {w} {full_screen}");
             assert_eq!(app.watch.as_ref().unwrap().state.quality, None, "{w}");
         }
     }
@@ -363,7 +363,7 @@ fn the_full_window_video_reaches_the_foot_with_the_controls_over_it() {
     use zap_glass::stream_page::controls_id;
     for (w, h, _) in SIZES {
         let mut app = app_at(w, h);
-        app.watch.as_mut().unwrap().theatre = true;
+        app.watch.as_mut().unwrap().full_screen = true;
         let mut m = FixedMeasure::default();
         for _ in 0..4 {
             app.frame(&[], 1.0 / 60.0, &mut m);

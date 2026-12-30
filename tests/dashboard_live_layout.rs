@@ -119,6 +119,42 @@ fn a_manual_stream_offers_end_and_a_provider_stream_offers_settings() {
 }
 
 #[test]
+fn the_dashboard_player_goes_to_full_screen_and_back() {
+    for (w, h) in SIZES {
+        let mut app = streaming(w, h, true);
+        click(&mut app, stream_page::fullscreen());
+        frames(&mut app);
+        assert_eq!(app.take_fullscreen(), Some(true), "{w}");
+        let v = rect(&app, stream_page::video_area()).expect("video");
+        assert!((v.w - w).abs() < 0.5 && (v.h - h).abs() < 0.5, "{w}: {v:?}");
+        click(&mut app, stream_page::fullscreen());
+        frames(&mut app);
+        assert_eq!(app.take_fullscreen(), Some(false), "{w}");
+        click(&mut app, stream_page::surface());
+        click(&mut app, stream_page::surface());
+        frames(&mut app);
+        assert_eq!(app.take_fullscreen(), Some(true), "{w} double");
+        key(&mut app, glasswork::core::input::KeyName::Escape);
+        assert_eq!(app.take_fullscreen(), Some(false), "{w} escape");
+        key(&mut app, glasswork::core::input::KeyName::Char('f'));
+        assert_eq!(app.take_fullscreen(), Some(true), "{w} f");
+    }
+}
+
+fn key(app: &mut App, key: glasswork::core::input::KeyName) {
+    use glasswork::core::input::{Event, Mods};
+    for down in [true, false] {
+        let event = Event::Key {
+            key,
+            down,
+            mods: Mods::default(),
+            repeat: false,
+        };
+        app.frame(&[event], 1.0 / 60.0, &mut FixedMeasure::default());
+    }
+}
+
+#[test]
 fn end_stream_and_pop_out_act_on_the_current_stream() {
     let mut app = streaming(1280.0, 800.0, true);
     let opened = Arc::new(Mutex::new(Vec::new()));

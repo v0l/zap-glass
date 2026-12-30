@@ -139,6 +139,14 @@ impl WindowApp for Shell {
     fn set_wake(&mut self, wake: crate::wake::Wake) {
         self.app.set_wake(wake);
     }
+
+    fn wanted_fullscreen(&mut self) -> Option<bool> {
+        self.app.take_fullscreen()
+    }
+
+    fn fullscreen_changed(&mut self, on: bool) {
+        self.app.fullscreen_changed(on);
+    }
 }
 
 #[cfg(target_os = "android")]

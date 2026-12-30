@@ -85,8 +85,8 @@ fn state(app: &App) -> &zap_glass::player_state::PlayerState {
     &app.watch.as_ref().unwrap().state
 }
 
-fn theatre(app: &App) -> bool {
-    app.watch.as_ref().unwrap().theatre
+fn full_screen(app: &App) -> bool {
+    app.watch.as_ref().unwrap().full_screen
 }
 
 #[test]
@@ -122,10 +122,90 @@ fn space_k_m_and_f_act_after_a_click_on_the_picture() {
         key(&mut app, KeyName::Char('m'));
         assert_eq!(state(&app).muted, !muted, "{size:?}");
         key(&mut app, KeyName::Char('f'));
-        assert!(theatre(&app), "{size:?}");
+        assert!(full_screen(&app), "{size:?}");
         key(&mut app, KeyName::Char('f'));
-        assert!(!theatre(&app), "{size:?}");
+        assert!(!full_screen(&app), "{size:?}");
     }
+}
+
+fn frames(app: &mut App) {
+    for _ in 0..4 {
+        step(app, &[]);
+    }
+}
+
+fn alone_in_the_window(app: &App, (w, h): (f32, f32)) -> bool {
+    let i = app.ui.tree.find(stream_page::video_area()).unwrap();
+    let r = app.ui.tree.nodes[i as usize].rect;
+    r.x < 0.5 && r.y < 0.5 && (r.w - w).abs() < 0.5 && (r.h - h).abs() < 0.5
+}
+
+#[test]
+fn the_full_screen_button_takes_the_window_and_the_player_and_back() {
+    for size in SIZES {
+        for status in [Status::Live, Status::Ended] {
+            let mut app = app_at(size, status);
+            assert_eq!(app.take_fullscreen(), None, "{size:?}");
+            click(&mut app, stream_page::fullscreen());
+            frames(&mut app);
+            assert_eq!(app.take_fullscreen(), Some(true), "{size:?}");
+            assert!(alone_in_the_window(&app, size), "{size:?} {status:?}");
+            click(&mut app, stream_page::fullscreen());
+            frames(&mut app);
+            assert_eq!(app.take_fullscreen(), Some(false), "{size:?}");
+            assert!(!alone_in_the_window(&app, size), "{size:?}");
+        }
+    }
+}
+
+#[test]
+fn f_escape_and_a_double_click_go_to_full_screen_and_back() {
+    for size in SIZES {
+        let mut app = app_at(size, Status::Live);
+        click(&mut app, stream_page::surface());
+        step(&mut app, &[]);
+        key(&mut app, KeyName::Char('f'));
+        assert_eq!(app.take_fullscreen(), Some(true), "{size:?}");
+        key(&mut app, KeyName::Escape);
+        assert_eq!(app.take_fullscreen(), Some(false), "{size:?}");
+        for _ in 0..60 {
+            step(&mut app, &[]);
+        }
+        let playing = state(&app).wants_play;
+        for want in [true, false] {
+            click(&mut app, stream_page::surface());
+            click(&mut app, stream_page::surface());
+            assert_eq!(app.take_fullscreen(), Some(want), "{size:?}");
+            assert_eq!(state(&app).wants_play, playing, "{size:?}");
+            for _ in 0..60 {
+                step(&mut app, &[]);
+            }
+        }
+    }
+}
+
+#[test]
+fn a_full_screen_left_by_the_system_closes_the_full_screen_player() {
+    for size in SIZES {
+        let mut app = app_at(size, Status::Live);
+        click(&mut app, stream_page::fullscreen());
+        assert_eq!(app.take_fullscreen(), Some(true));
+        app.fullscreen_changed(true);
+        app.fullscreen_changed(false);
+        frames(&mut app);
+        assert!(!full_screen(&app), "{size:?}");
+        assert_eq!(app.take_fullscreen(), None, "{size:?}");
+    }
+}
+
+#[test]
+fn leaving_the_page_leaves_full_screen() {
+    let mut app = app_at(SIZES[1], Status::Live);
+    click(&mut app, stream_page::fullscreen());
+    assert_eq!(app.take_fullscreen(), Some(true));
+    app.open(Page::Home);
+    frames(&mut app);
+    assert_eq!(app.take_fullscreen(), Some(false));
 }
 
 #[test]
@@ -181,5 +261,5 @@ fn typing_in_the_chat_leaves_the_player_alone() {
     }
     assert_eq!(state(&app).muted, muted);
     assert!(state(&app).wants_play);
-    assert!(!theatre(&app));
+    assert!(!full_screen(&app));
 }

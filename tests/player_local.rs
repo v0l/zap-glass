@@ -321,6 +321,17 @@ fn a_finished_recording_stays_ended() {
 }
 
 #[test]
+fn a_player_that_wants_sound_leaves_another_players_null_audio_alone() {
+    need_player_tools();
+    player().open("http://127.0.0.1:9/a.m3u8", None);
+    let gpu = Arc::new(glasswork::Gpu::software().unwrap());
+    LuminaPlayer::new(gpu)
+        .unwrap()
+        .open("http://127.0.0.1:9/b.m3u8", None);
+    assert!(lumina_video_core::audio_output::null_output());
+}
+
+#[test]
 fn a_source_with_no_video_track_is_the_audio_only_state() {
     need_player_tools();
     let dir = tempfile::tempdir().unwrap();

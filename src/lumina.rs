@@ -279,7 +279,9 @@ mod playback {
             self.url = url.to_string();
             self.host = host_of(url);
             tracing::info!(host = %self.host, variant_height = ?variant_height, "stream open");
-            set_null_audio(self.null_audio);
+            if self.null_audio {
+                set_null_audio(true);
+            }
             let mut core = CorePlayer::new(url.to_string());
             core.set_variant_height(variant_height);
             core.deliver_frames();

@@ -48,7 +48,7 @@ const BADGES: [(&str, &[u8]); 2] = [
     ("obtainium", asset!("badges", "obtainium", "png")),
 ];
 
-const ICONS: [(&str, SvgColor, &[u8]); 76] = [
+const ICONS: [(&str, SvgColor, &[u8]); 75] = [
     ("copy", SvgColor::Mono, asset!("icons", "copy", "svg")),
     ("check", SvgColor::Mono, asset!("icons", "check", "svg")),
     (
@@ -173,11 +173,6 @@ const ICONS: [(&str, SvgColor, &[u8]); 76] = [
     ("link", SvgColor::Mono, asset!("icons", "link", "svg")),
     ("plus", SvgColor::Mono, asset!("icons", "plus", "svg")),
     ("heart", SvgColor::Mono, asset!("icons", "heart", "svg")),
-    (
-        "video-size",
-        SvgColor::Mono,
-        asset!("icons", "video-size", "svg"),
-    ),
     (
         "heart-solid",
         SvgColor::Mono,

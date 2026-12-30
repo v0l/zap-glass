@@ -87,8 +87,8 @@ pub fn quality_list() -> Id {
 pub fn quality_option(i: usize) -> Id {
     Id::new("stream-quality-option").index(i as u32)
 }
-pub fn theatre() -> Id {
-    Id::new("stream-theatre")
+pub fn fullscreen() -> Id {
+    Id::new("stream-full_screen")
 }
 pub fn retry() -> Id {
     Id::new("stream-retry")
@@ -121,24 +121,13 @@ pub fn speed_up() -> Id {
 pub fn speed_preset(i: usize) -> Id {
     Id::new("stream-speed-preset").child(&i.to_string())
 }
-pub fn wide() -> Id {
-    Id::new("stream-wide")
-}
 
 pub fn sliders() -> [Id; 3] {
     [volume(), seek(), speed_slider()]
 }
 
-pub fn buttons() -> [Id; 7] {
-    [
-        play(),
-        mute(),
-        quality(),
-        theatre(),
-        speed(),
-        wide(),
-        go_live(),
-    ]
+pub fn buttons() -> [Id; 6] {
+    [play(), mute(), quality(), fullscreen(), speed(), go_live()]
 }
 pub fn surface() -> Id {
     Id::new("stream-surface")
@@ -172,7 +161,7 @@ pub fn chat() -> Id {
 pub struct Watch {
     pub id: String,
     pub state: PlayerState,
-    pub theatre: bool,
+    pub full_screen: bool,
     pub qualities_open: bool,
     pub speed_open: bool,
     pub summary_open: bool,
@@ -181,7 +170,6 @@ pub struct Watch {
     pub idle_secs: f32,
     pub touched: bool,
     pub source: usize,
-    pub wide: bool,
     pub scrub: Option<Scrub>,
     pub urls: Vec<String>,
 }
@@ -196,7 +184,7 @@ pub struct Scrub {
 pub enum Timeline {
     Live,
     Replay,
-    Clip { sizes: bool },
+    Clip,
 }
 
 pub struct Stage<'a> {
@@ -212,7 +200,7 @@ impl Watch {
         Watch {
             id: id.to_string(),
             state: PlayerState::default(),
-            theatre: false,
+            full_screen: false,
             qualities_open: false,
             speed_open: false,
             summary_open: false,
@@ -221,7 +209,6 @@ impl Watch {
             idle_secs: 0.0,
             touched: false,
             source: 0,
-            wide: false,
             scrub: None,
             urls: Vec::new(),
         }
@@ -272,7 +259,7 @@ pub fn build(
     let default = Watch::new(&s.id);
     let w = watch.unwrap_or(&default);
     let h = video_height(view.size_dp, rail_dp);
-    if w.theatre {
+    if w.full_screen {
         t.col().expand().align(Align::Stretch);
         video(t, None, false, s, w);
         t.end();
@@ -384,7 +371,7 @@ pub fn age_gate(t: &mut Tree, root: Id, width: f32) {
 }
 
 pub fn player(t: &mut Tree, stage: &Stage, w: &Watch) {
-    let clip = matches!(stage.timeline, Timeline::Clip { .. });
+    let clip = stage.timeline == Timeline::Clip;
     match stage.height {
         Some(h) => player_box(t, h, stage.rounded),
         None => {
@@ -482,7 +469,7 @@ fn controls(t: &mut Tree, w: &Watch, alpha: f32, timeline: Timeline) {
         3
     } else {
         let (rate, time) = match timeline {
-            Timeline::Clip { .. } => ("clip_rate", "clip_time"),
+            Timeline::Clip => ("clip_rate", "clip_time"),
             _ => ("stream_rate", "stream_time"),
         };
         readout(t, rate, 1, &format!("{}x", st.speed), Some(speed()));
@@ -526,17 +513,14 @@ fn controls(t: &mut Tree, w: &Watch, alpha: f32, timeline: Timeline) {
     icon_control(
         t,
         "stream_fullscreen",
-        theatre(),
+        fullscreen(),
         7,
-        if w.theatre {
+        if w.full_screen {
             "fullscreen-exit"
         } else {
             "fullscreen"
         },
     );
-    if timeline == (Timeline::Clip { sizes: true }) && !w.theatre {
-        icon_control(t, "stream_button", wide(), 8, "video-size");
-    }
     t.end();
 }
 

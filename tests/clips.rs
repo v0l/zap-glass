@@ -1,7 +1,7 @@
 mod support;
 
 use glasswork::Rect;
-use glasswork::core::input::{Event, KeyName, Mods, Point, TouchPhase};
+use glasswork::core::input::{Button, Event, KeyName, Mods, Point, TouchPhase};
 use glasswork::widgets::{FixedMeasure, Id};
 use zap_glass::app::{App, StillView, scale_for};
 use zap_glass::browse::Social;
@@ -159,6 +159,69 @@ fn back_returns_to_the_list_at_the_same_place() {
         assert_eq!(app.shell.page, from);
         assert_eq!(app.ui.offset(list()), left);
     }
+}
+
+fn window_filled(app: &App, id: Id, (w, h): (f32, f32)) -> bool {
+    let r = rect(app, id);
+    r.x < 0.5 && r.y < 0.5 && (r.w - w).abs() < 0.5 && (r.h - h).abs() < 0.5
+}
+
+#[test]
+fn a_video_has_one_full_screen_button_that_fills_the_window() {
+    for size in [PHONE, DESK] {
+        let mut app = app(Page::Video(hex(1)), 21, size);
+        settle(&mut app);
+        assert!(app.ui.tree.find(Id::new("stream-wide")).is_none());
+        tap(&mut app, stream_page::fullscreen());
+        settle(&mut app);
+        assert_eq!(app.take_fullscreen(), Some(true), "{size:?}");
+        assert!(window_filled(&app, stream_page::video_area(), size));
+        key(&mut app, KeyName::Escape);
+        step(&mut app, &[]);
+        assert_eq!(app.take_fullscreen(), Some(false), "{size:?}");
+        assert_eq!(app.shell.page, Page::Video(hex(1)));
+        settle(&mut app);
+        tap_picture_twice(&mut app, stream_page::surface());
+        assert_eq!(app.take_fullscreen(), Some(true), "{size:?} double");
+    }
+}
+
+#[test]
+fn a_short_goes_to_full_screen_by_its_button_and_f_and_back() {
+    for size in [PHONE, DESK] {
+        let mut app = app(Page::Short(hex(3)), 22, size);
+        settle(&mut app);
+        tap(&mut app, stream_page::fullscreen());
+        settle(&mut app);
+        assert_eq!(app.take_fullscreen(), Some(true), "{size:?}");
+        assert!(window_filled(&app, shorts_page::video(2), size), "{size:?}");
+        key(&mut app, KeyName::Down);
+        settle(&mut app);
+        assert_eq!(app.take_fullscreen(), None, "{size:?}");
+        assert!(window_filled(&app, shorts_page::video(3), size), "{size:?}");
+        key(&mut app, KeyName::Escape);
+        settle(&mut app);
+        assert_eq!(app.take_fullscreen(), Some(false), "{size:?}");
+        assert_eq!(app.shell.page, Page::Short(hex(4)));
+        key(&mut app, KeyName::Char('f'));
+        assert_eq!(app.take_fullscreen(), Some(true), "{size:?}");
+        key(&mut app, KeyName::Char('f'));
+        assert_eq!(app.take_fullscreen(), Some(false), "{size:?}");
+        settle(&mut app);
+        tap_picture_twice(&mut app, shorts_page::surface(0));
+        assert_eq!(app.take_fullscreen(), Some(true), "{size:?} double");
+    }
+}
+
+fn tap_picture_twice(app: &mut App, id: Id) {
+    let (x, y) = rect(app, id).center();
+    let at = Point { x, y };
+    step(app, &[Event::PointerMoved(at)]);
+    for down in [true, false, true, false] {
+        let button = Button::Left;
+        step(app, &[Event::PointerButton { button, down }]);
+    }
+    step(app, &[]);
 }
 
 #[test]
