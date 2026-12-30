@@ -27,7 +27,6 @@ jobs:
     timeout-minutes: 90
     env:
       CMAKE_POLICY_VERSION_MINIMUM: "3.5"
-      IPHONEOS_DEPLOYMENT_TARGET: "16.0"
     strategy:
       fail-fast: false
       matrix:
@@ -53,6 +52,9 @@ jobs:
           key: ${{ matrix.target }}
       - uses: ./.github/actions/ffmpeg
         if: ${{ !endsWith(matrix.target, '-ios') && !endsWith(matrix.target, '-ios-sim') }}
+      - name: iOS deployment target
+        if: contains(matrix.target, '-apple-ios')
+        run: echo "IPHONEOS_DEPLOYMENT_TARGET=16.0" >> "$GITHUB_ENV"
       - name: Build
         run: cargo build --locked --bin zap-glass --target ${{ matrix.target }}
 

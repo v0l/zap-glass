@@ -43,6 +43,21 @@ fn no_source_switches_a_feature_off_on_a_phone() {
 }
 
 #[test]
+fn ci_sets_the_ios_deployment_target_only_for_ios_builds() {
+    let steps: Vec<&str> = CI
+        .split("\n      - ")
+        .filter(|step| step.contains("IPHONEOS_DEPLOYMENT_TARGET"))
+        .collect();
+    assert!(!steps.is_empty(), "CI never sets the iOS deployment target");
+    for step in steps {
+        assert!(
+            step.contains("if: contains(matrix.target, '-apple-ios')"),
+            "a macOS build would be compiled for iOS by:\n{step}"
+        );
+    }
+}
+
+#[test]
 fn ci_builds_every_platform() {
     for target in [
         "aarch64-apple-darwin",
