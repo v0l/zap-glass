@@ -266,11 +266,21 @@ impl Loader {
     }
 
     pub fn wait_settled(&mut self, need: &Need) -> &Snapshot {
+        self.watch_until_settled(need, |_| {})
+    }
+
+    pub fn watch_until_settled(
+        &mut self,
+        need: &Need,
+        mut each: impl FnMut(&Snapshot),
+    ) -> &Snapshot {
+        each(&self.latest);
         while !self.latest.settled(need) {
             match self.rx.recv() {
                 Ok(s) => self.latest = s,
                 Err(_) => break,
             }
+            each(&self.latest);
         }
         &self.latest
     }

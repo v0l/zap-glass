@@ -563,6 +563,46 @@ fn every_screen_shows_what_it_held_before_when_no_relay_answers() {
     assert!(late.is_empty(), "held events were not shown: {late:?}");
 }
 
+#[test]
+fn a_relay_slower_than_the_timeout_still_fills_names_in_when_they_come() {
+    zap_glass::tls::init_crypto();
+    let w = world();
+    let wait = Duration::from_millis(300);
+    let relays = [
+        ScriptedRelay::start(w.events.clone(), Manner::Late(wait * 2)).url,
+        ScriptedRelay::start(Vec::new(), Manner::Ends).url,
+    ];
+    let none = EventCache::none();
+    let feed = ChatFeed::start(relays.to_vec(), w.scope.clone(), None, wait, none).unwrap();
+    let mut log = ChatLog::new(w.scope.clone());
+    let started = Instant::now();
+    while log.display_name(&w.fan) != "Fan" {
+        assert!(started.elapsed() < WAIT, "the late name was dropped");
+        log.ingest_all(feed.drain().iter());
+        std::thread::sleep(Duration::from_millis(5));
+    }
+}
+
+#[test]
+fn a_relay_that_refuses_connections_and_allows_one_subscription_never_leaves_a_page_loading() {
+    zap_glass::tls::init_crypto();
+    let w = world();
+    let relays = [
+        ScriptedRelay::start(Vec::new(), Manner::Refuses).url,
+        ScriptedRelay::start(w.events.clone(), Manner::Ends).url,
+    ];
+    let need = Need::Video(w.video.clone());
+    let settled = need.clone();
+    let mut done = loading(&relays, &EventCache::none(), None, need, move |s| {
+        s.settled(&settled)
+    });
+    let started = Instant::now();
+    while !done() {
+        assert!(started.elapsed() < WAIT * 2, "still loading");
+        std::thread::sleep(Duration::from_millis(5));
+    }
+}
+
 fn sources() -> Vec<(String, String)> {
     let src = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
     let mut folders = vec![src.clone()];

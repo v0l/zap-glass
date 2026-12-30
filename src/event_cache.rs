@@ -8,9 +8,9 @@ use nostr_sqlite::prelude::*;
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
 use tokio::sync::oneshot;
 
-use crate::chat::{CHAT_KIND, REACTION_KIND, ZAP_RECEIPT_KIND};
+use crate::chat::CHAT_KIND;
+use crate::chat_net::TALK_KINDS;
 use crate::model::{FEED_WINDOW_SECS, LIVE_EVENT_KIND};
-use crate::talk::{NOTE_KIND, REPOST_KIND};
 
 type Find = (Vec<Filter>, oneshot::Sender<Vec<Event>>);
 
@@ -62,20 +62,12 @@ impl EventCache {
     }
 }
 
-const PASSING: [u16; 6] = [
-    LIVE_EVENT_KIND,
-    CHAT_KIND,
-    ZAP_RECEIPT_KIND,
-    REACTION_KIND,
-    NOTE_KIND,
-    REPOST_KIND,
-];
-
 async fn open(path: &Path) -> Result<NostrSqlite> {
     let db = NostrSqlite::builder().in_file(path).build().await?;
+    let passing = [LIVE_EVENT_KIND, CHAT_KIND].into_iter().chain(TALK_KINDS);
     let oldest = Timestamp::now() - FEED_WINDOW_SECS;
-    db.delete(Filter::new().kinds(PASSING.map(Kind::Custom)).until(oldest))
-        .await?;
+    let old = Filter::new().kinds(passing.map(Kind::Custom)).until(oldest);
+    db.delete(old).await?;
     Ok(db)
 }
 

@@ -301,7 +301,7 @@ impl Link {
                 }
                 _ = sleep_until(deadline) => {
                     self.lull();
-                    self.expire(&client).await;
+                    self.expire();
                 }
             }
         }
@@ -325,7 +325,7 @@ impl Link {
     }
 
     fn room(&self) -> bool {
-        if self.growing().next().is_none() {
+        if self.down.is_some() || self.growing().next().is_none() {
             return true;
         }
         let told = self.told_limits().max_subscriptions.map(|max| max as usize);
@@ -425,7 +425,20 @@ impl Link {
         }
     }
 
+    async fn make_room(&mut self, client: &Client) {
+        while !self.queued.is_empty() && !self.room() {
+            let overdue = self
+                .waves
+                .iter()
+                .find(|(_, w)| w.told && !w.over && w.growth != Growth::Replaces)
+                .map(|(n, _)| *n);
+            let Some(n) = overdue else { break };
+            self.close(n, client).await;
+        }
+    }
+
     async fn flush(&mut self, client: &Client) {
+        self.make_room(client).await;
         let now = Instant::now();
         let slots: Vec<String> = self.queued.keys().cloned().collect();
         for slot in slots {
@@ -501,7 +514,11 @@ impl Link {
         if let Some(cause) = refused {
             w.told = true;
             let (slot, generations) = (w.slot.clone(), w.generations.clone());
+            let nothing_sent = w.ids.is_empty();
             self.fail(&slot, &generations, &cause);
+            if nothing_sent {
+                self.waves.remove(&n);
+            }
         }
     }
 
@@ -696,7 +713,7 @@ impl Link {
         }
     }
 
-    async fn expire(&mut self, client: &Client) {
+    fn expire(&mut self) {
         let now = Instant::now();
         let late: Vec<u64> = self
             .waves
@@ -718,7 +735,6 @@ impl Link {
             });
             let (slot, generations) = (w.slot.clone(), w.generations.clone());
             self.fail(&slot, &generations, &cause);
-            self.close(n, client).await;
         }
     }
 }

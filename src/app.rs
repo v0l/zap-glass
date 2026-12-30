@@ -110,7 +110,7 @@ pub struct App {
     pub(crate) decodes: Vec<&'static str>,
     pub loader: Option<Loader>,
     image_cache: Option<(std::path::PathBuf, std::time::Duration)>,
-    sources: (std::time::Duration, crate::event_cache::EventCache),
+    sources: Option<(std::time::Duration, crate::event_cache::EventCache)>,
     player_failed: bool,
     gpu: Option<Weak<Gpu>>,
     pub canned: Option<Canned>,
@@ -199,7 +199,7 @@ impl App {
             decodes: crate::lumina::decodes(),
             loader: None,
             image_cache: None,
-            sources: Default::default(),
+            sources: None,
             player_failed: false,
             gpu: None,
             canned: None,
@@ -226,6 +226,8 @@ impl App {
                 .intents
                 .push(crate::account_screen::Intent::Reload);
         }
+        self.sources
+            .get_or_insert((controller.relay_wait(), controller.cache.clone()));
         self.controller = Some(controller);
     }
 
@@ -810,7 +812,7 @@ impl App {
 
     pub fn load(&mut self, setup: Setup, image_cache: std::path::PathBuf) -> Result<()> {
         self.image_cache = Some((image_cache, setup.wait));
-        self.sources = (setup.wait, setup.cache.clone());
+        self.sources = Some((setup.wait, setup.cache.clone()));
         let loader = Loader::start(setup)?;
         if let Some(w) = &self.wake {
             loader.set_wake(w.clone());
@@ -1398,7 +1400,9 @@ impl App {
             stream: Some(id),
             ..ChatScreen::default()
         };
-        let (wait, cache) = self.sources.clone();
+        let Some((wait, cache)) = self.sources.clone() else {
+            return;
+        };
         match ChatFeed::start(relays, scope, viewer, wait, cache) {
             Ok(f) => {
                 if let Some(w) = &self.wake {

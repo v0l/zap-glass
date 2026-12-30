@@ -66,7 +66,7 @@ pub fn zap_receipt_filter(coordinates: impl IntoIterator<Item = String>) -> Filt
         .custom_tags(tag('a'), coordinates)
 }
 
-const TALK_KINDS: [u16; 4] = [
+pub(crate) const TALK_KINDS: [u16; 4] = [
     crate::talk::NOTE_KIND,
     REACTION_KIND,
     crate::talk::REPOST_KIND,

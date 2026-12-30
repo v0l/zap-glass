@@ -650,6 +650,9 @@ pub struct ScreenOut {
     pub sections: Vec<SectionOut>,
     pub failed: std::collections::BTreeMap<String, String>,
     pub names: usize,
+    pub first_ms: Option<u64>,
+    pub names_ms: Option<u64>,
+    pub settled_ms: Option<u64>,
     pub pictures: usize,
     pub images: usize,
 }
@@ -794,6 +797,9 @@ pub fn screen_of(
         page: page.name().to_string(),
         sections,
         failed: snapshot.failures(&need).into_iter().collect(),
+        first_ms: None,
+        names_ms: None,
+        settled_ms: None,
         names: hosts
             .iter()
             .filter(|h| view.social.people.contains_key(*h))
@@ -896,6 +902,13 @@ fn print_screen(screen: &ScreenOut) {
         "{}: host names {}, host pictures {}, stream or video images {}",
         screen.page, screen.names, screen.pictures, screen.images
     );
+    let ms = |t: Option<u64>| t.map_or("-".to_string(), |t| format!("{t} ms"));
+    println!(
+        "  first item {}, first name {}, every relay done {}",
+        ms(screen.first_ms),
+        ms(screen.names_ms),
+        ms(screen.settled_ms)
+    );
     for s in &screen.sections {
         println!("  {} ({}): {}", s.name, s.count, s.first.join(" | "));
     }
@@ -924,7 +937,25 @@ pub fn run_screens(
     for (spec, page) in pages {
         let need = crate::loader::Need::of(&page);
         loader.need(need.clone());
-        let mut screen = screen_of(&page, loader.wait_settled(&need), &filter);
+        let started = std::time::Instant::now();
+        let (mut first_ms, mut names_ms) = (None, None);
+        let snapshot = loader.watch_until_settled(&need, |s| {
+            if names_ms.is_some() {
+                return;
+            }
+            let shown = screen_of(&page, s, &filter);
+            let ms = started.elapsed().as_millis() as u64;
+            if shown.sections.iter().any(|x| x.count > 0) {
+                first_ms.get_or_insert(ms);
+            }
+            if shown.names > 0 {
+                names_ms.get_or_insert(ms);
+            }
+        });
+        let mut screen = screen_of(&page, snapshot, &filter);
+        screen.first_ms = first_ms;
+        screen.names_ms = names_ms;
+        screen.settled_ms = Some(started.elapsed().as_millis() as u64);
         screen.page = spec;
         if !json {
             print_screen(&screen);

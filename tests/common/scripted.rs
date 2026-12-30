@@ -1,3 +1,4 @@
+use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -11,6 +12,8 @@ pub enum Manner {
     NeverEnds,
     Ends,
     Hangs,
+    Refuses,
+    Late(Duration),
 }
 
 #[derive(Clone)]
@@ -36,10 +39,30 @@ fn found(events: &[Event], filter: &Filter) -> Vec<Event> {
     hits
 }
 
+fn refuse(mut stream: TcpStream) -> Option<()> {
+    let mut buf = [0u8; 4096];
+    let n = stream.read(&mut buf).ok()?;
+    let asks_limits = String::from_utf8_lossy(&buf[..n]).contains("application/nostr+json");
+    let (status, body) = if asks_limits {
+        ("200 OK", r#"{"limitation":{"max_subscriptions":1}}"#)
+    } else {
+        ("503 Service Unavailable", "")
+    };
+    write!(
+        stream,
+        "HTTP/1.1 {status}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+        body.len()
+    )
+    .ok()
+}
+
 fn serve(stream: TcpStream, relay: &ScriptedRelay, manner: Manner) -> Option<()> {
     if manner == Manner::Hangs {
         std::thread::sleep(Duration::from_secs(600));
         return None;
+    }
+    if manner == Manner::Refuses {
+        return refuse(stream);
     }
     let mut ws = tungstenite::accept(stream).ok()?;
     loop {
@@ -50,6 +73,9 @@ fn serve(stream: TcpStream, relay: &ScriptedRelay, manner: Manner) -> Option<()>
         match parts.first()?.as_str()? {
             "REQ" => {
                 relay.requests.lock().ok()?.push(text.to_string());
+                if let Manner::Late(by) = manner {
+                    std::thread::sleep(by);
+                }
                 for f in &parts[2..] {
                     let filter = Filter::from_json(f.to_string()).ok()?;
                     let events = relay.events.lock().ok()?.clone();

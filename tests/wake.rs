@@ -26,6 +26,8 @@ const WIRED: &[(&str, &str)] = &[
 
 const THREADS: &[(&str, &str)] = &[("images.rs", "wake.wake()")];
 
+const AWAITED: &[&str] = &["event_cache.rs", "feed.rs"];
+
 fn channels() -> BTreeSet<String> {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
     let mut found = BTreeSet::new();
@@ -51,7 +53,16 @@ fn channels() -> BTreeSet<String> {
 
 #[test]
 fn every_background_channel_is_wired_to_the_shared_wake() {
-    let found = channels();
+    let mut found = channels();
+    for file in AWAITED {
+        assert!(found.remove(*file), "{file} has no channel");
+        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("src").join(file);
+        let text = fs::read_to_string(path).unwrap();
+        assert!(
+            !text.contains("sync::mpsc::{Receiver"),
+            "{file} has a channel the window could poll"
+        );
+    }
     let listed: BTreeSet<String> = WIRED.iter().map(|(f, _)| f.to_string()).collect();
     let missing: Vec<&String> = found.iter().filter(|f| !listed.contains(*f)).collect();
     assert!(
