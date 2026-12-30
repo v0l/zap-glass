@@ -13,7 +13,8 @@ use support::{VIEWER, app_with};
 use zap_glass::app::App;
 use zap_glass::screen::{PAGE_NAMES, Page, sample_arg};
 
-const CURRENT_SELECTION: [(&str, &str); 18] = [
+const CURRENT_SELECTION: [(&str, &str); 19] = [
+    ("video", "part=stream_speed_preset '1.0'"),
     ("stream", "part=dialog_choice '21'"),
     ("stream", "part=dialog_unit 'SATS'"),
     ("profile", "part=dialog_choice '21'"),

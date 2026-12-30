@@ -26,7 +26,14 @@ pub const WEB_APP_DEFAULT_RELAYS: &str = "wss://relay.snort.social,wss://nos.lol
 
 pub const WEB_APP_SEARCH_RELAYS: &str = "wss://search.nos.today,wss://relay.noswhere.com,wss://relay.ditto.pub,wss://nostr.polyserv.xyz";
 
-pub const SETTINGS_LIST: [Setting; 17] = [
+pub const SPEED_SETTING: &str = "player.speed";
+
+pub const SETTINGS_LIST: [Setting; 18] = [
+    Setting {
+        key: SPEED_SETTING,
+        default: "1",
+        help: "playback speed of recorded video, a number the player supports; live streams play at 1",
+    },
     Setting {
         key: VOLUME_SETTING,
         default: "100",
@@ -121,6 +128,16 @@ pub trait ConfigStore {
     fn migrate(&self) -> Result<u32>;
 }
 
+pub fn parse_speed(value: &str) -> Result<f32> {
+    use crate::player_state::{MAX_SPEED, MIN_SPEED};
+    match value.parse::<f32>() {
+        Ok(s) if (MIN_SPEED..=MAX_SPEED).contains(&s) => Ok(s),
+        _ => {
+            bail!("{SPEED_SETTING} must be a number from {MIN_SPEED} to {MAX_SPEED}, not {value:?}")
+        }
+    }
+}
+
 pub fn validate(key: &str, value: &str) -> Result<()> {
     match key {
         "ui.theme" if matches!(value, "zap_stream" | "cinema" | "daylight") => Ok(()),
@@ -135,6 +152,7 @@ pub fn validate(key: &str, value: &str) -> Result<()> {
         },
         MUTED_SETTING if matches!(value, "true" | "false") => Ok(()),
         MUTED_SETTING => bail!("{MUTED_SETTING} must be true or false, not {value:?}"),
+        SPEED_SETTING => parse_speed(value).map(|_| ()),
         "account.relays" => parse_relays(value).map(|_| ()),
         "account.search_relays" | "account.provider_relays" => {
             parse_relay_list(key, value).map(|_| ())
