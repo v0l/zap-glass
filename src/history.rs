@@ -13,7 +13,9 @@ pub fn visit(nav: &mut NavStack<Page>, page: &Page, scrolled: f32) {
     });
     if matches!(page, Page::Home | Page::Streams) {
         nav.reset_to_root();
-        nav.replace(page.clone());
+        if nav.current() != page {
+            nav.replace(page.clone());
+        }
     } else {
         nav.push(page.clone());
     }

@@ -17,6 +17,7 @@ use glasswork::{Color, Gpu, Painter, Rect, Renderer, Scale};
 use crate::account_screen::{
     ABOUT_FIELD, AccountScreen, CHECKED_FIELDS, PROFILE_LIMITS, profile_field, profile_texts,
 };
+use crate::arrival::{Arrival, Report};
 use crate::artwork::{Artwork, Paints, load_fonts};
 use crate::chat::{ChatLog, Scope};
 use crate::chat_net::ChatFeed;
@@ -116,6 +117,9 @@ pub struct App {
     pub canned: Option<Canned>,
     canned_tex: Option<(glasswork::render::TextureId, (u32, u32))>,
     wake: Option<crate::wake::Wake>,
+    arrival: Option<Arrival>,
+    arrived: Option<Report>,
+    built: Option<Page>,
 }
 
 struct Screen<'a> {
@@ -205,6 +209,9 @@ impl App {
             canned: None,
             canned_tex: None,
             wake: None,
+            arrival: None,
+            arrived: None,
+            built: None,
         };
         app.show_search_term();
         app
@@ -561,10 +568,47 @@ impl App {
 
     pub fn open(&mut self, page: Page) {
         let left = self.scrolled();
+        let moved = self.nav.current() != &page;
         history::visit(&mut self.nav, &page, left);
-        self.ui.start_scroll(scroll_of(&page), 0.0);
+        let at = if moved {
+            history::left_at(&self.nav)
+        } else {
+            0.0
+        };
+        self.ui.start_scroll(scroll_of(&page), at);
         self.shell.page = page.clone();
         self.view.page = page;
+        self.arrival = Some(Arrival::start(self.view.page.name(), "open"));
+    }
+
+    pub fn take_arrival(&mut self) -> Option<Report> {
+        self.arrived.take()
+    }
+
+    pub fn pending_arrival(&self) -> Option<Report> {
+        self.arrival.as_ref().map(Arrival::so_far)
+    }
+
+    pub fn offset(&self) -> f32 {
+        self.scrolled()
+    }
+
+    pub fn scroll_down(&mut self, by: f32) {
+        let to = self.scrolled() + by;
+        self.ui.start_scroll(scroll_of(&self.shell.page), to);
+    }
+
+    pub fn first_video(&self, short: bool) -> Option<String> {
+        self.view
+            .social
+            .videos
+            .iter()
+            .find(|v| v.short == short)
+            .map(|v| v.key.clone())
+    }
+
+    pub fn texture_bytes(&self) -> usize {
+        self.images.as_ref().map_or(0, |i| i.bytes())
     }
 
     fn scrolled(&self) -> f32 {
@@ -625,6 +669,9 @@ impl App {
         if self.ui.needs_redraw() || !self.toasts.is_empty() {
             return true;
         }
+        if self.built.as_ref().is_some_and(|p| p != &self.shell.page) {
+            return true;
+        }
         if self.view.grown_up && self.ui.hovered() != self.view.hovered {
             return true;
         }
@@ -658,6 +705,7 @@ impl App {
         self.shell.page = page.clone();
         self.view.page = page;
         self.show_search_term();
+        self.arrival = Some(Arrival::start(self.view.page.name(), "back"));
     }
 
     fn follow_history(&mut self, back: Option<BackKind>, left: f32) {
@@ -671,7 +719,9 @@ impl App {
         }
         if self.nav.current() != &self.shell.page {
             history::visit(&mut self.nav, &self.shell.page, left);
-            self.ui.start_scroll(scroll_of(&self.shell.page), 0.0);
+            self.ui
+                .start_scroll(scroll_of(&self.shell.page), history::left_at(&self.nav));
+            self.arrival = Some(Arrival::start(self.shell.page.name(), "tap"));
         }
     }
 
@@ -1064,6 +1114,10 @@ impl App {
             };
             shell.build(t, (r, q), class, view, &mut pane)
         };
+        if let Some(a) = self.arrival.as_mut() {
+            a.build();
+        }
+        self.built = Some(was.clone());
         let info = self.ui.frame(&mut self.nav, events, dt, meas, &mut build);
         self.save_age_answer();
         self.save_sound();
@@ -1962,7 +2016,7 @@ impl App {
         mut r: Option<&mut Renderer>,
     ) -> Painter {
         let mut p = Painter::new(width_px, height_px);
-        if let Some(images) = &self.images {
+        if let Some(images) = &mut self.images {
             images.begin_frame();
         }
         let shared = self.preview_px();
@@ -2004,7 +2058,23 @@ impl App {
         self.replay(&mut p, r.as_deref_mut(), split..self.ui.ops.len());
         self.paint_thumbs(&mut p, r.as_deref_mut(), true);
         self.paint_chat_images(&mut p, r, true);
+        self.note_arrival();
         p
+    }
+
+    fn note_arrival(&mut self) {
+        let Some(arrival) = self.arrival.as_mut() else {
+            return;
+        };
+        let pictures = self
+            .images
+            .as_ref()
+            .map(|i| i.frame_pictures())
+            .unwrap_or_default();
+        if let Some(report) = arrival.painted(self.view.loading, pictures) {
+            self.arrival = None;
+            self.arrived = Some(report);
+        }
     }
 
     fn replay(&mut self, p: &mut Painter, r: Option<&mut Renderer>, run: std::ops::Range<usize>) {
