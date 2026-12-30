@@ -20,7 +20,6 @@ const SOFTWARE_ICD: &str = "/usr/share/vulkan/icd.d/lvp_icd.json";
 fn need_player_tools() {
     need_file(SOFTWARE_ICD, "a software Vulkan driver");
     need("ffmpeg");
-    lumina_video_core::decode_open::force_software(true);
 }
 
 fn make_hls(dir: &Path, video: bool) {
