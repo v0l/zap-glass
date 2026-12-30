@@ -253,6 +253,21 @@ pub enum Command {
         steps: Vec<String>,
         #[arg(long)]
         json: bool,
+        #[arg(
+            long,
+            help = "Draw each step from the relays and time it, with stream:first, video:first, short:first and profile:first"
+        )]
+        timed: bool,
+        #[arg(long, default_value_t = 1280)]
+        width: u32,
+        #[arg(long, default_value_t = 800)]
+        height: u32,
+        #[arg(long, default_value_t = 1.0)]
+        scale: f32,
+        #[arg(long, default_value_t = 8.0, help = "Time spent on each step")]
+        seconds: f32,
+        #[arg(long, help = "Use the software (CPU) adapter")]
+        software: bool,
     },
     #[command(about = "Read a stream's live chat and zaps for a while and print them")]
     Chat {

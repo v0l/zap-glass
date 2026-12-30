@@ -3,6 +3,7 @@ pub mod account_screen;
 #[cfg(target_os = "android")]
 pub mod android;
 pub mod app;
+pub mod arrival;
 pub mod artwork;
 pub mod auth;
 pub mod badge;
@@ -77,6 +78,7 @@ pub mod stream_page;
 pub mod summary_page;
 pub mod talk;
 pub mod theme;
+pub mod timed_history;
 pub mod tls;
 pub mod upload_cli;
 pub mod upload_page;
@@ -307,9 +309,41 @@ fn dispatch(cli: Cli) -> Result<()> {
             }
             Ok(())
         }
-        Command::History { steps, json } => {
+        Command::History {
+            steps,
+            json,
+            timed,
+            width,
+            height,
+            scale,
+            seconds,
+            software,
+        } => {
             let _guard = logging::init(&paths.logs(), "info", false)?;
-            cli::run_history(&steps, json)
+            if !timed {
+                return cli::run_history(&steps, json);
+            }
+            let store = cli::open_store(&paths)?;
+            let (relays, wait) = cli::relay_settings(&store)?;
+            let list = |key| config::parse_relay_list(key, &get_effective(&store, key)?);
+            timed_history::run(
+                &steps,
+                timed_history::Walk {
+                    setup: loader::Setup {
+                        relays,
+                        search_relays: list("account.search_relays")?,
+                        provider_relays: list("account.provider_relays")?,
+                        wait,
+                    },
+                    images: paths.images(),
+                    width,
+                    height,
+                    factor: scale,
+                    dwell: std::time::Duration::from_secs_f32(seconds),
+                    software,
+                    json,
+                },
+            )
         }
         Command::Rects {
             width,

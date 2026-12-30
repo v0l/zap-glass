@@ -63,6 +63,145 @@ fn back_returns_from_every_page_to_home() {
     }
 }
 
+fn press_back(app: &mut App) {
+    let press = |down| Event::Key {
+        key: KeyName::Escape,
+        down,
+        mods: Mods::default(),
+        repeat: false,
+    };
+    app.frame(
+        &[press(true), press(false)],
+        1.0 / 60.0,
+        &mut FixedMeasure::default(),
+    );
+}
+
+#[test]
+fn every_way_back_asks_for_the_frame_that_shows_the_page() {
+    let mut asleep = Vec::new();
+    for name in PAGE_NAMES {
+        let mut app = app_with("home", 390.0, 844.0, None);
+        app.open(Page::CategoryIndex);
+        frames(&mut app, &[]);
+        app.open(page(name));
+        frames(&mut app, &[]);
+        if matches!(name, "home" | "streams" | "categories") {
+            continue;
+        }
+        press_back(&mut app);
+        assert_eq!(app.page(), &Page::CategoryIndex, "from {name}");
+        if !app.needs_redraw() {
+            asleep.push(name);
+        }
+    }
+    assert_eq!(asleep, Vec::<&str>::new(), "the window sleeps on these");
+}
+
+#[test]
+fn a_tap_on_the_logo_asks_for_the_frame_that_shows_home() {
+    let mut app = app_with("home", 1280.0, 800.0, None);
+    app.open(Page::Profile(app.view.streams[0].host.clone()));
+    frames(&mut app, &[]);
+    let r = app.ui.responses.get(zap_glass::screen::logo()).rect;
+    let at = Point {
+        x: r.x + r.w / 2.0,
+        y: r.y + r.h / 2.0,
+    };
+    let button = |down| Event::PointerButton {
+        button: Button::Left,
+        down,
+    };
+    frames(&mut app, &[Event::PointerMoved(at), button(true)]);
+    app.frame(&[button(false)], 1.0 / 60.0, &mut FixedMeasure::default());
+    assert_eq!(app.page(), &Page::Home);
+    assert!(app.needs_redraw(), "the window sleeps on the profile");
+}
+
+#[test]
+fn back_on_an_open_menu_asks_for_the_frame_that_closes_it() {
+    for open in [nav_dialog_opener as fn(&mut App), |a| {
+        a.shell.language_menu = true
+    }] {
+        let mut app = app_with("home", 390.0, 844.0, None);
+        app.open(Page::Videos);
+        open(&mut app);
+        frames(&mut app, &[]);
+        let shown = app.ui.tree.nodes.len();
+        press_back(&mut app);
+        let asked = app.needs_redraw();
+        let drawn = app.ui.tree.nodes.len();
+        frames(&mut app, &[]);
+        let closed = app.ui.tree.nodes.len();
+        assert!(closed < shown, "nothing closed");
+        assert!(asked || drawn == closed, "the window sleeps on the menu");
+    }
+}
+
+fn nav_dialog_opener(app: &mut App) {
+    app.shell.flyout = true;
+}
+
+#[test]
+fn the_home_button_returns_to_where_home_was_scrolled() {
+    let mut app = app_with("home", 390.0, 844.0, None);
+    frames(&mut app, &[]);
+    app.scroll_down(300.0);
+    frames(&mut app, &[]);
+    let left = app.offset();
+    assert!(left > 0.0);
+    app.open(stream());
+    frames(&mut app, &[]);
+    app.open(Page::Home);
+    frames(&mut app, &[]);
+    assert_eq!(app.offset(), left);
+}
+
+#[test]
+fn the_timed_walk_reports_each_way_back() {
+    let dir = tempfile::tempdir().unwrap();
+    let run = |args: &[&str]| {
+        std::process::Command::new(env!("CARGO_BIN_EXE_zap-glass"))
+            .args(args)
+            .env("ZAP_GLASS_HOME", dir.path())
+            .output()
+            .unwrap()
+    };
+    for key in [
+        "account.relays",
+        "account.search_relays",
+        "account.provider_relays",
+    ] {
+        assert!(
+            run(&["config", "set", key, "ws://127.0.0.1:9"])
+                .status
+                .success()
+        );
+    }
+    let got = run(&[
+        "history",
+        "--timed",
+        "--software",
+        "--json",
+        "--seconds",
+        "1",
+        "home",
+        "videos",
+        "back",
+    ]);
+    assert!(
+        got.status.success(),
+        "{}",
+        String::from_utf8_lossy(&got.stderr)
+    );
+    let out = String::from_utf8(got.stdout).unwrap();
+    let steps: serde_json::Value = serde_json::from_str(&out[out.find("[\n").unwrap()..]).unwrap();
+    assert_eq!(steps[2]["page"], "home");
+    assert_eq!(steps[2]["via"], "back");
+    assert_eq!(steps[2]["sleeps_on_old_page"], false);
+    assert!(steps[2]["first_ms"].as_f64().unwrap() > 0.0);
+}
+
 #[test]
 fn back_walks_the_history_and_then_leaves_the_app() {
     let mut app = app_with("home", 390.0, 844.0, None);

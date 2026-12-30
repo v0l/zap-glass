@@ -1,7 +1,9 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Condvar, Mutex};
-use std::time::Duration;
+use std::time::{Duration, Instant};
+
+use crate::arrival::Pictures;
 
 use anyhow::{Context, Result};
 use glasswork::ui::{CachedTexture, TextureCache};
@@ -124,6 +126,7 @@ struct Queue {
     wanted: Vec<String>,
     taken: BTreeSet<String>,
     done: BTreeSet<String>,
+    failed: BTreeSet<String>,
     closed: bool,
 }
 
@@ -157,10 +160,14 @@ impl Fetcher {
             let wake = wake.clone();
             std::thread::spawn(move || {
                 while let Some(url) = next(&shared) {
-                    if let Err(e) = fetch_into(&dir, &url, timeout, max_bytes) {
+                    let fetched = fetch_into(&dir, &url, timeout, max_bytes);
+                    if let Err(e) = &fetched {
                         tracing::warn!(url, error = %format!("{e:#}"), "image fetch failed");
                     }
                     if let Ok(mut q) = shared.0.lock() {
+                        if fetched.is_err() {
+                            q.failed.insert(url.clone());
+                        }
                         q.done.insert(url);
                     }
                     wake.wake();
@@ -168,6 +175,10 @@ impl Fetcher {
             });
         }
         Fetcher { shared, wake }
+    }
+
+    fn gave_up(&self, url: &str) -> bool {
+        self.shared.0.lock().is_ok_and(|q| q.failed.contains(url))
     }
 
     fn want(&self, url: &str) {
@@ -210,6 +221,7 @@ pub struct ImageStore {
     cache: TextureCache,
     pending: BTreeMap<u64, ()>,
     fetcher: Option<Fetcher>,
+    frame: Pictures,
 }
 
 impl ImageStore {
@@ -233,6 +245,7 @@ impl ImageStore {
             cache: ImageStore::empty_cache(r),
             pending: BTreeMap::new(),
             fetcher: None,
+            frame: Pictures::default(),
         }
     }
 
@@ -248,7 +261,12 @@ impl ImageStore {
         self.fetcher.as_ref().map(|f| f.wake.clone())
     }
 
-    pub fn begin_frame(&self) {
+    pub fn frame_pictures(&self) -> Pictures {
+        self.frame
+    }
+
+    pub fn begin_frame(&mut self) {
+        self.frame = Pictures::default();
         if let Some(f) = &self.fetcher
             && let Ok(mut q) = f.shared.0.lock()
         {
@@ -301,13 +319,20 @@ impl ImageStore {
             return None;
         }
         let path = self.dir.join(file_name(url));
+        let started = Instant::now();
         let Ok(bytes) = std::fs::read(&path) else {
             if let Some(f) = &self.fetcher {
+                if !f.gave_up(url) {
+                    self.frame.missing += 1;
+                }
                 f.want(url);
             }
             return None;
         };
-        match make(&bytes) {
+        let made = make(&bytes);
+        self.frame.decoded += 1;
+        self.frame.decode_ms += started.elapsed().as_secs_f32() * 1000.0;
+        match made {
             Ok(d) => self.cache.insert(r, k, d.w, d.h, &d.rgba),
             Err(e) => {
                 tracing::warn!(url, error = %e, "image decode failed");
